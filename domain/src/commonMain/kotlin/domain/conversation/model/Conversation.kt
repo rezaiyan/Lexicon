@@ -79,3 +79,16 @@ val CONVERSATION_LANGUAGES: Set<Language> = setOf(
     Language.PORTUGUESE, Language.DUTCH, Language.RUSSIAN, Language.CHINESE, Language.ARABIC,
     Language.TURKISH,
 )
+
+data class RememberedMistake(val pattern: String, val example: String, val count: Int)
+
+/** What the partner remembers about the learner in one language; the learner can erase any of it. */
+data class PartnerMemory(
+    val level: ConversationLevel? = null,
+    val facts: List<String> = emptyList(),
+    val mistakes: List<RememberedMistake> = emptyList(),
+    val nextFocus: String? = null,
+    val sessions: Int = 0,
+) {
+    val isEmpty: Boolean get() = facts.isEmpty() && mistakes.isEmpty() && level == null
+}

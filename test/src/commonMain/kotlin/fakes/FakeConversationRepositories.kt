@@ -4,6 +4,7 @@ import core.common.Try
 import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationSetup
 import domain.conversation.model.ConversationStart
+import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
 import domain.conversation.repository.IConversationRepository
@@ -12,6 +13,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import utils.Language
 
 class FakeConversationRepository : IConversationRepository {
     var startResult: Try<ConversationStart> =
@@ -40,6 +42,23 @@ class FakeConversationRepository : IConversationRepository {
     override suspend fun end(sessionId: Long): Try<ConversationRecap?> {
         ended += sessionId
         return endResult
+    }
+
+    var memory = PartnerMemory()
+
+    override suspend fun memory(language: Language): Try<PartnerMemory> = Try.success(memory)
+
+    override suspend fun forget(language: Language, fact: String?, pattern: String?): Try<PartnerMemory> {
+        memory = memory.copy(
+            facts = memory.facts.filterNot { it == fact },
+            mistakes = memory.mistakes.filterNot { it.pattern == pattern },
+        )
+        return Try.success(memory)
+    }
+
+    override suspend fun clearMemory(language: Language): Try<Unit> {
+        memory = PartnerMemory()
+        return Try.success(Unit)
     }
 }
 

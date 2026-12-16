@@ -14,9 +14,14 @@ import domain.conversation.model.ConversationOptions
 import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationScenario
 import domain.conversation.model.ConversationSetup
+import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
 import domain.conversation.usecase.CheckConversationModelsUseCase
+import domain.conversation.usecase.ClearPartnerMemoryUseCase
+import domain.conversation.usecase.ForgetParams
+import domain.conversation.usecase.ForgetPartnerMemoryUseCase
+import domain.conversation.usecase.GetPartnerMemoryUseCase
 import domain.conversation.usecase.ConversationTurnParams
 import domain.conversation.usecase.DownloadConversationModelsUseCase
 import domain.conversation.usecase.EndConversationUseCase
@@ -84,6 +89,8 @@ data class ConversationState(
     val lines: List<ConversationLine> = emptyList(),
     val focusWords: List<String> = emptyList(),
     val talk: TalkState = TalkState.PartnerThinking,
+    /** What the partner remembers about the learner in [language]; erasable from setup. */
+    val memory: PartnerMemory = PartnerMemory(),
 )
 
 /**
@@ -108,6 +115,9 @@ class ConversationViewModel(
     private val saveRecapWords: SaveRecapWordsUseCase,
     private val speak: SpeakWordUseCase,
     private val stopSpeaking: StopSpeakingUseCase,
+    private val getMemory: GetPartnerMemoryUseCase,
+    private val forgetMemory: ForgetPartnerMemoryUseCase,
+    private val clearMemory: ClearPartnerMemoryUseCase,
 ) : BaseViewModel<ConversationState, Nothing>() {
 
     override fun initialState() = ConversationState()
@@ -135,6 +145,7 @@ class ConversationViewModel(
                         )
                     }
                     refreshModels()
+                    loadMemory()
                 }
                 .onFailure { updateState { copy(phase = ConversationPhase.Failed(ConversationError.Generic)) } }
         }
@@ -142,8 +153,11 @@ class ConversationViewModel(
 
     fun selectLanguage(language: Language) {
         if (language !in CONVERSATION_LANGUAGES) return
-        updateState { copy(language = language, downloadFailed = false) }
-        viewModelScope.launch { refreshModels() }
+        updateState { copy(language = language, downloadFailed = false, memory = PartnerMemory()) }
+        viewModelScope.launch {
+            refreshModels()
+            loadMemory()
+        }
     }
 
     fun selectLevel(level: ConversationLevel) = updateState { copy(level = level) }
@@ -168,6 +182,36 @@ class ConversationViewModel(
             refreshModels()
             if (!currentState.modelsReady) updateState { copy(downloadFailed = true) }
         }
+    }
+
+    fun forgetFact(fact: String) = forget(ForgetParams(currentState.language, fact = fact))
+
+    fun forgetMistake(pattern: String) = forget(ForgetParams(currentState.language, pattern = pattern))
+
+    /** Erases everything the partner remembers in the selected language. */
+    fun clearMemory() {
+        val language = currentState.language
+        viewModelScope.launch {
+            clearMemory(language).onSuccess {
+                if (currentState.language == language) updateState { copy(memory = PartnerMemory()) }
+            }
+        }
+    }
+
+    private fun forget(params: ForgetParams) {
+        viewModelScope.launch {
+            forgetMemory(params).onSuccess { left ->
+                if (currentState.language == params.language) updateState { copy(memory = left) }
+            }
+        }
+    }
+
+    /** Memory is a nice-to-have on setup: offline, it just stays empty. */
+    private suspend fun loadMemory() {
+        val language = currentState.language
+        val memory = getMemory(language).getOrNull() ?: return
+        if (currentState.language != language) return
+        updateState { copy(memory = memory, level = memory.level ?: level) }
     }
 
     fun onMicrophoneDenied() = updateState { copy(microphoneDenied = true) }

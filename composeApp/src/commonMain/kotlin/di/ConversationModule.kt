@@ -10,6 +10,9 @@ import data.conversation.remote.IConversationRemoteDataSource
 import domain.conversation.repository.IConversationRepository
 import domain.conversation.repository.ISpeechRepository
 import domain.conversation.usecase.CheckConversationModelsUseCase
+import domain.conversation.usecase.ClearPartnerMemoryUseCase
+import domain.conversation.usecase.ForgetPartnerMemoryUseCase
+import domain.conversation.usecase.GetPartnerMemoryUseCase
 import domain.conversation.usecase.DownloadConversationModelsUseCase
 import domain.conversation.usecase.EndConversationUseCase
 import domain.conversation.usecase.GetConversationDefaultsUseCase
@@ -40,4 +43,7 @@ fun conversationModule() = module {
     factoryOf(::PrepareSpeechUseCase)
     factoryOf(::ListenForUtteranceUseCase)
     factoryOf(::ReleaseSpeechUseCase)
+    factoryOf(::GetPartnerMemoryUseCase)
+    factoryOf(::ForgetPartnerMemoryUseCase)
+    factoryOf(::ClearPartnerMemoryUseCase)
 }

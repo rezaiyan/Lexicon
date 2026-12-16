@@ -4,6 +4,7 @@ import core.common.Try
 import core.common.doOnFailure
 import data.core.network.client.ApiClient
 import expects.logNetwork
+import io.ktor.client.request.parameter
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -52,10 +53,29 @@ data class RecapDto(
 @Serializable
 data class EndConversationResponse(val recap: RecapDto? = null)
 
+@Serializable
+data class MistakePatternDto(val pattern: String, val example: String = "", val count: Int = 0)
+
+@Serializable
+data class LearnerMemoryDto(
+    val language: String,
+    val level: String? = null,
+    val facts: List<String> = emptyList(),
+    val patterns: List<MistakePatternDto> = emptyList(),
+    val nextFocus: String? = null,
+    val sessions: Int = 0,
+)
+
+@Serializable
+data class ForgetMemoryRequest(val language: String, val fact: String? = null, val pattern: String? = null)
+
 interface IConversationRemoteDataSource {
     suspend fun start(request: StartConversationRequest): Try<StartConversationResponse>
     suspend fun turn(sessionId: Long, request: ConversationTurnRequest): Try<PartnerReplyDto>
     suspend fun end(sessionId: Long): Try<EndConversationResponse>
+    suspend fun memory(language: String): Try<LearnerMemoryDto>
+    suspend fun forget(request: ForgetMemoryRequest): Try<LearnerMemoryDto>
+    suspend fun clearMemory(language: String): Try<Unit>
 }
 
 class ConversationRemoteDataSource(
@@ -73,6 +93,18 @@ class ConversationRemoteDataSource(
     override suspend fun end(sessionId: Long): Try<EndConversationResponse> =
         apiClient.postNotNull<EndConversationResponse>("/conversations/$sessionId/end", body = null)
             .doOnFailure { logNetwork(TAG, "End failed: ${it.message}") }
+
+    override suspend fun memory(language: String): Try<LearnerMemoryDto> =
+        apiClient.getNotNull<LearnerMemoryDto>("/conversations/memory") { parameter("language", language) }
+            .doOnFailure { logNetwork(TAG, "Memory failed: ${it.message}") }
+
+    override suspend fun forget(request: ForgetMemoryRequest): Try<LearnerMemoryDto> =
+        apiClient.postNotNull<LearnerMemoryDto>("/conversations/memory/forget", body = request)
+            .doOnFailure { logNetwork(TAG, "Forget failed: ${it.message}") }
+
+    override suspend fun clearMemory(language: String): Try<Unit> =
+        apiClient.delete("/conversations/memory") { parameter("language", language) }
+            .doOnFailure { logNetwork(TAG, "Clear memory failed: ${it.message}") }
 
     private companion object {
         const val TAG = "ConversationRemote"

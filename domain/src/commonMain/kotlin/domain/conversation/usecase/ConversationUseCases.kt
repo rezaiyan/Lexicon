@@ -11,6 +11,7 @@ import domain.conversation.model.CONVERSATION_LANGUAGES
 import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationSetup
 import domain.conversation.model.ConversationStart
+import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
 import domain.conversation.model.RecapWord
 import domain.conversation.model.SpeechEvent
@@ -152,4 +153,22 @@ class ListenForUtteranceUseCase(private val speech: ISpeechRepository) : FlowUse
 
 class ReleaseSpeechUseCase(private val speech: ISpeechRepository) : UseCase<Unit, Unit> {
     override suspend fun invoke(params: Unit): Try<Unit> = Try.success(speech.release())
+}
+
+class GetPartnerMemoryUseCase(private val repository: IConversationRepository) : UseCase<Language, PartnerMemory> {
+    override suspend fun invoke(params: Language): Try<PartnerMemory> = repository.memory(params)
+}
+
+/** One thing to forget: a fact, a mistake pattern, or both. */
+data class ForgetParams(val language: Language, val fact: String? = null, val pattern: String? = null)
+
+class ForgetPartnerMemoryUseCase(
+    private val repository: IConversationRepository,
+) : UseCase<ForgetParams, PartnerMemory> {
+    override suspend fun invoke(params: ForgetParams): Try<PartnerMemory> =
+        repository.forget(params.language, params.fact, params.pattern)
+}
+
+class ClearPartnerMemoryUseCase(private val repository: IConversationRepository) : UseCase<Language, Unit> {
+    override suspend fun invoke(params: Language): Try<Unit> = repository.clearMemory(params)
 }

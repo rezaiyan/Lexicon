@@ -1345,4 +1345,12 @@
     <string name="conversation_error_download">The speech model could not be loaded. Try downloading it again.</string>
     <string name="conversation_error_expired">This conversation ended after a long pause.</string>
     <string name="conversation_error_generic">Something went wrong.</string>
+    <string name="conversation_memory_title">What your partner remembers</string>
+    <string name="conversation_memory_hint">Your partner learns about you as you talk, to pick up where you left off. Remove anything you like.</string>
+    <string name="conversation_memory_level">Your level last time: %1$s</string>
+    <string name="conversation_memory_facts">About you</string>
+    <string name="conversation_memory_mistakes">Mistakes you're working on</string>
+    <string name="conversation_memory_mistake_count">%1$d×</string>
+    <string name="conversation_memory_forget">Forget</string>
+    <string name="conversation_memory_forget_all">Forget everything</string>
 </resources>

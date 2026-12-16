@@ -4,9 +4,11 @@ import core.common.Try
 import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationSetup
 import domain.conversation.model.ConversationStart
+import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
 import kotlinx.coroutines.flow.Flow
+import utils.Language
 
 interface IConversationRepository {
     /** Idempotent on [clientSessionId]: a retry returns the same session. */
@@ -17,6 +19,14 @@ interface IConversationRepository {
 
     /** Ends the session; the recap is null when switched off or nothing was said. */
     suspend fun end(sessionId: Long): Try<ConversationRecap?>
+
+    suspend fun memory(language: Language): Try<PartnerMemory>
+
+    /** Erases one remembered fact and/or mistake pattern; returns what is left. */
+    suspend fun forget(language: Language, fact: String?, pattern: String?): Try<PartnerMemory>
+
+    /** Erases everything remembered for [language]. */
+    suspend fun clearMemory(language: Language): Try<Unit>
 }
 
 /** On-device speech-to-text: microphone, voice detection and the Whisper model. */

@@ -4,10 +4,16 @@ import core.common.Try
 import core.error.DomainError
 import domain.conversation.model.ConversationCorrection
 import domain.conversation.model.ConversationRecap
+import domain.conversation.model.ConversationLevel
+import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
+import domain.conversation.model.RememberedMistake
 import domain.conversation.model.RecapWord
 import domain.conversation.model.SpeechEvent
 import domain.conversation.usecase.CheckConversationModelsUseCase
+import domain.conversation.usecase.ClearPartnerMemoryUseCase
+import domain.conversation.usecase.ForgetPartnerMemoryUseCase
+import domain.conversation.usecase.GetPartnerMemoryUseCase
 import domain.conversation.usecase.DownloadConversationModelsUseCase
 import domain.conversation.usecase.EndConversationUseCase
 import domain.conversation.usecase.GetConversationDefaultsUseCase
@@ -83,6 +89,9 @@ class ConversationViewModelTest {
         saveRecapWords = SaveRecapWordsUseCase(AddWordsUseCase(words, FakeTagRepository(), Clock.System)),
         speak = SpeakWordUseCase(tts),
         stopSpeaking = StopSpeakingUseCase(tts),
+        getMemory = GetPartnerMemoryUseCase(conversations),
+        forgetMemory = ForgetPartnerMemoryUseCase(conversations),
+        clearMemory = ClearPartnerMemoryUseCase(conversations),
     )
 
     private fun TestScope.startedViewModel(): ConversationViewModel {
@@ -178,5 +187,38 @@ class ConversationViewModelTest {
         assertEquals(1, phase.savedWords)
         assertEquals(listOf(1L), conversations.ended)
         assertEquals(releasedBefore + 1, speech.released)
+    }
+
+    @Test
+    fun `open shows what the partner remembers and starts from the remembered level`() = runTest {
+        conversations.memory = PartnerMemory(level = ConversationLevel.B2, facts = listOf("Has a dog"))
+        val vm = viewModel()
+
+        vm.open()
+        advanceUntilIdle()
+
+        assertEquals(listOf("Has a dog"), vm.currentState.memory.facts)
+        assertEquals(ConversationLevel.B2, vm.currentState.level)
+    }
+
+    @Test
+    fun `forgetting a fact or a mistake removes it and clearing erases everything`() = runTest {
+        conversations.memory = PartnerMemory(
+            facts = listOf("Has a dog", "Lives in Vienna"),
+            mistakes = listOf(RememberedMistake("Verb second", "Heute ich -> Heute habe ich", 3)),
+        )
+        val vm = viewModel()
+        vm.open()
+        advanceUntilIdle()
+
+        vm.forgetFact("Has a dog")
+        vm.forgetMistake("Verb second")
+        advanceUntilIdle()
+        assertEquals(listOf("Lives in Vienna"), vm.currentState.memory.facts)
+        assertEquals(emptyList(), vm.currentState.memory.mistakes)
+
+        vm.clearMemory()
+        advanceUntilIdle()
+        assertEquals(true, vm.currentState.memory.isEmpty)
     }
 }

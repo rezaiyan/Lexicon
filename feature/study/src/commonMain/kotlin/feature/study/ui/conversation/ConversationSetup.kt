@@ -131,6 +131,7 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
                     )
                 }
             }
+            if (!state.memory.isEmpty) MemorySection(state.memory, actions)
             if (!state.modelsReady) DownloadCard(state, actions.onDownload)
         }
         if (state.microphoneDenied) {
