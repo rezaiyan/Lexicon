@@ -5,10 +5,10 @@ import kotlinx.coroutines.flow.Flow
 /** Sample rate everything here works in: 16 kHz mono float PCM. */
 const val ASR_SAMPLE_RATE = 16_000
 
-// Silero VAD settings from the Phase 0 spike: 0.9 s of silence ends a turn.
+// Silero VAD settings. Learners pause mid-sentence to think: 2 s of silence ends a turn (as in german-class).
 const val VAD_WINDOW = 512
 const val VAD_THRESHOLD = 0.5f
-const val VAD_MIN_SILENCE_SECONDS = 0.9f
+const val VAD_MIN_SILENCE_SECONDS = 2.0f
 const val VAD_MIN_SPEECH_SECONDS = 0.25f
 const val VAD_MAX_SPEECH_SECONDS = 20f
 
