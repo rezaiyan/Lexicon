@@ -1,0 +1,76 @@
+package fakes
+
+import core.common.Try
+import domain.conversation.model.ConversationRecap
+import domain.conversation.model.ConversationSetup
+import domain.conversation.model.ConversationStart
+import domain.conversation.model.PartnerReply
+import domain.conversation.model.SpeechEvent
+import domain.conversation.repository.IConversationRepository
+import domain.conversation.repository.ISpeechRepository
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+
+class FakeConversationRepository : IConversationRepository {
+    var startResult: Try<ConversationStart> =
+        Try.success(ConversationStart(sessionId = 1L, opening = PartnerReply("Hallo!"), focusWords = emptyList()))
+
+    /** Answers for successive turns; once empty, every turn gets "Okay.". */
+    val turnResults = ArrayDeque<Try<PartnerReply>>()
+    var endResult: Try<ConversationRecap?> = Try.success(null)
+
+    val starts = mutableListOf<ConversationSetup>()
+
+    /** (clientTurnId, text) of every turn sent, retries included. */
+    val turns = mutableListOf<Pair<String, String>>()
+    val ended = mutableListOf<Long>()
+
+    override suspend fun start(clientSessionId: String, setup: ConversationSetup): Try<ConversationStart> {
+        starts += setup
+        return startResult
+    }
+
+    override suspend fun sendTurn(sessionId: Long, clientTurnId: String, text: String): Try<PartnerReply> {
+        turns += clientTurnId to text
+        return turnResults.removeFirstOrNull() ?: Try.success(PartnerReply("Okay."))
+    }
+
+    override suspend fun end(sessionId: Long): Try<ConversationRecap?> {
+        ended += sessionId
+        return endResult
+    }
+}
+
+class FakeSpeechRepository : ISpeechRepository {
+    var modelReady = true
+    var prepareResult: Try<Unit> = Try.success(Unit)
+
+    /** What each listen() reports, in order; with none left, listen waits like a quiet open mic. */
+    val utterances = ArrayDeque<List<SpeechEvent>>()
+    var released = 0
+
+    fun say(text: String) {
+        utterances += listOf(SpeechEvent.Listening, SpeechEvent.Hearing, SpeechEvent.Transcribing, SpeechEvent.Heard(text))
+    }
+
+    override suspend fun isModelReady(): Boolean = modelReady
+
+    override fun downloadModel(): Flow<Float> = flowOf(0.5f, 1f).also { modelReady = true }
+
+    override suspend fun prepare(): Try<Unit> = prepareResult
+
+    override fun listen(languageCode: String): Flow<SpeechEvent> = flow {
+        val events = utterances.removeFirstOrNull()
+        if (events == null) {
+            emit(SpeechEvent.Listening)
+            awaitCancellation()
+        }
+        events.forEach { emit(it) }
+    }
+
+    override suspend fun release() {
+        released++
+    }
+}

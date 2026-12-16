@@ -46,7 +46,10 @@ import feature.study.ReviewEffect
 import feature.study.ReviewState
 import feature.study.ReviewViewModel
 import feature.study.StudyProgressViewModel
+import feature.study.conversation.ConversationViewModel
 import feature.study.listening.ListeningViewModel
+import feature.study.ui.conversation.ConversationCard
+import feature.study.ui.conversation.ConversationScreen
 import feature.study.ui.focus.FocusIntroCard
 import feature.study.ui.focus.FocusLanguageIcon
 import feature.study.ui.focus.FocusNudgeCard
@@ -120,6 +123,7 @@ fun StudyScreen(
     val reviewViewModel = koinViewModel<ReviewViewModel>()
     val wordRushViewModel = koinViewModel<WordRushViewModel>()
     val listeningViewModel = koinViewModel<ListeningViewModel>()
+    val conversationViewModel = koinViewModel<ConversationViewModel>()
     val supportBadgeViewModel = koinViewModel<SupportBadgeViewModel>()
     val supportUnread by supportBadgeViewModel.state()
     val overlayHost = LocalOverlayHost.current
@@ -240,6 +244,22 @@ fun StudyScreen(
         if (isListeningSupported && !listeningViewModel.isPlayerVisible) {
             listeningViewModel.reveal()
             showListeningPlayer()
+        }
+    }
+
+    val openConversation: () -> Unit = {
+        // The partner talks and the mic listens: nothing else may play meanwhile.
+        listeningViewModel.pauseForOtherAudio()
+        conversationViewModel.open()
+        overlayHost.showFullScreen(
+            tag = "conversation",
+            properties = FullScreenProperties(
+                dismissOnBackPress = false,
+                isNavigationBarsPaddingEnabled = true,
+                container = FullScreenContainer.Background,
+            ),
+        ) { navigator ->
+            ConversationScreen(viewModel = conversationViewModel, onDismiss = navigator::dismiss)
         }
     }
 
@@ -433,6 +453,7 @@ fun StudyScreen(
                             listeningViewModel = listeningViewModel.takeIf { isListeningSupported },
                             onPlayWordRush = openWordRush,
                             onListen = openListening,
+                            onConverse = openConversation.takeIf { isListeningSupported },
                         )
 
                         LearningStagesSection(
@@ -473,13 +494,15 @@ private class ReviewChoice(
     val tagSource: (Tag) -> ReviewSource,
 )
 
-/** Word Rush and Listening side by side, equal height. Listening is null where TTS is unavailable. */
+/** Word Rush and Listening side by side, then the conversation partner. Null modes are unavailable here. */
 @Composable
 private fun PracticeSection(
     wordRushViewModel: WordRushViewModel,
     listeningViewModel: ListeningViewModel?,
     onPlayWordRush: () -> Unit,
     onListen: () -> Unit,
+    /** Null where on-device speech is unavailable (web). */
+    onConverse: (() -> Unit)?,
 ) {
     val wordRushStateHolder = wordRushViewModel.state()
     val wordRushBestStreak by remember { derivedStateOf { wordRushStateHolder.value.bestStreak } }
@@ -512,6 +535,7 @@ private fun PracticeSection(
                 )
             }
         }
+        if (onConverse != null) ConversationCard(onClick = onConverse, modifier = Modifier.fillMaxWidth())
     }
 }
 

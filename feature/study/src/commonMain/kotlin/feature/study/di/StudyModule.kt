@@ -13,6 +13,7 @@ import feature.study.StudyProgressViewModel
 import feature.study.StudyFocusUseCases
 import feature.study.StudyTagUseCases
 import feature.study.listening.ListeningMiniPlayerViewModel
+import feature.study.conversation.ConversationViewModel
 import feature.study.listening.ListeningViewModel
 import feature.study.listening.playback.ListeningPlayerVisibility
 import feature.study.listening.playback.ListeningMediaBridge
@@ -64,6 +65,7 @@ fun studyModule() = module {
 
     listeningPlayback()
     viewModelOf(::ListeningViewModel)
+    viewModelOf(::ConversationViewModel)
     viewModel {
         WordRushViewModel(
             getWordRushRoundUseCase = get(),

@@ -14,6 +14,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.setActive
 import platform.Foundation.NSLog
@@ -107,7 +108,10 @@ class IosTtsEngine : ITtsEngine {
         withContext(Dispatchers.Main) {
             val session = AVAudioSession.sharedInstance()
             // Listening mode configures the session for long-form spoken audio; don't reset its mode.
-            if (session.category != AVAudioSessionCategoryPlayback) {
+            // A voice conversation holds PlayAndRecord: switching away would cut the microphone.
+            if (session.category != AVAudioSessionCategoryPlayback &&
+                session.category != AVAudioSessionCategoryPlayAndRecord
+            ) {
                 session.setCategory(AVAudioSessionCategoryPlayback, null)
             }
             session.setActive(true, null)

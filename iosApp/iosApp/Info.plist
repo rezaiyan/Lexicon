@@ -24,6 +24,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Lexicon listens while you talk with your conversation partner. Speech is turned into text on your device.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Vokab needs camera access to capture images for vocabulary extraction</string>
 	<key>NSPhotoLibraryUsageDescription</key>
