@@ -1327,6 +1327,13 @@
     <string name="conversation_retry">Try again</string>
     <string name="conversation_pause">Pause</string>
     <string name="conversation_done">I'm done</string>
+    <string name="conversation_block_used_up">You've used this block of turns.</string>
+    <string name="conversation_keep_talking">Keep talking · %1$d credits</string>
+    <string name="conversation_out_of_credits">You're out of credits. End now to get your recap.</string>
+    <string name="conversation_turns_left">%1$d turns left in this block</string>
+    <string name="conversation_cost">Uses %1$d credits · you have %2$d</string>
+    <string name="conversation_cost_short">Needs %1$d credits, you have %2$d.</string>
+    <string name="conversation_error_no_credits">You're out of AI credits for now.</string>
     <string name="conversation_you">You</string>
     <string name="conversation_partner">Partner</string>
     <string name="conversation_better">Better: %1$s</string>

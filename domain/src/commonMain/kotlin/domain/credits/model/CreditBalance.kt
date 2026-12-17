@@ -11,6 +11,9 @@ enum class CreditAction {
 
     /** AI suggestions with the learner's own instructions. */
     AI_SUGGESTION_GUIDED,
+
+    /** A block of voice-conversation turns: starting one, or "keep talking". */
+    CONVERSATION_BLOCK,
 }
 
 /** The plan a monthly allowance is sized for. */

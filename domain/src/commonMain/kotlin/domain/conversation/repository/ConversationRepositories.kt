@@ -14,8 +14,11 @@ interface IConversationRepository {
     /** Idempotent on [clientSessionId]: a retry returns the same session. */
     suspend fun start(clientSessionId: String, setup: ConversationSetup): Try<ConversationStart>
 
-    /** Idempotent on [clientTurnId]. Fails with a 410 server error once the session has ended. */
-    suspend fun sendTurn(sessionId: Long, clientTurnId: String, text: String): Try<PartnerReply>
+    /**
+     * Idempotent on [clientTurnId]. Fails with a 410 server error once the session has ended, and
+     * with 409 when the paid turns are used up: resend with [extendBlock] to buy the next block.
+     */
+    suspend fun sendTurn(sessionId: Long, clientTurnId: String, text: String, extendBlock: Boolean): Try<PartnerReply>
 
     /** Ends the session; the recap is null when switched off or nothing was said. */
     suspend fun end(sessionId: Long): Try<ConversationRecap?>

@@ -42,6 +42,10 @@ import feature.study.conversation.ConversationState
 import feature.study.conversation.TalkState
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.conversation_better
+import lexicon.resources.generated.resources.conversation_block_used_up
+import lexicon.resources.generated.resources.conversation_keep_talking
+import lexicon.resources.generated.resources.conversation_out_of_credits
+import lexicon.resources.generated.resources.conversation_turns_left
 import lexicon.resources.generated.resources.conversation_done
 import lexicon.resources.generated.resources.conversation_focus_words
 import lexicon.resources.generated.resources.conversation_hearing
@@ -87,7 +91,7 @@ internal fun ConversationTalkContent(state: ConversationState, actions: Conversa
         ) {
             itemsIndexed(state.lines, key = { index, _ -> index }) { _, line -> Bubble(line) }
         }
-        TalkControls(state.talk, actions)
+        TalkControls(state, actions)
     }
 }
 
@@ -146,7 +150,8 @@ private fun Bubble(line: ConversationLine) {
 }
 
 @Composable
-private fun TalkControls(talk: TalkState, actions: ConversationActions) {
+private fun TalkControls(state: ConversationState, actions: ConversationActions) {
+    val talk = state.talk
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = Theme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -163,6 +168,13 @@ private fun TalkControls(talk: TalkState, actions: ConversationActions) {
                 textAlign = TextAlign.Center,
             )
         }
+        state.turnsLeft?.takeIf { it in 1..FEW_TURNS_LEFT }?.let { left ->
+            Text(
+                text = stringResource(Res.string.conversation_turns_left, left),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         when (talk) {
             TalkState.Paused -> SheetPrimaryButton(
                 text = stringResource(Res.string.conversation_resume),
@@ -174,6 +186,12 @@ private fun TalkControls(talk: TalkState, actions: ConversationActions) {
                 onClick = actions.onResume,
                 modifier = Modifier.fillMaxWidth(),
             )
+            TalkState.BlockUsedUp -> SheetPrimaryButton(
+                text = stringResource(Res.string.conversation_keep_talking, state.blockCost ?: 0),
+                onClick = actions.onKeepTalking,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TalkState.OutOfCredits -> Unit
             else -> SheetTextButton(text = stringResource(Res.string.conversation_pause), onClick = actions.onPause)
         }
         SheetTextButton(
@@ -190,7 +208,7 @@ private fun StatusDot(talk: TalkState) {
     val color: Color = when (talk) {
         TalkState.Listening, TalkState.Hearing -> MaterialTheme.colorScheme.primary
         TalkState.TurnFailed -> MaterialTheme.colorScheme.error
-        TalkState.Paused -> MaterialTheme.colorScheme.outline
+        TalkState.Paused, TalkState.BlockUsedUp, TalkState.OutOfCredits -> MaterialTheme.colorScheme.outline
         else -> MaterialTheme.colorScheme.tertiary
     }
     val pulse by rememberInfiniteTransition(label = "mic-pulse").animateFloat(
@@ -216,10 +234,15 @@ private fun TalkState.label() = when (this) {
     TalkState.Transcribing -> Res.string.conversation_transcribing
     TalkState.Paused -> Res.string.conversation_paused
     TalkState.TurnFailed -> Res.string.conversation_turn_failed
+    TalkState.BlockUsedUp -> Res.string.conversation_block_used_up
+    TalkState.OutOfCredits -> Res.string.conversation_out_of_credits
 }
 
 private val BUBBLE_MAX_WIDTH = 300.dp
 private val DOT_SIZE = 14.dp
 private const val PULSE_MS = 700
+
+/** The turns-left counter appears only near the end of a block. */
+private const val FEW_TURNS_LEFT = 5
 private const val PULSE_LISTENING = 1.25f
 private const val PULSE_HEARING = 1.6f

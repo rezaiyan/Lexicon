@@ -23,11 +23,16 @@ import domain.conversation.usecase.ReleaseSpeechUseCase
 import domain.conversation.usecase.SaveRecapWordsUseCase
 import domain.conversation.usecase.SendConversationTurnUseCase
 import domain.conversation.usecase.StartConversationUseCase
+import domain.credits.model.CreditAction
+import domain.credits.usecase.ObserveCreditsUseCase
+import domain.credits.usecase.RefreshCreditsUseCase
 import domain.tts.usecase.SpeakWordUseCase
 import domain.tts.usecase.StopSpeakingUseCase
 import domain.word.add.usecase.AddWordsUseCase
 import domain.word.model.Word
 import fakes.FakeConversationRepository
+import fakes.FakeCreditsRepository
+import fakes.creditBalance
 import fakes.FakeSpeechRepository
 import fakes.FakeTagRepository
 import fakes.FakeTtsRepository
@@ -54,6 +59,7 @@ class ConversationViewModelTest {
     private val speech = FakeSpeechRepository()
     private val tts = FakeTtsRepository()
     private val words = FakeWordRepository()
+    private val credits = FakeCreditsRepository(creditBalance(costs = mapOf(CreditAction.CONVERSATION_BLOCK to 5)))
 
     @BeforeTest
     fun setUp() {
@@ -92,6 +98,8 @@ class ConversationViewModelTest {
         getMemory = GetPartnerMemoryUseCase(conversations),
         forgetMemory = ForgetPartnerMemoryUseCase(conversations),
         clearMemory = ClearPartnerMemoryUseCase(conversations),
+        observeCredits = ObserveCreditsUseCase(credits),
+        refreshCredits = RefreshCreditsUseCase(credits),
     )
 
     private fun TestScope.startedViewModel(): ConversationViewModel {
@@ -220,5 +228,64 @@ class ConversationViewModelTest {
         vm.clearMemory()
         advanceUntilIdle()
         assertEquals(true, vm.currentState.memory.isEmpty)
+    }
+
+    @Test
+    fun `a used-up block waits for the learner and keep talking resends the same turn with extend`() = runTest {
+        speech.say("Noch einen Kaffee")
+        conversations.turnResults += Try.failure(DomainError.Network.ServerError(409))
+        conversations.turnResults += Try.success(PartnerReply("Gern!", turnsLeft = 19))
+
+        val vm = startedViewModel()
+        assertEquals(TalkState.BlockUsedUp, vm.currentState.talk)
+        vm.resume() // a plain retry never buys a block
+        advanceUntilIdle()
+        assertEquals(1, conversations.turns.size)
+
+        vm.keepTalking()
+        advanceUntilIdle()
+
+        assertEquals(conversations.turns[0], conversations.turns[1])
+        assertEquals(listOf(conversations.turns[0].first), conversations.extended)
+        assertEquals("Gern!", vm.currentState.lines.last().text)
+        assertEquals(19, vm.currentState.turnsLeft)
+    }
+
+    @Test
+    fun `without credits for the next block only ending is left`() = runTest {
+        speech.say("Weiter")
+        conversations.turnResults += Try.failure(DomainError.Network.ServerError(409))
+        conversations.turnResults += Try.failure(DomainError.Commerce.InsufficientCredits)
+        val vm = startedViewModel()
+
+        vm.keepTalking()
+        advanceUntilIdle()
+
+        assertEquals(TalkState.OutOfCredits, vm.currentState.talk)
+        assertEquals(ConversationPhase.Talking, vm.currentState.phase)
+    }
+
+    @Test
+    fun `a balance below the block price keeps the conversation from starting`() = runTest {
+        credits.serverBalance = creditBalance(
+            allowanceRemaining = 0,
+            bonusBalance = 2,
+            costs = mapOf(CreditAction.CONVERSATION_BLOCK to 5),
+        )
+
+        val vm = startedViewModel()
+
+        assertEquals(false, vm.currentState.canAffordBlock)
+        assertEquals(ConversationPhase.Setup, vm.currentState.phase)
+        assertEquals(emptyList(), conversations.starts)
+    }
+
+    @Test
+    fun `a refused start shows the out-of-credits error`() = runTest {
+        conversations.startResult = Try.failure(DomainError.Commerce.InsufficientCredits)
+
+        val vm = startedViewModel()
+
+        assertEquals(ConversationPhase.Failed(ConversationError.NoCredits), vm.currentState.phase)
     }
 }

@@ -20,11 +20,16 @@ import domain.conversation.model.PartnerReply
 import domain.conversation.model.RecapWord
 import domain.conversation.model.RememberedMistake
 import domain.conversation.repository.IConversationRepository
+import domain.credits.ICreditsRepository
 import utils.Language
 
-/** Online only: a conversation needs the model on the server, so nothing is stored locally. */
+/**
+ * Online only: a conversation needs the model on the server, so nothing is stored locally.
+ * Starting and extending spend (or refund) credits, so they refresh the balance.
+ */
 class ConversationRepositoryImpl(
     private val remote: IConversationRemoteDataSource,
+    private val credits: ICreditsRepository,
 ) : IConversationRepository {
 
     override suspend fun start(clientSessionId: String, setup: ConversationSetup): Try<ConversationStart> =
@@ -41,10 +46,17 @@ class ConversationRepositoryImpl(
                     recap = setup.options.recap,
                 ),
             ),
-        ).map { ConversationStart(it.sessionId, it.opening.toDomain(), it.focusWords) }
+        ).map { ConversationStart(it.sessionId, it.opening.toDomain(), it.focusWords, it.turnsLeft) }
+            .also { credits.invalidate() }
 
-    override suspend fun sendTurn(sessionId: Long, clientTurnId: String, text: String): Try<PartnerReply> =
-        remote.turn(sessionId, ConversationTurnRequest(clientTurnId, text)).map { it.toDomain() }
+    override suspend fun sendTurn(
+        sessionId: Long,
+        clientTurnId: String,
+        text: String,
+        extendBlock: Boolean,
+    ): Try<PartnerReply> =
+        remote.turn(sessionId, ConversationTurnRequest(clientTurnId, text, extendBlock)).map { it.toDomain() }
+            .also { if (extendBlock) credits.invalidate() }
 
     override suspend fun end(sessionId: Long): Try<ConversationRecap?> =
         remote.end(sessionId).map { response ->
@@ -74,6 +86,6 @@ private fun LearnerMemoryDto.toDomain() = PartnerMemory(
     sessions = sessions,
 )
 
-private fun PartnerReplyDto.toDomain() = PartnerReply(reply, correction?.toDomain())
+private fun PartnerReplyDto.toDomain() = PartnerReply(reply, correction?.toDomain(), turnsLeft)
 
 private fun CorrectionDto.toDomain() = ConversationCorrection(original, corrected, note)

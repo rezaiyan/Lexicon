@@ -28,6 +28,8 @@ import domain.conversation.model.ConversationLevel
 import domain.conversation.model.ConversationScenario
 import feature.study.conversation.ConversationState
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.conversation_cost
+import lexicon.resources.generated.resources.conversation_cost_short
 import lexicon.resources.generated.resources.conversation_download_action
 import lexicon.resources.generated.resources.conversation_download_body
 import lexicon.resources.generated.resources.conversation_download_failed
@@ -146,10 +148,29 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
         SheetPrimaryButton(
             text = stringResource(Res.string.conversation_start),
             onClick = actions.onStart,
-            enabled = state.modelsReady,
-            modifier = Modifier.fillMaxWidth().padding(vertical = Theme.spacing.sm),
+            enabled = state.modelsReady && state.canAffordBlock,
+            modifier = Modifier.fillMaxWidth().padding(top = Theme.spacing.sm),
         )
+        CostLine(state)
     }
+}
+
+@Composable
+private fun CostLine(state: ConversationState) {
+    val cost = state.blockCost?.takeIf { it > 0 } ?: return
+    val balance = state.credits?.balance ?: return
+    val affordable = state.canAffordBlock
+    Text(
+        text = stringResource(
+            if (affordable) Res.string.conversation_cost else Res.string.conversation_cost_short,
+            cost,
+            balance,
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = if (affordable) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = Theme.spacing.xxs, bottom = Theme.spacing.sm),
+    )
 }
 
 @Composable

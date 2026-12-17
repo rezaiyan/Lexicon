@@ -34,6 +34,10 @@ import domain.conversation.usecase.SaveRecapWordsUseCase
 import domain.conversation.usecase.SendConversationTurnUseCase
 import domain.conversation.usecase.StartConversationParams
 import domain.conversation.usecase.StartConversationUseCase
+import domain.credits.model.CreditAction
+import domain.credits.model.CreditBalance
+import domain.credits.usecase.ObserveCreditsUseCase
+import domain.credits.usecase.RefreshCreditsUseCase
 import domain.tts.usecase.SpeakWordUseCase
 import domain.tts.usecase.StopSpeakingUseCase
 import domain.word.add.model.LanguagePair
@@ -62,9 +66,17 @@ sealed interface ConversationPhase {
 }
 
 /** Who has the floor while [ConversationPhase.Talking]. */
-enum class TalkState { PartnerThinking, PartnerSpeaking, Listening, Hearing, Transcribing, Paused, TurnFailed }
+enum class TalkState {
+    PartnerThinking, PartnerSpeaking, Listening, Hearing, Transcribing, Paused, TurnFailed,
 
-enum class ConversationError { Network, Microphone, Download, Expired, Generic }
+    /** The paid turns ran out; the learner decides whether to buy the next block. */
+    BlockUsedUp,
+
+    /** They wanted the next block but can't pay for it; only ending is left. */
+    OutOfCredits,
+}
+
+enum class ConversationError { Network, Microphone, Download, Expired, NoCredits, Generic }
 
 data class ConversationLine(
     val fromPartner: Boolean,
@@ -91,7 +103,16 @@ data class ConversationState(
     val talk: TalkState = TalkState.PartnerThinking,
     /** What the partner remembers about the learner in [language]; erasable from setup. */
     val memory: PartnerMemory = PartnerMemory(),
-)
+    /** Paid turns left in the current block; null until the server says. */
+    val turnsLeft: Int? = null,
+    val credits: CreditBalance? = null,
+) {
+    /** Price of a block of turns; null while the balance is unknown. */
+    val blockCost: Int? get() = credits?.costOf(CreditAction.CONVERSATION_BLOCK)
+
+    /** False only when the balance is known to be short; the server has the final say. */
+    val canAffordBlock: Boolean get() = credits?.canAfford(CreditAction.CONVERSATION_BLOCK) ?: true
+}
 
 /**
  * Hands-free voice conversation: the partner speaks, then the mic listens until the learner pauses,
@@ -118,9 +139,17 @@ class ConversationViewModel(
     private val getMemory: GetPartnerMemoryUseCase,
     private val forgetMemory: ForgetPartnerMemoryUseCase,
     private val clearMemory: ClearPartnerMemoryUseCase,
+    private val observeCredits: ObserveCreditsUseCase,
+    private val refreshCredits: RefreshCreditsUseCase,
 ) : BaseViewModel<ConversationState, Nothing>() {
 
     override fun initialState() = ConversationState()
+
+    init {
+        viewModelScope.launch {
+            observeCredits().catch { emit(null) }.collect { updateState { copy(credits = it) } }
+        }
+    }
 
     private var sessionId: Long? = null
     private var loopJob: Job? = null
@@ -133,7 +162,8 @@ class ConversationViewModel(
     fun open() {
         viewModelScope.launch {
             shutDown(endSession = true)
-            updateState { ConversationState() }
+            updateState { ConversationState(credits = credits) }
+            refreshCredits()
             getDefaults(Unit)
                 .onSuccess { defaults ->
                     updateState {
@@ -219,7 +249,7 @@ class ConversationViewModel(
     /** Call once microphone access is granted. */
     fun start() {
         val state = currentState
-        if (!state.modelsReady || state.phase != ConversationPhase.Setup) return
+        if (!state.modelsReady || !state.canAffordBlock || state.phase != ConversationPhase.Setup) return
         updateState { copy(phase = ConversationPhase.Starting, microphoneDenied = false, lines = emptyList()) }
         loopJob = viewModelScope.launch {
             val prepared = prepareSpeech(Unit)
@@ -241,6 +271,7 @@ class ConversationViewModel(
                         copy(
                             phase = ConversationPhase.Talking,
                             focusWords = start.focusWords,
+                            turnsLeft = start.turnsLeft,
                             lines = listOf(ConversationLine(fromPartner = true, text = start.opening.text)),
                         )
                     }
@@ -262,10 +293,22 @@ class ConversationViewModel(
     }
 
     fun resume() {
-        if (currentState.phase != ConversationPhase.Talking || loopJob?.isActive == true) return
+        val state = currentState
+        if (state.phase != ConversationPhase.Talking || loopJob?.isActive == true) return
+        // A used-up block needs the learner's yes (keepTalking), never a plain retry
+        if (state.talk == TalkState.BlockUsedUp || state.talk == TalkState.OutOfCredits) return
         loopJob = viewModelScope.launch {
             failedTurn?.let { (turnId, text) -> if (!reply(turnId, text)) return@launch }
             converse()
+        }
+    }
+
+    /** "Keep talking": buys the next block with the learner's last line, then carries on. */
+    fun keepTalking() {
+        val (turnId, text) = failedTurn ?: return
+        if (currentState.talk != TalkState.BlockUsedUp || loopJob?.isActive == true) return
+        loopJob = viewModelScope.launch {
+            if (reply(turnId, text, extendBlock = true)) converse()
         }
     }
 
@@ -341,22 +384,23 @@ class ConversationViewModel(
     }
 
     /** Sends one learner turn and speaks the answer; false when it failed and the loop must stop. */
-    private suspend fun reply(turnId: String, text: String): Boolean {
+    private suspend fun reply(turnId: String, text: String, extendBlock: Boolean = false): Boolean {
         val id = sessionId ?: return false
         updateState { copy(talk = TalkState.PartnerThinking) }
-        val result = sendTurn(ConversationTurnParams(id, turnId, text))
+        val result = sendTurn(ConversationTurnParams(id, turnId, text, extendBlock))
         val reply = result.getOrNull()
         if (reply == null) {
-            val error = result.exceptionOrNull()?.toConversationError()
-            if (error == ConversationError.Expired) {
-                updateState { copy(phase = ConversationPhase.Failed(error)) }
+            val error = result.exceptionOrNull()
+            if (error?.toConversationError() == ConversationError.Expired) {
+                updateState { copy(phase = ConversationPhase.Failed(ConversationError.Expired)) }
             } else {
                 failedTurn = turnId to text
-                updateState { copy(talk = TalkState.TurnFailed) }
+                updateState { copy(talk = error.toTalkState()) }
             }
             return false
         }
         failedTurn = null
+        reply.turnsLeft?.let { left -> updateState { copy(turnsLeft = left) } }
         updateState {
             val withCorrection = if (reply.correction != null && lines.lastOrNull()?.fromPartner == false) {
                 lines.dropLast(1) + lines.last().copy(correction = reply.correction)
@@ -392,7 +436,18 @@ private fun Throwable.toConversationError(): ConversationError = when (this) {
     is DomainError.Network.ServerError ->
         if (code == HTTP_GONE) ConversationError.Expired else ConversationError.Generic
     is DomainError.Network -> ConversationError.Network
+    is DomainError.Commerce.InsufficientCredits -> ConversationError.NoCredits
     else -> ConversationError.Generic
 }
 
+/** What a failed turn leaves the learner with; a retry button for anything but the credit stops. */
+private fun Throwable?.toTalkState(): TalkState = when {
+    this is DomainError.Network.ServerError && code == HTTP_CONFLICT -> TalkState.BlockUsedUp
+    this is DomainError.Commerce.InsufficientCredits -> TalkState.OutOfCredits
+    else -> TalkState.TurnFailed
+}
+
 private const val HTTP_GONE = 410
+
+/** The server's CONVERSATION_BLOCK_USED_UP: the paid turns are used up. */
+private const val HTTP_CONFLICT = 409

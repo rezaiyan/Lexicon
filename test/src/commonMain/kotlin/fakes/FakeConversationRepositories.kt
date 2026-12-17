@@ -27,6 +27,9 @@ class FakeConversationRepository : IConversationRepository {
 
     /** (clientTurnId, text) of every turn sent, retries included. */
     val turns = mutableListOf<Pair<String, String>>()
+
+    /** The clientTurnIds sent with extendBlock. */
+    val extended = mutableListOf<String>()
     val ended = mutableListOf<Long>()
 
     override suspend fun start(clientSessionId: String, setup: ConversationSetup): Try<ConversationStart> {
@@ -34,8 +37,14 @@ class FakeConversationRepository : IConversationRepository {
         return startResult
     }
 
-    override suspend fun sendTurn(sessionId: Long, clientTurnId: String, text: String): Try<PartnerReply> {
+    override suspend fun sendTurn(
+        sessionId: Long,
+        clientTurnId: String,
+        text: String,
+        extendBlock: Boolean,
+    ): Try<PartnerReply> {
         turns += clientTurnId to text
+        if (extendBlock) extended += clientTurnId
         return turnResults.removeFirstOrNull() ?: Try.success(PartnerReply("Okay."))
     }
 

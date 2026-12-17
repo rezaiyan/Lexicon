@@ -42,7 +42,13 @@ class StartConversationUseCase(
         repository.start(params.clientSessionId, params.setup)
 }
 
-data class ConversationTurnParams(val sessionId: Long, val clientTurnId: String, val text: String)
+data class ConversationTurnParams(
+    val sessionId: Long,
+    val clientTurnId: String,
+    val text: String,
+    /** The learner agreed to pay for another block. */
+    val extendBlock: Boolean = false,
+)
 
 class SendConversationTurnUseCase(
     private val repository: IConversationRepository,
@@ -50,7 +56,8 @@ class SendConversationTurnUseCase(
     override suspend fun invoke(params: ConversationTurnParams): Try<PartnerReply> {
         val text = params.text.trim()
         if (text.isEmpty()) return Try.failure(DomainError.Validation.BlankField("text"))
-        return repository.sendTurn(params.sessionId, params.clientTurnId, text.take(MAX_UTTERANCE_LENGTH))
+        val utterance = text.take(MAX_UTTERANCE_LENGTH)
+        return repository.sendTurn(params.sessionId, params.clientTurnId, utterance, params.extendBlock)
     }
 }
 

@@ -39,12 +39,15 @@ data class ConversationCorrection(
 data class PartnerReply(
     val text: String,
     val correction: ConversationCorrection? = null,
+    /** Paid turns left in the current credit block; null when the server didn't say. */
+    val turnsLeft: Int? = null,
 )
 
 data class ConversationStart(
     val sessionId: Long,
     val opening: PartnerReply,
     val focusWords: List<String>,
+    val turnsLeft: Int? = null,
 )
 
 data class RecapWord(val term: String, val translation: String)

@@ -25,19 +25,20 @@ data class StartConversationRequest(
 )
 
 @Serializable
-data class ConversationTurnRequest(val clientTurnId: String, val text: String)
+data class ConversationTurnRequest(val clientTurnId: String, val text: String, val extendBlock: Boolean = false)
 
 @Serializable
 data class CorrectionDto(val original: String, val corrected: String, val note: String = "")
 
 @Serializable
-data class PartnerReplyDto(val reply: String, val correction: CorrectionDto? = null)
+data class PartnerReplyDto(val reply: String, val correction: CorrectionDto? = null, val turnsLeft: Int? = null)
 
 @Serializable
 data class StartConversationResponse(
     val sessionId: Long,
     val opening: PartnerReplyDto,
     val focusWords: List<String> = emptyList(),
+    val turnsLeft: Int? = null,
 )
 
 @Serializable

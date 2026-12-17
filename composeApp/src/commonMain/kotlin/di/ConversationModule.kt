@@ -28,7 +28,7 @@ import org.koin.dsl.module
 /** Voice conversation partner: server-side partner, on-device speech recognition. */
 fun conversationModule() = module {
     single<IConversationRemoteDataSource> { ConversationRemoteDataSource(apiClient = get()) }
-    single<IConversationRepository> { ConversationRepositoryImpl(remote = get()) }
+    single<IConversationRepository> { ConversationRepositoryImpl(remote = get(), credits = get()) }
     single<ISpeechRepository> {
         SpeechRepositoryImpl(engine = createAsrEngine(), microphone = createMicrophone(), files = createAsrModelFiles())
     }

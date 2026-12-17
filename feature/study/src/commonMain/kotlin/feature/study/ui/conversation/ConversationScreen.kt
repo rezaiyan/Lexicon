@@ -39,6 +39,7 @@ import lexicon.resources.generated.resources.close
 import lexicon.resources.generated.resources.conversation_ending
 import lexicon.resources.generated.resources.conversation_error_download
 import lexicon.resources.generated.resources.conversation_error_expired
+import lexicon.resources.generated.resources.conversation_error_no_credits
 import lexicon.resources.generated.resources.conversation_error_generic
 import lexicon.resources.generated.resources.conversation_error_microphone
 import lexicon.resources.generated.resources.conversation_error_network
@@ -76,6 +77,7 @@ fun ConversationScreen(
             onStart = askMicrophone,
             onPause = viewModel::pause,
             onResume = viewModel::resume,
+            onKeepTalking = viewModel::keepTalking,
             onFinish = viewModel::finish,
             onSaveWords = viewModel::saveRecapWords,
             onRestart = viewModel::open,
@@ -103,6 +105,8 @@ class ConversationActions(
     val onStart: () -> Unit,
     val onPause: () -> Unit,
     val onResume: () -> Unit,
+    /** Buys the next block of turns. */
+    val onKeepTalking: () -> Unit,
     val onFinish: () -> Unit,
     val onSaveWords: () -> Unit,
     /** Back to setup for another conversation, also the retry after an error. */
@@ -161,6 +165,7 @@ private fun ConversationError.message() = when (this) {
     ConversationError.Microphone -> Res.string.conversation_error_microphone
     ConversationError.Download -> Res.string.conversation_error_download
     ConversationError.Expired -> Res.string.conversation_error_expired
+    ConversationError.NoCredits -> Res.string.conversation_error_no_credits
     ConversationError.Generic -> Res.string.conversation_error_generic
 }
 
