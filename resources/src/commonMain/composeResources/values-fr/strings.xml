@@ -793,4 +793,10 @@
         <item quantity="one">Rattrapage · encore environ %1$d jour. Les nouveaux mots attendent jusque-là.</item>
         <item quantity="other">Rattrapage · encore environ %1$d jours. Les nouveaux mots attendent jusque-là.</item>
     </plurals>
+    <string name="import_pace_today">Ils commencent tous aujourd’hui.</string>
+    <string name="import_pace_label">Mots par jour</string>
+    <plurals name="import_pace_days">
+        <item quantity="one">Les nouveaux mots commencent à %1$d par jour, les plus anciens d’abord. Ils auront tous commencé dans environ %2$d jour.</item>
+        <item quantity="other">Les nouveaux mots commencent à %1$d par jour, les plus anciens d’abord. Ils auront tous commencé dans environ %2$d jours.</item>
+    </plurals>
 </resources>

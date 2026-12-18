@@ -288,4 +288,13 @@ class LoadReviewQueueUseCaseTest {
 
         assertEquals(10, result.getOrNull()?.size)
     }
+
+    @Test
+    fun `FirstSession takes only the first few of today's words`() = runTest {
+        val repo = ConfigurableWordRepository(allWords = (1..20).map { testWord(it) })
+
+        val result = buildUseCase(repo, dailyGoal = 10)(ReviewSource.FirstSession)
+
+        assertEquals(listOf(1, 2, 3, 4, 5), result.getOrNull()?.map { it.id })
+    }
 }

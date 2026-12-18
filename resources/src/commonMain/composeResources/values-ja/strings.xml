@@ -948,4 +948,9 @@
     <plurals name="study_catch_up">
         <item quantity="other">追いつき中 · あと約 %1$d 日。それまで新しい単語はお休みです。</item>
     </plurals>
+    <string name="import_pace_today">すべて今日から始まります。</string>
+    <string name="import_pace_label">1日の単語数</string>
+    <plurals name="import_pace_days">
+        <item quantity="other">新しい単語は古い順に1日 %1$d 語ずつ始まります。約 %2$d 日ですべて始まります。</item>
+    </plurals>
 </resources>

@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import components.sheet.SheetPage
+import domain.word.model.DailyPlan
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.daily_goal
 import lexicon.resources.generated.resources.daily_goal_minutes
@@ -39,7 +40,6 @@ import lexicon.resources.generated.resources.settings_daily_goal_subtitle
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
-private val GoalOptions = listOf(5, 10, 20, 30)
 private val GoalCardMinHeight = 104.dp
 private val GoalSelectionBadgeSize = 22.dp
 private val GoalCheckIconSize = 14.dp
@@ -64,7 +64,7 @@ fun DailyGoalContent(
         onClose = onClose,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
-            GoalOptions.chunked(2).forEach { rowGoals ->
+            DailyPlan.PACE_OPTIONS.chunked(2).forEach { rowGoals ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                     rowGoals.forEach { goal ->
                         DailyGoalCard(

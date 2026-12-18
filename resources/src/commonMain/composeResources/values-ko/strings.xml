@@ -948,4 +948,9 @@
     <plurals name="study_catch_up">
         <item quantity="other">따라잡는 중 · 약 %1$d일 남음. 그때까지 새 단어는 쉬어요.</item>
     </plurals>
+    <string name="import_pace_today">모두 오늘 시작돼요.</string>
+    <string name="import_pace_label">하루 단어 수</string>
+    <plurals name="import_pace_days">
+        <item quantity="other">새 단어는 오래된 것부터 하루 %1$d개씩 시작돼요. 약 %2$d일이면 모두 시작돼요.</item>
+    </plurals>
 </resources>

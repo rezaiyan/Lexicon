@@ -1,5 +1,9 @@
 package feature.addwords
 
+import domain.settings.usecase.SetDailyGoalWordsUseCase
+import domain.settings.usecase.GetDailyGoalWordsUseCase
+import domain.word.usecase.GetTodayPlanUseCase
+import fakes.FakeSettingsRepository
 import app.cash.turbine.test
 import core.common.Try
 import core.common.getOrThrow
@@ -44,6 +48,7 @@ class AddWordsViewModelTest : ViewModelTestBase() {
     private val tags = FakeTagRepository()
     private val analytics = FakeAnalyticsTracker()
     private val credits = FakeCreditsRepository()
+    private val settings = FakeSettingsRepository()
 
     private fun draft(term: String, translation: String = "t") = WordDraft.of(term, translation).getOrThrow()
 
@@ -56,7 +61,40 @@ class AddWordsViewModelTest : ViewModelTestBase() {
         observeCredits = ObserveCreditsUseCase(credits),
         refreshCredits = RefreshCreditsUseCase(credits),
         analytics = analytics,
+        pace = AddWordsPaceUseCases(
+            getTodayPlan = GetTodayPlanUseCase(words, GetDailyGoalWordsUseCase(settings)),
+            setDailyGoal = SetDailyGoalWordsUseCase(settings),
+        ),
     )
+
+    @Test
+    fun `a big add says when the words start and the pace can be changed there`() = runTest {
+        val vm = createViewModel()
+        vm.openReview(WordOrigin.File, (1..30).map { draft("Wort$it") })
+
+        vm.commitReview()
+
+        val plan = assertNotNull(vm.currentState.result?.plan)
+        assertEquals(10, plan.pace)
+        assertEquals(20, plan.waiting)
+        assertEquals(2, plan.daysToStartWaiting)
+
+        vm.setPace(30)
+
+        val faster = assertNotNull(vm.currentState.result?.plan)
+        assertEquals(30, faster.pace)
+        assertEquals(0, faster.waiting)
+    }
+
+    @Test
+    fun `a small add that all starts today shows no pace`() = runTest {
+        val vm = createViewModel()
+        vm.openReview(WordOrigin.File, listOf(draft("Hund")))
+
+        vm.commitReview()
+
+        assertNull(vm.currentState.result?.plan)
+    }
 
     @Test
     fun `init resolves the language pair`() {

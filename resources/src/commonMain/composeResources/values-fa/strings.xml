@@ -792,4 +792,10 @@
         <item quantity="one">در حال جبران · حدود %1$d روز مانده. واژه‌های تازه تا آن موقع صبر می‌کنند.</item>
         <item quantity="other">در حال جبران · حدود %1$d روز مانده. واژه‌های تازه تا آن موقع صبر می‌کنند.</item>
     </plurals>
+    <string name="import_pace_today">همه از امروز شروع می‌شوند.</string>
+    <string name="import_pace_label">واژه در روز</string>
+    <plurals name="import_pace_days">
+        <item quantity="one">واژه‌های تازه روزی %1$d تا شروع می‌شوند، قدیمی‌ترها اول. حدود %2$d روز دیگر همه شروع شده‌اند.</item>
+        <item quantity="other">واژه‌های تازه روزی %1$d تا شروع می‌شوند، قدیمی‌ترها اول. حدود %2$d روز دیگر همه شروع شده‌اند.</item>
+    </plurals>
 </resources>

@@ -960,4 +960,12 @@
         <item quantity="many">Nadrabianie · jeszcze ok. %1$d dni. Nowe słowa poczekają.</item>
         <item quantity="other">Nadrabianie · jeszcze ok. %1$d dnia. Nowe słowa poczekają.</item>
     </plurals>
+    <string name="import_pace_today">Wszystkie zaczynają się dziś.</string>
+    <string name="import_pace_label">Słów dziennie</string>
+    <plurals name="import_pace_days">
+        <item quantity="one">Nowe słowa startują po %1$d dziennie, od najstarszych. Wszystkie wystartują za ok. %2$d dzień.</item>
+        <item quantity="few">Nowe słowa startują po %1$d dziennie, od najstarszych. Wszystkie wystartują za ok. %2$d dni.</item>
+        <item quantity="many">Nowe słowa startują po %1$d dziennie, od najstarszych. Wszystkie wystartują za ok. %2$d dni.</item>
+        <item quantity="other">Nowe słowa startują po %1$d dziennie, od najstarszych. Wszystkie wystartują za ok. %2$d dnia.</item>
+    </plurals>
 </resources>

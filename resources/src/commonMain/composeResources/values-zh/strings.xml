@@ -789,4 +789,9 @@
     <plurals name="study_catch_up">
         <item quantity="other">正在追赶 · 大约还需 %1$d 天。在此之前新词先等一等。</item>
     </plurals>
+    <string name="import_pace_today">今天全部开始。</string>
+    <string name="import_pace_label">每天单词数</string>
+    <plurals name="import_pace_days">
+        <item quantity="other">新词按添加顺序每天开始 %1$d 个。大约 %2$d 天后全部开始。</item>
+    </plurals>
 </resources>

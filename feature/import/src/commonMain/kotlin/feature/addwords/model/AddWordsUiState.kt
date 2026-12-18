@@ -1,5 +1,6 @@
 package feature.addwords.model
 
+import domain.word.model.DailyPlan
 import domain.credits.model.CreditBalance
 import domain.tag.model.Tag
 import domain.word.add.model.LanguagePair
@@ -31,6 +32,8 @@ data class AddWordsResult(
     val added: Int,
     val duplicates: Int,
     val previewTerms: List<String>,
+    /** When some new words wait for later days: when they start, at a pace changeable right here. */
+    val plan: DailyPlan? = null,
 )
 
 sealed interface AddWordsEffect {

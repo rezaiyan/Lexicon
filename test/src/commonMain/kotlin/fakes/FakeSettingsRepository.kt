@@ -41,6 +41,9 @@ class FakeSettingsRepository : ISettingsRepository {
         return Try.success(Unit)
     }
     override suspend fun getMinimumDueCards(): Try<Int> = Try.success(minimumDueCards)
+    var dailyGoalWords = 10
+    override suspend fun getDailyGoalWords(): Try<Int> = Try.success(dailyGoalWords)
+    override suspend fun setDailyGoalWords(count: Int): Try<Unit> { dailyGoalWords = count; return Try.success(Unit) }
     override suspend fun setMinimumDueCards(count: Int): Try<Unit> { minimumDueCards = count; return Try.success(Unit) }
 
     var timezoneSyncCount = 0

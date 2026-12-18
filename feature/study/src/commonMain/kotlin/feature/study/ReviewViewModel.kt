@@ -344,7 +344,7 @@ class ReviewViewModel(
 
     /** "Keep going": another session from the same source, while more cards are due. */
     fun keepGoing() {
-        val next = source ?: return
+        val next = source?.continuation() ?: return
         if ((currentState.review as? ReviewState.Completed)?.moreDue?.takeIf { it > 0 } == null) return
         analyticsTracker.logEvent("review_keep_going")
         startSession(next)
@@ -396,8 +396,7 @@ class ReviewViewModel(
                 }
         }
         val outro = ctx.rescue?.let { if (unknownCount == 0) it.outroWin else it.outroSoft }
-        val moreDue = source.takeIf { it is ReviewSource.DueCards || it is ReviewSource.ByTag }
-            ?.let { loadQueueUseCase(it).getOrNull()?.size } ?: 0
+        val moreDue = source?.continuation()?.let { loadQueueUseCase(it).getOrNull()?.size } ?: 0
         updateState {
             copy(review = ReviewState.Completed(knownCount, unknownCount, missedWords, newStreak, outro, moreDue))
         }
@@ -454,7 +453,7 @@ class ReviewViewModel(
     }
 
     private fun ReviewSource.toReviewType() = when (this) {
-        is ReviewSource.DueCards, is ReviewSource.ByTag, is ReviewSource.ByWords,
+        is ReviewSource.DueCards, is ReviewSource.FirstSession, is ReviewSource.ByTag, is ReviewSource.ByWords,
         is ReviewSource.ComebackRescue -> ReviewType.REVIEW
         is ReviewSource.ByStage, is ReviewSource.ByStageAndTag -> ReviewType.BROWSE
     }
@@ -475,3 +474,10 @@ class ReviewCardUseCases(
 
 /** Long enough for any translation; stops a pasted essay. */
 private const val MAX_TYPED_ANSWER = 120
+
+/** What "Keep going" continues with after a session from this source; null when it doesn't apply. */
+private fun ReviewSource.continuation(): ReviewSource? = when (this) {
+    ReviewSource.FirstSession -> ReviewSource.DueCards
+    is ReviewSource.DueCards, is ReviewSource.ByTag -> this
+    else -> null
+}

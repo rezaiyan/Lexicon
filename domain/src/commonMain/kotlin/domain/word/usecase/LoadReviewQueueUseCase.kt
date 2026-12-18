@@ -44,6 +44,11 @@ class LoadReviewQueueUseCase(
                 today.take(if (today.size <= limit * 3 / 2) today.size else limit)
             }
 
+            is ReviewSource.FirstSession -> {
+                val words = wordRepository.getAllWords().first().filterBy(focus)
+                DailyPlan.today(words, pace = limit, nowMillis(), timeZone()).words.take(ReviewSource.FirstSession.SIZE)
+            }
+
             is ReviewSource.ByStage ->
                 getWordsByStage(params.stage).first().filterBy(focus)
 

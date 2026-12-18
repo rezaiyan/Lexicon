@@ -29,13 +29,16 @@ data class DailyPlan(
 ) {
     val isCatchingUp: Boolean get() = catchUpDays > 0
 
-    /** Days until every waiting word has started, at [pace] a day. */
-    val daysToStartWaiting: Int get() = if (pace <= 0) 0 else (waiting + pace - 1) / pace
+    /** Days until every waiting word has started: catch-up first (new words pause), then [pace] a day. */
+    val daysToStartWaiting: Int get() = if (pace <= 0) 0 else catchUpDays + (waiting + pace - 1) / pace
 
     companion object {
         /** Today's reviews stop at this many times the pace (never fewer than [MIN_REVIEW_CAP]). */
         const val REVIEW_CAP_FACTOR = 3
         const val MIN_REVIEW_CAP = 30
+
+        /** Paces a learner can pick, words a day. */
+        val PACE_OPTIONS = listOf(5, 10, 20, 30)
 
         /** Pace when the daily goal can't be read; the onboarding default. */
         const val DEFAULT_PACE = 10

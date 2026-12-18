@@ -793,4 +793,10 @@
         <item quantity="one">Poniéndote al día · queda %1$d día aprox. Las palabras nuevas esperan hasta entonces.</item>
         <item quantity="other">Poniéndote al día · quedan unos %1$d días. Las palabras nuevas esperan hasta entonces.</item>
     </plurals>
+    <string name="import_pace_today">Todas empiezan hoy.</string>
+    <string name="import_pace_label">Palabras al día</string>
+    <plurals name="import_pace_days">
+        <item quantity="one">Las palabras nuevas empiezan a %1$d al día, las más antiguas primero. En unos %2$d día habrán empezado todas.</item>
+        <item quantity="other">Las palabras nuevas empiezan a %1$d al día, las más antiguas primero. En unos %2$d días habrán empezado todas.</item>
+    </plurals>
 </resources>

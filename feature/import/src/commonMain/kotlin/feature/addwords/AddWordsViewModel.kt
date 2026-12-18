@@ -7,6 +7,7 @@ import core.common.fold
 import core.common.getOrNull
 import domain.credits.usecase.ObserveCreditsUseCase
 import domain.credits.usecase.RefreshCreditsUseCase
+import domain.settings.usecase.SetDailyGoalWordsUseCase
 import domain.tag.usecase.CreateTagUseCase
 import domain.tag.usecase.GetTagsUseCase
 import domain.word.add.model.AddWordsCommand
@@ -16,6 +17,7 @@ import domain.word.add.parser.RejectedLine
 import domain.word.add.repository.IAddWordsLanguageRepository
 import domain.word.add.usecase.AddWordsUseCase
 import domain.word.add.usecase.ResolveAddWordsLanguagesUseCase
+import domain.word.usecase.GetTodayPlanUseCase
 import feature.addwords.model.AddWordsEffect
 import feature.addwords.model.AddWordsProblem
 import feature.addwords.model.AddWordsResult
@@ -29,6 +31,12 @@ import kotlinx.coroutines.launch
 import utils.Language
 
 private const val PREVIEW_TERMS = 3
+
+/** Today's plan, and the daily goal it starts new words at. */
+data class AddWordsPaceUseCases(
+    val getTodayPlan: GetTodayPlanUseCase,
+    val setDailyGoal: SetDailyGoalWordsUseCase,
+)
 
 /**
  * Host of one add-words sheet. Owns the shared context (languages, tag, AI credits), the review of
@@ -44,6 +52,7 @@ class AddWordsViewModel(
     private val observeCredits: ObserveCreditsUseCase,
     private val refreshCredits: RefreshCreditsUseCase,
     private val analytics: IAnalyticsTracker,
+    private val pace: AddWordsPaceUseCases,
 ) : BaseViewModel<AddWordsUiState, AddWordsEffect>() {
 
     override fun initialState() = AddWordsUiState()
@@ -145,6 +154,7 @@ class AddWordsViewModel(
                         )
                     }
                     emitEffect(AddWordsEffect.ShowResult)
+                    loadPlan()
                     // Logged last so a tracker failure can't leave the sheet stuck mid-commit.
                     analytics.logImportEvent(
                         "import_confirmed", review.origin,
@@ -174,6 +184,32 @@ class AddWordsViewModel(
             copy(result = AddWordsResult(WordOrigin.Manual, added, duplicates = 0, recentTerms.take(PREVIEW_TERMS)))
         }
         emitEffect(AddWordsEffect.ShowResult)
+        loadPlan()
+    }
+
+    // --- Pace ---
+
+    /** New pace from the result page; the plan is read again so the days follow. */
+    fun setPace(words: Int) {
+        viewModelScope.launch {
+            pace.setDailyGoal(words)
+            analytics.logEvent("daily_pace_changed", mapOf("words" to words.toString(), "from" to "add_words"))
+            loadPlan()
+        }
+    }
+
+    /**
+     * A pile of new words reads as a debt; saying when they start, at a pace the learner picks,
+     * turns it into a plan. Shown only when some wait past today, then kept while the pace changes.
+     */
+    private fun loadPlan() {
+        viewModelScope.launch {
+            val plan = pace.getTodayPlan(Unit).getOrNull() ?: return@launch
+            updateState {
+                val shown = result?.plan != null
+                copy(result = result?.copy(plan = plan.takeIf { shown || it.waiting > 0 }))
+            }
+        }
     }
 
     fun dismissProblem() = updateState { copy(problem = null) }

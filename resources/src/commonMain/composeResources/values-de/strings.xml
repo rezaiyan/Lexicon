@@ -793,4 +793,10 @@
         <item quantity="one">Aufholen · noch etwa %1$d Tag. Neue Wörter warten so lange.</item>
         <item quantity="other">Aufholen · noch etwa %1$d Tage. Neue Wörter warten so lange.</item>
     </plurals>
+    <string name="import_pace_today">Sie starten alle heute.</string>
+    <string name="import_pace_label">Wörter pro Tag</string>
+    <plurals name="import_pace_days">
+        <item quantity="one">Neue Wörter starten mit %1$d pro Tag, die ältesten zuerst. In etwa %2$d Tag sind alle gestartet.</item>
+        <item quantity="other">Neue Wörter starten mit %1$d pro Tag, die ältesten zuerst. In etwa %2$d Tagen sind alle gestartet.</item>
+    </plurals>
 </resources>

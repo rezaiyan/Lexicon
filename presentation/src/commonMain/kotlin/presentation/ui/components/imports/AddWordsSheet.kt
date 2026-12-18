@@ -306,6 +306,8 @@ private fun AddWordsSheetContent(
                     count = result.added,
                     duplicates = result.duplicates,
                     previewWords = result.previewTerms,
+                    plan = result.plan,
+                    onPaceSelected = host::setPace,
                     onStartReview = onStartReview,
                     onAddMore = { while (pages.canNavigateBack) pages.navigateBack() },
                     onDone = onClose,

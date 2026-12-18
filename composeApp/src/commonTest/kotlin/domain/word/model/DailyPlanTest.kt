@@ -79,6 +79,7 @@ class DailyPlanTest {
         assertEquals(4, plan.catchUpDays)
         assertEquals(0, plan.newToday)
         assertEquals(40, plan.waiting)
+        assertEquals(8, plan.daysToStartWaiting)
     }
 
     @Test

@@ -1393,4 +1393,10 @@
         <item quantity="one">Catching up · about %1$d day to go. New words wait till then.</item>
         <item quantity="other">Catching up · about %1$d days to go. New words wait till then.</item>
     </plurals>
+    <string name="import_pace_today">They all start today.</string>
+    <string name="import_pace_label">Words a day</string>
+    <plurals name="import_pace_days">
+        <item quantity="one">New words start %1$d a day, oldest first. All of these will have started in about %2$d day.</item>
+        <item quantity="other">New words start %1$d a day, oldest first. All of these will have started in about %2$d days.</item>
+    </plurals>
 </resources>
