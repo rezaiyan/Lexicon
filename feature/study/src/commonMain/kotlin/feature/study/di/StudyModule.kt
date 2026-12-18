@@ -8,7 +8,9 @@ import domain.wordrush.usecase.GetWordRushInsightsUseCase
 import domain.wordrush.usecase.GetWordRushRoundUseCase
 import domain.wordrush.usecase.ObserveWordRushAvailabilityUseCase
 import domain.wordrush.usecase.RecordWordRushGameUseCase
+import feature.study.ReviewCardUseCases
 import feature.study.ReviewViewModel
+import domain.word.usecase.AddExampleSentenceUseCase
 import feature.study.StudyProgressViewModel
 import feature.study.StudyFocusUseCases
 import feature.study.StudyTagUseCases
@@ -63,6 +65,8 @@ fun studyModule() = module {
         )
     }
 
+    factoryOf(::AddExampleSentenceUseCase)
+    factoryOf(::ReviewCardUseCases)
     viewModelOf(::ReviewViewModel)
 
     listeningPlayback()

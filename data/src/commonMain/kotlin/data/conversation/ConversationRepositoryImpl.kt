@@ -84,6 +84,7 @@ private fun LearnerMemoryDto.toDomain() = PartnerMemory(
     mistakes = patterns.map { RememberedMistake(it.pattern, it.example, it.count) },
     nextFocus = nextFocus,
     sessions = sessions,
+    firstConversationFree = firstConversationFree,
 )
 
 private fun PartnerReplyDto.toDomain() = PartnerReply(reply, correction?.toDomain(), turnsLeft)

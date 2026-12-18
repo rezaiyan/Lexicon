@@ -11,7 +11,17 @@ data class ReviewViewModelState(
     val review: ReviewState = ReviewState.Idle,
     val ttsState: TtsState = TtsState.Idle,
     val speechRate: Float = TtsSettings.DEFAULT_SPEECH_RATE,
+    /** Credits one example sentence costs; null while the balance is unknown. */
+    val exampleCost: Int? = null,
 )
+
+/** What the learner typed for a card before turning it; [correct] is set once they check it. */
+data class TypedAnswer(val wordId: Int, val text: String = "", val correct: Boolean? = null)
+
+/** An example sentence being written for a card, or why it wasn't. */
+data class CardExample(val wordId: Int, val status: Status) {
+    enum class Status { Loading, NoCredits, Failed }
+}
 
 sealed class ReviewState {
     data object Idle : ReviewState()
@@ -28,8 +38,15 @@ sealed class ReviewState {
         val unknownCount: Int = 0,
         val isAutoPlayEnabled: Boolean = false,
         val missedWords: List<Word> = emptyList(),
+        val typed: TypedAnswer? = null,
+        val example: CardExample? = null,
     ) : ReviewState() {
         val currentWord: Word get() = words[currentIndex]
+
+        /** The typed answer for the card on screen; another card's is ignored. */
+        val currentTyped: TypedAnswer? get() = typed?.takeIf { it.wordId == currentWord.id }
+
+        val currentExample: CardExample? get() = example?.takeIf { it.wordId == currentWord.id }
         val isLastCard: Boolean get() = currentIndex == words.size - 1
         val progress: Int get() = currentIndex + 1
         val total: Int get() = words.size

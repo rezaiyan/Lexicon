@@ -110,8 +110,12 @@ data class ConversationState(
     /** Price of a block of turns; null while the balance is unknown. */
     val blockCost: Int? get() = credits?.costOf(CreditAction.CONVERSATION_BLOCK)
 
+    /** The learner's first conversation ever costs nothing (the server decides; this only shows it). */
+    val firstConversationFree: Boolean get() = memory.firstConversationFree
+
     /** False only when the balance is known to be short; the server has the final say. */
-    val canAffordBlock: Boolean get() = credits?.canAfford(CreditAction.CONVERSATION_BLOCK) ?: true
+    val canAffordBlock: Boolean
+        get() = firstConversationFree || (credits?.canAfford(CreditAction.CONVERSATION_BLOCK) ?: true)
 }
 
 /**

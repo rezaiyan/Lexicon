@@ -48,6 +48,14 @@ import fakes.FakeAnalyticsTracker
 import fakes.FakeLearningFocusRepository
 import fakes.FakeWidgetRefresher
 import fakes.fakeGetDailyWidgetDataUseCase
+import core.error.DomainError
+import domain.credits.usecase.ObserveCreditsUseCase
+import domain.word.usecase.AddExampleSentenceUseCase
+import fakes.FakeAiRepository
+import fakes.FakeCreditsRepository
+import fakes.creditBalance
+import feature.study.CardExample
+import feature.study.ReviewCardUseCases
 import feature.study.ReviewEffect
 import feature.study.ReviewState
 import feature.study.ReviewViewModel
@@ -86,6 +94,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
     private var stageWords: List<Word> = listOf(testWord(3))
     private var allWords: List<Word> = emptyList()
     private val engagementRepo = FakeRescueEngagementRepository()
+    private val ai = FakeAiRepository()
 
     private class FakeRescueEngagementRepository : INotificationEngagementRepository {
         val completedRescues = mutableListOf<Long>()
@@ -248,6 +257,10 @@ class ReviewViewModelTest : ViewModelTestBase() {
             stopSpeakingUseCase = StopSpeakingUseCase(ttsRepo),
             analyticsTracker = FakeAnalyticsTracker(),
             reportRescueCompletedUseCase = ReportRescueCompletedUseCase(engagementRepo),
+            cardUseCases = ReviewCardUseCases(
+                addExample = AddExampleSentenceUseCase(ai, UpdateWordUseCase(wordRepo)),
+                observeCredits = ObserveCreditsUseCase(FakeCreditsRepository(creditBalance())),
+            ),
         )
     }
 
@@ -711,6 +724,64 @@ class ReviewViewModelTest : ViewModelTestBase() {
         vm.updateWord(testWord(1).copy(originalWord = "should-not-appear"))
         val state = vm.currentState.review as ReviewState.Active
         assertEquals("word1", state.words.first { it.id == 1 }.originalWord)
+    }
+
+    // ---------------------------------------------------------------------------
+    // Typing the answer and example sentences
+    // ---------------------------------------------------------------------------
+
+    @Test
+    fun `a typed answer is checked against the translation and turns the card`() = runTest {
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+
+        vm.startTyping()
+        vm.typeAnswer("Trans1")
+        vm.checkAnswer()
+
+        val state = vm.currentState.review as ReviewState.Active
+        assertTrue(state.isFlipped)
+        assertEquals(true, state.currentTyped?.correct)
+    }
+
+    @Test
+    fun `a typed answer belongs to its card only`() = runTest {
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        vm.startTyping()
+        vm.typeAnswer("bus")
+        vm.checkAnswer()
+
+        assertEquals(false, (vm.currentState.review as ReviewState.Active).currentTyped?.correct)
+        vm.navigateForward()
+        assertEquals(null, (vm.currentState.review as ReviewState.Active).currentTyped)
+    }
+
+    @Test
+    fun `an example sentence is saved as the note of a word without one`() = runTest {
+        dueWords = listOf(testWord(1).copy(description = ""))
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+
+        vm.addExample()
+
+        val state = vm.currentState.review as ReviewState.Active
+        assertEquals("Ein Beispiel.\nAn example.", state.currentWord.description)
+        assertEquals(null, state.currentExample)
+    }
+
+    @Test
+    fun `without credits the example shows why and the note stays empty`() = runTest {
+        dueWords = listOf(testWord(1).copy(description = ""))
+        ai.example = Try.failure(DomainError.Commerce.InsufficientCredits)
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+
+        vm.addExample()
+
+        val state = vm.currentState.review as ReviewState.Active
+        assertEquals("", state.currentWord.description)
+        assertEquals(CardExample.Status.NoCredits, state.currentExample?.status)
     }
 
     // ---------------------------------------------------------------------------

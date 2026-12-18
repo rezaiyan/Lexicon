@@ -767,4 +767,16 @@
     <string name="study_today_done">هدف انجام شد · %1$d واژه</string>
     <string name="completion_keep_going">ادامه بده · %1$d تای دیگر</string>
     <string name="completion_done_for_now">فعلاً کافی است</string>
+    <string name="review_type_answer">پاسخ را تایپ کن</string>
+    <string name="review_type_answer_hint">معنی…</string>
+    <string name="review_check_answer">بررسی</string>
+    <string name="review_typed_right">✓ نوشتی: %1$s</string>
+    <string name="review_typed_wrong">✗ نوشتی: %1$s</string>
+    <string name="review_example_add">نمایش یک مثال</string>
+    <string name="review_example_no_credits">اعتبار کافی برای مثال نداری.</string>
+    <string name="review_example_failed">ساختن مثال ممکن نشد. دوباره امتحان کن.</string>
+    <plurals name="review_example_add_cost">
+        <item quantity="one">نمایش یک مثال · %1$d اعتبار</item>
+        <item quantity="other">نمایش یک مثال · %1$d اعتبار</item>
+    </plurals>
 </resources>

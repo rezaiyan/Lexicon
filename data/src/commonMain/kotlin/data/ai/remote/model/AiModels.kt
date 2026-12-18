@@ -76,3 +76,14 @@ data class TranslateTextRequest(val text: String, val targetLanguage: String)
 
 @Serializable
 data class TranslateTextResponse(val originalText: String = "", val translation: String)
+
+@Serializable
+data class ExampleSentenceRequest(
+    val word: String,
+    val translation: String,
+    val language: String,
+    val nativeLanguage: String,
+)
+
+@Serializable
+data class ExampleSentenceResponse(val sentence: String, val translation: String = "")

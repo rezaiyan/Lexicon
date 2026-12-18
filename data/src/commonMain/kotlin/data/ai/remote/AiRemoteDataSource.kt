@@ -1,5 +1,7 @@
 package data.ai.remote
 
+import data.ai.remote.model.ExampleSentenceRequest
+import data.ai.remote.model.ExampleSentenceResponse
 import data.ai.remote.model.ExtractWordsRequest
 import data.ai.remote.model.ExtractWordsResponse
 import data.ai.remote.model.SuggestWordsRequest
@@ -11,7 +13,7 @@ import core.common.Try
 
 /**
  * AI endpoints: words from a photo (`/ai/extract-words`), topic suggestions (`/ai/suggest-vocabulary`)
- * and a single translation (`/ai/translate-text`).
+ * a single translation (`/ai/translate-text`) and an example sentence (`/ai/example-sentence`).
  */
 class AiRemoteDataSource(
     private val apiClient: ApiClient
@@ -25,4 +27,7 @@ class AiRemoteDataSource(
 
     override suspend fun translate(request: TranslateTextRequest): Try<TranslateTextResponse> =
         apiClient.postNotNull("/ai/translate-text", request)
+
+    override suspend fun exampleSentence(request: ExampleSentenceRequest): Try<ExampleSentenceResponse> =
+        apiClient.postNotNull("/ai/example-sentence", request)
 }

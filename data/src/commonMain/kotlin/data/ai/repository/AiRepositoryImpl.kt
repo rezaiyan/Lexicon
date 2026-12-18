@@ -4,17 +4,20 @@ import core.common.Try
 import core.common.getOrNull
 import core.common.map
 import data.ai.remote.IAiRemoteDataSource
+import data.ai.remote.model.ExampleSentenceRequest
 import data.ai.remote.model.ExtractWordsRequest
 import data.ai.remote.model.SuggestWordsRequest
 import data.ai.remote.model.TranslateTextRequest
 import data.ai.remote.model.toDtoOrNull
 import domain.ai.model.AiGuidance
+import domain.ai.model.ExampleSentence
 import data.onboarding.remote.model.toApiValue
 import domain.ai.repository.IAiRepository
 import domain.credits.ICreditsRepository
 import domain.onboarding.model.ProficiencyLevel
 import domain.word.add.model.LanguagePair
 import domain.word.add.model.WordDraft
+import domain.word.model.Word
 import kotlin.io.encoding.Base64
 
 /**
@@ -68,4 +71,16 @@ class AiRepositoryImpl(
         aiRemoteDataSource.translate(TranslateTextRequest(text = term, targetLanguage = languages.native.aiPromptName))
             .also { credits.invalidate() }
             .map { it.translation.trim() }
+
+    override suspend fun exampleSentence(word: Word): Try<ExampleSentence> =
+        aiRemoteDataSource.exampleSentence(
+            ExampleSentenceRequest(
+                word = word.originalWord,
+                translation = word.translation,
+                language = word.targetLanguage.aiPromptName,
+                nativeLanguage = word.sourceLanguage.aiPromptName,
+            ),
+        )
+            .also { credits.invalidate() }
+            .map { ExampleSentence(it.sentence.trim(), it.translation.trim()) }
 }

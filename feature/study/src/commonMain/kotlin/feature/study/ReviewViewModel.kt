@@ -28,6 +28,11 @@ import domain.word.usecase.GetNextDueDateUseCase
 import domain.word.usecase.LoadReviewQueueUseCase
 import domain.word.usecase.ReviewWordUseCase
 import domain.word.usecase.UpdateWordUseCase
+import domain.word.usecase.AddExampleSentenceUseCase
+import domain.credits.usecase.ObserveCreditsUseCase
+import domain.credits.model.CreditAction
+import domain.word.model.AnswerCheck
+import core.error.DomainError
 import feature.study.model.ReviewError
 import feature.study.model.ReviewType
 import kotlinx.coroutines.Job
@@ -62,6 +67,7 @@ class ReviewViewModel(
     private val resolveCardLanguageUseCase: ResolveCardLanguageUseCase,
     private val getNextDueDateUseCase: GetNextDueDateUseCase,
     private val reportRescueCompletedUseCase: ReportRescueCompletedUseCase,
+    private val cardUseCases: ReviewCardUseCases,
 ) : BaseViewModel<ReviewViewModelState, ReviewEffect>() {
 
     override fun initialState() = ReviewViewModelState()
@@ -112,6 +118,11 @@ class ReviewViewModel(
 
         observeSpeechRate(Unit)
             .onEach { rate -> updateState { copy(speechRate = rate) } }
+            .catch { }
+            .launchIn(viewModelScope)
+
+        cardUseCases.observeCredits()
+            .onEach { credits -> updateState { copy(exampleCost = credits?.costOf(CreditAction.EXAMPLE_SENTENCE)) } }
             .catch { }
             .launchIn(viewModelScope)
     }
@@ -197,6 +208,47 @@ class ReviewViewModel(
 
     fun flipCard() {
         updateActiveState { copy(isFlipped = !isFlipped) }
+    }
+
+    /** Shows the answer field on the front of the card on screen. */
+    fun startTyping() = updateActiveState { copy(typed = TypedAnswer(currentWord.id)) }
+
+    fun typeAnswer(text: String) = updateActiveState {
+        copy(typed = TypedAnswer(currentWord.id, text.take(MAX_TYPED_ANSWER)))
+    }
+
+    /** Checks what was typed against the translation and turns the card to show how it went. */
+    fun checkAnswer() {
+        val active = currentState.review as? ReviewState.Active ?: return
+        val typed = active.currentTyped?.takeIf { it.text.isNotBlank() } ?: return
+        val correct = AnswerCheck.matches(typed.text, active.currentWord.translation)
+        analyticsTracker.logEvent("review_typed_answer", mapOf("correct" to correct.toString()))
+        updateActiveState { copy(typed = typed.copy(correct = correct), isFlipped = true) }
+    }
+
+    /** Writes an example sentence for the card on screen (a credit) and saves it as the word's note. */
+    fun addExample() {
+        val active = currentState.review as? ReviewState.Active ?: return
+        val word = active.currentWord
+        if (word.description.isNotBlank() || active.currentExample?.status == CardExample.Status.Loading) return
+        updateActiveState { copy(example = CardExample(word.id, CardExample.Status.Loading)) }
+        viewModelScope.launch {
+            cardUseCases.addExample(word)
+                .onSuccess { updated ->
+                    analyticsTracker.logEvent("review_example_added")
+                    updateActiveState {
+                        copy(words = words.map { if (it.id == updated.id) updated else it }, example = null)
+                    }
+                }
+                .onFailure { error ->
+                    val status = if (error is DomainError.Commerce.InsufficientCredits) {
+                        CardExample.Status.NoCredits
+                    } else {
+                        CardExample.Status.Failed
+                    }
+                    updateActiveState { copy(example = CardExample(word.id, status)) }
+                }
+        }
     }
 
     fun navigateBack() {
@@ -414,3 +466,12 @@ class ReviewViewModel(
         else -> ReviewError.Unknown(message ?: "Unknown error")
     }
 }
+
+/** What the review card can do beyond rating: write an example sentence, priced from the balance. */
+class ReviewCardUseCases(
+    val addExample: AddExampleSentenceUseCase,
+    val observeCredits: ObserveCreditsUseCase,
+)
+
+/** Long enough for any translation; stops a pasted essay. */
+private const val MAX_TYPED_ANSWER = 120

@@ -926,4 +926,15 @@
     <string name="study_today_done">目標達成 · %1$d 語</string>
     <string name="completion_keep_going">続ける · あと %1$d 語</string>
     <string name="completion_done_for_now">今日はここまで</string>
+    <string name="review_type_answer">答えを入力</string>
+    <string name="review_type_answer_hint">意味…</string>
+    <string name="review_check_answer">確認</string>
+    <string name="review_typed_right">✓ あなたの答え: %1$s</string>
+    <string name="review_typed_wrong">✗ あなたの答え: %1$s</string>
+    <string name="review_example_add">例文を見る</string>
+    <string name="review_example_no_credits">例文に必要なクレジットが足りません。</string>
+    <string name="review_example_failed">例文を作れませんでした。もう一度お試しください。</string>
+    <plurals name="review_example_add_cost">
+        <item quantity="other">例文を見る · %1$d クレジット</item>
+    </plurals>
 </resources>

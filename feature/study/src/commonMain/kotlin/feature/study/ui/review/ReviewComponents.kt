@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import domain.tts.model.TtsState
 import domain.word.model.Word
 import feature.study.model.ReviewType
+import feature.study.ui.components.CardExampleAction
+import feature.study.ui.components.CardTyping
 import feature.study.ui.components.FlashCard
 import theme.Theme
 
@@ -54,6 +56,8 @@ fun ReviewContent(
     onNavigateForward: () -> Unit,
     onReview: (Int) -> Unit,
     onEdit: (() -> Unit)? = null,
+    typing: CardTyping? = null,
+    example: CardExampleAction? = null,
     ttsState: TtsState = TtsState.Idle,
     onSpeakClick: (text: String, langCode: String) -> Unit = { _, _ -> },
     isAutoPlayEnabled: Boolean = false,
@@ -138,6 +142,9 @@ fun ReviewContent(
                         ttsState = ttsState,
                         onSpeakClick = onSpeakClick,
                         onEdit = onEdit,
+                        // Only the card on screen: the one sliding out keeps no field or button.
+                        typing = typing.takeIf { index == currentIndex },
+                        example = example.takeIf { index == currentIndex },
                     )
                 }
             }

@@ -281,6 +281,21 @@ class ConversationViewModelTest {
     }
 
     @Test
+    fun `the first conversation can start without credits`() = runTest {
+        credits.serverBalance = creditBalance(
+            allowanceRemaining = 0,
+            bonusBalance = 0,
+            costs = mapOf(CreditAction.CONVERSATION_BLOCK to 5),
+        )
+        conversations.memory = PartnerMemory(firstConversationFree = true)
+
+        val vm = startedViewModel()
+
+        assertEquals(true, vm.currentState.canAffordBlock)
+        assertEquals(1, conversations.starts.size)
+    }
+
+    @Test
     fun `a refused start shows the out-of-credits error`() = runTest {
         conversations.startResult = Try.failure(DomainError.Commerce.InsufficientCredits)
 

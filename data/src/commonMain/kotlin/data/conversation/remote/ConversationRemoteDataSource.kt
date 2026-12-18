@@ -65,6 +65,7 @@ data class LearnerMemoryDto(
     val patterns: List<MistakePatternDto> = emptyList(),
     val nextFocus: String? = null,
     val sessions: Int = 0,
+    val firstConversationFree: Boolean = false,
 )
 
 @Serializable

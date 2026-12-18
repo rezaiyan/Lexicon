@@ -1336,6 +1336,7 @@
     <string name="conversation_turns_left">%1$d turns left in this block</string>
     <string name="conversation_cost">Uses %1$d credits · you have %2$d</string>
     <string name="conversation_cost_short">Needs %1$d credits, you have %2$d.</string>
+    <string name="conversation_first_free">Your first conversation is free</string>
     <string name="conversation_error_no_credits">You're out of AI credits for now.</string>
     <string name="conversation_you">You</string>
     <string name="conversation_partner">Partner</string>
@@ -1367,4 +1368,16 @@
     <string name="study_today_done">Goal done · %1$d words</string>
     <string name="completion_keep_going">Keep going · %1$d more</string>
     <string name="completion_done_for_now">Done for now</string>
+    <string name="review_type_answer">Type the answer</string>
+    <string name="review_type_answer_hint">The meaning…</string>
+    <string name="review_check_answer">Check</string>
+    <string name="review_typed_right">✓ You wrote: %1$s</string>
+    <string name="review_typed_wrong">✗ You wrote: %1$s</string>
+    <string name="review_example_add">Show an example</string>
+    <string name="review_example_no_credits">Not enough credits for an example.</string>
+    <string name="review_example_failed">Couldn\'t write an example. Try again.</string>
+    <plurals name="review_example_add_cost">
+        <item quantity="one">Show an example · %1$d credit</item>
+        <item quantity="other">Show an example · %1$d credits</item>
+    </plurals>
 </resources>

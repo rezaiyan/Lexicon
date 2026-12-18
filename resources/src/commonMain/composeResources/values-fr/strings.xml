@@ -768,4 +768,16 @@
     <string name="study_today_done">Objectif atteint · %1$d mots</string>
     <string name="completion_keep_going">Continuer · encore %1$d</string>
     <string name="completion_done_for_now">Fini pour l'instant</string>
+    <string name="review_type_answer">Taper la réponse</string>
+    <string name="review_type_answer_hint">Le sens…</string>
+    <string name="review_check_answer">Vérifier</string>
+    <string name="review_typed_right">✓ Ta réponse : %1$s</string>
+    <string name="review_typed_wrong">✗ Ta réponse : %1$s</string>
+    <string name="review_example_add">Voir un exemple</string>
+    <string name="review_example_no_credits">Pas assez de crédits pour un exemple.</string>
+    <string name="review_example_failed">Impossible de créer un exemple. Réessaie.</string>
+    <plurals name="review_example_add_cost">
+        <item quantity="one">Voir un exemple · %1$d crédit</item>
+        <item quantity="other">Voir un exemple · %1$d crédits</item>
+    </plurals>
 </resources>

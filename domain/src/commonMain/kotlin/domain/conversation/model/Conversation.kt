@@ -92,6 +92,8 @@ data class PartnerMemory(
     val mistakes: List<RememberedMistake> = emptyList(),
     val nextFocus: String? = null,
     val sessions: Int = 0,
+    /** The learner has never had a conversation (in any language): the first one costs no credits. */
+    val firstConversationFree: Boolean = false,
 ) {
     val isEmpty: Boolean get() = facts.isEmpty() && mistakes.isEmpty() && level == null
 }

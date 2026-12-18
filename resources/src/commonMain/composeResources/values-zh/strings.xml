@@ -767,4 +767,15 @@
     <string name="study_today_done">目标完成 · %1$d 个单词</string>
     <string name="completion_keep_going">继续 · 再来 %1$d 个</string>
     <string name="completion_done_for_now">今天先到这里</string>
+    <string name="review_type_answer">输入答案</string>
+    <string name="review_type_answer_hint">意思…</string>
+    <string name="review_check_answer">检查</string>
+    <string name="review_typed_right">✓ 你的答案：%1$s</string>
+    <string name="review_typed_wrong">✗ 你的答案：%1$s</string>
+    <string name="review_example_add">显示例句</string>
+    <string name="review_example_no_credits">积分不足，无法生成例句。</string>
+    <string name="review_example_failed">无法生成例句，请重试。</string>
+    <plurals name="review_example_add_cost">
+        <item quantity="other">显示例句 · %1$d 积分</item>
+    </plurals>
 </resources>

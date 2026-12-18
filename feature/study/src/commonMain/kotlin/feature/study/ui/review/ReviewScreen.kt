@@ -1,5 +1,8 @@
 package feature.study.ui.review
 
+import feature.study.CardExample
+import feature.study.ui.components.CardExampleAction
+import feature.study.ui.components.CardTyping
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -107,6 +110,24 @@ fun ReviewScreen(
                             onDelete = { viewModel.deleteWord(reviewState.currentWord.id) },
                         )
                     }
+                },
+                typing = reviewState.currentTyped.let { typed ->
+                    CardTyping(
+                        text = typed?.text,
+                        correct = typed?.correct,
+                        onStart = viewModel::startTyping,
+                        onChange = viewModel::typeAnswer,
+                        onCheck = viewModel::checkAnswer,
+                    )
+                }.takeIf { reviewState.reviewType == ReviewType.REVIEW },
+                example = reviewState.currentExample?.status.let { status ->
+                    CardExampleAction(
+                        cost = state.exampleCost,
+                        loading = status == CardExample.Status.Loading,
+                        noCredits = status == CardExample.Status.NoCredits,
+                        failed = status == CardExample.Status.Failed,
+                        onAdd = viewModel::addExample,
+                    )
                 },
                 ttsState = state.ttsState,
                 onSpeakClick = viewModel::speakWord,

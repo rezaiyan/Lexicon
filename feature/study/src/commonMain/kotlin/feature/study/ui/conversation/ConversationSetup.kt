@@ -30,6 +30,7 @@ import feature.study.conversation.ConversationState
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.conversation_cost
 import lexicon.resources.generated.resources.conversation_cost_short
+import lexicon.resources.generated.resources.conversation_first_free
 import lexicon.resources.generated.resources.conversation_download_action
 import lexicon.resources.generated.resources.conversation_download_body
 import lexicon.resources.generated.resources.conversation_download_failed
@@ -157,6 +158,16 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
 
 @Composable
 private fun CostLine(state: ConversationState) {
+    if (state.firstConversationFree) {
+        Text(
+            text = stringResource(Res.string.conversation_first_free),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = Theme.spacing.xxs, bottom = Theme.spacing.sm),
+        )
+        return
+    }
     val cost = state.blockCost?.takeIf { it > 0 } ?: return
     val balance = state.credits?.balance ?: return
     val affordable = state.canAffordBlock

@@ -14,6 +14,9 @@ enum class CreditAction {
 
     /** A block of voice-conversation turns: starting one, or "keep talking". */
     CONVERSATION_BLOCK,
+
+    /** One example sentence for a saved word. */
+    EXAMPLE_SENTENCE,
 }
 
 /** The plan a monthly allowance is sized for. */
