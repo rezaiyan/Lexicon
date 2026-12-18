@@ -427,8 +427,9 @@ fun StudyScreen(
                             streak = progressState.streak,
                         ),
                         onImportWords = openImportSheet,
-                        onStartReviewLongPress = { openReviewScreen(ReviewSource.DueCards) },
-                        onStartReview = {
+                        // One tap starts reviewing; picking a tag is the exception (and has its own tiles below).
+                        onStartReview = { openReviewScreen(ReviewSource.DueCards) },
+                        onStartReviewLongPress = {
                             reviewWithOptionalTagChoice(
                                 ReviewChoice(
                                     title = { stringResource(Res.string.start_review) },

@@ -19,7 +19,7 @@ tags:
 #
 # Flow:
 #   Setup   — create "NopeTag", add test word, assign "NopeTag" to it
-#   Test    — tap "Start Review" → select "NopeTag" → flip →
+#   Test    — long-press "Start Review" → select "NopeTag" → flip →
 #             rate "Nope" in loop until "Done" appears → tap "Done"
 #   Teardown — delete "NopeTag"
 
@@ -121,9 +121,8 @@ tags:
     visible: "Start Review"
     timeout: 8000
 
-# With tags that have due words, tapping "Start Review" asks which to review
-# (long-press skips the question).
-- tapOn: "Start Review"
+# Long-pressing "Start Review" asks which words to review (a tap reviews every due word).
+- longPressOn: "Start Review"
 
 # The picker sheet offers every due word or a single tag.
 - extendedWaitUntil:

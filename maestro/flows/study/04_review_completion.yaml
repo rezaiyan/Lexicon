@@ -16,7 +16,7 @@ tags:
 #
 # Flow:
 #   Setup   — create "ReviewTag", add test word, assign "ReviewTag" to it
-#   Test    — tap "Start Review" → select "ReviewTag" → flip →
+#   Test    — long-press "Start Review" → select "ReviewTag" → flip →
 #             rate "Got it!" → completion screen ("Done") appears immediately
 #   Teardown — delete "ReviewTag"
 
@@ -118,9 +118,8 @@ tags:
     visible: "Start Review"
     timeout: 8000
 
-# With tags that have due words, tapping "Start Review" asks which to review
-# (long-press skips the question).
-- tapOn: "Start Review"
+# Long-pressing "Start Review" asks which words to review (a tap reviews every due word).
+- longPressOn: "Start Review"
 
 # The picker sheet offers every due word or a single tag.
 - extendedWaitUntil:
