@@ -45,12 +45,17 @@ import components.sheet.SheetField
 import components.sheet.SheetPage
 import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
+import components.sheet.SheetTextButton
 import components.sheet.SheetTonalButton
 import domain.tag.model.Tag
 import lexicon.resources.generated.resources.Res
 import feature.addwords.source.ManualEntryState
 import lexicon.resources.generated.resources.add_word
 import lexicon.resources.generated.resources.add_words_already_added
+import lexicon.resources.generated.resources.add_words_suggest_translation
+import lexicon.resources.generated.resources.credits_count
+import lexicon.resources.generated.resources.add_words_suggest_translation_cost
+import lexicon.resources.generated.resources.add_words_translating
 import lexicon.resources.generated.resources.add_words_type_title
 import lexicon.resources.generated.resources.added_count
 import lexicon.resources.generated.resources.added_this_session
@@ -60,6 +65,7 @@ import lexicon.resources.generated.resources.field_optional
 import lexicon.resources.generated.resources.field_word
 import lexicon.resources.generated.resources.note_placeholder
 import lexicon.resources.generated.resources.translation_label
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
@@ -77,6 +83,8 @@ internal fun TextImportContent(
     onChangeLanguage: () -> Unit,
     onTermChange: (String) -> Unit,
     onTranslationChange: (String) -> Unit,
+    onSuggestTranslation: () -> Unit,
+    translationCost: Int?,
     onNoteChange: (String) -> Unit,
     onAddWord: () -> Unit,
     onDone: () -> Unit,
@@ -137,6 +145,22 @@ internal fun TextImportContent(
                 onImeAction = { descriptionFocusRequester.requestFocus() },
                 modifier = Modifier.focusRequester(translationFocusRequester),
             )
+            AnimatedVisibility(visible = state.canSuggestTranslation || state.isTranslating) {
+                SheetTextButton(
+                    text = when {
+                        state.isTranslating -> stringResource(Res.string.add_words_translating)
+                        translationCost != null && translationCost > 0 ->
+                            stringResource(
+                                Res.string.add_words_suggest_translation_cost,
+                                pluralStringResource(Res.plurals.credits_count, translationCost, translationCost),
+                            )
+                        else -> stringResource(Res.string.add_words_suggest_translation)
+                    },
+                    onClick = onSuggestTranslation,
+                    enabled = !state.isTranslating,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             SheetField(
                 label = stringResource(Res.string.field_note),
                 optionalSuffix = stringResource(Res.string.field_optional),

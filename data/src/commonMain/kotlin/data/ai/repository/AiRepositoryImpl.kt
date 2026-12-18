@@ -6,6 +6,7 @@ import core.common.map
 import data.ai.remote.IAiRemoteDataSource
 import data.ai.remote.model.ExtractWordsRequest
 import data.ai.remote.model.SuggestWordsRequest
+import data.ai.remote.model.TranslateTextRequest
 import data.ai.remote.model.toDtoOrNull
 import domain.ai.model.AiGuidance
 import data.onboarding.remote.model.toApiValue
@@ -62,4 +63,9 @@ class AiRepositoryImpl(
         .map { response ->
             response.items.mapNotNull { WordDraft.of(it.originalWord, it.translation, it.description).getOrNull() }
         }
+
+    override suspend fun translate(term: String, languages: LanguagePair): Try<String> =
+        aiRemoteDataSource.translate(TranslateTextRequest(text = term, targetLanguage = languages.native.aiPromptName))
+            .also { credits.invalidate() }
+            .map { it.translation.trim() }
 }

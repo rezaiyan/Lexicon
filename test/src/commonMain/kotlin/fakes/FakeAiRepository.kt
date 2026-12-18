@@ -38,4 +38,12 @@ class FakeAiRepository : IAiRepository {
         lastSuggestionGuidance = guidance
         return suggestions
     }
+
+    var translation: Try<String> = Try.success("translation")
+    val translated = mutableListOf<String>()
+
+    override suspend fun translate(term: String, languages: LanguagePair): Try<String> {
+        translated += term
+        return translation
+    }
 }

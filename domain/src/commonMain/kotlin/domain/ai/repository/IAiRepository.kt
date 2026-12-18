@@ -24,5 +24,8 @@ interface IAiRepository {
         topics: List<String>,
         guidance: AiGuidance = AiGuidance(),
     ): Try<List<WordDraft>>
+
+    /** [term], in the language [languages] learns, translated into their native language. Costs a credit. */
+    suspend fun translate(term: String, languages: LanguagePair): Try<String>
 }
 

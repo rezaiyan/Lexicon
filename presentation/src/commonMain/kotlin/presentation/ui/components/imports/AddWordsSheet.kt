@@ -206,6 +206,8 @@ private fun AddWordsSheetContent(
                     onChangeLanguage = changeLanguages,
                     onTermChange = manual::setTerm,
                     onTranslationChange = manual::setTranslation,
+                    onSuggestTranslation = { manual.suggestTranslation(state.languages) },
+                    translationCost = state.credits?.costOf(CreditAction.TEXT_TRANSLATION),
                     onNoteChange = manual::setNote,
                     onAddWord = { manual.add(state.languages, state.tagIds) },
                     onDone = {

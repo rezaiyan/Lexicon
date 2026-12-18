@@ -70,3 +70,9 @@ fun VocabularyFocus.toDtoOrNull(): VocabularyFocusDto? = takeUnless { it.isEmpty
         skipNames = skipNames,
     )
 }
+
+@Serializable
+data class TranslateTextRequest(val text: String, val targetLanguage: String)
+
+@Serializable
+data class TranslateTextResponse(val originalText: String = "", val translation: String)
