@@ -1,0 +1,92 @@
+package domain.word.model
+
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
+
+/**
+ * What today asks of the learner, so a big pile never shows up as one scary number:
+ *
+ * - Words never reviewed wait in reserve ([waiting]) and start at the learner's pace, [pace] a day,
+ *   instead of all being "due" the moment they are added.
+ * - Words already learned come first, the most fragile (shortest interval) first: after a break,
+ *   those are the ones about to be lost. Two strong ones open the session as an easy start.
+ * - When far behind, today's reviews are capped and new words pause until the learner has caught
+ *   up ([catchUpDays]), so a break turns into a few light days, not a wall.
+ *
+ * [words] is the plan for the rest of today, in session order; [startedToday] counts what is
+ * already done, so progress can be shown as a finishable bar.
+ */
+data class DailyPlan(
+    val words: List<Word>,
+    val reviews: Int,
+    val newToday: Int,
+    val waiting: Int,
+    val pace: Int,
+    /** Days of capped reviews left before the learner is back on track; 0 when not behind. */
+    val catchUpDays: Int,
+) {
+    val isCatchingUp: Boolean get() = catchUpDays > 0
+
+    /** Days until every waiting word has started, at [pace] a day. */
+    val daysToStartWaiting: Int get() = if (pace <= 0) 0 else (waiting + pace - 1) / pace
+
+    companion object {
+        /** Today's reviews stop at this many times the pace (never fewer than [MIN_REVIEW_CAP]). */
+        const val REVIEW_CAP_FACTOR = 3
+        const val MIN_REVIEW_CAP = 30
+
+        /** Pace when the daily goal can't be read; the onboarding default. */
+        const val DEFAULT_PACE = 10
+        private const val WARM_UP = 2
+
+        /**
+         * @param startOfDay local midnight today, epoch millis: words first reviewed since then count
+         *   toward today's new words.
+         */
+        fun of(all: List<Word>, pace: Int, nowMillis: Long, startOfDay: Long): DailyPlan {
+            val (fresh, learned) = all.partition { it.lastReviewDate == 0L }
+            val reviewCap = maxOf(pace * REVIEW_CAP_FACTOR, MIN_REVIEW_CAP)
+            val due = learned.filter { it.nextReviewDate <= nowMillis }
+                .sortedWith(compareBy({ it.interval }, { it.nextReviewDate }, { it.id }))
+            // shortcut: "started today" is read from the scheduling fields (reviewed today, still at the
+            // first step); a lapsed old word reviewed today can look new and use up one slot.
+            val startedToday = learned.count {
+                it.lastReviewDate >= startOfDay && it.repetitions <= 1 && it.interval <= 1
+            }
+            // Reviews already done today count against today's cap, so finishing it ends the day.
+            val reviewedToday = learned.count { it.lastReviewDate >= startOfDay } - startedToday
+            val reviewsLeft = (reviewCap - reviewedToday).coerceAtLeast(0)
+            val behind = due.size - reviewsLeft
+            val catchUpDays = when {
+                behind <= 0 -> 0
+                else -> (behind + reviewCap - 1) / reviewCap + if (reviewsLeft > 0) 1 else 0
+            }
+            val reviews = due.take(reviewsLeft).warmUpFirst()
+            val allowance = if (catchUpDays > 0) 0 else (pace - startedToday).coerceAtLeast(0)
+            val newToday = fresh.sortedWith(compareBy({ it.dateAdded }, { it.id })).take(allowance)
+            return DailyPlan(
+                words = reviews + newToday,
+                reviews = reviews.size,
+                newToday = newToday.size,
+                waiting = fresh.size - newToday.size,
+                pace = pace,
+                catchUpDays = catchUpDays,
+            )
+        }
+
+        /** Today's plan in [zone]: what [of] needs, with local midnight worked out. */
+        fun today(all: List<Word>, pace: Int, nowMillis: Long, zone: TimeZone): DailyPlan {
+            val midnight = Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(zone).date
+                .atStartOfDayIn(zone).toEpochMilliseconds()
+            return of(all, pace, nowMillis, midnight)
+        }
+
+        /** The two strongest words open the session: an easy start makes the rest easier to begin. */
+        private fun List<Word>.warmUpFirst(): List<Word> {
+            val strongest = sortedByDescending { it.level }.take(WARM_UP).filter { it.level >= 2 }
+            return strongest + (this - strongest.toSet())
+        }
+    }
+}

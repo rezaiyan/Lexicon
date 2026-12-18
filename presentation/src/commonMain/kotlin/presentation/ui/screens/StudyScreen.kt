@@ -73,6 +73,8 @@ import lexicon.resources.generated.resources.focus_current
 import lexicon.resources.generated.resources.import_words
 import lexicon.resources.generated.resources.no_connection
 import lexicon.resources.generated.resources.offline_changes_will_sync
+import lexicon.resources.generated.resources.pace_subtitle
+import lexicon.resources.generated.resources.pace_title
 import lexicon.resources.generated.resources.retry
 import lexicon.resources.generated.resources.review_all_due
 import lexicon.resources.generated.resources.review_all_in_stage
@@ -96,6 +98,7 @@ import overlay.fullscreen.FullScreenContainer
 import overlay.fullscreen.FullScreenProperties
 import overlay.fullscreen.showFullScreen
 import presentation.navigation.NotificationNavigator
+import presentation.ui.components.DailyGoalContent
 import presentation.ui.components.imports.AddWordsSheet
 import theme.Theme
 
@@ -339,6 +342,25 @@ fun StudyScreen(
         }
     }
 
+    val openPaceSheet: () -> Unit = {
+        overlayHost.showSizeToFitBottomSheet(
+            tag = "daily-pace",
+            properties = DismissableSheetProperties,
+        ) { nav ->
+            val sheetProgressState by progressViewModel.state()
+            DailyGoalContent(
+                selectedGoal = sheetProgressState.dailyGoal,
+                onGoalSelected = { words ->
+                    progressViewModel.setPace(words)
+                    nav.dismiss()
+                },
+                onClose = { nav.dismiss() },
+                title = stringResource(Res.string.pace_title),
+                subtitle = stringResource(Res.string.pace_subtitle),
+            )
+        }
+    }
+
     LexiconColumn(
         title = null,
         scrollState = scrollState,
@@ -423,9 +445,13 @@ fun StudyScreen(
                         dueCards = stats.dueCards,
                         today = TodayProgress(
                             reviewed = progressState.reviewedToday,
-                            goal = progressState.dailyGoal,
+                            remaining = stats.dueCards,
                             streak = progressState.streak,
+                            waiting = progressState.plan?.waiting ?: 0,
+                            pace = progressState.dailyGoal,
+                            catchUpDays = progressState.plan?.catchUpDays ?: 0,
                         ),
+                        onChangePace = openPaceSheet,
                         onImportWords = openImportSheet,
                         // One tap starts reviewing; picking a tag is the exception (and has its own tiles below).
                         onStartReview = { openReviewScreen(ReviewSource.DueCards) },

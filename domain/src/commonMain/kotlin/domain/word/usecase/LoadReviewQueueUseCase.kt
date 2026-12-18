@@ -6,10 +6,12 @@ import core.common.getOrDefault
 import domain.focus.filterBy
 import domain.focus.usecase.ObserveLearningFocusUseCase
 import domain.settings.usecase.GetDailyGoalWordsUseCase
+import domain.word.model.DailyPlan
 import domain.word.model.ReviewSource
 import domain.word.model.Word
 import domain.word.repository.IWordRepository
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.TimeZone
 
 /**
  * Single entry point for loading a review queue.
@@ -17,25 +19,30 @@ import kotlinx.coroutines.flow.first
  * Dispatches on [ReviewSource] so callers don't need to pick among five
  * different use cases or special-case tag filtering in the ViewModel.
  *
- * Every source is scoped to the user's learning focus. For [ReviewSource.DueCards]
- * the queue is then capped at the user's daily goal so a single study session
- * stays focused and achievable.
+ * Every source is scoped to the user's learning focus. [ReviewSource.DueCards] is today's
+ * [DailyPlan] (reviews first, new words at the daily goal's pace); a heavy day is split into
+ * goal-sized sessions so each one stays focused and achievable.
  */
 class LoadReviewQueueUseCase(
-    private val getDueWords: GetDueWordsUseCase,
     private val getWordsByStage: GetWordsByStageUseCase,
     private val getDueWordsByTag: GetDueWordsByTagUseCase,
     private val getDailyGoalWords: GetDailyGoalWordsUseCase,
     private val observeLearningFocus: ObserveLearningFocusUseCase,
     private val wordRepository: IWordRepository,
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val nowMillis: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
 ) : UseCase<ReviewSource, List<Word>> {
 
     override suspend fun invoke(params: ReviewSource): Try<List<Word>> = Try<List<Word>> {
-        val limit = getDailyGoalWords().getOrDefault(Int.MAX_VALUE)
+        val limit = getDailyGoalWords().getOrDefault(DailyPlan.DEFAULT_PACE)
         val focus = observeLearningFocus().first()
         when (params) {
-            is ReviewSource.DueCards ->
-                getDueWords().first().filterBy(focus).take(limit)
+            is ReviewSource.DueCards -> {
+                val words = wordRepository.getAllWords().first().filterBy(focus)
+                val today = DailyPlan.today(words, pace = limit, nowMillis(), timeZone()).words
+                // A small overshoot stays in one session: "11 today" shouldn't end on a lone leftover card.
+                today.take(if (today.size <= limit * 3 / 2) today.size else limit)
+            }
 
             is ReviewSource.ByStage ->
                 getWordsByStage(params.stage).first().filterBy(focus)

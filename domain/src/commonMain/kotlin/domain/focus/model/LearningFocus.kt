@@ -1,5 +1,6 @@
 package domain.focus.model
 
+import domain.word.model.DailyPlan
 import domain.tag.model.Tag
 import domain.word.model.ProgressStats
 import utils.Language
@@ -32,4 +33,6 @@ data class StudyFocusOverview(
     val tagStats: FocusedTagStats,
     /** Words reviewed since local midnight, in every language: progress toward the daily goal. */
     val reviewedToday: Int = 0,
+    /** What today still asks for, and the words waiting to start; null until computed. */
+    val plan: DailyPlan? = null,
 )

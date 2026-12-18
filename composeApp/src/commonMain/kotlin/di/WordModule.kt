@@ -105,7 +105,7 @@ fun wordModule() = module {
     singleOf(::EvaluateProgressUseCase)
     singleOf(::GetWordsByStageUseCase)
     singleOf(::GetDueWordsUseCase)
-    singleOf(::LoadReviewQueueUseCase)
+    single { LoadReviewQueueUseCase(get(), get(), get(), get(), get()) }
     singleOf(::GetDueWordsByTagUseCase)
     singleOf(::IsAiAvailableUseCase)
     singleOf(::SyncRemoteToLocalUseCase)

@@ -11,6 +11,7 @@ import domain.settings.repository.ISettingsRepository
 import domain.tts.model.TtsSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -143,6 +144,9 @@ class SettingsRepositoryImpl(
     override suspend fun getDailyGoalWords(): Try<Int> = Try {
         localDataSource.getSettings()?.dailyGoalWords ?: 10
     }
+
+    override fun observeDailyGoalWords(): Flow<Int> =
+        localDataSource.observeSettings().map { it?.dailyGoalWords ?: 10 }.distinctUntilChanged()
 
     override suspend fun setDailyGoalWords(count: Int): Try<Unit> = Try {
         val current = localDataSource.getSettings() ?: SettingsEntityData()

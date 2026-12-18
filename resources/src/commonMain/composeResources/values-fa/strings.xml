@@ -779,4 +779,17 @@
         <item quantity="one">نمایش یک مثال · %1$d اعتبار</item>
         <item quantity="other">نمایش یک مثال · %1$d اعتبار</item>
     </plurals>
+    <string name="study_today_count">%1$s امروز</string>
+    <string name="study_change_pace">تغییر سرعت</string>
+    <string name="pace_title">سرعت شما</string>
+    <string name="pace_subtitle">تعداد واژه‌های تازه‌ای که هر روز شروع می‌شوند. مرور همیشه اول است، پس بعد از وقفه چیزی تلنبار نمی‌شود.</string>
+    <string name="daily_goal_minutes">≈ %1$d دقیقه در روز</string>
+    <plurals name="study_reserve">
+        <item quantity="one">%1$d واژهٔ تازه در انتظار · روزی %2$d</item>
+        <item quantity="other">%1$d واژهٔ تازه در انتظار · روزی %2$d</item>
+    </plurals>
+    <plurals name="study_catch_up">
+        <item quantity="one">در حال جبران · حدود %1$d روز مانده. واژه‌های تازه تا آن موقع صبر می‌کنند.</item>
+        <item quantity="other">در حال جبران · حدود %1$d روز مانده. واژه‌های تازه تا آن موقع صبر می‌کنند.</item>
+    </plurals>
 </resources>

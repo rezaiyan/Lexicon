@@ -37,7 +37,6 @@ import domain.word.usecase.DeleteWordUseCase
 import domain.word.usecase.FlushReviewSyncQueueUseCase
 import domain.word.usecase.GetDueWordsByTagUseCase
 import domain.settings.usecase.GetDailyGoalWordsUseCase
-import domain.word.usecase.GetDueWordsUseCase
 import domain.word.usecase.GetWordsByStageUseCase
 import domain.word.usecase.LoadReviewQueueUseCase
 import domain.word.usecase.GetNextDueDateUseCase
@@ -150,7 +149,12 @@ class ReviewViewModelTest : ViewModelTestBase() {
         override suspend fun updateWordLocal(word: Word): Try<Unit> = Try.success(Unit)
         override suspend fun batchSyncWords(words: List<Word>): Try<Unit> = Try.success(Unit)
         override suspend fun getAllWordsAsync(): Try<List<Word>> = Try.success(emptyList())
-        override fun getAllWords(): Flow<List<Word>> = flowOf(allWords)
+        // Due cards come from today's plan over all words, so the due list is part of "all".
+        override fun getAllWords(): Flow<List<Word>> = if (throwOnLoad) {
+            flow { throw RuntimeException("network connect failed") }
+        } else {
+            flowOf(allWords + dueWords.filter { due -> allWords.none { it.id == due.id } })
+        }
         override suspend fun getWordById(id: Int): Word? = null
         override suspend fun addWords(words: List<Word>): Try<AddWordsOutcome> = Try.success(AddWordsOutcome(words.size, 0))
         override suspend fun uploadPendingWords(): Try<Int> = Try.success(0)
@@ -230,7 +234,6 @@ class ReviewViewModelTest : ViewModelTestBase() {
         val recorder = fakeAnalyticsRecorder()
         return ReviewViewModel(
             loadQueueUseCase = LoadReviewQueueUseCase(
-                getDueWords = GetDueWordsUseCase(wordRepo),
                 getWordsByStage = GetWordsByStageUseCase(wordRepo),
                 getDueWordsByTag = GetDueWordsByTagUseCase(wordRepo),
                 getDailyGoalWords = GetDailyGoalWordsUseCase(settingsRepo),

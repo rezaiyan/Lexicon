@@ -780,4 +780,17 @@
         <item quantity="one">Ver un ejemplo · %1$d crédito</item>
         <item quantity="other">Ver un ejemplo · %1$d créditos</item>
     </plurals>
+    <string name="study_today_count">%1$s hoy</string>
+    <string name="study_change_pace">Cambiar ritmo</string>
+    <string name="pace_title">Tu ritmo</string>
+    <string name="pace_subtitle">Cuántas palabras nuevas empiezan cada día. Los repasos van siempre primero, así nada se acumula tras una pausa.</string>
+    <string name="daily_goal_minutes">≈ %1$d min al día</string>
+    <plurals name="study_reserve">
+        <item quantity="one">%1$d palabra nueva en espera · %2$d al día</item>
+        <item quantity="other">%1$d palabras nuevas en espera · %2$d al día</item>
+    </plurals>
+    <plurals name="study_catch_up">
+        <item quantity="one">Poniéndote al día · queda %1$d día aprox. Las palabras nuevas esperan hasta entonces.</item>
+        <item quantity="other">Poniéndote al día · quedan unos %1$d días. Las palabras nuevas esperan hasta entonces.</item>
+    </plurals>
 </resources>

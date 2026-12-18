@@ -778,4 +778,15 @@
     <plurals name="review_example_add_cost">
         <item quantity="other">显示例句 · %1$d 积分</item>
     </plurals>
+    <string name="study_today_count">今天 %1$s</string>
+    <string name="study_change_pace">调整节奏</string>
+    <string name="pace_title">你的节奏</string>
+    <string name="pace_subtitle">每天开始学习的新词数量。复习永远优先，所以休息后也不会堆积。</string>
+    <string name="daily_goal_minutes">每天约 %1$d 分钟</string>
+    <plurals name="study_reserve">
+        <item quantity="other">%1$d 个新词在排队 · 每天 %2$d 个</item>
+    </plurals>
+    <plurals name="study_catch_up">
+        <item quantity="other">正在追赶 · 大约还需 %1$d 天。在此之前新词先等一等。</item>
+    </plurals>
 </resources>

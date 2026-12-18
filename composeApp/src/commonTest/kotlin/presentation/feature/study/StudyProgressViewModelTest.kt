@@ -11,6 +11,7 @@ import feature.study.StudyFocusUseCases
 import feature.study.StudyTodayUseCases
 import fakes.FakeStreakRepository
 import domain.settings.usecase.GetDailyGoalWordsUseCase
+import domain.settings.usecase.SetDailyGoalWordsUseCase
 import domain.streak.model.StreakData
 import domain.streak.usecase.GetStreakUseCase
 import kotlinx.datetime.TimeZone
@@ -46,6 +47,7 @@ import core.common.UiState
 import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -193,6 +195,7 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
             todayUseCases = StudyTodayUseCases(
                 getDailyGoal = GetDailyGoalWordsUseCase(settingsRepo),
                 getStreak = GetStreakUseCase(streakRepo),
+                setDailyGoal = SetDailyGoalWordsUseCase(settingsRepo),
             ),
             notificationTextResolver = { NotificationText(title = "title", message = "message") },
         )
@@ -214,6 +217,17 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
         assertEquals(2, vm.currentState.reviewedToday)
         assertEquals(10, vm.currentState.dailyGoal)
         assertEquals(4, vm.currentState.streak)
+    }
+
+    @Test
+    fun `a big pile of new words shows only today's pace with the rest lined up`() = runTest {
+        val vm = createViewModel(words = flowOf((1..30).map { word(it, Language.GERMAN) }))
+
+        val plan = assertNotNull(vm.currentState.plan)
+        assertEquals(10, plan.words.size)
+        assertEquals(20, plan.waiting)
+        val loaded = assertIs<UiState.Loaded<ProgressScreenState>>(vm.currentState.progress)
+        assertEquals(10, loaded.value.progressStats.dueCards)
     }
 
     @Test

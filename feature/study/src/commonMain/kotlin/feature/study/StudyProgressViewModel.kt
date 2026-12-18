@@ -15,9 +15,11 @@ import domain.focus.usecase.SetLearningFocusUseCase
 import domain.notifications.usecase.ScheduleNotificationsUseCase
 import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.settings.usecase.GetSkipTagSelectorUseCase
+import domain.settings.usecase.SetDailyGoalWordsUseCase
 import domain.streak.usecase.GetStreakUseCase
 import domain.settings.usecase.SetSkipTagSelectorUseCase
 import domain.tag.model.Tag
+import domain.word.model.DailyPlan
 import domain.word.usecase.EvaluateProgressUseCase
 import feature.study.model.ProgressScreenState
 import feature.study.util.ComposeNotificationTextResolver
@@ -32,10 +34,11 @@ data class StudyTagUseCases(
     val setSkipTagSelector: SetSkipTagSelectorUseCase,
 )
 
-/** Today's progress: the daily goal the learner picked and their streak. */
+/** Today's progress: the daily goal (the pace new words start at) and the streak. */
 data class StudyTodayUseCases(
     val getDailyGoal: GetDailyGoalWordsUseCase,
     val getStreak: GetStreakUseCase,
+    val setDailyGoal: SetDailyGoalWordsUseCase,
 )
 
 data class StudyFocusUseCases(
@@ -59,6 +62,8 @@ data class StudyProgressState(
     val dailyGoal: Int = DEFAULT_DAILY_GOAL,
     /** Days in a row with a review; null until the server answers (offline keeps it hidden). */
     val streak: Int? = null,
+    /** What's left for today, the words in reserve and any catch-up; null until words load. */
+    val plan: DailyPlan? = null,
 ) {
     val showFocusSwitcher: Boolean get() = languages.size >= 2
 
@@ -108,6 +113,15 @@ class StudyProgressViewModel(
         viewModelScope.launch { focusUseCases.acknowledgeFocusIntro() }
     }
 
+    /** New pace (words a day); the plan follows once settings report the change. */
+    fun setPace(words: Int) {
+        updateState { copy(dailyGoal = words) }
+        viewModelScope.launch {
+            todayUseCases.setDailyGoal(words)
+            analyticsTracker.logEvent("daily_pace_changed", mapOf("words" to words.toString()))
+        }
+    }
+
     private fun observeSkipTagSelector() {
         viewModelScope.launch {
             tagUseCases.getSkipTagSelector(Unit)
@@ -155,6 +169,8 @@ class StudyProgressViewModel(
                             dueTags = overview.tagStats.dueTags,
                             stageTagsMap = overview.tagStats.tagsByLevel,
                             reviewedToday = overview.reviewedToday,
+                            plan = overview.plan,
+                            dailyGoal = overview.plan?.pace ?: dailyGoal,
                         )
                     }
                     performanceTracer.putMetric(trace, "total_words", stats.totalWords.toLong())

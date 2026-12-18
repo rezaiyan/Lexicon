@@ -9,6 +9,7 @@ import fakes.FakeLearningFocusRepository
 import domain.settings.repository.ISettingsRepository
 import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.settings.model.ThemeMode
+import domain.word.model.DailyPlan
 import domain.word.model.LearningStage
 import domain.word.model.ReviewSource
 import domain.word.model.Word
@@ -113,16 +114,14 @@ class LoadReviewQueueUseCaseTest {
 
     private fun buildUseCase(
         repo: IWordRepository,
-        dailyGoal: Int = Int.MAX_VALUE,
+        dailyGoal: Int = DailyPlan.DEFAULT_PACE,
         focus: LearningFocus? = null,
     ): LoadReviewQueueUseCase {
-        val getDueWords = GetDueWordsUseCase(repo)
         val getWordsByStage = GetWordsByStageUseCase(repo)
         val getDueWordsByTag = GetDueWordsByTagUseCase(repo)
         val getDailyGoalWords = GetDailyGoalWordsUseCase(FakeSettingsRepository(dailyGoal))
         val observeLearningFocus = ObserveLearningFocusUseCase(repo, FakeLearningFocusRepository(focus))
         return LoadReviewQueueUseCase(
-            getDueWords,
             getWordsByStage,
             getDueWordsByTag,
             getDailyGoalWords,
@@ -140,7 +139,7 @@ class LoadReviewQueueUseCaseTest {
         val german = (1..3).map { testWord(it, language = Language.GERMAN) }
         val spanish = (10..12).map { testWord(it, language = Language.SPANISH) }
         val mixedDue = listOf(spanish[0], german[0], spanish[1], german[1], german[2], spanish[2])
-        val repo = ConfigurableWordRepository(dueCards = mixedDue, allWords = german + spanish)
+        val repo = ConfigurableWordRepository(allWords = mixedDue)
 
         val result = buildUseCase(repo, dailyGoal = 2, focus = LearningFocus.Single(Language.GERMAN))(
             ReviewSource.DueCards
@@ -152,9 +151,9 @@ class LoadReviewQueueUseCaseTest {
     @Test
     fun `DueCards with All focus keeps every language`() = runTest {
         val words = listOf(testWord(1, language = Language.GERMAN), testWord(2, language = Language.SPANISH))
-        val repo = ConfigurableWordRepository(dueCards = words, allWords = words)
+        val repo = ConfigurableWordRepository(allWords = words)
 
-        val result = buildUseCase(repo, focus = LearningFocus.All)(ReviewSource.DueCards)
+        val result = buildUseCase(repo, dailyGoal = 10, focus = LearningFocus.All)(ReviewSource.DueCards)
 
         assertEquals(listOf(1, 2), result.getOrNull()?.map { it.id })
     }
@@ -176,10 +175,10 @@ class LoadReviewQueueUseCaseTest {
     }
 
     @Test
-    fun `DueCards source returns due words`() = runTest {
+    fun `DueCards source returns today's words`() = runTest {
         val due = listOf(testWord(1), testWord(2))
-        val repo = ConfigurableWordRepository(dueCards = due)
-        val useCase = buildUseCase(repo)
+        val repo = ConfigurableWordRepository(allWords = due)
+        val useCase = buildUseCase(repo, dailyGoal = 10)
 
         val result = useCase(ReviewSource.DueCards)
 
@@ -258,12 +257,35 @@ class LoadReviewQueueUseCaseTest {
     @Test
     fun `DueCards source caps queue at daily goal`() = runTest {
         val dueWords = listOf(testWord(1), testWord(2), testWord(3), testWord(4), testWord(5))
-        val repo = ConfigurableWordRepository(dueCards = dueWords)
+        val repo = ConfigurableWordRepository(allWords = dueWords)
         val useCase = buildUseCase(repo, dailyGoal = 3)
 
         val result = useCase(ReviewSource.DueCards)
 
         assertTrue(result.isSuccess)
         assertEquals(3, result.getOrNull()!!.size)
+    }
+
+    @Test
+    fun `DueCards puts learned words before new ones and leaves the rest of a big import waiting`() = runTest {
+        val learned = testWord(99).copy(lastReviewDate = 1L, nextReviewDate = 0L, interval = 3, repetitions = 2)
+        val imported = (1..200).map { testWord(it) }
+        val repo = ConfigurableWordRepository(allWords = imported + learned)
+
+        val result = buildUseCase(repo, dailyGoal = 5)(ReviewSource.DueCards)
+
+        assertEquals(listOf(99, 1, 2, 3, 4, 5), result.getOrNull()?.map { it.id })
+    }
+
+    @Test
+    fun `DueCards splits a heavy day into goal-sized sessions`() = runTest {
+        val due = (1..30).map {
+            testWord(it).copy(lastReviewDate = 1L, nextReviewDate = 0L, interval = 3, repetitions = 2)
+        }
+        val repo = ConfigurableWordRepository(allWords = due)
+
+        val result = buildUseCase(repo, dailyGoal = 10)(ReviewSource.DueCards)
+
+        assertEquals(10, result.getOrNull()?.size)
     }
 }

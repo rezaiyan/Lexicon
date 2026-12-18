@@ -1380,4 +1380,17 @@
         <item quantity="one">Show an example · %1$d credit</item>
         <item quantity="other">Show an example · %1$d credits</item>
     </plurals>
+    <string name="study_today_count">%1$s today</string>
+    <string name="study_change_pace">Change pace</string>
+    <string name="pace_title">Your pace</string>
+    <string name="pace_subtitle">How many new words start each day. Reviews always come first, so a break never piles up.</string>
+    <string name="daily_goal_minutes">≈ %1$d min a day</string>
+    <plurals name="study_reserve">
+        <item quantity="one">%1$d new word lined up · %2$d a day</item>
+        <item quantity="other">%1$d new words lined up · %2$d a day</item>
+    </plurals>
+    <plurals name="study_catch_up">
+        <item quantity="one">Catching up · about %1$d day to go. New words wait till then.</item>
+        <item quantity="other">Catching up · about %1$d days to go. New words wait till then.</item>
+    </plurals>
 </resources>

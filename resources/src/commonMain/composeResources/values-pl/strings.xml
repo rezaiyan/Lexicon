@@ -943,4 +943,21 @@
         <item quantity="many">Pokaż przykład · %1$d kredytów</item>
         <item quantity="other">Pokaż przykład · %1$d kredytu</item>
     </plurals>
+    <string name="study_today_count">%1$s dziś</string>
+    <string name="study_change_pace">Zmień tempo</string>
+    <string name="pace_title">Twoje tempo</string>
+    <string name="pace_subtitle">Tyle nowych słów zaczyna się każdego dnia. Powtórki zawsze idą pierwsze, więc po przerwie nic się nie piętrzy.</string>
+    <string name="daily_goal_minutes">≈ %1$d min dziennie</string>
+    <plurals name="study_reserve">
+        <item quantity="one">%1$d nowe słowo czeka · %2$d dziennie</item>
+        <item quantity="few">%1$d nowe słowa czekają · %2$d dziennie</item>
+        <item quantity="many">%1$d nowych słów czeka · %2$d dziennie</item>
+        <item quantity="other">%1$d nowego słowa czeka · %2$d dziennie</item>
+    </plurals>
+    <plurals name="study_catch_up">
+        <item quantity="one">Nadrabianie · jeszcze ok. %1$d dzień. Nowe słowa poczekają.</item>
+        <item quantity="few">Nadrabianie · jeszcze ok. %1$d dni. Nowe słowa poczekają.</item>
+        <item quantity="many">Nadrabianie · jeszcze ok. %1$d dni. Nowe słowa poczekają.</item>
+        <item quantity="other">Nadrabianie · jeszcze ok. %1$d dnia. Nowe słowa poczekają.</item>
+    </plurals>
 </resources>

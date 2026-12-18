@@ -937,4 +937,15 @@
     <plurals name="review_example_add_cost">
         <item quantity="other">例文を見る · %1$d クレジット</item>
     </plurals>
+    <string name="study_today_count">今日 %1$s</string>
+    <string name="study_change_pace">ペースを変更</string>
+    <string name="pace_title">あなたのペース</string>
+    <string name="pace_subtitle">1日に始める新しい単語の数です。復習がいつも先なので、休んでも溜まりません。</string>
+    <string name="daily_goal_minutes">1日 約 %1$d 分</string>
+    <plurals name="study_reserve">
+        <item quantity="other">新しい単語 %1$d 語が待機中 · 1日 %2$d 語</item>
+    </plurals>
+    <plurals name="study_catch_up">
+        <item quantity="other">追いつき中 · あと約 %1$d 日。それまで新しい単語はお休みです。</item>
+    </plurals>
 </resources>

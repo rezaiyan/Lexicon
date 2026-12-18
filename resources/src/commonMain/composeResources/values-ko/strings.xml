@@ -937,4 +937,15 @@
     <plurals name="review_example_add_cost">
         <item quantity="other">예문 보기 · %1$d 크레딧</item>
     </plurals>
+    <string name="study_today_count">오늘 %1$s</string>
+    <string name="study_change_pace">속도 변경</string>
+    <string name="pace_title">나의 속도</string>
+    <string name="pace_subtitle">하루에 시작할 새 단어 수예요. 복습이 항상 먼저라 쉬어도 쌓이지 않아요.</string>
+    <string name="daily_goal_minutes">하루 약 %1$d분</string>
+    <plurals name="study_reserve">
+        <item quantity="other">새 단어 %1$d개 대기 중 · 하루 %2$d개</item>
+    </plurals>
+    <plurals name="study_catch_up">
+        <item quantity="other">따라잡는 중 · 약 %1$d일 남음. 그때까지 새 단어는 쉬어요.</item>
+    </plurals>
 </resources>
