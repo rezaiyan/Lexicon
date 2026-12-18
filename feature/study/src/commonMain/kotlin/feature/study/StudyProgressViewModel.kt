@@ -4,6 +4,7 @@ import analytics.IAnalyticsTracker
 import androidx.lifecycle.viewModelScope
 import core.base.BaseViewModel
 import core.common.UiState
+import core.common.getOrNull
 import core.common.getOrThrow
 import domain.focus.model.LanguageSummary
 import domain.focus.model.LearningFocus
@@ -12,7 +13,9 @@ import domain.focus.usecase.DismissFocusNudgeUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
 import domain.notifications.usecase.ScheduleNotificationsUseCase
+import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.settings.usecase.GetSkipTagSelectorUseCase
+import domain.streak.usecase.GetStreakUseCase
 import domain.settings.usecase.SetSkipTagSelectorUseCase
 import domain.tag.model.Tag
 import domain.word.usecase.EvaluateProgressUseCase
@@ -27,6 +30,12 @@ import performance.IPerformanceTracer
 data class StudyTagUseCases(
     val getSkipTagSelector: GetSkipTagSelectorUseCase,
     val setSkipTagSelector: SetSkipTagSelectorUseCase,
+)
+
+/** Today's progress: the daily goal the learner picked and their streak. */
+data class StudyTodayUseCases(
+    val getDailyGoal: GetDailyGoalWordsUseCase,
+    val getStreak: GetStreakUseCase,
 )
 
 data class StudyFocusUseCases(
@@ -46,8 +55,16 @@ data class StudyProgressState(
     val languages: List<LanguageSummary> = emptyList(),
     val nudge: LanguageSummary? = null,
     val showIntro: Boolean = false,
+    val reviewedToday: Int = 0,
+    val dailyGoal: Int = DEFAULT_DAILY_GOAL,
+    /** Days in a row with a review; null until the server answers (offline keeps it hidden). */
+    val streak: Int? = null,
 ) {
     val showFocusSwitcher: Boolean get() = languages.size >= 2
+
+    private companion object {
+        const val DEFAULT_DAILY_GOAL = 10
+    }
 }
 
 class StudyProgressViewModel(
@@ -57,6 +74,7 @@ class StudyProgressViewModel(
     private val performanceTracer: IPerformanceTracer,
     private val tagUseCases: StudyTagUseCases,
     private val focusUseCases: StudyFocusUseCases,
+    private val todayUseCases: StudyTodayUseCases,
     private val notificationTextResolver: NotificationTextResolver = ComposeNotificationTextResolver,
 ) : BaseViewModel<StudyProgressState, Nothing>() {
 
@@ -67,6 +85,7 @@ class StudyProgressViewModel(
     init {
         startObservingProgress()
         observeSkipTagSelector()
+        loadToday()
     }
 
     fun selectFocus(focus: LearningFocus) {
@@ -104,6 +123,15 @@ class StudyProgressViewModel(
     fun refreshStats() {
         progressObservationJob?.cancel()
         startObservingProgress()
+        loadToday()
+    }
+
+    /** The goal may have changed in settings and a finished session may have extended the streak. */
+    private fun loadToday() {
+        viewModelScope.launch {
+            todayUseCases.getDailyGoal().getOrNull()?.let { goal -> updateState { copy(dailyGoal = goal) } }
+            todayUseCases.getStreak(Unit).getOrNull()?.let { updateState { copy(streak = it.currentStreak) } }
+        }
     }
 
     private fun startObservingProgress() {
@@ -126,6 +154,7 @@ class StudyProgressViewModel(
                             tags = overview.tagStats.tags,
                             dueTags = overview.tagStats.dueTags,
                             stageTagsMap = overview.tagStats.tagsByLevel,
+                            reviewedToday = overview.reviewedToday,
                         )
                     }
                     performanceTracer.putMetric(trace, "total_words", stats.totalWords.toLong())

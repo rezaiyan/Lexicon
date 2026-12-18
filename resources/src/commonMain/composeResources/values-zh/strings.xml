@@ -123,7 +123,7 @@
     <string name="forgot">不记得</string>
     <string name="remembered">记住了!</string>
     <string name="did_you_remember">你知道吗？</string>
-    <string name="restart">再来一次</string>
+    <string name="restart">很快会再出现</string>
     <string name="advance">继续加油!</string>
     <string name="browse_your_words">浏览你的单词</string>
     <string name="back">上一个</string>
@@ -763,4 +763,8 @@
     <string name="server_status_unavailable">无法连接 Lexicon 服务器</string>
     <string name="server_status_works_offline">单词和复习照常可用。同步和 AI 会自动恢复。</string>
     <string name="server_status_retry">重试</string>
+    <string name="study_today_progress">今天 %1$d / %2$d 个单词</string>
+    <string name="study_today_done">目标完成 · %1$d 个单词</string>
+    <string name="completion_keep_going">继续 · 再来 %1$d 个</string>
+    <string name="completion_done_for_now">今天先到这里</string>
 </resources>

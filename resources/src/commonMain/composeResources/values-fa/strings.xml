@@ -122,7 +122,7 @@
     <string name="forgot">نه</string>
     <string name="remembered">بله!</string>
     <string name="did_you_remember">یادت بود؟</string>
-    <string name="restart">دوباره امتحان</string>
+    <string name="restart">به‌زودی دوباره می‌آید</string>
     <string name="advance">ادامه بده!</string>
     <string name="browse_your_words">مرور کلمات</string>
     <string name="back">قبلی</string>
@@ -763,4 +763,8 @@
     <string name="server_status_unavailable">سرور Lexicon در دسترس نیست</string>
     <string name="server_status_works_offline">واژه‌ها و مرورها کار می‌کنند. همگام‌سازی و هوش مصنوعی خودکار برمی‌گردند.</string>
     <string name="server_status_retry">تلاش دوباره</string>
+    <string name="study_today_progress">%1$d / %2$d واژه امروز</string>
+    <string name="study_today_done">هدف انجام شد · %1$d واژه</string>
+    <string name="completion_keep_going">ادامه بده · %1$d تای دیگر</string>
+    <string name="completion_done_for_now">فعلاً کافی است</string>
 </resources>

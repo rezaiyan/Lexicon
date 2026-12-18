@@ -10,12 +10,17 @@ import domain.word.repository.IWordRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /** One stream for the Study screen: focus, language list, nudge, intro, scoped stats and tags. */
 class ObserveStudyFocusUseCase(
     private val wordRepository: IWordRepository,
     private val tagRepository: ITagRepository,
     private val focusRepository: ILearningFocusRepository,
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val nowMillis: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
 ) : NoParamFlowUseCase<StudyFocusOverview> {
 
@@ -37,8 +42,15 @@ class ObserveStudyFocusUseCase(
             showIntro = languages.size >= 2 && !introAcknowledged,
             progressStats = LearningFocusPolicy.progressStats(focusedWords, now),
             tagStats = LearningFocusPolicy.tagStats(tags, focusedWords, focus, now),
+            reviewedToday = startOfDay(now).let { midnight -> words.count { it.lastReviewDate >= midnight } },
         )
     }.distinctUntilChanged()
 
     override operator fun invoke(params: Unit) = invoke()
+
+    private fun startOfDay(nowMillis: Long): Long {
+        val zone = timeZone()
+        return Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(zone).date
+            .atStartOfDayIn(zone).toEpochMilliseconds()
+    }
 }

@@ -60,6 +60,7 @@ import feature.study.ui.review.ReviewScreen
 import feature.study.ui.study.CollapsedStatsBar
 import feature.study.ui.study.LearningStagesSection
 import feature.study.ui.study.StatsSection
+import feature.study.ui.study.TodayProgress
 import feature.study.ui.study.TagsSection
 import feature.study.ui.wordrush.WordRushCard
 import feature.study.ui.wordrush.WordRushGameScreen
@@ -420,6 +421,11 @@ fun StudyScreen(
                         },
                         evaluation = evaluation,
                         dueCards = stats.dueCards,
+                        today = TodayProgress(
+                            reviewed = progressState.reviewedToday,
+                            goal = progressState.dailyGoal,
+                            streak = progressState.streak,
+                        ),
                         onImportWords = openImportSheet,
                         onStartReviewLongPress = { openReviewScreen(ReviewSource.DueCards) },
                         onStartReview = {

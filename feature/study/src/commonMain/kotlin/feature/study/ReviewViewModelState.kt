@@ -42,6 +42,8 @@ sealed class ReviewState {
         val newStreak: Int? = null,
         /** Closing line of a comeback rescue session, written for this learner; null otherwise. */
         val outro: String? = null,
+        /** Cards the next session would hold ("Keep going"); 0 when nothing more is due. */
+        val moreDue: Int = 0,
     ) : ReviewState()
 }
 

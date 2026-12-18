@@ -181,7 +181,7 @@
     <string name="forgot">ダメだった</string>
     <string name="remembered">覚えてた！</string>
     <string name="did_you_remember">思い出せましたか？</string>
-    <string name="restart">最初から</string>
+    <string name="restart">また近いうちに</string>
     <string name="advance">続ける</string>
     <string name="browse_your_words">単語を閲覧する</string>
     <string name="back">戻る</string>
@@ -922,4 +922,8 @@
     <string name="server_status_unavailable">Lexicon のサーバーに接続できません</string>
     <string name="server_status_works_offline">単語と復習はそのまま使えます。同期と AI は自動で再開します。</string>
     <string name="server_status_retry">再試行</string>
+    <string name="study_today_progress">今日 %1$d / %2$d 語</string>
+    <string name="study_today_done">目標達成 · %1$d 語</string>
+    <string name="completion_keep_going">続ける · あと %1$d 語</string>
+    <string name="completion_done_for_now">今日はここまで</string>
 </resources>

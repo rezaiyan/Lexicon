@@ -123,7 +123,7 @@
     <string name="forgot">Nö</string>
     <string name="remembered">Hab's!</string>
     <string name="did_you_remember">Hast du's gewusst?</string>
-    <string name="restart">Nochmal</string>
+    <string name="restart">Kommt bald wieder</string>
     <string name="advance">Weiter so</string>
     <string name="browse_your_words">Durchsuche deine Wörter</string>
     <string name="back">Zurück</string>
@@ -764,4 +764,8 @@
     <string name="server_status_unavailable">Lexicon-Server nicht erreichbar</string>
     <string name="server_status_works_offline">Wörter und Wiederholungen funktionieren. Sync und KI laufen automatisch weiter.</string>
     <string name="server_status_retry">Erneut versuchen</string>
+    <string name="study_today_progress">%1$d / %2$d Wörter heute</string>
+    <string name="study_today_done">Ziel erreicht · %1$d Wörter</string>
+    <string name="completion_keep_going">Weiter · noch %1$d</string>
+    <string name="completion_done_for_now">Für heute fertig</string>
 </resources>

@@ -181,7 +181,7 @@
     <string name="forgot">몰랐어요</string>
     <string name="remembered">알았어요!</string>
     <string name="did_you_remember">기억했나요?</string>
-    <string name="restart">처음부터</string>
+    <string name="restart">곧 다시 나와요</string>
     <string name="advance">계속하기</string>
     <string name="browse_your_words">단어 둘러보기</string>
     <string name="back">뒤로</string>
@@ -922,4 +922,8 @@
     <string name="server_status_unavailable">Lexicon 서버에 연결할 수 없습니다</string>
     <string name="server_status_works_offline">단어와 복습은 그대로 사용 가능. 동기화와 AI는 자동으로 재개됩니다.</string>
     <string name="server_status_retry">다시 시도</string>
+    <string name="study_today_progress">오늘 %1$d / %2$d 단어</string>
+    <string name="study_today_done">목표 달성 · %1$d 단어</string>
+    <string name="completion_keep_going">계속하기 · %1$d개 더</string>
+    <string name="completion_done_for_now">오늘은 여기까지</string>
 </resources>

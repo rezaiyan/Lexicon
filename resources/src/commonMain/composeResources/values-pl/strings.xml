@@ -181,7 +181,7 @@
     <string name="forgot">Nie wiem</string>
     <string name="remembered">Wiem!</string>
     <string name="did_you_remember">Udało się?</string>
-    <string name="restart">Od początku</string>
+    <string name="restart">Wróci wkrótce</string>
     <string name="advance">Kontynuuj</string>
     <string name="browse_your_words">Przeglądaj swoje słowa</string>
     <string name="back">Wróć</string>
@@ -925,4 +925,8 @@
     <string name="server_status_unavailable">Brak połączenia z serwerem Lexicon</string>
     <string name="server_status_works_offline">Słowa i powtórki działają. Synchronizacja i AI wrócą automatycznie.</string>
     <string name="server_status_retry">Spróbuj ponownie</string>
+    <string name="study_today_progress">%1$d / %2$d słów dzisiaj</string>
+    <string name="study_today_done">Cel osiągnięty · %1$d słów</string>
+    <string name="completion_keep_going">Dalej · jeszcze %1$d</string>
+    <string name="completion_done_for_now">Na razie wystarczy</string>
 </resources>

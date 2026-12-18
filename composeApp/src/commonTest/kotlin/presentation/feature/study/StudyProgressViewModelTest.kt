@@ -8,6 +8,12 @@ import fakes.FakePushTokenRepository
 import feature.study.StudyProgressViewModel
 import feature.study.StudyTagUseCases
 import feature.study.StudyFocusUseCases
+import feature.study.StudyTodayUseCases
+import fakes.FakeStreakRepository
+import domain.settings.usecase.GetDailyGoalWordsUseCase
+import domain.streak.model.StreakData
+import domain.streak.usecase.GetStreakUseCase
+import kotlinx.datetime.TimeZone
 import feature.study.model.ProgressScreenState
 import feature.study.util.NotificationText
 import domain.focus.model.LearningFocus
@@ -140,6 +146,7 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
 
     private val now = 1_000_000_000L
     private lateinit var focusRepo: FakeLearningFocusRepository
+    private val streakRepo = FakeStreakRepository()
 
     private fun word(id: Int, language: Language, tags: List<Long> = emptyList()) = Word(
         id = id,
@@ -176,13 +183,37 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
                 setSkipTagSelector = SetSkipTagSelectorUseCase(settingsRepo),
             ),
             focusUseCases = StudyFocusUseCases(
-                observeStudyFocus = ObserveStudyFocusUseCase(wordRepo, fakeTagRepo(tags), focusRepo) { now },
+                observeStudyFocus = ObserveStudyFocusUseCase(
+                    wordRepo, fakeTagRepo(tags), focusRepo, nowMillis = { now }, timeZone = { TimeZone.UTC },
+                ),
                 setLearningFocus = SetLearningFocusUseCase(focusRepo),
                 dismissFocusNudge = DismissFocusNudgeUseCase(focusRepo) { now },
                 acknowledgeFocusIntro = AcknowledgeFocusIntroUseCase(focusRepo),
             ),
+            todayUseCases = StudyTodayUseCases(
+                getDailyGoal = GetDailyGoalWordsUseCase(settingsRepo),
+                getStreak = GetStreakUseCase(streakRepo),
+            ),
             notificationTextResolver = { NotificationText(title = "title", message = "message") },
         )
+    }
+
+    @Test
+    fun `today shows words reviewed since midnight the daily goal and the streak`() = runTest {
+        streakRepo.streakResult = Try.success(StreakData(currentStreak = 4))
+        val words = flowOf(
+            listOf(
+                word(1, Language.GERMAN).copy(lastReviewDate = now),
+                word(2, Language.SPANISH).copy(lastReviewDate = now),
+                word(3, Language.GERMAN).copy(lastReviewDate = now - TWO_DAYS_MS),
+            ),
+        )
+
+        val vm = createViewModel(words = words)
+
+        assertEquals(2, vm.currentState.reviewedToday)
+        assertEquals(10, vm.currentState.dailyGoal)
+        assertEquals(4, vm.currentState.streak)
     }
 
     @Test
@@ -245,5 +276,9 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
         val vm = createViewModel(words = flowOf(listOf(word(1, Language.GERMAN))))
         assertFalse(vm.currentState.showFocusSwitcher)
         assertEquals(LearningFocus.All, vm.currentState.focus)
+    }
+
+    private companion object {
+        const val TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000L
     }
 }

@@ -417,6 +417,34 @@ class ReviewViewModelTest : ViewModelTestBase() {
         assertEquals(1, state.unknownCount)
     }
 
+    @Test
+    fun `completion offers the next batch and keepGoing starts it`() = runTest {
+        dueWords = listOf(testWord(1))
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        dueWords = listOf(testWord(2), testWord(3)) // still due after this session
+
+        vm.reviewWord(quality = 1)
+        assertEquals(2, assertIs<ReviewState.Completed>(vm.currentState.review).moreDue)
+        vm.keepGoing()
+
+        val next = assertIs<ReviewState.Active>(vm.currentState.review)
+        assertEquals(listOf(testWord(2).id, testWord(3).id), next.words.map { it.id })
+    }
+
+    @Test
+    fun `completion with nothing more due offers no next batch`() = runTest {
+        dueWords = listOf(testWord(1))
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        dueWords = emptyList()
+
+        vm.reviewWord(quality = 1)
+        vm.keepGoing()
+
+        assertEquals(0, assertIs<ReviewState.Completed>(vm.currentState.review).moreDue)
+    }
+
     // ---------------------------------------------------------------------------
     // Comeback rescue
     // ---------------------------------------------------------------------------

@@ -30,4 +30,6 @@ data class StudyFocusOverview(
     val showIntro: Boolean,
     val progressStats: ProgressStats,
     val tagStats: FocusedTagStats,
+    /** Words reviewed since local midnight, in every language: progress toward the daily goal. */
+    val reviewedToday: Int = 0,
 )

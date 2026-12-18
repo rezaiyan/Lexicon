@@ -122,6 +122,8 @@ fun ReviewScreen(
                 missedWords = reviewState.missedWords,
                 newStreak = reviewState.newStreak,
                 outro = reviewState.outro,
+                moreDue = reviewState.moreDue,
+                onKeepGoing = viewModel::keepGoing,
                 onDismiss = viewModel::acknowledgeCompletion,
             )
         }

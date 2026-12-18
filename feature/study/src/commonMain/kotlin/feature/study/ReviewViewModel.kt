@@ -98,6 +98,9 @@ class ReviewViewModel(
     }
 
     private var sessionContext: SessionContext? = null
+
+    /** What the current session was loaded from, so "Keep going" can load the next batch. */
+    private var source: ReviewSource? = null
     private var cardShownTimestamp: Long = 0L
     private var ttsJob: Job? = null
 
@@ -118,6 +121,7 @@ class ReviewViewModel(
     // ---------------------------------------------------------------------------
 
     fun startSession(source: ReviewSource) {
+        this.source = source
         viewModelScope.launch {
             updateState { copy(review = ReviewState.Loading) }
             flushReviewSyncQueueUseCase() // Retry any pending syncs from prior sessions (best-effort)
@@ -286,6 +290,14 @@ class ReviewViewModel(
         updateState { copy(review = ReviewState.Idle) }
     }
 
+    /** "Keep going": another session from the same source, while more cards are due. */
+    fun keepGoing() {
+        val next = source ?: return
+        if ((currentState.review as? ReviewState.Completed)?.moreDue?.takeIf { it > 0 } == null) return
+        analyticsTracker.logEvent("review_keep_going")
+        startSession(next)
+    }
+
     fun acknowledgeCompletion() {
         emitEffect(ReviewEffect.SessionComplete)
         updateState { copy(review = ReviewState.Idle) }
@@ -332,7 +344,11 @@ class ReviewViewModel(
                 }
         }
         val outro = ctx.rescue?.let { if (unknownCount == 0) it.outroWin else it.outroSoft }
-        updateState { copy(review = ReviewState.Completed(knownCount, unknownCount, missedWords, newStreak, outro)) }
+        val moreDue = source.takeIf { it is ReviewSource.DueCards || it is ReviewSource.ByTag }
+            ?.let { loadQueueUseCase(it).getOrNull()?.size } ?: 0
+        updateState {
+            copy(review = ReviewState.Completed(knownCount, unknownCount, missedWords, newStreak, outro, moreDue))
+        }
         // After the state change so a slow network never holds the last card on screen. Best-effort:
         // a lost report only undercounts finished rescues in the funnel.
         ctx.rescue?.let { rescue -> viewModelScope.launch { reportRescueCompletedUseCase(rescue.rescueId) } }

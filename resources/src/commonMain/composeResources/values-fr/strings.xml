@@ -123,7 +123,7 @@
     <string name="forgot">Raté</string>
     <string name="remembered">Je l'ai!</string>
     <string name="did_you_remember">Tu le savais?</string>
-    <string name="restart">Recommencer</string>
+    <string name="restart">À revoir bientôt</string>
     <string name="advance">Continue!</string>
     <string name="browse_your_words">Parcours tes mots</string>
     <string name="back">Retour</string>
@@ -764,4 +764,8 @@
     <string name="server_status_unavailable">Impossible de joindre le serveur Lexicon</string>
     <string name="server_status_works_offline">Mots et révisions fonctionnent. Synchro et IA reprennent toutes seules.</string>
     <string name="server_status_retry">Réessayer</string>
+    <string name="study_today_progress">%1$d / %2$d mots aujourd'hui</string>
+    <string name="study_today_done">Objectif atteint · %1$d mots</string>
+    <string name="completion_keep_going">Continuer · encore %1$d</string>
+    <string name="completion_done_for_now">Fini pour l'instant</string>
 </resources>

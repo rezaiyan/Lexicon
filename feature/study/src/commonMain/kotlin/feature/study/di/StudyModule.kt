@@ -12,6 +12,7 @@ import feature.study.ReviewViewModel
 import feature.study.StudyProgressViewModel
 import feature.study.StudyFocusUseCases
 import feature.study.StudyTagUseCases
+import feature.study.StudyTodayUseCases
 import feature.study.listening.ListeningMiniPlayerViewModel
 import feature.study.conversation.ConversationViewModel
 import feature.study.listening.ListeningViewModel
@@ -58,6 +59,7 @@ fun studyModule() = module {
                 dismissFocusNudge = get(),
                 acknowledgeFocusIntro = get(),
             ),
+            todayUseCases = StudyTodayUseCases(getDailyGoal = get(), getStreak = get()),
         )
     }
 

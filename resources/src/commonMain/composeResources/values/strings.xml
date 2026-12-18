@@ -200,7 +200,7 @@
     <string name="forgot">Nope</string>
     <string name="remembered">Got it!</string>
     <string name="did_you_remember">Did you get it?</string>
-    <string name="restart">Start over</string>
+    <string name="restart">See it again soon</string>
     <string name="advance">Keep going</string>
     <string name="browse_your_words">Browse your words</string>
     <string name="back">Back</string>
@@ -1360,4 +1360,8 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">Forget</string>
     <string name="conversation_memory_forget_all">Forget everything</string>
+    <string name="study_today_progress">%1$d / %2$d words today</string>
+    <string name="study_today_done">Goal done · %1$d words</string>
+    <string name="completion_keep_going">Keep going · %1$d more</string>
+    <string name="completion_done_for_now">Done for now</string>
 </resources>
