@@ -60,6 +60,7 @@ fun studyModule() = module {
                 setLearningFocus = get(),
                 dismissFocusNudge = get(),
                 acknowledgeFocusIntro = get(),
+                markToday = get(),
             ),
             todayUseCases = StudyTodayUseCases(getDailyGoal = get(), getStreak = get(), setDailyGoal = get()),
         )

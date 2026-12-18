@@ -799,4 +799,33 @@
         <item quantity="one">Neue Wörter starten mit %1$d pro Tag, die ältesten zuerst. In etwa %2$d Tag sind alle gestartet.</item>
         <item quantity="other">Neue Wörter starten mit %1$d pro Tag, die ältesten zuerst. In etwa %2$d Tagen sind alle gestartet.</item>
     </plurals>
+    <string name="today_title">Heute</string>
+    <string name="today_first_subtitle">Etwa zwei Minuten. Sieh dir jedes Wort an und ruf es dann ab.</string>
+    <string name="today_start">Starten</string>
+    <string name="today_step_review_done">Wiederholungen erledigt</string>
+    <string name="today_step_meet_done">Neue Wörter für heute erledigt</string>
+    <string name="today_step_meet_paused">Neue Wörter warten, bis du aufgeholt hast</string>
+    <string name="today_step_use">Nutze sie in einem kurzen Spiel</string>
+    <string name="today_step_use_done">Wörter heute benutzt</string>
+    <string name="today_minutes">ca. %1$d Min.</string>
+    <string name="today_skip">Heute auslassen</string>
+    <string name="today_continue">Weiter</string>
+    <string name="today_play">Eine Runde spielen</string>
+    <string name="today_done_title">Heute ist geschafft</string>
+    <string name="today_tomorrow">Morgen: %1$d zum Wiederholen · %2$d neu</string>
+    <string name="today_catch_up_title">Aufholen in ein paar leichten Tagen</string>
+    <string name="today_day_today">Heute</string>
+    <string name="today_day_n">Tag %1$d</string>
+    <plurals name="today_first_title">
+        <item quantity="one">Lerne dein erstes %1$d Wort</item>
+        <item quantity="other">Lerne deine ersten %1$d Wörter</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="one">%1$d Wort wiederholen</item>
+        <item quantity="other">%1$d Wörter wiederholen</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="one">%1$d neues Wort kennenlernen</item>
+        <item quantity="other">%1$d neue Wörter kennenlernen</item>
+    </plurals>
 </resources>

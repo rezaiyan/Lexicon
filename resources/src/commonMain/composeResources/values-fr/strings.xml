@@ -799,4 +799,33 @@
         <item quantity="one">Les nouveaux mots commencent à %1$d par jour, les plus anciens d’abord. Ils auront tous commencé dans environ %2$d jour.</item>
         <item quantity="other">Les nouveaux mots commencent à %1$d par jour, les plus anciens d’abord. Ils auront tous commencé dans environ %2$d jours.</item>
     </plurals>
+    <string name="today_title">Aujourd\'hui</string>
+    <string name="today_first_subtitle">Environ deux minutes. Découvre chaque mot, puis essaie de le retrouver.</string>
+    <string name="today_start">Commencer</string>
+    <string name="today_step_review_done">Révisions faites</string>
+    <string name="today_step_meet_done">Nouveaux mots du jour faits</string>
+    <string name="today_step_meet_paused">Les nouveaux mots attendent que tu rattrapes ton retard</string>
+    <string name="today_step_use">Utilise-les dans un jeu rapide</string>
+    <string name="today_step_use_done">Mots utilisés aujourd\'hui</string>
+    <string name="today_minutes">env. %1$d min</string>
+    <string name="today_skip">Passer aujourd\'hui</string>
+    <string name="today_continue">Continuer</string>
+    <string name="today_play">Jouer une partie</string>
+    <string name="today_done_title">C\'est fait pour aujourd\'hui</string>
+    <string name="today_tomorrow">Demain : %1$d à réviser · %2$d nouveaux</string>
+    <string name="today_catch_up_title">Rattrapage en quelques jours légers</string>
+    <string name="today_day_today">Aujourd\'hui</string>
+    <string name="today_day_n">Jour %1$d</string>
+    <plurals name="today_first_title">
+        <item quantity="one">Apprenons ton premier mot</item>
+        <item quantity="other">Apprenons tes %1$d premiers mots</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="one">Réviser %1$d mot</item>
+        <item quantity="other">Réviser %1$d mots</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="one">Découvrir %1$d nouveau mot</item>
+        <item quantity="other">Découvrir %1$d nouveaux mots</item>
+    </plurals>
 </resources>

@@ -7,6 +7,7 @@ import data.focus.repository.LearningFocusRepositoryImpl
 import domain.focus.repository.ILearningFocusRepository
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
+import domain.focus.usecase.MarkTodayUseCase
 import domain.focus.usecase.ObserveLearningFocusUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
@@ -31,4 +32,5 @@ fun focusModule() = module {
     factoryOf(::SetLearningFocusUseCase)
     factory { DismissFocusNudgeUseCase(focusRepository = get()) }
     factoryOf(::AcknowledgeFocusIntroUseCase)
+    factory { MarkTodayUseCase(focusRepository = get()) }
 }

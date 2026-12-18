@@ -798,4 +798,33 @@
         <item quantity="one">واژه‌های تازه روزی %1$d تا شروع می‌شوند، قدیمی‌ترها اول. حدود %2$d روز دیگر همه شروع شده‌اند.</item>
         <item quantity="other">واژه‌های تازه روزی %1$d تا شروع می‌شوند، قدیمی‌ترها اول. حدود %2$d روز دیگر همه شروع شده‌اند.</item>
     </plurals>
+    <string name="today_title">امروز</string>
+    <string name="today_first_subtitle">حدود دو دقیقه. هر واژه را ببین، بعد سعی کن به یادش بیاوری.</string>
+    <string name="today_start">شروع</string>
+    <string name="today_step_review_done">مرورها انجام شد</string>
+    <string name="today_step_meet_done">واژه‌های تازهٔ امروز انجام شد</string>
+    <string name="today_step_meet_paused">واژه‌های تازه تا جبران عقب‌ماندگی صبر می‌کنند</string>
+    <string name="today_step_use">در یک بازی کوتاه به کارشان ببر</string>
+    <string name="today_step_use_done">واژه‌ها امروز به کار رفتند</string>
+    <string name="today_minutes">حدود %1$d دقیقه</string>
+    <string name="today_skip">امروز رد کن</string>
+    <string name="today_continue">ادامه</string>
+    <string name="today_play">یک دور بازی</string>
+    <string name="today_done_title">امروز تمام شد</string>
+    <string name="today_tomorrow">فردا: %1$d مرور · %2$d تازه</string>
+    <string name="today_catch_up_title">جبران در چند روز سبک</string>
+    <string name="today_day_today">امروز</string>
+    <string name="today_day_n">روز %1$d</string>
+    <plurals name="today_first_title">
+        <item quantity="one">بیا اولین %1$d واژه‌ات را یاد بگیریم</item>
+        <item quantity="other">بیا اولین %1$d واژه‌ات را یاد بگیریم</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="one">مرور %1$d واژه</item>
+        <item quantity="other">مرور %1$d واژه</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="one">آشنایی با %1$d واژهٔ تازه</item>
+        <item quantity="other">آشنایی با %1$d واژهٔ تازه</item>
+    </plurals>
 </resources>

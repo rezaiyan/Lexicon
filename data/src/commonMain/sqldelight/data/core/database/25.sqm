@@ -1,0 +1,4 @@
+-- Migration from version 25 to version 26
+-- Today path: the day the learner used today's words, and the day the day-done screen was shown.
+ALTER TABLE LearningFocusEntity ADD COLUMN usedDay INTEGER;
+ALTER TABLE LearningFocusEntity ADD COLUMN celebratedDay INTEGER;

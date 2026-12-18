@@ -794,4 +794,30 @@
     <plurals name="import_pace_days">
         <item quantity="other">新词按添加顺序每天开始 %1$d 个。大约 %2$d 天后全部开始。</item>
     </plurals>
+    <string name="today_title">今天</string>
+    <string name="today_first_subtitle">大约两分钟。先看每个词，再试着回想。</string>
+    <string name="today_start">开始</string>
+    <string name="today_step_review_done">复习完成</string>
+    <string name="today_step_meet_done">今天的新词已完成</string>
+    <string name="today_step_meet_paused">追上进度前，新词先暂停</string>
+    <string name="today_step_use">在小游戏里用一用</string>
+    <string name="today_step_use_done">今天已用过这些词</string>
+    <string name="today_minutes">约 %1$d 分钟</string>
+    <string name="today_skip">今天跳过</string>
+    <string name="today_continue">继续</string>
+    <string name="today_play">玩一局</string>
+    <string name="today_done_title">今天完成了</string>
+    <string name="today_tomorrow">明天：复习 %1$d · 新词 %2$d</string>
+    <string name="today_catch_up_title">几天轻松追上进度</string>
+    <string name="today_day_today">今天</string>
+    <string name="today_day_n">第 %1$d 天</string>
+    <plurals name="today_first_title">
+        <item quantity="other">来学你的前 %1$d 个词</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="other">复习 %1$d 个词</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="other">认识 %1$d 个新词</item>
+    </plurals>
 </resources>

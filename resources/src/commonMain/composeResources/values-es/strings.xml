@@ -799,4 +799,33 @@
         <item quantity="one">Las palabras nuevas empiezan a %1$d al día, las más antiguas primero. En unos %2$d día habrán empezado todas.</item>
         <item quantity="other">Las palabras nuevas empiezan a %1$d al día, las más antiguas primero. En unos %2$d días habrán empezado todas.</item>
     </plurals>
+    <string name="today_title">Hoy</string>
+    <string name="today_first_subtitle">Unos dos minutos. Mira cada palabra y luego intenta recordarla.</string>
+    <string name="today_start">Empezar</string>
+    <string name="today_step_review_done">Repasos hechos</string>
+    <string name="today_step_meet_done">Palabras nuevas de hoy hechas</string>
+    <string name="today_step_meet_paused">Las palabras nuevas esperan mientras te pones al día</string>
+    <string name="today_step_use">Úsalas en un juego rápido</string>
+    <string name="today_step_use_done">Palabras usadas hoy</string>
+    <string name="today_minutes">unos %1$d min</string>
+    <string name="today_skip">Saltar hoy</string>
+    <string name="today_continue">Continuar</string>
+    <string name="today_play">Jugar una ronda</string>
+    <string name="today_done_title">Hoy está hecho</string>
+    <string name="today_tomorrow">Mañana: %1$d para repasar · %2$d nuevas</string>
+    <string name="today_catch_up_title">Ponerse al día en unos días ligeros</string>
+    <string name="today_day_today">Hoy</string>
+    <string name="today_day_n">Día %1$d</string>
+    <plurals name="today_first_title">
+        <item quantity="one">Aprende tu primera %1$d palabra</item>
+        <item quantity="other">Aprende tus primeras %1$d palabras</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="one">Repasa %1$d palabra</item>
+        <item quantity="other">Repasa %1$d palabras</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="one">Conoce %1$d palabra nueva</item>
+        <item quantity="other">Conoce %1$d palabras nuevas</item>
+    </plurals>
 </resources>

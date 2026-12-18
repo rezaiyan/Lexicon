@@ -7,6 +7,7 @@ import domain.focus.model.StudyFocusOverview
 import domain.focus.repository.ILearningFocusRepository
 import domain.tag.repository.ITagRepository
 import domain.word.model.DailyPlan
+import domain.word.model.TodayPath
 import domain.word.repository.IWordRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -29,12 +30,12 @@ class ObserveStudyFocusUseCase(
 ) : NoParamFlowUseCase<StudyFocusOverview> {
 
     operator fun invoke(): Flow<StudyFocusOverview> = combine(
-        combine(wordRepository.getAllWords(), dailyGoal, ::Pair),
+        combine(wordRepository.getAllWords(), dailyGoal, focusRepository.observeTodayMarks(), ::Triple),
         tagRepository.getTags(),
         focusRepository.observePreference(),
         focusRepository.observeNudgeDismissedDay(),
         focusRepository.observeIntroAcknowledged(),
-    ) { (words, pace), tags, preference, dismissedDay, introAcknowledged ->
+    ) { (words, pace, marks), tags, preference, dismissedDay, introAcknowledged ->
         val now = nowMillis()
         val midnight = startOfDay(now)
         val focus = LearningFocusPolicy.resolve(words, preference, now)
@@ -51,14 +52,16 @@ class ObserveStudyFocusUseCase(
             tagStats = LearningFocusPolicy.tagStats(tags, focusedWords, focus, now),
             reviewedToday = words.count { it.lastReviewDate >= midnight },
             plan = plan,
+            path = TodayPath.of(plan, usedToday = marks.usedDay == midnight),
+            celebratedToday = marks.celebratedDay == midnight,
         )
     }.distinctUntilChanged()
 
     override operator fun invoke(params: Unit) = invoke()
 
-    private fun startOfDay(nowMillis: Long): Long {
-        val zone = timeZone()
-        return Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(zone).date
-            .atStartOfDayIn(zone).toEpochMilliseconds()
-    }
+    private fun startOfDay(nowMillis: Long): Long = localMidnight(nowMillis, timeZone())
 }
+
+/** Local midnight of [nowMillis] in [zone], epoch millis: the key for "today". */
+internal fun localMidnight(nowMillis: Long, zone: TimeZone): Long =
+    Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(zone).date.atStartOfDayIn(zone).toEpochMilliseconds()

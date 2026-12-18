@@ -10,6 +10,8 @@ import domain.focus.model.LanguageSummary
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
+import domain.focus.usecase.MarkTodayUseCase
+import domain.focus.usecase.TodayMark
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
 import domain.notifications.usecase.ScheduleNotificationsUseCase
@@ -20,6 +22,7 @@ import domain.streak.usecase.GetStreakUseCase
 import domain.settings.usecase.SetSkipTagSelectorUseCase
 import domain.tag.model.Tag
 import domain.word.model.DailyPlan
+import domain.word.model.TodayPath
 import domain.word.usecase.EvaluateProgressUseCase
 import feature.study.model.ProgressScreenState
 import feature.study.util.ComposeNotificationTextResolver
@@ -46,6 +49,7 @@ data class StudyFocusUseCases(
     val setLearningFocus: SetLearningFocusUseCase,
     val dismissFocusNudge: DismissFocusNudgeUseCase,
     val acknowledgeFocusIntro: AcknowledgeFocusIntroUseCase,
+    val markToday: MarkTodayUseCase,
 )
 
 data class StudyProgressState(
@@ -64,6 +68,10 @@ data class StudyProgressState(
     val streak: Int? = null,
     /** What's left for today, the words in reserve and any catch-up; null until words load. */
     val plan: DailyPlan? = null,
+    /** Today's steps: review, meet new words, use them; null until words load. */
+    val path: TodayPath? = null,
+    /** The day-done screen was already shown today. */
+    val celebratedToday: Boolean = false,
 ) {
     val showFocusSwitcher: Boolean get() = languages.size >= 2
 
@@ -122,6 +130,17 @@ class StudyProgressViewModel(
         }
     }
 
+    /** Today's words were used (a round of Word Rush), or the learner skipped that step. */
+    fun markUsed() {
+        viewModelScope.launch { focusUseCases.markToday(TodayMark.Used) }
+    }
+
+    /** The day-done screen was shown; it appears once a day. */
+    fun markCelebrated() {
+        updateState { copy(celebratedToday = true) }
+        viewModelScope.launch { focusUseCases.markToday(TodayMark.Celebrated) }
+    }
+
     private fun observeSkipTagSelector() {
         viewModelScope.launch {
             tagUseCases.getSkipTagSelector(Unit)
@@ -170,6 +189,8 @@ class StudyProgressViewModel(
                             stageTagsMap = overview.tagStats.tagsByLevel,
                             reviewedToday = overview.reviewedToday,
                             plan = overview.plan,
+                            path = overview.path,
+                            celebratedToday = overview.celebratedToday,
                             dailyGoal = overview.plan?.pace ?: dailyGoal,
                         )
                     }

@@ -26,6 +26,13 @@ data class DailyPlan(
     val pace: Int,
     /** Days of capped reviews left before the learner is back on track; 0 when not behind. */
     val catchUpDays: Int,
+    /** Words reviewed at least once, ever: the ones the learner has met. */
+    val learned: Int = 0,
+    /** Reviews per day until caught up, today first while today still has some; empty when not behind. */
+    val catchUpSchedule: List<Int> = emptyList(),
+    /** What tomorrow asks, as far as known today. */
+    val reviewsTomorrow: Int = 0,
+    val newTomorrow: Int = 0,
 ) {
     val isCatchingUp: Boolean get() = catchUpDays > 0
 
@@ -43,6 +50,7 @@ data class DailyPlan(
         /** Pace when the daily goal can't be read; the onboarding default. */
         const val DEFAULT_PACE = 10
         private const val WARM_UP = 2
+        private const val DAY_MS = 86_400_000L
 
         /**
          * @param startOfDay local midnight today, epoch millis: words first reviewed since then count
@@ -69,13 +77,29 @@ data class DailyPlan(
             val reviews = due.take(reviewsLeft).warmUpFirst()
             val allowance = if (catchUpDays > 0) 0 else (pace - startedToday).coerceAtLeast(0)
             val newToday = fresh.sortedWith(compareBy({ it.dateAdded }, { it.id })).take(allowance)
+            val waiting = fresh.size - newToday.size
+            val schedule = if (behind <= 0) emptyList() else buildList {
+                if (reviewsLeft > 0) add(reviews.size)
+                var rest = behind
+                while (rest > 0) {
+                    add(minOf(rest, reviewCap))
+                    rest -= reviewCap
+                }
+            }
+            // Tomorrow: what is left behind today plus what falls due by tomorrow night.
+            val dueTomorrow = (due.size - reviews.size) +
+                learned.count { it.nextReviewDate in (nowMillis + 1) until startOfDay + 2 * DAY_MS }
             return DailyPlan(
                 words = reviews + newToday,
                 reviews = reviews.size,
                 newToday = newToday.size,
-                waiting = fresh.size - newToday.size,
+                waiting = waiting,
                 pace = pace,
                 catchUpDays = catchUpDays,
+                learned = learned.size,
+                catchUpSchedule = schedule,
+                reviewsTomorrow = minOf(dueTomorrow, reviewCap),
+                newTomorrow = if (dueTomorrow > reviewCap) 0 else minOf(pace, waiting),
             )
         }
 

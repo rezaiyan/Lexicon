@@ -80,6 +80,24 @@ class DailyPlanTest {
         assertEquals(0, plan.newToday)
         assertEquals(40, plan.waiting)
         assertEquals(8, plan.daysToStartWaiting)
+        assertEquals(listOf(30, 30, 30, 5), plan.catchUpSchedule)
+        assertEquals(30, plan.reviewsTomorrow)
+        assertEquals(0, plan.newTomorrow)
+    }
+
+    @Test
+    fun `tomorrow counts words due by tomorrow night and the pace of new ones`() {
+        val words = listOf(
+            learned(1, interval = 3, next = now + day / 2),
+            learned(2, interval = 3, next = midnight + day + day / 2),
+            learned(3, interval = 9, next = now + 3 * day),
+        ) + newWords(25, from = 10)
+        val plan = DailyPlan.of(words, pace = 10, nowMillis = now, startOfDay = midnight)
+
+        assertEquals(3, plan.learned)
+        assertEquals(2, plan.reviewsTomorrow)
+        assertEquals(10, plan.newTomorrow)
+        assertTrue(plan.catchUpSchedule.isEmpty())
     }
 
     @Test

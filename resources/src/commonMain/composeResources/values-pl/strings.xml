@@ -968,4 +968,39 @@
         <item quantity="many">Nowe słowa startują po %1$d dziennie, od najstarszych. Wszystkie wystartują za ok. %2$d dni.</item>
         <item quantity="other">Nowe słowa startują po %1$d dziennie, od najstarszych. Wszystkie wystartują za ok. %2$d dnia.</item>
     </plurals>
+    <string name="today_title">Dziś</string>
+    <string name="today_first_subtitle">Około dwóch minut. Zobacz każde słowo, potem spróbuj je przypomnieć.</string>
+    <string name="today_start">Zacznij</string>
+    <string name="today_step_review_done">Powtórki zrobione</string>
+    <string name="today_step_meet_done">Dzisiejsze nowe słowa zrobione</string>
+    <string name="today_step_meet_paused">Nowe słowa czekają, aż nadrobisz</string>
+    <string name="today_step_use">Użyj ich w krótkiej grze</string>
+    <string name="today_step_use_done">Słowa użyte dziś</string>
+    <string name="today_minutes">ok. %1$d min</string>
+    <string name="today_skip">Pomiń dziś</string>
+    <string name="today_continue">Dalej</string>
+    <string name="today_play">Zagraj rundę</string>
+    <string name="today_done_title">Dzień zrobiony</string>
+    <string name="today_tomorrow">Jutro: %1$d do powtórki · %2$d nowych</string>
+    <string name="today_catch_up_title">Nadrabianie w kilka lekkich dni</string>
+    <string name="today_day_today">Dziś</string>
+    <string name="today_day_n">Dzień %1$d</string>
+    <plurals name="today_first_title">
+        <item quantity="one">Naucz się pierwszego słowa</item>
+        <item quantity="few">Naucz się pierwszych %1$d słów</item>
+        <item quantity="many">Naucz się pierwszych %1$d słów</item>
+        <item quantity="other">Naucz się pierwszych %1$d słowa</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="one">Powtórz %1$d słowo</item>
+        <item quantity="few">Powtórz %1$d słowa</item>
+        <item quantity="many">Powtórz %1$d słów</item>
+        <item quantity="other">Powtórz %1$d słowa</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="one">Poznaj %1$d nowe słowo</item>
+        <item quantity="few">Poznaj %1$d nowe słowa</item>
+        <item quantity="many">Poznaj %1$d nowych słów</item>
+        <item quantity="other">Poznaj %1$d nowego słowa</item>
+    </plurals>
 </resources>

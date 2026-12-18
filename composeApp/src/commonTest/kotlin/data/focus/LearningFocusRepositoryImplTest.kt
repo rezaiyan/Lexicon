@@ -31,6 +31,12 @@ class LearningFocusRepositoryImplTest {
         override suspend fun setIntroAcknowledged() {
             record.value = current().copy(introAcknowledged = true)
         }
+        override suspend fun setUsedDay(day: Long) {
+            record.value = current().copy(usedDay = day)
+        }
+        override suspend fun setCelebratedDay(day: Long) {
+            record.value = current().copy(celebratedDay = day)
+        }
     }
 
     private val local = FakeLocal()

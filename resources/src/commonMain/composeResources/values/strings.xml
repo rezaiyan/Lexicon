@@ -1399,4 +1399,33 @@
         <item quantity="one">New words start %1$d a day, oldest first. All of these will have started in about %2$d day.</item>
         <item quantity="other">New words start %1$d a day, oldest first. All of these will have started in about %2$d days.</item>
     </plurals>
+    <string name="today_title">Today</string>
+    <string name="today_first_subtitle">About two minutes. See each word, then try to recall it.</string>
+    <string name="today_start">Start</string>
+    <string name="today_step_review_done">Reviews done</string>
+    <string name="today_step_meet_done">Today\'s new words done</string>
+    <string name="today_step_meet_paused">New words wait while you catch up</string>
+    <string name="today_step_use">Use them in a quick game</string>
+    <string name="today_step_use_done">Words used today</string>
+    <string name="today_minutes">about %1$d min</string>
+    <string name="today_skip">Skip today</string>
+    <string name="today_continue">Continue</string>
+    <string name="today_play">Play a round</string>
+    <string name="today_done_title">Today is done</string>
+    <string name="today_tomorrow">Tomorrow: %1$d to review · %2$d new</string>
+    <string name="today_catch_up_title">Catching up, a few light days</string>
+    <string name="today_day_today">Today</string>
+    <string name="today_day_n">Day %1$d</string>
+    <plurals name="today_first_title">
+        <item quantity="one">Let\'s learn your first %1$d word</item>
+        <item quantity="other">Let\'s learn your first %1$d words</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="one">Review %1$d word</item>
+        <item quantity="other">Review %1$d words</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="one">Meet %1$d new word</item>
+        <item quantity="other">Meet %1$d new words</item>
+    </plurals>
 </resources>

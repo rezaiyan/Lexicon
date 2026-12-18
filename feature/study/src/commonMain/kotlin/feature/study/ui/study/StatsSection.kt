@@ -16,7 +16,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,7 +33,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import components.GradientProgressBar
 import domain.word.model.ProgressEvaluation
 import domain.word.model.ProgressTier
 import lexicon.resources.generated.resources.Res
@@ -43,7 +41,6 @@ import lexicon.resources.generated.resources.almost_a_master
 import lexicon.resources.generated.resources.almost_a_master_subtitle
 import lexicon.resources.generated.resources.building_foundation
 import lexicon.resources.generated.resources.building_foundation_subtitle
-import lexicon.resources.generated.resources.completion_streak_days
 import lexicon.resources.generated.resources.fully_mastered
 import lexicon.resources.generated.resources.fully_mastered_subtitle
 import lexicon.resources.generated.resources.getting_started
@@ -63,8 +60,6 @@ import lexicon.resources.generated.resources.study_catch_up
 import lexicon.resources.generated.resources.study_change_pace
 import lexicon.resources.generated.resources.study_reserve
 import lexicon.resources.generated.resources.study_today_count
-import lexicon.resources.generated.resources.study_today_done
-import lexicon.resources.generated.resources.study_today_progress
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
@@ -84,10 +79,7 @@ fun StatsSection(
     dueCards: Int,
     onImportWords: () -> Unit,
     onStartReview: () -> Unit,
-    onStartReviewLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    today: TodayProgress? = null,
-    onChangePace: () -> Unit = {},
 ) {
     val accentColor = progressAccent(evaluation.tier)
     val isEmpty = evaluation.tier == ProgressTier.EMPTY
@@ -135,86 +127,18 @@ fun StatsSection(
                     if (dueCards > MaxDisplayedDue) "$MaxDisplayedDue+" else dueCards.toString(),
                 ),
                 onClick = onStartReview,
-                onLongClick = onStartReviewLongPress,
             )
             else -> CaughtUpRow()
         }
-        if (!isEmpty && today != null) TodayRow(today, onChangePace)
-    }
-}
-
-/**
- * Today as a bar that can be finished: what's done against what's left of today's plan (not the
- * whole pile), the streak once the server has reported it, and the words waiting their turn.
- */
-data class TodayProgress(
-    val reviewed: Int,
-    val remaining: Int,
-    val streak: Int?,
-    val waiting: Int = 0,
-    val pace: Int = 0,
-    val catchUpDays: Int = 0,
-) {
-    val total: Int get() = reviewed + remaining
-}
-
-@Composable
-private fun TodayRow(today: TodayProgress, onChangePace: () -> Unit) {
-    val goalMet = today.reviewed > 0 && today.remaining == 0
-    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
-        ) {
-            Text(
-                text = if (goalMet) {
-                    stringResource(Res.string.study_today_done, today.reviewed)
-                } else {
-                    stringResource(Res.string.study_today_progress, today.reviewed, today.total)
-                },
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = if (goalMet) AppColors.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            today.streak?.takeIf { it > 0 }?.let { days ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = AppColors.tertiary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Text(
-                        text = stringResource(Res.string.completion_streak_days, days),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = AppColors.tertiary,
-                    )
-                }
-            }
-        }
-        GradientProgressBar(
-            progress = if (today.total > 0) today.reviewed.toFloat() / today.total else 0f,
-            gradientColors = listOf(AppColors.secondary, AppColors.secondary),
-            trackColor = MaterialTheme.colorScheme.outlineVariant,
-            height = 6.dp,
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Theme.shapes.pill)),
-        )
-        PaceNote(today, onChangePace)
     }
 }
 
 /** Catch-up days or the words lined up, framed as a pace the learner controls (tap to change it). */
 @Composable
-private fun PaceNote(today: TodayProgress, onChangePace: () -> Unit) {
+internal fun PaceNote(catchUpDays: Int, waiting: Int, pace: Int, onChangePace: () -> Unit) {
     val text = when {
-        today.catchUpDays > 0 -> pluralStringResource(Res.plurals.study_catch_up, today.catchUpDays, today.catchUpDays)
-        today.waiting > 0 -> pluralStringResource(Res.plurals.study_reserve, today.waiting, today.waiting, today.pace)
+        catchUpDays > 0 -> pluralStringResource(Res.plurals.study_catch_up, catchUpDays, catchUpDays)
+        waiting > 0 -> pluralStringResource(Res.plurals.study_reserve, waiting, waiting, pace)
         else -> return
     }
     val changePace = stringResource(Res.string.study_change_pace)
@@ -287,7 +211,7 @@ private fun HeroRing(evaluation: ProgressEvaluation, accentColor: Color) {
 }
 
 @Composable
-private fun HeroButton(
+internal fun HeroButton(
     label: String,
     onClick: () -> Unit,
     badge: String? = null,

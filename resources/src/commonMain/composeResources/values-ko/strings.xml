@@ -953,4 +953,30 @@
     <plurals name="import_pace_days">
         <item quantity="other">새 단어는 오래된 것부터 하루 %1$d개씩 시작돼요. 약 %2$d일이면 모두 시작돼요.</item>
     </plurals>
+    <string name="today_title">오늘</string>
+    <string name="today_first_subtitle">약 2분. 단어를 보고 나서 떠올려 보세요.</string>
+    <string name="today_start">시작</string>
+    <string name="today_step_review_done">복습 완료</string>
+    <string name="today_step_meet_done">오늘의 새 단어 완료</string>
+    <string name="today_step_meet_paused">따라잡는 동안 새 단어는 잠시 쉬어요</string>
+    <string name="today_step_use">짧은 게임으로 써 보기</string>
+    <string name="today_step_use_done">오늘 단어 사용 완료</string>
+    <string name="today_minutes">약 %1$d분</string>
+    <string name="today_skip">오늘은 건너뛰기</string>
+    <string name="today_continue">계속</string>
+    <string name="today_play">한 판 하기</string>
+    <string name="today_done_title">오늘 완료</string>
+    <string name="today_tomorrow">내일: 복습 %1$d · 새 단어 %2$d</string>
+    <string name="today_catch_up_title">며칠 가볍게 따라잡기</string>
+    <string name="today_day_today">오늘</string>
+    <string name="today_day_n">%1$d일차</string>
+    <plurals name="today_first_title">
+        <item quantity="other">첫 단어 %1$d개를 배워 봐요</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="other">%1$d개 복습</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="other">새 단어 %1$d개 만나기</item>
+    </plurals>
 </resources>

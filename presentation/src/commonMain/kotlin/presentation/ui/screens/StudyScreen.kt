@@ -60,7 +60,7 @@ import feature.study.ui.review.ReviewScreen
 import feature.study.ui.study.CollapsedStatsBar
 import feature.study.ui.study.LearningStagesSection
 import feature.study.ui.study.StatsSection
-import feature.study.ui.study.TodayProgress
+import feature.study.ui.study.TodaySection
 import feature.study.ui.study.TagsSection
 import feature.study.ui.wordrush.WordRushCard
 import feature.study.ui.wordrush.WordRushGameScreen
@@ -76,11 +76,9 @@ import lexicon.resources.generated.resources.offline_changes_will_sync
 import lexicon.resources.generated.resources.pace_subtitle
 import lexicon.resources.generated.resources.pace_title
 import lexicon.resources.generated.resources.retry
-import lexicon.resources.generated.resources.review_all_due
 import lexicon.resources.generated.resources.review_all_in_stage
 import lexicon.resources.generated.resources.settings
 import lexicon.resources.generated.resources.skip_tag_selector_label
-import lexicon.resources.generated.resources.start_review
 import lexicon.resources.generated.resources.study_error_title
 import lexicon.resources.generated.resources.study_load_failed
 import lexicon.resources.generated.resources.study_loading
@@ -282,7 +280,11 @@ fun StudyScreen(
             val gameStateHolder = wordRushViewModel.state()
             OnEvents(wordRushViewModel.effects) { effect ->
                 when (effect) {
-                    WordRushEffect.GameComplete -> progressViewModel.refreshStats()
+                    WordRushEffect.GameComplete -> {
+                        // A round of Word Rush is today's "use them" step.
+                        progressViewModel.markUsed()
+                        progressViewModel.refreshStats()
+                    }
                 }
             }
             WordRushGameScreen(
@@ -437,37 +439,29 @@ fun StudyScreen(
                         )
                     }
 
-                    StatsSection(
-                        modifier = Modifier.onGloballyPositioned { coordinates ->
-                            statsSectionBottom = (coordinates.positionInParent().y + coordinates.size.height).toInt()
-                        },
-                        evaluation = evaluation,
-                        dueCards = stats.dueCards,
-                        today = TodayProgress(
-                            reviewed = progressState.reviewedToday,
-                            remaining = stats.dueCards,
+                    val heroModifier = Modifier.onGloballyPositioned { coordinates ->
+                        statsSectionBottom = (coordinates.positionInParent().y + coordinates.size.height).toInt()
+                    }
+                    val path = progressState.path
+                    if (hasWords && path != null) {
+                        TodaySection(
+                            path = path,
                             streak = progressState.streak,
-                            waiting = progressState.plan?.waiting ?: 0,
-                            pace = progressState.dailyGoal,
-                            catchUpDays = progressState.plan?.catchUpDays ?: 0,
-                        ),
-                        onChangePace = openPaceSheet,
-                        onImportWords = openImportSheet,
-                        // One tap starts reviewing; picking a tag is the exception (and has its own tiles below).
-                        onStartReview = { openReviewScreen(ReviewSource.DueCards) },
-                        onStartReviewLongPress = {
-                            reviewWithOptionalTagChoice(
-                                ReviewChoice(
-                                    title = { stringResource(Res.string.start_review) },
-                                    allLabel = { stringResource(Res.string.review_all_due) },
-                                    allCount = stats.dueCards,
-                                    tags = progressState.dueTags,
-                                    allSource = ReviewSource.DueCards,
-                                    tagSource = { tag -> ReviewSource.ByTag(tag.id) },
-                                )
-                            )
-                        },
-                    )
+                            onStudy = openReviewScreen,
+                            onUse = openWordRush,
+                            onSkipUse = progressViewModel::markUsed,
+                            onChangePace = openPaceSheet,
+                            modifier = heroModifier,
+                        )
+                    } else {
+                        StatsSection(
+                            modifier = heroModifier,
+                            evaluation = evaluation,
+                            dueCards = stats.dueCards,
+                            onImportWords = openImportSheet,
+                            onStartReview = { openReviewScreen(ReviewSource.DueCards) },
+                        )
+                    }
 
                     progressState.nudge?.let { nudge ->
                         FocusNudgeCard(

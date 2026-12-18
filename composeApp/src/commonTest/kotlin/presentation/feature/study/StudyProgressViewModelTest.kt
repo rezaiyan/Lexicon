@@ -20,6 +20,7 @@ import feature.study.util.NotificationText
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
+import domain.focus.usecase.MarkTodayUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
 import fakes.FakeLearningFocusRepository
@@ -29,6 +30,7 @@ import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
+import domain.word.model.TodayPath
 import domain.word.model.Word
 import domain.word.repository.DeleteWordsProgress
 import domain.word.repository.IWordRepository
@@ -191,6 +193,7 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
                 setLearningFocus = SetLearningFocusUseCase(focusRepo),
                 dismissFocusNudge = DismissFocusNudgeUseCase(focusRepo) { now },
                 acknowledgeFocusIntro = AcknowledgeFocusIntroUseCase(focusRepo),
+                markToday = MarkTodayUseCase(focusRepo, timeZone = { TimeZone.UTC }) { now },
             ),
             todayUseCases = StudyTodayUseCases(
                 getDailyGoal = GetDailyGoalWordsUseCase(settingsRepo),
@@ -283,6 +286,18 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
         val vm = createViewModel(words = flowOf(mixedWords))
         vm.acknowledgeIntro()
         assertFalse(vm.currentState.showIntro)
+    }
+
+    @Test
+    fun `markUsed finishes the use step and markCelebrated is remembered for the day`() = runTest {
+        val vm = createViewModel(words = flowOf(listOf(word(1, Language.GERMAN))))
+        assertEquals(TodayPath.Step.Later, vm.currentState.path?.use)
+
+        vm.markUsed()
+        vm.markCelebrated()
+
+        assertEquals(TodayPath.Step.Done, vm.currentState.path?.use)
+        assertTrue(vm.currentState.celebratedToday)
     }
 
     @Test
