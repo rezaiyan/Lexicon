@@ -1054,7 +1054,6 @@
     <string name="word_rush_wrong">غلط!</string>
     <string name="word_rush_result_score">%1$d / %2$d</string>
     <string name="word_rush_question_counter">%1$d / %2$d</string>
-    <string name="word_rush_seconds">%1$.1fs</string>
     <string name="add_words_title">افزودن واژه</string>
     <string name="add_words_subtitle">کتابخانه‌ات را همان‌طور که دوست داری بساز.</string>
     <string name="add_words_ai_title">ساخت با هوش مصنوعی</string>
@@ -1341,7 +1340,7 @@
     <string name="conversation_download_title">دانلود مدل گفتار</string>
     <string name="conversation_download_body">گفتار روی دستگاهت تشخیص داده می‌شود. این دانلود یک‌باره حدود 400 MB است، بهتر است با Wi-Fi باشد.</string>
     <string name="conversation_download_action">دانلود</string>
-    <string name="conversation_downloading">در حال دانلود… %1$d%%</string>
+    <string name="conversation_downloading">در حال دانلود… %1$d%</string>
     <string name="conversation_download_failed">دانلود ناموفق بود. اتصالت را بررسی کن و دوباره امتحان کن.</string>
     <string name="conversation_mic_denied">Lexicon برای شنیدن صدایت به میکروفون نیاز دارد. در تنظیمات اجازه بده.</string>
     <string name="conversation_start">شروع گفتگو</string>

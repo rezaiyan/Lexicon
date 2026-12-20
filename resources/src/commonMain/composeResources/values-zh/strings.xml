@@ -1045,7 +1045,6 @@
     <string name="word_rush_wrong">错误！</string>
     <string name="word_rush_result_score">%1$d / %2$d</string>
     <string name="word_rush_question_counter">%1$d / %2$d</string>
-    <string name="word_rush_seconds">%1$.1f秒</string>
     <string name="add_words_title">添加单词</string>
     <string name="add_words_subtitle">用适合你的方式建立词库。</string>
     <string name="add_words_ai_title">用 AI 生成</string>
@@ -1327,7 +1326,7 @@
     <string name="conversation_download_title">下载语音模型</string>
     <string name="conversation_download_body">语音识别在你的设备上进行。只需下载一次，约 400 MB，建议使用 Wi-Fi。</string>
     <string name="conversation_download_action">下载</string>
-    <string name="conversation_downloading">正在下载… %1$d%%</string>
+    <string name="conversation_downloading">正在下载… %1$d%</string>
     <string name="conversation_download_failed">下载失败。请检查网络连接后重试。</string>
     <string name="conversation_mic_denied">Lexicon 需要使用麦克风才能听到你。请在设置中允许。</string>
     <string name="conversation_start">开始说话</string>

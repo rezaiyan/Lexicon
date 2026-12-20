@@ -1087,7 +1087,6 @@
     <string name="word_rush_wrong">Źle!</string>
     <string name="word_rush_result_score">%1$d / %2$d</string>
     <string name="word_rush_question_counter">%1$d / %2$d</string>
-    <string name="word_rush_seconds">%1$.1fs</string>
     <string name="add_words_title">Dodaj słowa</string>
     <string name="add_words_subtitle">Buduj swoją bibliotekę tak, jak Ci odpowiada.</string>
     <string name="add_words_ai_title">Generuj z AI</string>
@@ -1384,7 +1383,7 @@
     <string name="conversation_download_title">Pobierz model mowy</string>
     <string name="conversation_download_body">Mowa jest rozpoznawana na Twoim urządzeniu. To jednorazowe pobranie ma ok. 400 MB, najlepiej przez Wi-Fi.</string>
     <string name="conversation_download_action">Pobierz</string>
-    <string name="conversation_downloading">Pobieranie… %1$d%%</string>
+    <string name="conversation_downloading">Pobieranie… %1$d%</string>
     <string name="conversation_download_failed">Pobieranie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="conversation_mic_denied">Lexicon potrzebuje mikrofonu, aby Cię słyszeć. Zezwól na to w Ustawieniach.</string>
     <string name="conversation_start">Zacznij mówić</string>

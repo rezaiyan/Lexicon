@@ -1060,7 +1060,6 @@
     <string name="word_rush_wrong">不正解！</string>
     <string name="word_rush_result_score">%1$d / %2$d</string>
     <string name="word_rush_question_counter">%1$d / %2$d</string>
-    <string name="word_rush_seconds">%1$.1f秒</string>
     <string name="add_words_title">単語を追加</string>
     <string name="add_words_subtitle">自分に合った方法でライブラリを作りましょう。</string>
     <string name="add_words_ai_title">AIで作成</string>
@@ -1342,7 +1341,7 @@
     <string name="conversation_download_title">音声認識モデルをダウンロード</string>
     <string name="conversation_download_body">音声は端末上で認識されます。初回のみ約400 MBのダウンロードが必要です。Wi-Fiがおすすめです。</string>
     <string name="conversation_download_action">ダウンロード</string>
-    <string name="conversation_downloading">ダウンロード中… %1$d%%</string>
+    <string name="conversation_downloading">ダウンロード中… %1$d%</string>
     <string name="conversation_download_failed">ダウンロードに失敗しました。接続を確認して、もう一度お試しください。</string>
     <string name="conversation_mic_denied">あなたの声を聞くにはマイクが必要です。設定で許可してください。</string>
     <string name="conversation_start">話し始める</string>

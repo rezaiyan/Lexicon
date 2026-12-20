@@ -1060,7 +1060,6 @@
     <string name="word_rush_wrong">오답!</string>
     <string name="word_rush_result_score">%1$d / %2$d</string>
     <string name="word_rush_question_counter">%1$d / %2$d</string>
-    <string name="word_rush_seconds">%1$.1f초</string>
     <string name="add_words_title">단어 추가</string>
     <string name="add_words_subtitle">나에게 맞는 방법으로 라이브러리를 채워 보세요.</string>
     <string name="add_words_ai_title">AI로 생성</string>
@@ -1342,7 +1341,7 @@
     <string name="conversation_download_title">음성 인식 모델 다운로드</string>
     <string name="conversation_download_body">음성은 기기에서 인식돼요. 한 번만 받으면 되고 약 400 MB라 Wi-Fi 사용을 권장해요.</string>
     <string name="conversation_download_action">다운로드</string>
-    <string name="conversation_downloading">다운로드 중… %1$d%%</string>
+    <string name="conversation_downloading">다운로드 중… %1$d%</string>
     <string name="conversation_download_failed">다운로드에 실패했어요. 연결을 확인하고 다시 시도해 주세요.</string>
     <string name="conversation_mic_denied">Lexicon이 말을 들으려면 마이크가 필요해요. 설정에서 허용해 주세요.</string>
     <string name="conversation_start">말하기 시작</string>

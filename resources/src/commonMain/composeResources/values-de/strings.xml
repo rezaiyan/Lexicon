@@ -1054,7 +1054,6 @@
     <string name="word_rush_wrong">Falsch!</string>
     <string name="word_rush_result_score">%1$d / %2$d</string>
     <string name="word_rush_question_counter">%1$d / %2$d</string>
-    <string name="word_rush_seconds">%1$.1fs</string>
     <string name="add_words_title">Wörter hinzufügen</string>
     <string name="add_words_subtitle">Bau deine Bibliothek so auf, wie es dir passt.</string>
     <string name="add_words_ai_title">Mit KI erstellen</string>
@@ -1341,7 +1340,7 @@
     <string name="conversation_download_title">Sprachmodell herunterladen</string>
     <string name="conversation_download_body">Sprache wird auf deinem Gerät erkannt. Der einmalige Download ist etwa 400 MB groß, am besten über WLAN.</string>
     <string name="conversation_download_action">Herunterladen</string>
-    <string name="conversation_downloading">Wird heruntergeladen… %1$d%%</string>
+    <string name="conversation_downloading">Wird heruntergeladen… %1$d%</string>
     <string name="conversation_download_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuch es noch mal.</string>
     <string name="conversation_mic_denied">Lexicon braucht das Mikrofon, um dich zu hören. Erlaube es in den Einstellungen.</string>
     <string name="conversation_start">Losreden</string>

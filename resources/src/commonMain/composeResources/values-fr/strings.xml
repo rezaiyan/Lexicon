@@ -1054,7 +1054,6 @@
     <string name="word_rush_wrong">Raté !</string>
     <string name="word_rush_result_score">%1$d / %2$d</string>
     <string name="word_rush_question_counter">%1$d / %2$d</string>
-    <string name="word_rush_seconds">%1$.1fs</string>
     <string name="add_words_title">Ajouter des mots</string>
     <string name="add_words_subtitle">Construis ta bibliothèque comme tu préfères.</string>
     <string name="add_words_ai_title">Générer avec l'IA</string>
@@ -1341,7 +1340,7 @@
     <string name="conversation_download_title">Télécharger le modèle vocal</string>
     <string name="conversation_download_body">La parole est comprise sur ton appareil. Ce téléchargement unique fait environ 400 Mo, de préférence en Wi-Fi.</string>
     <string name="conversation_download_action">Télécharger</string>
-    <string name="conversation_downloading">Téléchargement… %1$d%%</string>
+    <string name="conversation_downloading">Téléchargement… %1$d%</string>
     <string name="conversation_download_failed">Échec du téléchargement. Vérifie ta connexion et réessaie.</string>
     <string name="conversation_mic_denied">Lexicon a besoin du micro pour t'entendre. Autorise-le dans les Réglages.</string>
     <string name="conversation_start">Commencer à parler</string>
