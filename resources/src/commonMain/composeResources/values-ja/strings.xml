@@ -894,7 +894,7 @@
     <string name="insights_coach_welcome_body">最初の復習を終えると、進み具合と次に学ぶことを表示します。</string>
     <string name="insights_coach_welcome_action">最初の復習を始める</string>
     <!-- Words list -->
-    <string name="word_due_now">復習時期</string>
+    <string name="word_due_now">復習OK</string>
     <string name="word_due_in_hours">%1$d時間後</string>
     <string name="word_due_in_days">%1$d日後</string>
     <string name="sort_due_soonest">復習が近い順</string>
@@ -983,4 +983,6 @@
     <plurals name="settings_pace_subtitle">
         <item quantity="other">1日 %1$d 語の新しい単語</item>
     </plurals>
+    <string name="word_lined_up">順番待ち</string>
+    <string name="word_known">習得済み</string>
 </resources>

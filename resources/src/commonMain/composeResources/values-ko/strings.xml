@@ -894,7 +894,7 @@
     <string name="insights_coach_welcome_body">첫 복습을 마치면 진행 상황과 다음에 공부할 내용을 보여드려요.</string>
     <string name="insights_coach_welcome_action">첫 복습 시작</string>
     <!-- Words list -->
-    <string name="word_due_now">복습할 때</string>
+    <string name="word_due_now">준비됨</string>
     <string name="word_due_in_hours">%1$d시간 후</string>
     <string name="word_due_in_days">%1$d일 후</string>
     <string name="sort_due_soonest">복습 임박순</string>
@@ -983,4 +983,6 @@
     <plurals name="settings_pace_subtitle">
         <item quantity="other">하루 새 단어 %1$d개</item>
     </plurals>
+    <string name="word_lined_up">대기 중</string>
+    <string name="word_known">아는 단어</string>
 </resources>

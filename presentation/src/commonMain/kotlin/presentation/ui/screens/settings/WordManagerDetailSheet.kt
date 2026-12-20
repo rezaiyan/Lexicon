@@ -139,7 +139,8 @@ internal fun WordDetailSheetContent(
                 value = EpochDateFormatter.toShortDate(word.dateAdded),
                 showDivider = true,
             )
-            if (word.nextReviewDate > 0L) {
+            // A word not started yet has no review date of its own; the daily pace starts it.
+            if (word.nextReviewDate > 0L && word.lastReviewDate > 0L) {
                 SheetInfoRow(
                     icon = Icons.Default.School,
                     label = stringResource(Res.string.detail_next_review),

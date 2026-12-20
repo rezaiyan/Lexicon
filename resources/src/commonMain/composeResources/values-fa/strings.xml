@@ -735,7 +735,7 @@
     <string name="insights_coach_welcome_body">نخستین مرورتان را تمام کنید تا پیشرفت و گام بعدی را نشانتان دهیم.</string>
     <string name="insights_coach_welcome_action">شروع نخستین مرور</string>
     <!-- Words list -->
-    <string name="word_due_now">موعد مرور</string>
+    <string name="word_due_now">آماده</string>
     <string name="word_due_in_hours">%1$d ساعت دیگر</string>
     <string name="word_due_in_days">%1$d روز دیگر</string>
     <string name="sort_due_soonest">نزدیک‌ترین مرور</string>
@@ -832,4 +832,6 @@
         <item quantity="one">%1$d واژهٔ تازه در روز</item>
         <item quantity="other">%1$d واژهٔ تازه در روز</item>
     </plurals>
+    <string name="word_lined_up">در صف</string>
+    <string name="word_known">بلدی</string>
 </resources>

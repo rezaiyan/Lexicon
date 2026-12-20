@@ -897,7 +897,7 @@
     <string name="insights_coach_welcome_body">Ukończ pierwszą powtórkę, a pokażemy Ci postępy i co dalej.</string>
     <string name="insights_coach_welcome_action">Zacznij pierwszą powtórkę</string>
     <!-- Words list -->
-    <string name="word_due_now">Do powtórki</string>
+    <string name="word_due_now">Gotowe</string>
     <string name="word_due_in_hours">za %1$d h</string>
     <string name="word_due_in_days">za %1$d dni</string>
     <string name="sort_due_soonest">Najbliższe powtórki</string>
@@ -1010,4 +1010,6 @@
         <item quantity="many">%1$d nowych słów dziennie</item>
         <item quantity="other">%1$d nowego słowa dziennie</item>
     </plurals>
+    <string name="word_lined_up">W kolejce</string>
+    <string name="word_known">Znane</string>
 </resources>

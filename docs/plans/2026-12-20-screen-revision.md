@@ -30,9 +30,11 @@ Today card, three practice cards, seven tall stage cards, five tag cards: about 
 
 ## Batch 3 — Words tab (from the Today plan, Phase 5)
 
-- [ ] Every row says "Due" in purple. Replace with shelves: **Lined up** (not started, grouped by the
-      day they start), **Learning** (level meter), **Known** (check). No "Due" anywhere.
-- [ ] Word sheet: "Next review 20 Dec 2026" for a word not started yet → "Starts in N days" / "Starts today".
+- [x] Every row said "Due" in purple. Rows now say where the word stands: **Lined up** (not started, no
+      meter), **Known** (mastered, green check), or a calm "Ready" / "in 3d" with the strength meter.
+      Shelf filter chips skipped: the existing stage filter (filter button) already narrows the list.
+- [x] Word sheet: no "Next review" date for a word not started yet (it showed the day it was added).
+      "Starts in N days" would need the plan per word; skipped for now.
 
 ## Batch 4 — day-done and navigation polish
 

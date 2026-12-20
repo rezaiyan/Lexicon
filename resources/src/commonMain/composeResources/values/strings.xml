@@ -1263,7 +1263,7 @@
     <string name="insights_stage_strong">Strong</string>
     <string name="insights_stage_mastered">Mastered</string>
     <!-- Words list -->
-    <string name="word_due_now">Due</string>
+    <string name="word_due_now">Ready</string>
     <string name="word_due_in_hours">in %1$dh</string>
     <string name="word_due_in_days">in %1$dd</string>
     <string name="sort_due_soonest">Due soonest</string>
@@ -1433,4 +1433,6 @@
         <item quantity="one">%1$d new word a day</item>
         <item quantity="other">%1$d new words a day</item>
     </plurals>
+    <string name="word_lined_up">Lined up</string>
+    <string name="word_known">Known</string>
 </resources>

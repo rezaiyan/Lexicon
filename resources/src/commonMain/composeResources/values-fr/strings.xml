@@ -736,7 +736,7 @@
     <string name="insights_coach_welcome_body">Terminez votre première révision et nous vous montrerons vos progrès et quoi étudier ensuite.</string>
     <string name="insights_coach_welcome_action">Commencer la première révision</string>
     <!-- Words list -->
-    <string name="word_due_now">À réviser</string>
+    <string name="word_due_now">Prêt</string>
     <string name="word_due_in_hours">dans %1$d h</string>
     <string name="word_due_in_days">dans %1$d j</string>
     <string name="sort_due_soonest">À réviser bientôt</string>
@@ -833,4 +833,6 @@
         <item quantity="one">%1$d nouveau mot par jour</item>
         <item quantity="other">%1$d nouveaux mots par jour</item>
     </plurals>
+    <string name="word_lined_up">En attente</string>
+    <string name="word_known">Acquis</string>
 </resources>
