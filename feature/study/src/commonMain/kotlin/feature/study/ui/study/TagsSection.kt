@@ -1,41 +1,37 @@
 package feature.study.ui.study
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Label
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import components.AccentCard
-import components.AccentIconBadge
 import components.SectionHeader
-import components.animation.staggeredFadeSlide
 import domain.tag.model.Tag
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.tags
 import lexicon.resources.generated.resources.word_count_label
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
-private const val TagColumns = 2
-
-/** Tags as a two-column grid of compact tiles; a tap reviews that tag's words. */
+/** Tags as a wrapping row of chips with their word counts; a tap reviews that tag's words. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TagsSection(
     tags: List<Tag>,
@@ -47,74 +43,44 @@ fun TagsSection(
     Column(modifier = modifier) {
         SectionHeader(
             title = stringResource(Res.string.tags),
-            modifier = Modifier
-                .staggeredFadeSlide(index = 0, baseDelayMs = 0)
-                .padding(top = Theme.spacing.sectionGap, bottom = Theme.spacing.sectionHeaderGap)
+            modifier = Modifier.padding(top = Theme.spacing.sectionGap, bottom = Theme.spacing.sectionHeaderGap),
         )
-
-        Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.listGap)) {
-            tags.chunked(TagColumns).forEachIndexed { rowIndex, rowTags ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min)
-                        .staggeredFadeSlide(rowIndex + 1),
-                    horizontalArrangement = Arrangement.spacedBy(Theme.spacing.listGap),
-                ) {
-                    rowTags.forEach { tag ->
-                        TagTile(
-                            tag = tag,
-                            onClick = { onTagClick(tag) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
-                    // Keep a lone last tile at half width
-                    repeat(TagColumns - rowTags.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+        ) {
+            tags.forEach { tag -> TagChip(tag, onClick = { onTagClick(tag) }) }
         }
     }
 }
 
 @Composable
-private fun TagTile(
-    tag: Tag,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun TagChip(tag: Tag, onClick: () -> Unit) {
     val count = tag.wordCount.toInt()
     val countLabel = pluralStringResource(Res.plurals.word_count_label, count, count)
-    AccentCard(
-        accent = AppColors.adept,
-        enabled = count > 0,
-        onClick = onClick,
-        modifier = modifier.semantics { contentDescription = "${tag.name}: $countLabel" },
+    Row(
+        modifier = Modifier
+            .heightIn(min = Theme.dimensions.touchTargetSmall)
+            .clip(RoundedCornerShape(Theme.shapes.pill))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(enabled = count > 0, role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = "${tag.name}: $countLabel" }
+            .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.inlineGap),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AccentIconBadge(
-                icon = Icons.Rounded.Label,
-                accent = AppColors.adept,
-                size = Theme.dimensions.touchTargetSmall,
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs)) {
-                Text(
-                    text = tag.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = countLabel,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
-            }
-        }
+        Text(
+            text = tag.name,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

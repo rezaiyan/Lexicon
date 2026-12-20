@@ -22,9 +22,9 @@ The home card says "30 today"; three other places still show the pile.
 
 Today card, three practice cards, seven tall stage cards, five tag cards: about four screens of scrolling.
 
-- [ ] **Learning Stages** → one compact "Your words" bar (New / Learning / Strong / Mastered, like
-      Insights), tap a segment to review it. Removes ~5 screens of cards.
-- [ ] **Tags** → a row of chips with counts, not two-column cards with the same orange icon.
+- [x] **Learning Stages** → one card: a stage bar plus a slim row per stage (tap still browses that
+      stage, long-press still offers tags). Stages and tags now fit on one screen.
+- [x] **Tags** → a row of chips with counts, not two-column cards with the same orange icon.
 - [ ] **Practice** → keep, but the Today path already sends you to Word Rush; consider merging
       "Speak with a partner" into the Use step later (needs server `focusWordIds`).
 
