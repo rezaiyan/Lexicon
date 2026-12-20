@@ -621,8 +621,8 @@
     <string name="leaderboard_show_me">自分を表示</string>
 
     <!-- TTS Models -->
-    <string name="tts_models">TTSモデル</string>
-    <string name="tts_models_subtitle">オフライン音声モデルを管理</string>
+    <string name="tts_models">音声</string>
+    <string name="tts_models_subtitle">単語を読み上げる音声（オフラインでも）</string>
     <string name="tts_models_total_size">合計: %1$s</string>
     <string name="tts_models_downloaded_count">%1$d ダウンロード済み</string>
     <string name="tts_model_downloaded">ダウンロード済み</string>
@@ -985,4 +985,5 @@
     </plurals>
     <string name="word_lined_up">順番待ち</string>
     <string name="word_known">習得済み</string>
+    <string name="settings_section_app">アプリ</string>
 </resources>

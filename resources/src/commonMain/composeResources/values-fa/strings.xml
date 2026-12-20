@@ -834,4 +834,7 @@
     </plurals>
     <string name="word_lined_up">در صف</string>
     <string name="word_known">بلدی</string>
+    <string name="tts_models">صداها</string>
+    <string name="tts_models_subtitle">صداهایی که واژه‌ها را می‌خوانند، حتی آفلاین</string>
+    <string name="settings_section_app">برنامه</string>
 </resources>

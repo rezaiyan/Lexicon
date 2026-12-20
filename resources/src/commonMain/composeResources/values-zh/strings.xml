@@ -826,4 +826,7 @@
     </plurals>
     <string name="word_lined_up">排队中</string>
     <string name="word_known">已掌握</string>
+    <string name="tts_models">语音</string>
+    <string name="tts_models_subtitle">朗读单词的语音，离线也能用</string>
+    <string name="settings_section_app">应用</string>
 </resources>

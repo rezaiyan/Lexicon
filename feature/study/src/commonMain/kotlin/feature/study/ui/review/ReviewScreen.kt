@@ -66,11 +66,13 @@ fun ReviewScreen(
         }
     }
 
-    BackHandler(
-        enabled = reviewState is ReviewState.Active &&
-            reviewState.reviewType == ReviewType.REVIEW,
-    ) {
-        showExitConfirmation()
+    // A review in progress asks first; anything else (browsing, empty, error, the summary) just closes.
+    BackHandler {
+        when {
+            reviewState is ReviewState.Active && reviewState.reviewType == ReviewType.REVIEW -> showExitConfirmation()
+            reviewState is ReviewState.Completed -> viewModel.acknowledgeCompletion()
+            else -> onDismiss()
+        }
     }
 
     Column(

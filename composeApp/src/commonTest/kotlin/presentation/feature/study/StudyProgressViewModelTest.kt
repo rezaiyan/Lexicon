@@ -2,10 +2,12 @@ package presentation.feature.study
 
 import domain.word.add.model.AddWordsOutcome
 import analytics.IAnalyticsTracker
+import app.cash.turbine.test
 import core.common.Try
 import fakes.FakePerformanceTracer
 import fakes.FakePushTokenRepository
 import feature.study.StudyProgressViewModel
+import feature.study.StudyProgressEffect
 import feature.study.StudyTagUseCases
 import feature.study.StudyFocusUseCases
 import feature.study.StudyTodayUseCases
@@ -297,6 +299,23 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
         vm.markCelebrated()
 
         assertEquals(TodayPath.Step.Done, vm.currentState.path?.use)
+        assertTrue(vm.currentState.celebratedToday)
+    }
+
+    @Test
+    fun `finishing the day sends the day-done moment once`() = runTest {
+        val day = 86_400_000L
+        val learned = word(1, Language.GERMAN).copy(
+            lastReviewDate = now - 3 * day, nextReviewDate = now + day, interval = 3, repetitions = 3, level = 2,
+        )
+        val vm = createViewModel(words = flowOf(listOf(learned)))
+
+        vm.effects.test {
+            vm.markUsed()
+            assertEquals(StudyProgressEffect.DayDone, awaitItem())
+            vm.refreshStats()
+            expectNoEvents()
+        }
         assertTrue(vm.currentState.celebratedToday)
     }
 

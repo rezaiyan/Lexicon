@@ -835,4 +835,7 @@
     </plurals>
     <string name="word_lined_up">En la fila</string>
     <string name="word_known">Sabida</string>
+    <string name="tts_models">Voces</string>
+    <string name="tts_models_subtitle">Voces que leen las palabras, incluso sin conexión</string>
+    <string name="settings_section_app">App</string>
 </resources>

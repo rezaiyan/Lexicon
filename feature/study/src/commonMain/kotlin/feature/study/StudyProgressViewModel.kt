@@ -80,6 +80,11 @@ data class StudyProgressState(
     }
 }
 
+sealed interface StudyProgressEffect {
+    /** Today's path was just finished: show the day-done moment (once a day). */
+    data object DayDone : StudyProgressEffect
+}
+
 class StudyProgressViewModel(
     private val evaluateProgressUseCase: EvaluateProgressUseCase,
     private val scheduleNotificationsUseCase: ScheduleNotificationsUseCase,
@@ -89,11 +94,14 @@ class StudyProgressViewModel(
     private val focusUseCases: StudyFocusUseCases,
     private val todayUseCases: StudyTodayUseCases,
     private val notificationTextResolver: NotificationTextResolver = ComposeNotificationTextResolver,
-) : BaseViewModel<StudyProgressState, Nothing>() {
+) : BaseViewModel<StudyProgressState, StudyProgressEffect>() {
 
     override fun initialState() = StudyProgressState()
 
     private var progressObservationJob: Job? = null
+
+    /** Set once the day-done moment went out, so a second stream update can't repeat it. */
+    private var dayDoneSent = false
 
     init {
         startObservingProgress()
@@ -139,6 +147,18 @@ class StudyProgressViewModel(
     fun markCelebrated() {
         updateState { copy(celebratedToday = true) }
         viewModelScope.launch { focusUseCases.markToday(TodayMark.Celebrated) }
+    }
+
+    private fun celebrateIfDayDone(isDayDone: Boolean, alreadyCelebrated: Boolean) {
+        if (!isDayDone) {
+            dayDoneSent = false
+            return
+        }
+        if (alreadyCelebrated || dayDoneSent) return
+        dayDoneSent = true
+        markCelebrated()
+        emitEffect(StudyProgressEffect.DayDone)
+        analyticsTracker.logEvent("today_day_done")
     }
 
     private fun observeSkipTagSelector() {
@@ -194,6 +214,7 @@ class StudyProgressViewModel(
                             dailyGoal = overview.plan?.pace ?: dailyGoal,
                         )
                     }
+                    celebrateIfDayDone(overview.path?.isDayDone == true, overview.celebratedToday)
                     performanceTracer.putMetric(trace, "total_words", stats.totalWords.toLong())
                     performanceTracer.putMetric(trace, "due_cards", stats.dueCards.toLong())
                     performanceTracer.stopTrace(trace)

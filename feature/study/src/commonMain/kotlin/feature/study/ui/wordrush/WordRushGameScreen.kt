@@ -1,5 +1,6 @@
 package feature.study.ui.wordrush
 
+import expects.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -74,6 +75,10 @@ fun WordRushGameScreen(
 
     val isPaused by remember {
         derivedStateOf { (stateHolder.value.phase as? WordRushPhase.Playing)?.isPaused == true }
+    }
+    // Back mid-round pauses (the pause card offers Resume); otherwise it leaves.
+    BackHandler {
+        if (stateHolder.value.phase is WordRushPhase.Playing && !isPaused) onPause() else onDismiss()
     }
 
     Box(

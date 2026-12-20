@@ -621,8 +621,8 @@
     <string name="leaderboard_show_me">내 위치 보기</string>
 
     <!-- TTS Models -->
-    <string name="tts_models">TTS 모델</string>
-    <string name="tts_models_subtitle">오프라인 음성 모델 관리</string>
+    <string name="tts_models">음성</string>
+    <string name="tts_models_subtitle">단어를 읽어 주는 음성 (오프라인에서도)</string>
     <string name="tts_models_total_size">합계: %1$s</string>
     <string name="tts_models_downloaded_count">%1$d개 다운로드됨</string>
     <string name="tts_model_downloaded">다운로드됨</string>
@@ -985,4 +985,5 @@
     </plurals>
     <string name="word_lined_up">대기 중</string>
     <string name="word_known">아는 단어</string>
+    <string name="settings_section_app">앱</string>
 </resources>

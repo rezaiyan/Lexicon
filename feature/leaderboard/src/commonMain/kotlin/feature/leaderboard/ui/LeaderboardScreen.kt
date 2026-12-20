@@ -1,5 +1,6 @@
 package feature.leaderboard.ui
 
+import expects.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -56,6 +57,7 @@ fun LeaderboardScreen(
 ) {
     val viewModel = koinViewModel<LeaderboardViewModel>()
     val state by viewModel.state()
+    BackHandler(onBack = onDismiss)
 
     LexiconColumn(
         title = stringResource(Res.string.leaderboard),

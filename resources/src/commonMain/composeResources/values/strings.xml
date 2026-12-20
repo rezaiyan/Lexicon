@@ -663,8 +663,8 @@
     <string name="profile_updated">Profile updated</string>
 
     <!-- TTS Model Cache -->
-    <string name="tts_models">TTS Models</string>
-    <string name="tts_models_subtitle">Manage offline voice models</string>
+    <string name="tts_models">Voices</string>
+    <string name="tts_models_subtitle">Voices that read words aloud, even offline</string>
     <string name="tts_models_total_size">Total: %1$s</string>
     <string name="tts_models_downloaded_count">%1$d downloaded</string>
     <string name="tts_model_downloaded">Downloaded</string>
@@ -1435,4 +1435,5 @@
     </plurals>
     <string name="word_lined_up">Lined up</string>
     <string name="word_known">Known</string>
+    <string name="settings_section_app">App</string>
 </resources>

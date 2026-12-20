@@ -835,4 +835,7 @@
     </plurals>
     <string name="word_lined_up">En attente</string>
     <string name="word_known">Acquis</string>
+    <string name="tts_models">Voix</string>
+    <string name="tts_models_subtitle">Voix qui lisent les mots, même hors ligne</string>
+    <string name="settings_section_app">App</string>
 </resources>

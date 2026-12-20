@@ -46,6 +46,7 @@ import presentation.ui.components.settings.showNotificationSettingsSheet
 import presentation.ui.screens.settings.showTagManagerScreen
 import theme.Theme
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.settings_section_app
 import lexicon.resources.generated.resources.pace_subtitle
 import lexicon.resources.generated.resources.pace_title
 import lexicon.resources.generated.resources.delete_account
@@ -184,7 +185,7 @@ private fun SettingsSections() {
             )
         }
 
-        GroupedSection(title = stringResource(Res.string.settings)) {
+        GroupedSection(title = stringResource(Res.string.settings_section_app)) {
             ThemeSettingsCard(
                 themeMode = themeMode,
                 onShowThemeDialog = {

@@ -621,8 +621,8 @@
     <string name="leaderboard_show_me">Pokaż mnie</string>
 
     <!-- TTS Models -->
-    <string name="tts_models">Modele TTS</string>
-    <string name="tts_models_subtitle">Zarządzaj modelami głosowymi offline</string>
+    <string name="tts_models">Głosy</string>
+    <string name="tts_models_subtitle">Głosy czytające słowa, także offline</string>
     <string name="tts_models_total_size">Łącznie: %1$s</string>
     <string name="tts_models_downloaded_count">%1$d pobranych</string>
     <string name="tts_model_downloaded">Pobrano</string>
@@ -1012,4 +1012,5 @@
     </plurals>
     <string name="word_lined_up">W kolejce</string>
     <string name="word_known">Znane</string>
+    <string name="settings_section_app">Aplikacja</string>
 </resources>

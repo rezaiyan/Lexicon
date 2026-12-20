@@ -61,6 +61,8 @@ import feature.study.ui.study.CollapsedStatsBar
 import feature.study.ui.study.LearningStagesSection
 import feature.study.ui.study.StatsSection
 import feature.study.ui.study.TodaySection
+import feature.study.ui.study.DayDoneContent
+import feature.study.StudyProgressEffect
 import feature.study.ui.study.TagsSection
 import feature.study.ui.wordrush.WordRushCard
 import feature.study.ui.wordrush.WordRushGameScreen
@@ -360,6 +362,18 @@ fun StudyScreen(
                 title = stringResource(Res.string.pace_title),
                 subtitle = stringResource(Res.string.pace_subtitle),
             )
+        }
+    }
+
+    OnEvents(progressViewModel.effects) { effect ->
+        when (effect) {
+            StudyProgressEffect.DayDone -> overlayHost.showSizeToFitBottomSheet(
+                tag = "day-done",
+                properties = DismissableSheetProperties,
+            ) { nav ->
+                val sheetState by progressViewModel.state()
+                DayDoneContent(plan = sheetState.plan, streak = sheetState.streak, onClose = { nav.dismiss() })
+            }
         }
     }
 

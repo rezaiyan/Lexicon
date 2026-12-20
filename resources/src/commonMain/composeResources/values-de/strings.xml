@@ -835,4 +835,7 @@
     </plurals>
     <string name="word_lined_up">In der Reihe</string>
     <string name="word_known">Gekonnt</string>
+    <string name="tts_models">Stimmen</string>
+    <string name="tts_models_subtitle">Stimmen, die Wörter vorlesen, auch offline</string>
+    <string name="settings_section_app">App</string>
 </resources>

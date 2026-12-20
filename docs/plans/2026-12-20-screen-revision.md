@@ -38,11 +38,11 @@ Today card, three practice cards, seven tall stage cards, five tag cards: about 
 
 ## Batch 4 — day-done and navigation polish
 
-- [ ] **Day-done moment** (Today plan step 4): once a day, confetti + week strip + "Tomorrow: …".
-- [ ] **Back gesture** does not close Tag Manager (or, likely, other full-screen settings pages).
-      Check every full-screen overlay; Back should close it.
-- [ ] **Settings**: "TTS Models / Manage offline voice models" → "Voices"; sections "Learning" /
-      "Settings" → "Learning" / "App".
+- [x] **Day-done moment**: once a day, a sheet with confetti, the streak, a seven-day strip and
+      "Tomorrow: …" (unit-tested; not yet seen live: reaching it on the showcase needs 30 reviews).
+- [x] **Back gesture**: closes Tag Manager, Leaderboard, browse-mode review and the review summary;
+      in Word Rush the first Back pauses, the second leaves.
+- [x] **Settings**: "TTS Models" → "Voices"; sections "Learning" / "App".
 
 ## Batch 5 — screens not yet walked
 
