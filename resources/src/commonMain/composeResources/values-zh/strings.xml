@@ -698,7 +698,7 @@
     </plurals>
     <string name="insights_coming_up">即将到来</string>
     <string name="insights_offline">无法加载本周总结。下方单词是最新的。</string>
-    <string name="insights_forecast_due_now">现在待复习 %1$d 个</string>
+    <string name="insights_forecast_due_now">今天 %1$d 个</string>
     <string name="insights_forecast_all_caught_up">全部完成</string>
     <string name="insights_forecast_tomorrow">明天 %1$d</string>
     <string name="insights_forecast_busiest">最多的一天 %1$d</string>
@@ -821,4 +821,7 @@
         <item quantity="other">认识 %1$d 个新词</item>
     </plurals>
     <string name="review_meet_next">知道了，下一个词</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="other">每天 %1$d 个新词</item>
+    </plurals>
 </resources>

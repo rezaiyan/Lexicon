@@ -67,7 +67,7 @@ internal fun WordDetailSheetContent(
         subtitle = word.translation,
         headerAccessory = {
             SheetBadge(
-                text = "${stageName(stage)} · Lv.${word.level}",
+                text = stageName(stage),
                 containerColor = color.copy(alpha = 0.15f),
                 contentColor = color,
             )

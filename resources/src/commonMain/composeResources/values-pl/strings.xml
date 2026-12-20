@@ -860,7 +860,7 @@
     </plurals>
     <string name="insights_coming_up">Nadchodzące</string>
     <string name="insights_offline">Nie udało się wczytać podsumowania tygodnia. Słowa poniżej są aktualne.</string>
-    <string name="insights_forecast_due_now">%1$d do powtórki teraz</string>
+    <string name="insights_forecast_due_now">%1$d na dziś</string>
     <string name="insights_forecast_all_caught_up">Wszystko powtórzone</string>
     <string name="insights_forecast_tomorrow">Jutro %1$d</string>
     <string name="insights_forecast_busiest">Najwięcej %1$d</string>
@@ -1004,4 +1004,10 @@
         <item quantity="other">Poznaj %1$d nowego słowa</item>
     </plurals>
     <string name="review_meet_next">Jasne, następne słowo</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="one">%1$d nowe słowo dziennie</item>
+        <item quantity="few">%1$d nowe słowa dziennie</item>
+        <item quantity="many">%1$d nowych słów dziennie</item>
+        <item quantity="other">%1$d nowego słowa dziennie</item>
+    </plurals>
 </resources>

@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.sp
 import domain.word.model.ProgressEvaluation
 import domain.word.model.ProgressStats
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.due_count
+import lexicon.resources.generated.resources.study_today_count
 import lexicon.resources.generated.resources.words_label
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
@@ -69,7 +69,7 @@ fun CollapsedStatsBar(
     ) {
         BoxWithConstraints {
             // Narrow title slot (small phones, large font scale): drop the "words" label first,
-            // the due pill is the actionable bit and must never be squeezed.
+            // the today pill is the actionable bit and must never be squeezed.
             val isCompact = maxWidth < CompactWidth
             Row(
                 modifier = Modifier
@@ -106,7 +106,7 @@ fun CollapsedStatsBar(
                 )
 
                 if (stats.dueCards > 0) {
-                    DuePill(count = stats.dueCards)
+                    TodayPill(count = stats.dueCards)
                 }
             }
         }
@@ -114,7 +114,7 @@ fun CollapsedStatsBar(
 }
 
 @Composable
-private fun DuePill(
+private fun TodayPill(
     count: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -135,7 +135,7 @@ private fun DuePill(
                 .background(accent, CircleShape),
         )
         Text(
-            text = stringResource(Res.string.due_count, label),
+            text = stringResource(Res.string.study_today_count, label),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = accent,

@@ -698,7 +698,7 @@
     </plurals>
     <string name="insights_coming_up">پیش رو</string>
     <string name="insights_offline">خلاصهٔ این هفته بارگیری نشد. واژه‌های پایین به‌روز هستند.</string>
-    <string name="insights_forecast_due_now">%1$d آماده مرور</string>
+    <string name="insights_forecast_due_now">%1$d برای امروز</string>
     <string name="insights_forecast_all_caught_up">همه مرور شده</string>
     <string name="insights_forecast_tomorrow">فردا %1$d</string>
     <string name="insights_forecast_busiest">شلوغ‌ترین روز %1$d</string>
@@ -828,4 +828,8 @@
         <item quantity="other">آشنایی با %1$d واژهٔ تازه</item>
     </plurals>
     <string name="review_meet_next">فهمیدم، واژهٔ بعدی</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="one">%1$d واژهٔ تازه در روز</item>
+        <item quantity="other">%1$d واژهٔ تازه در روز</item>
+    </plurals>
 </resources>

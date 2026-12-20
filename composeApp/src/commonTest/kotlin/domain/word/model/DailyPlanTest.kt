@@ -86,6 +86,16 @@ class DailyPlanTest {
     }
 
     @Test
+    fun `catch-up days count words that fall due tomorrow`() {
+        val behind = (1..55).map { learned(it, interval = it) }
+        val comingTomorrow = learned(100, interval = 4, next = midnight + day + day / 2)
+        val plan = DailyPlan.of(behind + comingTomorrow, 10, now, midnight)
+
+        assertEquals(listOf(30, 26), plan.catchUpSchedule)
+        assertEquals(26, plan.reviewsTomorrow)
+    }
+
+    @Test
     fun `tomorrow counts words due by tomorrow night and the pace of new ones`() {
         val words = listOf(
             learned(1, interval = 3, next = now + day / 2),

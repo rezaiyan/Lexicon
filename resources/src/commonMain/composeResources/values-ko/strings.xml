@@ -857,7 +857,7 @@
     </plurals>
     <string name="insights_coming_up">다가오는 복습</string>
     <string name="insights_offline">이번 주 요약을 불러오지 못했어요. 아래 단어는 최신 상태예요.</string>
-    <string name="insights_forecast_due_now">지금 %1$d개 복습</string>
+    <string name="insights_forecast_due_now">오늘 %1$d개</string>
     <string name="insights_forecast_all_caught_up">모두 끝냈어요</string>
     <string name="insights_forecast_tomorrow">내일 %1$d</string>
     <string name="insights_forecast_busiest">가장 많은 날 %1$d</string>
@@ -980,4 +980,7 @@
         <item quantity="other">새 단어 %1$d개 만나기</item>
     </plurals>
     <string name="review_meet_next">알겠어요, 다음 단어</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="other">하루 새 단어 %1$d개</item>
+    </plurals>
 </resources>

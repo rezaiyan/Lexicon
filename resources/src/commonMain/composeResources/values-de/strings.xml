@@ -699,7 +699,7 @@
     </plurals>
     <string name="insights_coming_up">Demnächst</string>
     <string name="insights_offline">Wochenübersicht konnte nicht geladen werden. Deine Wörter unten sind aktuell.</string>
-    <string name="insights_forecast_due_now">%1$d jetzt fällig</string>
+    <string name="insights_forecast_due_now">%1$d für heute</string>
     <string name="insights_forecast_all_caught_up">Alles erledigt</string>
     <string name="insights_forecast_tomorrow">Morgen %1$d</string>
     <string name="insights_forecast_busiest">Vollster Tag %1$d</string>
@@ -829,4 +829,8 @@
         <item quantity="other">%1$d neue Wörter kennenlernen</item>
     </plurals>
     <string name="review_meet_next">Verstanden, nächstes Wort</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="one">%1$d neues Wort pro Tag</item>
+        <item quantity="other">%1$d neue Wörter pro Tag</item>
+    </plurals>
 </resources>

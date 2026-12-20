@@ -699,7 +699,7 @@
     </plurals>
     <string name="insights_coming_up">Próximamente</string>
     <string name="insights_offline">No se pudo cargar el resumen semanal. Tus palabras de abajo están al día.</string>
-    <string name="insights_forecast_due_now">%1$d pendientes ahora</string>
+    <string name="insights_forecast_due_now">%1$d para hoy</string>
     <string name="insights_forecast_all_caught_up">Todo al día</string>
     <string name="insights_forecast_tomorrow">Mañana %1$d</string>
     <string name="insights_forecast_busiest">Día más cargado %1$d</string>
@@ -829,4 +829,8 @@
         <item quantity="other">Conoce %1$d palabras nuevas</item>
     </plurals>
     <string name="review_meet_next">Entendido, siguiente palabra</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="one">%1$d palabra nueva al día</item>
+        <item quantity="other">%1$d palabras nuevas al día</item>
+    </plurals>
 </resources>

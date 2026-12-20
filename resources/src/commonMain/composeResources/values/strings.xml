@@ -1251,7 +1251,7 @@
     <string name="no_tags_match">No tags match “%1$s”</string>
     <string name="insights_coming_up">Coming up</string>
     <string name="insights_offline">Couldn't load this week's summary. Your words below are up to date.</string>
-    <string name="insights_forecast_due_now">%1$d due now</string>
+    <string name="insights_forecast_due_now">%1$d for today</string>
     <string name="insights_forecast_all_caught_up">All caught up</string>
     <string name="insights_forecast_tomorrow">Tomorrow %1$d</string>
     <string name="insights_forecast_busiest">Busiest day %1$d</string>
@@ -1429,4 +1429,8 @@
         <item quantity="other">Meet %1$d new words</item>
     </plurals>
     <string name="review_meet_next">Got it, next word</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="one">%1$d new word a day</item>
+        <item quantity="other">%1$d new words a day</item>
+    </plurals>
 </resources>

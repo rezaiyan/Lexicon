@@ -33,6 +33,8 @@ data class DailyPlan(
     /** What tomorrow asks, as far as known today. */
     val reviewsTomorrow: Int = 0,
     val newTomorrow: Int = 0,
+    /** Words due now that today's cap leaves for the coming days. */
+    val leftBehind: Int = 0,
 ) {
     val isCatchingUp: Boolean get() = catchUpDays > 0
 
@@ -52,13 +54,16 @@ data class DailyPlan(
         private const val WARM_UP = 2
         private const val DAY_MS = 86_400_000L
 
+        /** Most reviews a day holds at [pace]; the rest wait for the next days. */
+        fun reviewCap(pace: Int): Int = maxOf(pace * REVIEW_CAP_FACTOR, MIN_REVIEW_CAP)
+
         /**
          * @param startOfDay local midnight today, epoch millis: words first reviewed since then count
          *   toward today's new words.
          */
         fun of(all: List<Word>, pace: Int, nowMillis: Long, startOfDay: Long): DailyPlan {
             val (fresh, learned) = all.partition { it.lastReviewDate == 0L }
-            val reviewCap = maxOf(pace * REVIEW_CAP_FACTOR, MIN_REVIEW_CAP)
+            val reviewCap = reviewCap(pace)
             val due = learned.filter { it.nextReviewDate <= nowMillis }
                 .sortedWith(compareBy({ it.interval }, { it.nextReviewDate }, { it.id }))
             // shortcut: "started today" is read from the scheduling fields (reviewed today, still at the
@@ -78,17 +83,19 @@ data class DailyPlan(
             val allowance = if (catchUpDays > 0) 0 else (pace - startedToday).coerceAtLeast(0)
             val newToday = fresh.sortedWith(compareBy({ it.dateAdded }, { it.id })).take(allowance)
             val waiting = fresh.size - newToday.size
+            // Tomorrow: what is left behind today plus what falls due by tomorrow night.
+            val leftBehind = due.size - reviews.size
+            val dueTomorrow = leftBehind +
+                learned.count { it.nextReviewDate in (nowMillis + 1) until startOfDay + 2 * DAY_MS }
+            // Catch-up days from tomorrow on start with dueTomorrow, so day 2 matches the Insights forecast.
             val schedule = if (behind <= 0) emptyList() else buildList {
                 if (reviewsLeft > 0) add(reviews.size)
-                var rest = behind
+                var rest = dueTomorrow
                 while (rest > 0) {
                     add(minOf(rest, reviewCap))
                     rest -= reviewCap
                 }
             }
-            // Tomorrow: what is left behind today plus what falls due by tomorrow night.
-            val dueTomorrow = (due.size - reviews.size) +
-                learned.count { it.nextReviewDate in (nowMillis + 1) until startOfDay + 2 * DAY_MS }
             return DailyPlan(
                 words = reviews + newToday,
                 reviews = reviews.size,
@@ -100,6 +107,7 @@ data class DailyPlan(
                 catchUpSchedule = schedule,
                 reviewsTomorrow = minOf(dueTomorrow, reviewCap),
                 newTomorrow = if (dueTomorrow > reviewCap) 0 else minOf(pace, waiting),
+                leftBehind = leftBehind,
             )
         }
 

@@ -118,22 +118,14 @@ fun LearningStagesList(
             if (count == 0 && !showEmptyStages) return@forEachIndexed
             key(style.stage) {
                 val name = stringResource(style.nameResId)
-                // Descriptions read "Level 1 • Just discovered" in every locale: split into overline + subtitle
-                val fullDescription = stringResource(style.descriptionResId)
-                val hasOverline = fullDescription.contains(STAGE_DESCRIPTION_SEPARATOR)
+                // Descriptions read "Level 1 • Just discovered" in every locale. Stages go by name
+                // only (the word sheet shows no number either), so just the part after the dot.
+                val description = stringResource(style.descriptionResId)
+                    .substringAfter(STAGE_DESCRIPTION_SEPARATOR).trim()
                 LevelBucketCard(
                     modifier = Modifier.staggeredFadeSlide(index + 1),
                     level = name,
-                    overline = if (hasOverline) {
-                        fullDescription.substringBefore(STAGE_DESCRIPTION_SEPARATOR).trim().uppercase()
-                    } else {
-                        null
-                    },
-                    description = if (hasOverline) {
-                        fullDescription.substringAfter(STAGE_DESCRIPTION_SEPARATOR).trim()
-                    } else {
-                        fullDescription
-                    },
+                    description = description,
                     count = count,
                     color = style.color,
                     icon = style.icon,

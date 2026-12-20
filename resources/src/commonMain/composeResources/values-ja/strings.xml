@@ -857,7 +857,7 @@
     </plurals>
     <string name="insights_coming_up">これから</string>
     <string name="insights_offline">今週のまとめを読み込めませんでした。下の単語は最新です。</string>
-    <string name="insights_forecast_due_now">今すぐ %1$d 件</string>
+    <string name="insights_forecast_due_now">今日の分 %1$d</string>
     <string name="insights_forecast_all_caught_up">すべて完了</string>
     <string name="insights_forecast_tomorrow">明日 %1$d</string>
     <string name="insights_forecast_busiest">最も多い日 %1$d</string>
@@ -980,4 +980,7 @@
         <item quantity="other">新しい単語%1$d語に出会う</item>
     </plurals>
     <string name="review_meet_next">わかった、次の単語</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="other">1日 %1$d 語の新しい単語</item>
+    </plurals>
 </resources>
