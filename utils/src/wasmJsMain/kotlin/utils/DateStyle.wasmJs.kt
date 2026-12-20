@@ -27,6 +27,10 @@ private fun intlLanguageName(code: String): String? =
             : null"""
     )
 
+actual fun appLanguageTag(): String = navigatorLanguage()
+
+private fun navigatorLanguage(): String = js("navigator.language || 'en'")
+
 actual fun formatDate(date: LocalDate, style: DateStyle): String = intlDate(
     year = date.year,
     month = date.month.ordinal + 1,

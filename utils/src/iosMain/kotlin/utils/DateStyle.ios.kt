@@ -32,6 +32,8 @@ actual fun formatDate(date: LocalDate, style: DateStyle): String {
     return formatter.stringFromDate(nsDate)
 }
 
+actual fun appLanguageTag(): String = NSLocale.preferredLanguages.firstOrNull() as? String ?: "en"
+
 internal actual fun languageNameInAppLanguage(code: String): String? {
     val locale = appLocale()
     return locale.displayNameForKey(NSLocaleLanguageCode, code)

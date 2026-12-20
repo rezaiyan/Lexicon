@@ -31,6 +31,8 @@ actual fun formatDate(date: LocalDate, style: DateStyle): String {
     return format.format(calendar.time)
 }
 
+actual fun appLanguageTag(): String = Locale.getDefault().toLanguageTag()
+
 internal actual fun languageNameInAppLanguage(code: String): String? {
     val appLocale = Locale.getDefault()
     return Locale(code).getDisplayLanguage(appLocale).replaceFirstChar { it.titlecase(appLocale) }

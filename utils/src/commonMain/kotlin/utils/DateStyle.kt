@@ -17,6 +17,9 @@ enum class DateStyle {
 /** [date] written the way the app's current language writes dates. */
 expect fun formatDate(date: LocalDate, style: DateStyle = DateStyle.DayMonthYear): String
 
+/** The app's current language as a BCP 47 tag ("de-DE"), for the server's Accept-Language. */
+expect fun appLanguageTag(): String
+
 /** The name of the language with ISO code [code] in the app's current language, or null if unknown. */
 internal expect fun languageNameInAppLanguage(code: String): String?
 
