@@ -68,6 +68,10 @@
     <!-- Notifications -->
     <string name="notification_enabled">已启用</string>
     <string name="notification_disabled">已禁用</string>
+    <string name="notification_on">已开启</string>
+    <string name="theme_mode_auto">自动</string>
+    <string name="theme_mode_light">浅色</string>
+    <string name="theme_mode_dark">深色</string>
     <string name="notification_disabled_system">在系统设置中已禁用</string>
     <string name="notification_permission_required">未授予权限 - 你不会收到通知</string>
     <string name="notification_permission_title">与你的单词保持联系！</string>
@@ -703,7 +707,7 @@
     <string name="insights_forecast_tomorrow">明天 %1$d</string>
     <string name="insights_forecast_busiest">最多的一天 %1$d</string>
     <string name="insights_forecast_review_now">立即复习</string>
-    <string name="insights_hardest_right">正确率 %1$d%%</string>
+    <string name="insights_hardest_right">正确率 %1$d%</string>
     <string name="insights_review_hardest">复习这 %1$d 个</string>
     <string name="insights_stage_new">新词</string>
     <string name="insights_stage_learning">学习中</string>

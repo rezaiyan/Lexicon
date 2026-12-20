@@ -40,6 +40,10 @@
     <!-- Notifications -->
     <string name="notification_enabled">有効</string>
     <string name="notification_disabled">無効</string>
+    <string name="notification_on">オン</string>
+    <string name="theme_mode_auto">自動</string>
+    <string name="theme_mode_light">ライト</string>
+    <string name="theme_mode_dark">ダーク</string>
     <string name="notification_disabled_system">システム設定で無効</string>
     <string name="notification_permission_required">権限が付与されていません</string>
     <string name="notification_permission_title">単語とつながろう！</string>
@@ -862,7 +866,7 @@
     <string name="insights_forecast_tomorrow">明日 %1$d</string>
     <string name="insights_forecast_busiest">最も多い日 %1$d</string>
     <string name="insights_forecast_review_now">今すぐ復習</string>
-    <string name="insights_hardest_right">正答率 %1$d%%</string>
+    <string name="insights_hardest_right">正答率 %1$d%</string>
     <string name="insights_review_hardest">この %1$d 語を復習</string>
     <string name="insights_stage_new">新規</string>
     <string name="insights_stage_learning">学習中</string>

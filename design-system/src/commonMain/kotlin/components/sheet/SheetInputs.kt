@@ -91,7 +91,9 @@ fun SheetField(
             minLines = minLines,
             isError = isError,
             textStyle = if (readOnly) textStyle.copy(color = muted) else textStyle,
-            placeholder = placeholder?.let { { Text(it, maxLines = 1) } },
+            placeholder = placeholder?.let {
+                { Text(it, maxLines = if (singleLine) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis) }
+            },
             trailingIcon = trailingIcon,
             shape = RoundedCornerShape(Theme.shapes.large - Theme.spacing.xxxs),
             colors = OutlinedTextFieldDefaults.colors(

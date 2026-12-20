@@ -67,6 +67,10 @@
     <!-- Notifications -->
     <string name="notification_enabled">فعال</string>
     <string name="notification_disabled">غیرفعال</string>
+    <string name="notification_on">فعال</string>
+    <string name="theme_mode_auto">خودکار</string>
+    <string name="theme_mode_light">روشن</string>
+    <string name="theme_mode_dark">تیره</string>
     <string name="notification_disabled_system">در تنظیمات سیستم غیرفعال شده</string>
     <string name="notification_permission_required">مجوز داده نشده - اعلان دریافت نخواهید کرد</string>
     <string name="notification_permission_title">با کلماتت در ارتباط بمان!</string>
@@ -703,7 +707,7 @@
     <string name="insights_forecast_tomorrow">فردا %1$d</string>
     <string name="insights_forecast_busiest">شلوغ‌ترین روز %1$d</string>
     <string name="insights_forecast_review_now">مرور کن</string>
-    <string name="insights_hardest_right">%1$d%% درست</string>
+    <string name="insights_hardest_right">%1$d% درست</string>
     <string name="insights_review_hardest">مرور این %1$d</string>
     <string name="insights_stage_new">جدید</string>
     <string name="insights_stage_learning">در حال یادگیری</string>

@@ -68,6 +68,10 @@
     <!-- Notifications -->
     <string name="notification_enabled">Activé</string>
     <string name="notification_disabled">Désactivé</string>
+    <string name="notification_on">Activées</string>
+    <string name="theme_mode_auto">Automatique</string>
+    <string name="theme_mode_light">Clair</string>
+    <string name="theme_mode_dark">Sombre</string>
     <string name="notification_disabled_system">Désactivé dans les paramètres système</string>
     <string name="notification_permission_required">Permission non accordée - tu ne recevras pas de notifications</string>
     <string name="notification_permission_title">Reste Connecté avec tes Mots!</string>
@@ -704,7 +708,7 @@
     <string name="insights_forecast_tomorrow">Demain %1$d</string>
     <string name="insights_forecast_busiest">Jour le plus chargé %1$d</string>
     <string name="insights_forecast_review_now">Réviser</string>
-    <string name="insights_hardest_right">%1$d%% justes</string>
+    <string name="insights_hardest_right">%1$d% justes</string>
     <string name="insights_review_hardest">Réviser ces %1$d</string>
     <string name="insights_stage_new">Nouveaux</string>
     <string name="insights_stage_learning">En cours</string>

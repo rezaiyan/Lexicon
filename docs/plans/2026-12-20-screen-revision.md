@@ -64,6 +64,25 @@ need a logout of the showcase), the review summary (needs 30 reviews).
       plan has paused new words. Now, while catching up, its subtitle says "New words wait while you catch up"
       and the badge is gone.
 - Looked fine: support chat, Word Rush, leaderboard (also offline), Insights offline (from cache).
+- [x] **Strings showing code**: `\'` showed a backslash ("Today\'s"), `%%` showed twice ("80%% right" in
+      Insights). All plain now; the unused `word_rush_seconds` (`%1$.1f`, never filled) is gone.
+
+### Batch 6 — the rest
+
+Walked: Settings (pace, notifications, theme, voices, passkeys, about, delete-account dialog), Edit
+Profile, add words (type, file, photo).
+
+- [x] **Theme names were English in every language** (hardcoded in the enum); now translated, and the
+      Theme row shows the current choice instead of "Customize appearance".
+- [x] **Notifications row** said "On - Alerts enabled"; now "On" / "Off".
+- [x] **Note field placeholder cut mid-word**; the note field now wraps (an example sentence fits), and
+      one-line placeholders end with "…".
+- [x] **Username** looked empty next to "Alex" with no reason to fill it; the hint now says it is the
+      name on the leaderboard (English; other languages keep the old rules text).
+- Looked fine: voices, passkeys, delete-account dialog (cancelled), import file, scan photo.
+- Not walked, they change the curated showcase or cost money: onboarding and sign-in, empty library,
+  review summary, day-done sheet, Word Rush result, partner conversation and recap. Need a throwaway
+  test account.
 
 ## Rules for every batch
 

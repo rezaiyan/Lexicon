@@ -15,6 +15,9 @@ import lexicon.resources.generated.resources.theme
 import lexicon.resources.generated.resources.theme_auto_desc
 import lexicon.resources.generated.resources.theme_dark_desc
 import lexicon.resources.generated.resources.theme_light_desc
+import lexicon.resources.generated.resources.theme_mode_auto
+import lexicon.resources.generated.resources.theme_mode_dark
+import lexicon.resources.generated.resources.theme_mode_light
 import org.jetbrains.compose.resources.stringResource
 
 /** Theme picker; tapping a row applies it. */
@@ -32,7 +35,7 @@ fun ThemeModeContent(
         SheetGroup {
             ThemeMode.entries.forEachIndexed { index, mode ->
                 SheetRadioRow(
-                    title = mode.displayName,
+                    title = mode.label(),
                     subtitle = mode.description(),
                     icon = mode.icon(),
                     selected = currentThemeMode == mode,
@@ -43,6 +46,16 @@ fun ThemeModeContent(
         }
     }
 }
+
+/** The mode's name in the app's language (the enum's displayName stays English for analytics). */
+@Composable
+internal fun ThemeMode.label() = stringResource(
+    when (this) {
+        ThemeMode.LIGHT -> Res.string.theme_mode_light
+        ThemeMode.DARK -> Res.string.theme_mode_dark
+        ThemeMode.AUTO -> Res.string.theme_mode_auto
+    },
+)
 
 private fun ThemeMode.icon() = when (this) {
     ThemeMode.LIGHT -> Icons.Default.LightMode

@@ -168,6 +168,7 @@ internal fun TextImportContent(
                 onValueChange = onNoteChange,
                 enabled = !state.isSaving,
                 placeholder = stringResource(Res.string.note_placeholder),
+                singleLine = false,
                 imeAction = ImeAction.Done,
                 onImeAction = { if (state.canAdd) onAddWord() },
                 modifier = Modifier.focusRequester(descriptionFocusRequester),

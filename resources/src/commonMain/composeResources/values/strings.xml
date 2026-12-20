@@ -43,7 +43,11 @@
 
     <!-- Notifications -->
     <string name="notification_enabled">Enabled</string>
-    <string name="notification_disabled">Disabled</string>
+    <string name="notification_disabled">Off</string>
+    <string name="notification_on">On</string>
+    <string name="theme_mode_auto">Automatic</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
     <string name="notification_disabled_system">Disabled in system settings</string>
     <string name="notification_permission_required">Permission not granted</string>
     <string name="notification_permission_title">Stay Connected with Your Words!</string>
@@ -658,7 +662,7 @@
     <string name="edit_profile">Edit Profile</string>
     <string name="username">Username</string>
     <string name="username_hint">Choose a username</string>
-    <string name="username_description">2-30 characters: letters, numbers, spaces, underscores, hyphens</string>
+    <string name="username_description">Your name on the leaderboard. 2–30 letters, numbers, spaces, _ or -</string>
     <string name="email_label">Email</string>
     <string name="profile_updated">Profile updated</string>
 
@@ -745,7 +749,6 @@
     <string name="word_rush_combo">%1$dx COMBO!</string>
     <string name="word_rush_accuracy">Accuracy</string>
     <string name="word_rush_avg_speed">Avg Speed</string>
-    <string name="word_rush_seconds">%1$.1fs</string>
     <string name="word_rush_grade_s">Lightning Fast!</string>
     <string name="word_rush_grade_a">Excellent!</string>
     <string name="word_rush_grade_b">Good Work!</string>
@@ -1256,7 +1259,7 @@
     <string name="insights_forecast_tomorrow">Tomorrow %1$d</string>
     <string name="insights_forecast_busiest">Busiest day %1$d</string>
     <string name="insights_forecast_review_now">Review now</string>
-    <string name="insights_hardest_right">%1$d%% right</string>
+    <string name="insights_hardest_right">%1$d% right</string>
     <string name="insights_review_hardest">Review these %1$d</string>
     <string name="insights_stage_new">New</string>
     <string name="insights_stage_learning">Learning</string>
@@ -1314,7 +1317,7 @@
     <string name="conversation_download_title">Download the speech model</string>
     <string name="conversation_download_body">Speech is understood on your device. This one-time download is about 400 MB, best over Wi-Fi.</string>
     <string name="conversation_download_action">Download</string>
-    <string name="conversation_downloading">Downloading… %1$d%%</string>
+    <string name="conversation_downloading">Downloading… %1$d%</string>
     <string name="conversation_download_failed">Download failed. Check your connection and try again.</string>
     <string name="conversation_mic_denied">Lexicon needs the microphone to hear you. Allow it in Settings.</string>
     <string name="conversation_start">Start talking</string>

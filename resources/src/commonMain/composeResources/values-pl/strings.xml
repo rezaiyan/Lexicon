@@ -40,6 +40,10 @@
     <!-- Notifications -->
     <string name="notification_enabled">Włączone</string>
     <string name="notification_disabled">Wyłączone</string>
+    <string name="notification_on">Włączone</string>
+    <string name="theme_mode_auto">Automatyczny</string>
+    <string name="theme_mode_light">Jasny</string>
+    <string name="theme_mode_dark">Ciemny</string>
     <string name="notification_disabled_system">Wyłączone w ustawieniach systemu</string>
     <string name="notification_permission_required">Uprawnienie nie zostało przyznane</string>
     <string name="notification_permission_title">Bądź w kontakcie ze swoimi słówkami!</string>
@@ -865,7 +869,7 @@
     <string name="insights_forecast_tomorrow">Jutro %1$d</string>
     <string name="insights_forecast_busiest">Najwięcej %1$d</string>
     <string name="insights_forecast_review_now">Powtórz teraz</string>
-    <string name="insights_hardest_right">%1$d%% poprawnie</string>
+    <string name="insights_hardest_right">%1$d% poprawnie</string>
     <string name="insights_review_hardest">Powtórz te %1$d</string>
     <string name="insights_stage_new">Nowe</string>
     <string name="insights_stage_learning">W nauce</string>

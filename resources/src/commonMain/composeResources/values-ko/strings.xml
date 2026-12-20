@@ -40,6 +40,10 @@
     <!-- Notifications -->
     <string name="notification_enabled">활성화됨</string>
     <string name="notification_disabled">비활성화됨</string>
+    <string name="notification_on">켜짐</string>
+    <string name="theme_mode_auto">자동</string>
+    <string name="theme_mode_light">라이트</string>
+    <string name="theme_mode_dark">다크</string>
     <string name="notification_disabled_system">시스템 설정에서 비활성화됨</string>
     <string name="notification_permission_required">권한이 부여되지 않았습니다</string>
     <string name="notification_permission_title">단어와 함께하세요!</string>
@@ -862,7 +866,7 @@
     <string name="insights_forecast_tomorrow">내일 %1$d</string>
     <string name="insights_forecast_busiest">가장 많은 날 %1$d</string>
     <string name="insights_forecast_review_now">지금 복습</string>
-    <string name="insights_hardest_right">정답률 %1$d%%</string>
+    <string name="insights_hardest_right">정답률 %1$d%</string>
     <string name="insights_review_hardest">이 %1$d개 복습</string>
     <string name="insights_stage_new">새 단어</string>
     <string name="insights_stage_learning">학습 중</string>
