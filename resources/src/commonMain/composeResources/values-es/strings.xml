@@ -157,7 +157,7 @@
     <string name="translation">Traducción: %1$d</string>
     <string name="processing_image_with_ai">Procesando imagen con IA...</string>
     <string name="processing_file">Procesando archivo...</string>
-    <string name="enter_words">Ingrese palabras</string>
+    <string name="enter_words">Escribe palabras</string>
     <string name="import_from_image">Importar desde imagen (IA)</string>
     <string name="add_a_word">Agregar una Palabra</string>
     <string name="add_word_description">Agrega palabras de vocabulario una a la vez con traducción y descripción opcional</string>
@@ -174,9 +174,9 @@
     <string name="from_file">Desde archivo</string>
     <string name="from_image">Desde imagen</string>
     <string name="type_or_paste_words">Escribir o pegar palabras</string>
-    <string name="enter_words_manually_description">Ingrese sus palabras de vocabulario manualmente o péguelas desde el portapapeles</string>
+    <string name="enter_words_manually_description">Escribe tus palabras de vocabulario a mano o pégalas desde el portapapeles</string>
     <string name="import_from_file">Importar desde archivo</string>
-    <string name="select_txt_file_description">Seleccione un archivo .txt que contenga su lista de vocabulario</string>
+    <string name="select_txt_file_description">Selecciona un archivo .txt que contenga tu lista de vocabulario</string>
     <string name="choose_file">Elegir archivo</string>
     <string name="txt_format">formato .txt</string>
     <string name="supported_format">Formato compatible</string>
@@ -185,7 +185,7 @@
     <string name="format_example_3">Separados por punto y coma o nuevas líneas</string>
     <string name="format_hint_comma_separated">Formato: palabra,traducción</string>
     <string name="ai_powered_extraction">Extracción con IA</string>
-    <string name="capture_vocab_from_image">Capture vocabulario de fotos o capturas de pantalla</string>
+    <string name="capture_vocab_from_image">Captura vocabulario de fotos o capturas de pantalla</string>
     <string name="remaining_extractions">Extracciones Restantes</string>
     <string name="ai_extractions">Extracciones IA</string>
     <string name="extraction_options">Opciones de extracción</string>
@@ -198,9 +198,9 @@
     <string name="take_new_photo">Tomar una nueva foto</string>
     <string name="choose_from_library">Elegir de la biblioteca</string>
     <string name="premium_feature">Función Premium</string>
-    <string name="upgrade_for_ai_extraction">Actualice a Premium para usar la extracción de imágenes con IA</string>
+    <string name="upgrade_for_ai_extraction">Pásate a Premium para usar la extracción de imágenes con IA</string>
     <string name="login_required">Inicio de sesión requerido</string>
-    <string name="login_for_ai_features">Inicie sesión para desbloquear funciones de IA</string>
+    <string name="login_for_ai_features">Inicia sesión para desbloquear funciones de IA</string>
     <string name="go_to_profile">Ir al perfil</string>
     
     <!-- Success/Error Messages -->
@@ -280,7 +280,7 @@
     <string name="learning_mode_settings">Éxitos: %1$d | Penalización: %2$d niveles</string>
     
     <!-- Vocabulary Import/Review Messages -->
-    <string name="please_login_for_ai">Por favor inicie sesión para extraer vocabulario de imágenes</string>
+    <string name="please_login_for_ai">Inicia sesión para extraer vocabulario de imágenes</string>
     <string name="import_failed">Importación fallida: %1$d</string>
     <string name="import_failed_generic">Importación fallida</string>
     <string name="image_import_failed">Importación de imagen fallida: %1$d</string>
@@ -294,9 +294,9 @@
     <string name="review_before_processing">Revisar antes de procesar</string>
     <string name="selected_image">Imagen seleccionada</string>
     <string name="failed_to_load_image">Error al cargar la imagen</string>
-    <string name="try_another_image">Por favor seleccione otra imagen</string>
+    <string name="try_another_image">Selecciona otra imagen</string>
     <string name="confirm_and_extract">Confirmar y extraer</string>
-    <string name="confirm_image_help_text">Asegúrese de que el texto sea claramente visible para un reconocimiento óptimo</string>
+    <string name="confirm_image_help_text">Asegúrate de que el texto se vea claramente para un reconocimiento óptimo</string>
     
     <!-- Subscription -->
     <string name="subscription">Suscripción</string>

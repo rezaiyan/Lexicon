@@ -86,7 +86,7 @@
     <string name="delete_account_hidden_message">Zamierzasz trwale usunąć swoje konto. Ta operacja jest nieodwracalna i spowoduje usunięcie wszystkich danych.</string>
     <string name="delete_account_hidden_continue">Przejdź do procesu usuwania</string>
     <string name="delete_account_cooling_period_title">Okres do namysłu</string>
-    <string name="delete_account_cooling_period_message">Proszę odczekać %1$d sekund przed kontynuowaniem. To czas na przemyślenie decyzji.</string>
+    <string name="delete_account_cooling_period_message">Odczekaj %1$d sekund przed kontynuowaniem. To czas na przemyślenie decyzji.</string>
     <string name="delete_account_cooling_period_cancel">Anuluj usuwanie</string>
     <string name="delete_account_final_title">Ostateczne potwierdzenie</string>
     <string name="delete_account_final_message">Zostaną trwale usunięte:\n\n• Wszystkie słówka\n• Postępy w nauce i serie\n• Statystyki wygenerowane przez AI\n• Ustawienia konta\n\nTej operacji NIE MOŻNA cofnąć!</string>
@@ -322,9 +322,9 @@
     <string name="delete_words_message">Czy na pewno chcesz usunąć %1$d słów? Tej operacji nie można cofnąć.</string>
     <string name="deleting_words">Usuwanie słów</string>
     <string name="deleting_words_message">Usuwanie %1$d słów…</string>
-    <string name="deleting_words_please_wait">Usuwanie słów, proszę czekać…</string>
+    <string name="deleting_words_please_wait">Usuwanie słów, chwilka…</string>
     <string name="deleting">Usuwanie…</string>
-    <string name="please_wait">Proszę czekać…</string>
+    <string name="please_wait">Chwilka…</string>
     <string name="word_deleted">Słowo usunięte</string>
     <string name="words_deleted">Usunięto %1$d słów</string>
     <string name="word_updated">Słowo zaktualizowane</string>
@@ -340,13 +340,13 @@
     <string name="words_language_updated">Zaktualizowano języki dla %1$d słów</string>
     <string name="word_language">Język słowa</string>
     <string name="translation_language_label">Język tłumaczenia</string>
-    <string name="updating_words_please_wait">Aktualizowanie słów, proszę czekać…</string>
+    <string name="updating_words_please_wait">Aktualizowanie słów, chwilka…</string>
 
     <!-- Word Manager Messages -->
     <string name="failed_to_update_word">Nie udało się zaktualizować słowa</string>
     <string name="failed_to_delete_word">Nie udało się usunąć słowa</string>
     <string name="failed_to_delete_words">Nie udało się usunąć słów</string>
-    <string name="no_words_selected">Proszę wybrać słowa do usunięcia</string>
+    <string name="no_words_selected">Wybierz słowa do usunięcia</string>
     <string name="no_words_to_share">Brak słów do udostępnienia</string>
     <string name="failed_to_share_words">Nie udało się udostępnić słów</string>
     <string name="share_title_format">Lexicon - %1$d słów</string>
@@ -1062,7 +1062,7 @@
     <string name="set_tag">Ustaw tag</string>
     <string name="words_tagged">Zaktualizowano tagi słów: %1$d</string>
     <string name="assign_tags_to_words_count">Ustaw tagi dla słów: %1$d</string>
-    <string name="tagging_words_please_wait">Aktualizowanie tagów, proszę czekać…</string>
+    <string name="tagging_words_please_wait">Aktualizowanie tagów, chwilka…</string>
     <string name="image_too_large_warning">Obraz przekracza 5 MB — zmniejsz jakość lub wybierz mniejsze zdjęcie</string>
     <string name="start_free_trial">Rozpocznij okres próbny — %1$d dni za darmo</string>
     <string name="trial_then_price">%1$d dni za darmo, potem %2$s/rok</string>
