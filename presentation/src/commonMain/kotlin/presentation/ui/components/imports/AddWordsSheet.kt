@@ -166,6 +166,7 @@ private fun AddWordsSheetContent(
                 AddWordsChooserContent(
                     aiCost = credits?.costOf(CreditAction.AI_SUGGESTION),
                     photoCost = credits?.costOf(CreditAction.PHOTO_EXTRACTION),
+                    catchingUp = state.catchingUp,
                     onAiAssistant = { openSource(WordOrigin.AiSuggestion, AddWordsPage.AiTopics) },
                     onTypeWord = { openSource(WordOrigin.Manual, AddWordsPage.Manual) },
                     onImportFile = { openSource(WordOrigin.File, AddWordsPage.File) },

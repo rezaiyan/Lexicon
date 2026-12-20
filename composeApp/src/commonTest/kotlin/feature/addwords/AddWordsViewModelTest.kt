@@ -27,6 +27,7 @@ import fakes.FakeLearningFocusRepository
 import fakes.FakeTagRepository
 import fakes.FakeWordRepository
 import feature.addwords.model.AddWordsEffect
+import domain.word.model.Word
 import feature.addwords.model.AddWordsProblem
 import feature.addwords.model.AddWordsResult
 import kotlinx.coroutines.test.runTest
@@ -94,6 +95,26 @@ class AddWordsViewModelTest : ViewModelTestBase() {
         vm.commitReview()
 
         assertNull(vm.currentState.result?.plan)
+    }
+
+    @Test
+    fun `a library far behind on reviews says new words wait`() {
+        val longAgo = 1_000L
+        words.storedWords = (1..95).map {
+            Word(
+                id = it, originalWord = "w$it", translation = "t$it", description = "",
+                sourceLanguage = Language.ENGLISH, targetLanguage = Language.GERMAN,
+                level = 2, interval = 3, repetitions = 2,
+                lastReviewDate = longAgo, nextReviewDate = longAgo, dateAdded = longAgo,
+            )
+        }.toMutableList()
+
+        assertTrue(createViewModel().currentState.catchingUp)
+    }
+
+    @Test
+    fun `a library with nothing behind recommends adding words`() {
+        assertFalse(createViewModel().currentState.catchingUp)
     }
 
     @Test

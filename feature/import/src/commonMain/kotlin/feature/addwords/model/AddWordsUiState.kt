@@ -16,6 +16,8 @@ data class AddWordsUiState(
     val selectedTagId: Long? = null,
     /** AI credits for the paid sources (photo, AI); null while unknown, then the server decides. */
     val credits: CreditBalance? = null,
+    /** Today's plan holds new words back; the sheet then says so instead of pushing more. */
+    val catchingUp: Boolean = false,
     val review: CandidateReview? = null,
     val isCommitting: Boolean = false,
     val problem: AddWordsProblem? = null,

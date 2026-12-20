@@ -60,8 +60,9 @@ need a logout of the showcase), the review summary (needs 30 reviews).
 - [ ] **Missing translations (big)**: every non-English locale lacks 390–535 strings (partner ~73,
       listening ~68, AI ~52, add-words ~38, voices ~19, summary ~17), so those screens show English to
       German, Spanish and other users. Own task.
-- [ ] **Adding words while catching up**: the add sheet still says "Recommended" for AI words while the
-      plan has paused new words. Consider a quiet hint there instead ("New words wait while you catch up").
+- [x] **Adding words while catching up**: the add sheet said "Recommended" for AI words while the
+      plan has paused new words. Now, while catching up, its subtitle says "New words wait while you catch up"
+      and the badge is gone.
 - Looked fine: support chat, Word Rush, leaderboard (also offline), Insights offline (from cache).
 
 ## Rules for every batch

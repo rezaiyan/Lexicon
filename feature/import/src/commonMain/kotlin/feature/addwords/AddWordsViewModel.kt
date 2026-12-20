@@ -68,6 +68,10 @@ class AddWordsViewModel(
         viewModelScope.launch {
             observeCredits().catch { emit(null) }.collect { updateState { copy(credits = it) } }
         }
+        viewModelScope.launch {
+            val plan = pace.getTodayPlan(Unit).getOrNull() ?: return@launch
+            updateState { copy(catchingUp = plan.isCatchingUp) }
+        }
         // The cached balance may be stale (renewal, purchase, another device): re-read on open
         reloadCredits()
     }
