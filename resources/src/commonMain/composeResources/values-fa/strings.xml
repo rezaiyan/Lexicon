@@ -827,4 +827,5 @@
         <item quantity="one">آشنایی با %1$d واژهٔ تازه</item>
         <item quantity="other">آشنایی با %1$d واژهٔ تازه</item>
     </plurals>
+    <string name="review_meet_next">فهمیدم، واژهٔ بعدی</string>
 </resources>

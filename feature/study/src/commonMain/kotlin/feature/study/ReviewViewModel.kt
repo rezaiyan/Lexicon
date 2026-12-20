@@ -151,8 +151,17 @@ class ReviewViewModel(
                     )
                     startSessionUseCase(StartStudySessionUseCase.Params(sessionId, sessionType))
                     analyticsTracker.logReviewSessionStart(cardCount = words.size)
+                    val reviewType = source.toReviewType()
+                    val meetFrom = ReviewState.Active.meetStart(words).takeIf { reviewType == ReviewType.REVIEW }
                     updateState {
-                        copy(review = ReviewState.Active(words = words, reviewType = source.toReviewType()))
+                        copy(
+                            review = ReviewState.Active(
+                                words = words,
+                                reviewType = reviewType,
+                                meetFrom = meetFrom,
+                                isMeeting = meetFrom == 0,
+                            )
+                        )
                     }
                     cardShownTimestamp = Clock.System.now().toEpochMilliseconds()
                     autoPlayIfEnabled()
@@ -204,6 +213,22 @@ class ReviewViewModel(
                     advanceOrComplete(active.knownCount, active.unknownCount)
                 }
         }
+    }
+
+    /** Next new word to meet; after the last one, back to the first for the quiz. */
+    fun meetNext() {
+        val active = currentState.review as? ReviewState.Active ?: return
+        if (!active.isMeeting) return
+        val first = active.meetFrom ?: 0
+        updateActiveState {
+            if (isLastCard) {
+                copy(currentIndex = first, isMeeting = false, meetFrom = null, isFlipped = false)
+            } else {
+                copy(currentIndex = currentIndex + 1)
+            }
+        }
+        cardShownTimestamp = Clock.System.now().toEpochMilliseconds()
+        autoPlayIfEnabled()
     }
 
     fun flipCard() {
@@ -374,8 +399,15 @@ class ReviewViewModel(
         if (active.isLastCard) {
             completeSession(knownCount, unknownCount)
         } else {
+            val next = active.currentIndex + 1
             updateState {
-                copy(review = active.copy(currentIndex = active.currentIndex + 1, isFlipped = false))
+                copy(
+                    review = active.copy(
+                        currentIndex = next,
+                        isFlipped = false,
+                        isMeeting = next == active.meetFrom,
+                    )
+                )
             }
             cardShownTimestamp = Clock.System.now().toEpochMilliseconds()
             autoPlayIfEnabled()

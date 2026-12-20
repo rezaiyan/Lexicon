@@ -979,4 +979,5 @@
     <plurals name="today_step_meet">
         <item quantity="other">새 단어 %1$d개 만나기</item>
     </plurals>
+    <string name="review_meet_next">알겠어요, 다음 단어</string>
 </resources>

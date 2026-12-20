@@ -119,7 +119,10 @@ fun ReviewScreen(
                         onChange = viewModel::typeAnswer,
                         onCheck = viewModel::checkAnswer,
                     )
-                }.takeIf { reviewState.reviewType == ReviewType.REVIEW },
+                }.takeIf {
+                    // Typing a word you have barely met is a wall; it is offered once the word is settling in.
+                    reviewState.reviewType == ReviewType.REVIEW && reviewState.currentWord.level >= TYPING_MIN_LEVEL
+                },
                 example = reviewState.currentExample?.status.let { status ->
                     CardExampleAction(
                         cost = state.exampleCost,
@@ -135,6 +138,8 @@ fun ReviewScreen(
                 onAutoPlayToggle = viewModel::setAutoPlay,
                 speechRate = state.speechRate,
                 onSpeechRateChanged = viewModel::setTtsSpeechRate,
+                isMeeting = reviewState.isMeeting,
+                onMeetNext = viewModel::meetNext,
             )
 
             is ReviewState.Completed -> ReviewCompletionContent(
@@ -150,3 +155,5 @@ fun ReviewScreen(
         }
     }
 }
+
+private const val TYPING_MIN_LEVEL = 2

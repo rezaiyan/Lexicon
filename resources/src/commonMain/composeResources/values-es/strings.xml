@@ -828,4 +828,5 @@
         <item quantity="one">Conoce %1$d palabra nueva</item>
         <item quantity="other">Conoce %1$d palabras nuevas</item>
     </plurals>
+    <string name="review_meet_next">Entendido, siguiente palabra</string>
 </resources>

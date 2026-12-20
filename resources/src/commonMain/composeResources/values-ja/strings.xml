@@ -979,4 +979,5 @@
     <plurals name="today_step_meet">
         <item quantity="other">新しい単語%1$d語に出会う</item>
     </plurals>
+    <string name="review_meet_next">わかった、次の単語</string>
 </resources>

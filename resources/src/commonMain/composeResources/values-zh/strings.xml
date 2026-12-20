@@ -820,4 +820,5 @@
     <plurals name="today_step_meet">
         <item quantity="other">认识 %1$d 个新词</item>
     </plurals>
+    <string name="review_meet_next">知道了，下一个词</string>
 </resources>

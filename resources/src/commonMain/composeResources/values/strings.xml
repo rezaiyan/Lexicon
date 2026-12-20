@@ -1428,4 +1428,5 @@
         <item quantity="one">Meet %1$d new word</item>
         <item quantity="other">Meet %1$d new words</item>
     </plurals>
+    <string name="review_meet_next">Got it, next word</string>
 </resources>

@@ -1003,4 +1003,5 @@
         <item quantity="many">Poznaj %1$d nowych słów</item>
         <item quantity="other">Poznaj %1$d nowego słowa</item>
     </plurals>
+    <string name="review_meet_next">Jasne, następne słowo</string>
 </resources>

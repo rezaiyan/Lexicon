@@ -40,6 +40,13 @@ sealed class ReviewState {
         val missedWords: List<Word> = emptyList(),
         val typed: TypedAnswer? = null,
         val example: CardExample? = null,
+        /**
+         * Index of the first new word when the session ends in new words: they are met (shown with
+         * their meaning) one by one before any is quizzed. null once met, or when there are none.
+         */
+        val meetFrom: Int? = null,
+        /** The card on screen is being met, not quizzed. */
+        val isMeeting: Boolean = false,
     ) : ReviewState() {
         val currentWord: Word get() = words[currentIndex]
 
@@ -50,6 +57,14 @@ sealed class ReviewState {
         val isLastCard: Boolean get() = currentIndex == words.size - 1
         val progress: Int get() = currentIndex + 1
         val total: Int get() = words.size
+
+        companion object {
+            /** Where the meet phase starts: the new words, only when they close the session. */
+            fun meetStart(words: List<Word>): Int? {
+                val first = words.indexOfFirst { it.lastReviewDate == 0L }
+                return first.takeIf { it >= 0 && words.drop(it).all { w -> w.lastReviewDate == 0L } }
+            }
+        }
     }
 
     data class Completed(

@@ -298,6 +298,24 @@ class ReviewViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `new words are met one by one before the quiz starts at the first of them`() = runTest {
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        assertTrue((vm.currentState.review as ReviewState.Active).isMeeting)
+
+        vm.meetNext()
+        val second = vm.currentState.review as ReviewState.Active
+        assertEquals(1, second.currentIndex)
+        assertTrue(second.isMeeting)
+
+        vm.meetNext()
+        val quiz = vm.currentState.review as ReviewState.Active
+        assertEquals(0, quiz.currentIndex)
+        assertFalse(quiz.isMeeting)
+        assertFalse(quiz.isFlipped)
+    }
+
+    @Test
     fun `startSession ByStage transitions to Active with stage words`() = runTest {
         val vm = createViewModel()
         vm.startSession(ReviewSource.ByStage(LearningStage.LEVEL_0_FRESH))
