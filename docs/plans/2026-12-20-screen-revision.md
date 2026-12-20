@@ -46,9 +46,23 @@ Today card, three practice cards, seven tall stage cards, five tag cards: about 
 
 ## Batch 5 — screens not yet walked
 
-Walk and review next, same lens: review completion, Word Rush (game + result), listening mode, voice
-partner (setup, talk, recap), leaderboard, subscription, support chat, onboarding, sign-in, add-words
-sheets, notifications and theme settings, empty states (no words, offline).
+Walked: Word Rush, listening, voice partner setup, leaderboard, subscription, support chat, add-words
+and AI sheets, offline (Insights, leaderboard, subscription). Not walked: onboarding and sign-in (would
+need a logout of the showcase), the review summary (needs 30 reviews).
+
+- [x] **Crash: Go Premium closed the app** whenever plans failed to load (always on the emulator).
+      `ErrorScreen`/`EmptyScreen` scrolled inside a scrolling parent; they now scroll only with a bounded
+      height. Same latent crash fixed for the Study tab's error state. Title shortened to "Couldn't load the plans".
+- [x] **Partner: "Start talking" greyed out with no reason on screen**: the voice download card was below
+      the fold; it now sits first.
+- [x] **"Due" wording** left in listening ("Ready", "55 words ready, the ones you need most first") and the
+      partner option ("Use today's words"). English only, see next item.
+- [ ] **Missing translations (big)**: every non-English locale lacks 390–535 strings (partner ~73,
+      listening ~68, AI ~52, add-words ~38, voices ~19, summary ~17), so those screens show English to
+      German, Spanish and other users. Own task.
+- [ ] **Adding words while catching up**: the add sheet still says "Recommended" for AI words while the
+      plan has paused new words. Consider a quiet hint there instead ("New words wait while you catch up").
+- Looked fine: support chat, Word Rush, leaderboard (also offline), Insights offline (from cache).
 
 ## Rules for every batch
 

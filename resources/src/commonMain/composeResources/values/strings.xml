@@ -517,7 +517,7 @@
     <string name="trial_then_price">%1$d days free, then %2$s/year</string>
     <string name="free_trial_ends">Free trial ends: %1$s</string>
     <string name="subscribe">Subscribe</string>
-    <string name="subscription_unable_to_load">Couldn't load subscriptions -- check your connection and try again.</string>
+    <string name="subscription_unable_to_load">Couldn't load the plans</string>
     <string name="subscription_terms">Payment will be charged to your account. Your subscription will automatically renew unless you cancel at least 24 hours before the end of the current period. You can manage your subscription anytime in your account settings.</string>
     <string name="subscription_active">Active</string>
     <string name="subscription_cancelling">Expires Soon</string>
@@ -1036,11 +1036,11 @@
     <string name="add_words_problem_nothing_suggested">No suggestions this time, so no credits were used. Try other topics.</string>
     <string name="listening_setup_intro">Hear a word, recall its meaning in the pause, then hear the answer. Nothing is graded.</string>
     <string name="listening_setup_words">Words to play</string>
-    <string name="listening_source_due">Due</string>
+    <string name="listening_source_due">Ready</string>
     <string name="listening_source_all">All</string>
     <string name="listening_source_level">Level</string>
     <string name="listening_source_tag">Tag</string>
-    <string name="listening_due_summary">%1$d words due for review, most overdue first</string>
+    <string name="listening_due_summary">%1$d words ready, the ones you need most first</string>
     <string name="listening_all_summary">All %1$d words, newest first</string>
     <string name="listening_pause_summary">%1$ds pause</string>
     <string name="listening_setup_how_many">How many</string>
@@ -1300,8 +1300,8 @@
     <string name="conversation_setup_helpers">Partner helpers</string>
     <string name="conversation_option_corrections">Gentle corrections</string>
     <string name="conversation_option_corrections_hint">Shows a better way to say what you meant</string>
-    <string name="conversation_option_due_words">Use my due words</string>
-    <string name="conversation_option_due_words_hint">Your partner works in words you're reviewing</string>
+    <string name="conversation_option_due_words">Use today\'s words</string>
+    <string name="conversation_option_due_words_hint">Your partner weaves in words you\'re learning</string>
     <string name="conversation_option_recap">Recap at the end</string>
     <string name="conversation_option_recap_hint">Summary, mistakes and new words to save</string>
     <string name="conversation_scenario_free_talk">Free talk</string>
