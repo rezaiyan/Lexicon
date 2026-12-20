@@ -985,7 +985,7 @@
 
     <!-- Listening mode -->
     <string name="listening_title">Listening mode</string>
-    <string name="listening_card_subtitle">Pick words by level or tag and listen hands-free</string>
+    <string name="listening_card_subtitle">Listen hands-free, by level or tag</string>
     <string name="listening_card_action">Listen</string>
     <string name="listening_card_add_words">Add a few words to start listening</string>
     <string name="listening_loading">Preparing your words…</string>
@@ -1047,7 +1047,6 @@
     <string name="listening_all_summary">All %1$d words, newest first</string>
     <string name="listening_pause_summary">%1$ds pause</string>
     <string name="listening_setup_how_many">How many</string>
-    <string name="listening_limit_all">All (%1$d)</string>
     <string name="listening_shuffle">Shuffle</string>
     <string name="listening_setup_playback">Playback</string>
     <string name="listening_start">Start listening · %1$d words</string>

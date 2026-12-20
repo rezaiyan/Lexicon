@@ -1134,7 +1134,7 @@
     <string name="paywall_feature_ai_credits_desc">Escanea páginas con la cámara y obtén listas de palabras sobre cualquier tema. Se recargan cada mes.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Modo escucha</string>
-    <string name="listening_card_subtitle">Elige palabras por nivel o etiqueta y escucha sin manos</string>
+    <string name="listening_card_subtitle">Escucha sin manos, por nivel o etiqueta</string>
     <string name="listening_card_action">Escuchar</string>
     <string name="listening_card_add_words">Añade unas palabras para empezar a escuchar</string>
     <string name="listening_loading">Preparando tus palabras…</string>
@@ -1195,7 +1195,6 @@
     <string name="listening_all_summary">Las %1$d palabras, las más recientes primero</string>
     <string name="listening_pause_summary">Pausa de %1$ds</string>
     <string name="listening_setup_how_many">Cuántas</string>
-    <string name="listening_limit_all">Todas (%1$d)</string>
     <string name="listening_shuffle">Mezclar</string>
     <string name="listening_setup_playback">Reproducción</string>
     <string name="listening_start">Empezar a escuchar · %1$d palabras</string>

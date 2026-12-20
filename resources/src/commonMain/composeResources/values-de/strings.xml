@@ -33,15 +33,15 @@
     
     <!-- Profile Screen -->
     <string name="logout_title">Abmelden</string>
-    <string name="logout_message">Möchten Sie sich wirklich abmelden? Sie müssen sich erneut anmelden, um AI-Funktionen zu nutzen.</string>
+    <string name="logout_message">Möchtest du dich wirklich abmelden? Für KI-Funktionen musst du dich erneut anmelden.</string>
     <string name="delete_account">Konto löschen</string>
     <string name="delete_account_title">Konto löschen</string>
-    <string name="delete_account_message">Sind Sie sicher, dass Sie Ihr Konto löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden. Alle Ihre Daten werden dauerhaft gelöscht.</string>
+    <string name="delete_account_message">Möchtest du dein Konto wirklich löschen? Das kann nicht rückgängig gemacht werden. Alle deine Daten werden dauerhaft gelöscht.</string>
     <string name="delete_account_confirm">Löschen</string>
     <string name="profile_picture">Profilbild</string>
     <string name="sign_in_to_vokab">Bei Lexicon anmelden</string>
-    <string name="sign_in_description">Melden Sie sich an, um KI-gestützte Funktionen freizuschalten:\n• Vokabeln aus Bildern extrahieren\n• Tägliche Einblicke erhalten</string>
-    <string name="offline_usage_info">Sie können Lexicon offline ohne Anmeldung nutzen, aber KI-Funktionen erfordern ein Konto.</string>
+    <string name="sign_in_description">Melde dich an, um KI-Funktionen freizuschalten:\n• Vokabeln aus Bildern extrahieren\n• Tägliche Einblicke erhalten</string>
+    <string name="offline_usage_info">Du kannst Lexicon offline ohne Anmeldung nutzen, aber KI-Funktionen brauchen ein Konto.</string>
     <string name="premium_member">Premium-Mitglied</string>
     <string name="trial_active">Testversion aktiv</string>
     <string name="free_plan">Kostenloser Plan</string>
@@ -51,17 +51,17 @@
     
     <!-- Enhanced Delete Account Flow -->
     <string name="delete_account_hidden_title">Konto-Löschung</string>
-    <string name="delete_account_hidden_message">Sie sind dabei, Ihr Konto dauerhaft zu löschen. Diese Aktion kann nicht rückgängig gemacht werden und wird alle Ihre Daten entfernen.</string>
+    <string name="delete_account_hidden_message">Du bist dabei, dein Konto dauerhaft zu löschen. Das kann nicht rückgängig gemacht werden und entfernt alle deine Daten.</string>
     <string name="delete_account_hidden_continue">Mit Löschvorgang fortfahren</string>
     <string name="delete_account_cooling_period_title">Bedenkzeit</string>
-    <string name="delete_account_cooling_period_message">Bitte warten Sie %1$d Sekunden, bevor Sie fortfahren. Dies gibt Ihnen Zeit zum Überdenken.</string>
+    <string name="delete_account_cooling_period_message">Bitte warte %1$d Sekunden, bevor du fortfährst. So hast du Zeit, es dir zu überlegen.</string>
     <string name="delete_account_cooling_period_cancel">Löschung abbrechen</string>
     <string name="delete_account_final_title">Endgültige Bestätigung</string>
-    <string name="delete_account_final_message">Dies wird dauerhaft löschen:\n\n• Alle Ihre Vokabeln\n• Lernfortschritt und Serien\n• KI-generierte Einblicke\n• Kontoeinstellungen\n\nDiese Aktion kann NICHT rückgängig gemacht werden!</string>
+    <string name="delete_account_final_message">Dauerhaft gelöscht werden:\n\n• Alle deine Vokabeln\n• Lernfortschritt und Serien\n• KI-generierte Einblicke\n• Kontoeinstellungen\n\nDas kann NICHT rückgängig gemacht werden!</string>
     <string name="delete_account_final_confirm">Ja, mein Konto löschen</string>
     <string name="delete_account_long_press_hint">Langes Drücken des Profilbildes für Konto-Löschung</string>
     <string name="proceed_to_final_confirmation">Zur endgültigen Bestätigung fortfahren</string>
-    <string name="ready_to_proceed_deletion">Bereit zur Konto-Löschung fortzufahren. Bitte bestätigen Sie unten.</string>
+    <string name="ready_to_proceed_deletion">Bereit, das Konto zu löschen. Bitte bestätige unten.</string>
     <string name="day_streak">Tage-Serie</string>
     <string name="best_streak">Beste Serie</string>
     
@@ -97,8 +97,8 @@
     <string name="start_review">Wiederholung starten</string>
     <string name="learning_stages">Lernphasen</string>
     <string name="import_words">Wörter importieren</string>
-    <string name="choose_import_method">Wie möchten Sie Wörter hinzufügen?</string>
-    <string name="generating_daily_insight">Ihre tägliche Einsicht wird generiert...</string>
+    <string name="choose_import_method">Wie möchtest du Wörter hinzufügen?</string>
+    <string name="generating_daily_insight">Deine tägliche Einsicht wird erstellt...</string>
     
     <!-- Learning Stages (7 Levels) -->
     <string name="level_0_fresh">Erste Begegnung</string>
@@ -119,7 +119,7 @@
     <!-- Review Screen -->
     <string name="review_due_cards">Fällige Karten wiederholen</string>
     <string name="stage_words">%1$d Wörter</string>
-    <string name="how_well_did_you_know">Wie gut kannten Sie das?</string>
+    <string name="how_well_did_you_know">Wie gut kanntest du das?</string>
     <string name="again">Wieder</string>
     <string name="hard">Schwer</string>
     <string name="good">Gut</string>
@@ -147,11 +147,11 @@
     
     <!-- Dialogs -->
     <string name="exit_review">Wiederholung beenden?</string>
-    <string name="exit_review_message">Möchten Sie die Wiederholung wirklich beenden? Ihr Fortschritt wird gespeichert.</string>
+    <string name="exit_review_message">Möchtest du die Wiederholung wirklich beenden? Dein Fortschritt wird gespeichert.</string>
     <string name="yes_exit">Ja, beenden</string>
     <string name="continue_reviewing">Wiederholung fortsetzen</string>
     <string name="review_complete">Wiederholung abgeschlossen!</string>
-    <string name="review_complete_message">Großartige Arbeit! Üben Sie weiter, um Ihr Vokabular zu meistern.</string>
+    <string name="review_complete_message">Großartig! Übe weiter, um deinen Wortschatz zu meistern.</string>
     
     <!-- Import Dialog -->
     <string name="translation">Übersetzung: %1$d</string>
@@ -174,9 +174,9 @@
     <string name="from_file">Aus Datei</string>
     <string name="from_image">Aus Bild</string>
     <string name="type_or_paste_words">Wörter eingeben oder einfügen</string>
-    <string name="enter_words_manually_description">Geben Sie Ihre Vokabeln manuell ein oder fügen Sie sie aus der Zwischenablage ein</string>
+    <string name="enter_words_manually_description">Gib deine Vokabeln selbst ein oder füge sie aus der Zwischenablage ein</string>
     <string name="import_from_file">Aus Datei importieren</string>
-    <string name="select_txt_file_description">Wählen Sie eine .txt-Datei mit Ihrer Vokabelliste</string>
+    <string name="select_txt_file_description">Wähle eine .txt-Datei mit deiner Vokabelliste</string>
     <string name="choose_file">Datei auswählen</string>
     <string name="txt_format">.txt Format</string>
     <string name="supported_format">Unterstütztes Format</string>
@@ -198,9 +198,9 @@
     <string name="take_new_photo">Neues Foto aufnehmen</string>
     <string name="choose_from_library">Aus Bibliothek wählen</string>
     <string name="premium_feature">Premium-Funktion</string>
-    <string name="upgrade_for_ai_extraction">Upgraden Sie auf Premium, um KI-gestützte Bildextraktion zu nutzen</string>
+    <string name="upgrade_for_ai_extraction">Hol dir Premium, um Wörter mit KI aus Bildern zu holen</string>
     <string name="login_required">Anmeldung erforderlich</string>
-    <string name="login_for_ai_features">Melden Sie sich an, um KI-gestützte Funktionen freizuschalten</string>
+    <string name="login_for_ai_features">Melde dich an, um KI-Funktionen freizuschalten</string>
     <string name="go_to_profile">Zum Profil gehen</string>
     
     <!-- Success/Error Messages -->
@@ -258,7 +258,7 @@
     <string name="translation_label">Übersetzung</string>
     <string name="description_optional">Beschreibung (Optional)</string>
     <string name="delete_words_title">Wörter löschen?</string>
-    <string name="delete_words_message">Möchten Sie wirklich %1$d Wort(e) löschen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="delete_words_message">Möchtest du wirklich %1$d Wort(e) löschen? Das kann nicht rückgängig gemacht werden.</string>
     <string name="deleting_words">Wörter löschen</string>
     <string name="deleting_words_message">%1$d Wort(e) werden gelöscht…</string>
     <string name="deleting_words_please_wait">Wörter werden gelöscht, bitte warten…</string>
@@ -273,14 +273,14 @@
     <string name="export_selected">Ausgewählte exportieren</string>
     
     <!-- Word Manager Messages -->
-    <string name="no_words_selected">Bitte wählen Sie Wörter zum Löschen aus</string>
+    <string name="no_words_selected">Bitte wähle Wörter zum Löschen aus</string>
     
     <!-- Learning Mode Settings -->
     <string name="learning_mode">Lernmodus</string>
     <string name="learning_mode_settings">Erfolge: %1$d | Strafe: %2$d Stufen</string>
     
     <!-- Vocabulary Import/Review Messages -->
-    <string name="please_login_for_ai">Bitte melden Sie sich an, um Vokabeln aus Bildern zu extrahieren</string>
+    <string name="please_login_for_ai">Bitte melde dich an, um Vokabeln aus Bildern zu holen</string>
     <string name="import_failed">Import fehlgeschlagen: %1$d</string>
     <string name="import_failed_generic">Import fehlgeschlagen</string>
     <string name="image_import_failed">Bildimport fehlgeschlagen: %1$d</string>
@@ -294,9 +294,9 @@
     <string name="review_before_processing">Vor Verarbeitung prüfen</string>
     <string name="selected_image">Ausgewähltes Bild</string>
     <string name="failed_to_load_image">Fehler beim Laden des Bildes</string>
-    <string name="try_another_image">Bitte wählen Sie ein anderes Bild</string>
+    <string name="try_another_image">Bitte wähle ein anderes Bild</string>
     <string name="confirm_and_extract">Bestätigen und extrahieren</string>
-    <string name="confirm_image_help_text">Stellen Sie sicher, dass der Text für optimale Erkennung deutlich sichtbar ist</string>
+    <string name="confirm_image_help_text">Achte darauf, dass der Text gut lesbar ist, damit er sicher erkannt wird</string>
     
     <!-- Subscription -->
     <string name="subscription">Abonnement</string>
@@ -1134,7 +1134,7 @@
     <string name="paywall_feature_ai_credits_desc">Scanne Seiten mit deiner Kamera und erhalte Wortlisten zu jedem Thema. Wird jeden Monat aufgefüllt.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Hörmodus</string>
-    <string name="listening_card_subtitle">Wähle Wörter nach Level oder Tag und hör freihändig zu</string>
+    <string name="listening_card_subtitle">Freihändig hören, nach Level oder Tag</string>
     <string name="listening_card_action">Anhören</string>
     <string name="listening_card_add_words">Füge ein paar Wörter hinzu, um loszuhören</string>
     <string name="listening_loading">Deine Wörter werden vorbereitet…</string>
@@ -1195,7 +1195,6 @@
     <string name="listening_all_summary">Alle %1$d Wörter, neueste zuerst</string>
     <string name="listening_pause_summary">%1$ds Pause</string>
     <string name="listening_setup_how_many">Wie viele</string>
-    <string name="listening_limit_all">Alle (%1$d)</string>
     <string name="listening_shuffle">Mischen</string>
     <string name="listening_setup_playback">Wiedergabe</string>
     <string name="listening_start">Anhören · %1$d Wörter</string>

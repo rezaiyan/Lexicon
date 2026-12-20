@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import components.LanguageBadge
 import domain.focus.model.LanguageSummary
@@ -44,6 +44,7 @@ import lexicon.resources.generated.resources.focus_on
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
+import utils.localizedName
 
 /** Stable per-language tint from theme roles (no hardcoded colors). */
 @Composable
@@ -165,7 +166,7 @@ fun FocusNudgeCard(
     ) {
         LanguageCodeBadge(summary.language, size = Theme.dimensions.iconSize)
         Text(
-            text = stringResource(Res.string.focus_nudge_message, summary.dueCount, summary.language.displayName),
+            text = stringResource(Res.string.focus_nudge_message, summary.dueCount, summary.language.localizedName),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )

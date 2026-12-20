@@ -90,3 +90,25 @@ Profile, add words (type, file, photo).
 - Tests for any new logic; `detekt`, `checkModuleBoundaries`, `testDebugUnitTest` green.
 - Check on the emulator (showcase account); remove any test data after.
 - One commit per batch on `feature/voice-partner`.
+
+### Batch 7 — the app in German, light and dark
+
+Walked every main screen with the app set to German, then the main tabs in light theme.
+
+- [x] **Dates were English in every language** ("18 Dec 2026", "Refills Dec 24, 2026", support day headers).
+      One platform formatter (`utils/DateStyle.kt`: Android ICU skeletons, iOS `NSDateFormatter` template,
+      web `Intl`) now writes "18. Dez. 2026", "2026年12月18日" and so on.
+- [x] **Language names were English** ("German → English" on the word sheet, AI sheet, flash card, listening).
+      Now `Language.localizedName` ("Deutsch → Englisch"); English names stay for AI prompts and analytics.
+- [x] **AI topic chips were English** although `topic_*` strings were translated; now used.
+- [x] **Cut text**: leaderboard "Gemeisterte W…" (labels wrap, tiles keep equal height); listening "Alle (5…"
+      (now "All", the count is in the line above); listening card subtitle shortened in six languages.
+- [x] **Word Rush** A–D letters were near-invisible on idle answers; now `onSurfaceVariant`.
+- [x] **Insights week dots** vanished on the light-theme hero card; now `outlineVariant`.
+- [x] **German mixed "Sie" and "du"**: 22 older strings (end-review dialog, delete account, sign-in…) now say "du".
+- [x] **"Added —" on every synced word**: the server never sent `createdAt`; it does now (lexicon.server).
+      Words already on a device fill in when they next change on the server.
+- Deleted the unused weekly-report formatter (it had hard-coded English).
+- [ ] **Insights hero and coach cards are written by the server in English** ("Ahead of last week",
+      "20 reviews this week", "Review now"). Needs the client to send its language and the server to localize. Own task.
+- [ ] **French mixes "vous" (92 strings) and "tu" (123)**. Own task.

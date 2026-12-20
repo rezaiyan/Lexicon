@@ -718,7 +718,12 @@ private fun OptionsColumn(
                             text = letters.getOrElse(index) { "?" },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = borderColor,
+                            // The idle border is a faint outline; the letter needs readable contrast.
+                            color = if (shouldHighlightBorder) {
+                                borderColor
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                         )
                     }
                     Spacer(Modifier.width(Theme.spacing.sm))

@@ -1186,7 +1186,6 @@
     <string name="listening_all_summary">全部 %1$d 个单词，最新的在前</string>
     <string name="listening_pause_summary">停顿 %1$d 秒</string>
     <string name="listening_setup_how_many">数量</string>
-    <string name="listening_limit_all">全部（%1$d）</string>
     <string name="listening_shuffle">随机顺序</string>
     <string name="listening_setup_playback">播放</string>
     <string name="listening_start">开始收听 · %1$d 个单词</string>

@@ -13,6 +13,8 @@ import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import utils.DateStyle
+import utils.formatDate
 
 class SupportTimelineTest {
 
@@ -43,7 +45,7 @@ class SupportTimelineTest {
 
         val headers = items.filterIsInstance<SupportTimelineItem.DayHeader>().map { it.day }
         assertEquals(
-            listOf(SupportDay.Date("2 Mar"), SupportDay.Yesterday, SupportDay.Today),
+            listOf(SupportDay.Date(formatDate(LocalDate(2026, 3, 2), DateStyle.DayMonth)), SupportDay.Yesterday, SupportDay.Today),
             headers,
         )
         assertEquals(6, items.size)
@@ -54,7 +56,7 @@ class SupportTimelineTest {
     fun `buildSupportTimeline shows the year for days outside the current year`() {
         val items = build(message("a", SupportSender.USER, at(2025, 12, 31, 23, 0)))
 
-        assertEquals(SupportDay.Date("31 Dec 2025"), (items[0] as SupportTimelineItem.DayHeader).day)
+        assertEquals(SupportDay.Date(formatDate(LocalDate(2025, 12, 31), DateStyle.DayMonthYear)), (items[0] as SupportTimelineItem.DayHeader).day)
     }
 
     @Test

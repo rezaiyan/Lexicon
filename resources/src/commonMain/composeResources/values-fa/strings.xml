@@ -1134,7 +1134,7 @@
     <string name="paywall_feature_ai_credits_desc">با دوربین صفحه‌ها را اسکن کن و دربارهٔ هر موضوعی فهرست واژه بگیر. هر ماه دوباره شارژ می‌شود.</string>
     <string name="sub_plan_generic">پریمیوم</string>
     <string name="listening_title">حالت شنیداری</string>
-    <string name="listening_card_subtitle">واژه‌ها را بر اساس سطح یا برچسب انتخاب کن و بدون لمس گوشی گوش بده</string>
+    <string name="listening_card_subtitle">گوش دادن بدون لمس، بر اساس سطح یا برچسب</string>
     <string name="listening_card_action">گوش بده</string>
     <string name="listening_card_add_words">چند واژه اضافه کن تا گوش دادن را شروع کنی</string>
     <string name="listening_loading">در حال آماده‌سازی واژه‌هایت…</string>
@@ -1195,7 +1195,6 @@
     <string name="listening_all_summary">همهٔ %1$d واژه، جدیدترین اول</string>
     <string name="listening_pause_summary">مکث %1$ds</string>
     <string name="listening_setup_how_many">چند تا</string>
-    <string name="listening_limit_all">همه (%1$d)</string>
     <string name="listening_shuffle">درهم</string>
     <string name="listening_setup_playback">پخش</string>
     <string name="listening_start">شروع گوش دادن · %1$d واژه</string>

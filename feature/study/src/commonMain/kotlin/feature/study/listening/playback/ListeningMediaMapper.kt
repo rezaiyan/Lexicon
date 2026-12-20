@@ -3,6 +3,7 @@ package feature.study.listening.playback
 import domain.listening.model.ListeningOrder
 import domain.listening.model.ListeningStep
 import media.ListeningMediaState
+import utils.localizedName
 
 /**
  * What the system media surface should show for this playback, or null when nothing is running.
@@ -22,7 +23,7 @@ fun ListeningPlayback.toMediaState(order: ListeningOrder, text: ListeningMediaTe
                 title = session.prompt(order).text,
                 subtitle = session.answer(order).text.takeIf { session.isAnswerRevealed },
                 detail = "${text.position(session.index + 1, session.words.size)} · " +
-                    "${from.displayName} → ${to.displayName}",
+                    "${from.localizedName} → ${to.localizedName}",
                 index = session.index,
                 total = session.words.size,
                 isPlaying = isPlaying,

@@ -1167,7 +1167,7 @@
     <string name="paywall_feature_ai_credits_desc">Skanuj strony aparatem i otrzymuj listy słów na dowolny temat. Odnawiane co miesiąc.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Tryb słuchania</string>
-    <string name="listening_card_subtitle">Wybierz słowa według poziomu lub tagu i słuchaj bez użycia rąk</string>
+    <string name="listening_card_subtitle">Słuchaj bez rąk, według poziomu lub tagu</string>
     <string name="listening_card_action">Słuchaj</string>
     <string name="listening_card_add_words">Dodaj kilka słów, aby zacząć słuchać</string>
     <string name="listening_loading">Przygotowujemy Twoje słowa…</string>
@@ -1228,7 +1228,6 @@
     <string name="listening_all_summary">Wszystkie słowa (%1$d), od najnowszych</string>
     <string name="listening_pause_summary">Pauza %1$ds</string>
     <string name="listening_setup_how_many">Ile</string>
-    <string name="listening_limit_all">Wszystkie (%1$d)</string>
     <string name="listening_shuffle">Wymieszaj</string>
     <string name="listening_setup_playback">Odtwarzanie</string>
     <string name="listening_start">Zacznij słuchać · słowa: %1$d</string>

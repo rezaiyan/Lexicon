@@ -1201,7 +1201,6 @@
     <string name="listening_all_summary">전체 %1$d개 단어, 최신순</string>
     <string name="listening_pause_summary">%1$d초 간격</string>
     <string name="listening_setup_how_many">개수</string>
-    <string name="listening_limit_all">전체 (%1$d)</string>
     <string name="listening_shuffle">섞기</string>
     <string name="listening_setup_playback">재생</string>
     <string name="listening_start">듣기 시작 · %1$d개 단어</string>

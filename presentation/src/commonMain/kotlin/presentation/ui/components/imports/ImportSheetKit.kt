@@ -27,6 +27,7 @@ import lexicon.resources.generated.resources.change_languages
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
+import utils.localizedName
 
 /*
  * Language-aware pieces of the add-words flow. Generic sheet building blocks live in
@@ -47,7 +48,7 @@ internal fun LanguagePairChip(
 ) {
     val description = stringResource(Res.string.change_languages)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val pair = "${source.displayName} to ${target.displayName}"
+    val pair = "${source.localizedName} → ${target.localizedName}"
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(Theme.shapes.pill))
@@ -66,14 +67,14 @@ internal fun LanguagePairChip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs + Theme.spacing.xxxs),
     ) {
-        Text(source.displayName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        Text(source.localizedName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         Icon(
             Icons.AutoMirrored.Filled.ArrowForward,
             contentDescription = null,
             tint = muted,
             modifier = Modifier.size(Theme.dimensions.iconSizeSmall - Theme.spacing.xxxs),
         )
-        Text(target.displayName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        Text(target.localizedName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         if (onClick != null) {
             Icon(
                 Icons.Default.KeyboardArrowDown,

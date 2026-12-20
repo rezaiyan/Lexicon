@@ -30,13 +30,13 @@ import components.sheet.SheetPage
 import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import domain.onboarding.model.ProficiencyLevel
-import lexicon.resources.generated.resources.ai_generating_request
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.advanced
-import lexicon.resources.generated.resources.ai_wizard_generate_words
+import lexicon.resources.generated.resources.ai_generating_request
 import lexicon.resources.generated.resources.ai_wizard_describe_highlight
 import lexicon.resources.generated.resources.ai_wizard_describe_subtitle
 import lexicon.resources.generated.resources.ai_wizard_describe_title
+import lexicon.resources.generated.resources.ai_wizard_generate_words
 import lexicon.resources.generated.resources.ai_wizard_or_topics
 import lexicon.resources.generated.resources.beginner
 import lexicon.resources.generated.resources.generating_step_1
@@ -45,11 +45,22 @@ import lexicon.resources.generated.resources.generating_step_3
 import lexicon.resources.generated.resources.generating_step_4
 import lexicon.resources.generated.resources.generating_title
 import lexicon.resources.generated.resources.intermediate
+import lexicon.resources.generated.resources.topic_academic
+import lexicon.resources.generated.resources.topic_arts
+import lexicon.resources.generated.resources.topic_business
+import lexicon.resources.generated.resources.topic_daily_life
+import lexicon.resources.generated.resources.topic_food
+import lexicon.resources.generated.resources.topic_health
+import lexicon.resources.generated.resources.topic_nature
+import lexicon.resources.generated.resources.topic_sports
+import lexicon.resources.generated.resources.topic_technology
+import lexicon.resources.generated.resources.topic_travel
 import lexicon.resources.generated.resources.topics_selected
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
+import utils.localizedName
 
 internal val ProficiencyLevel.title: StringResource
     get() = when (this) {
@@ -58,17 +69,18 @@ internal val ProficiencyLevel.title: StringResource
         ProficiencyLevel.ADVANCED -> Res.string.advanced
     }
 
-private val TopicIcons: Map<String, ImageVector> = mapOf(
-    "Daily Life" to Icons.Default.Home,
-    "Travel" to Icons.Default.Flight,
-    "Business" to Icons.Default.Work,
-    "Food" to Icons.Default.Restaurant,
-    "Technology" to Icons.Default.Memory,
-    "Sports" to Icons.Default.SportsSoccer,
-    "Health" to Icons.Default.Favorite,
-    "Arts" to Icons.Default.Palette,
-    "Nature" to Icons.Default.Eco,
-    "Academic" to Icons.Default.School,
+/** Topic value (sent to the AI in English) to its chip icon and translated label. */
+private val Topics: Map<String, Pair<ImageVector, StringResource>> = mapOf(
+    "Daily Life" to (Icons.Default.Home to Res.string.topic_daily_life),
+    "Travel" to (Icons.Default.Flight to Res.string.topic_travel),
+    "Business" to (Icons.Default.Work to Res.string.topic_business),
+    "Food" to (Icons.Default.Restaurant to Res.string.topic_food),
+    "Technology" to (Icons.Default.Memory to Res.string.topic_technology),
+    "Sports" to (Icons.Default.SportsSoccer to Res.string.topic_sports),
+    "Health" to (Icons.Default.Favorite to Res.string.topic_health),
+    "Arts" to (Icons.Default.Palette to Res.string.topic_arts),
+    "Nature" to (Icons.Default.Eco to Res.string.topic_nature),
+    "Academic" to (Icons.Default.School to Res.string.topic_academic),
 )
 
 /**
@@ -129,13 +141,14 @@ private fun TopicChips(topics: List<String>, selectedTopics: Set<String>, onTogg
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         SheetSectionLabel(stringResource(Res.string.ai_wizard_or_topics))
         QuickPickFlow(topics) { topic ->
+            val known = Topics[topic]
             BrandFilterChip(
-                label = topic,
+                label = known?.let { stringResource(it.second) } ?: topic,
                 selected = topic in selectedTopics,
                 onClick = { onToggleTopic(topic) },
                 leadingIcon = {
                     Icon(
-                        TopicIcons[topic] ?: Icons.Default.AutoAwesome,
+                        known?.first ?: Icons.Default.AutoAwesome,
                         contentDescription = null,
                         modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
                     )
@@ -168,7 +181,7 @@ internal fun AiGeneratingContent(
     val quoted = request?.let { stringResource(Res.string.ai_generating_request, it.ellipsized(MAX_REQUEST_SUMMARY)) }
     val summary = listOfNotNull(
         listOfNotNull(
-            learning?.displayName,
+            learning?.localizedName,
             level?.let { stringResource(it.title) },
             topics.takeIf { it.isNotEmpty() }?.joinToString(", "),
         ).joinToString(" · ").ifEmpty { null },

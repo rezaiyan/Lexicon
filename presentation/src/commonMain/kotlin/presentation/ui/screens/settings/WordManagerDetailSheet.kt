@@ -47,6 +47,7 @@ import lexicon.resources.generated.resources.filter_tag
 import lexicon.resources.generated.resources.learning_progress
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import utils.localizedName
 
 private const val MaxLevel = 6f
 
@@ -130,7 +131,7 @@ internal fun WordDetailSheetContent(
             SheetInfoRow(
                 icon = Icons.Default.Language,
                 label = stringResource(Res.string.detail_languages),
-                value = "${word.targetLanguage.displayName} → ${word.sourceLanguage.displayName}",
+                value = "${word.targetLanguage.localizedName} → ${word.sourceLanguage.localizedName}",
                 showDivider = true,
             )
             SheetInfoRow(

@@ -1134,7 +1134,7 @@
     <string name="paywall_feature_ai_credits_desc">Scannez des pages avec votre appareil photo et obtenez des listes de mots sur n'importe quel sujet. Rechargés chaque mois.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Mode écoute</string>
-    <string name="listening_card_subtitle">Choisis des mots par niveau ou étiquette et écoute-les en mains libres</string>
+    <string name="listening_card_subtitle">Écoute mains libres, par niveau ou étiquette</string>
     <string name="listening_card_action">Écouter</string>
     <string name="listening_card_add_words">Ajoute quelques mots pour commencer à écouter</string>
     <string name="listening_loading">Préparation de tes mots…</string>
@@ -1195,7 +1195,6 @@
     <string name="listening_all_summary">Les %1$d mots, les plus récents d'abord</string>
     <string name="listening_pause_summary">Pause de %1$ds</string>
     <string name="listening_setup_how_many">Combien</string>
-    <string name="listening_limit_all">Tous (%1$d)</string>
     <string name="listening_shuffle">Mélanger</string>
     <string name="listening_setup_playback">Lecture</string>
     <string name="listening_start">Écouter · %1$d mots</string>

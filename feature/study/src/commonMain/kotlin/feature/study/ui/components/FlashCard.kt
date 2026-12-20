@@ -76,6 +76,7 @@ import lexicon.resources.generated.resources.unknown
 import lexicon.resources.generated.resources.young
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import utils.localizedName
 
 private val CardRadius = 28.dp
 private const val FlipDurationMs = 420
@@ -159,7 +160,7 @@ fun FlashCard(
         ) {
             CardHeader(
                 level = word.level,
-                languageLabel = word.targetLanguage.displayName,
+                languageLabel = word.targetLanguage.localizedName,
                 onEdit = onEdit,
             )
             Box(
@@ -279,7 +280,7 @@ private fun BackFace(
                 .background(MaterialTheme.colorScheme.outlineVariant),
         )
         Text(
-            text = word.sourceLanguage.displayName.uppercase(),
+            text = word.sourceLanguage.localizedName.uppercase(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,

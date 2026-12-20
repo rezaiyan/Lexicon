@@ -1201,7 +1201,6 @@
     <string name="listening_all_summary">全 %1$d 語、新しい順</string>
     <string name="listening_pause_summary">間隔 %1$d秒</string>
     <string name="listening_setup_how_many">単語数</string>
-    <string name="listening_limit_all">すべて（%1$d）</string>
     <string name="listening_shuffle">シャッフル</string>
     <string name="listening_setup_playback">再生</string>
     <string name="listening_start">聞き始める · %1$d 語</string>

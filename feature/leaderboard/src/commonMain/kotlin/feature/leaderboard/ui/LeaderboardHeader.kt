@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -133,27 +135,31 @@ internal fun YourStandingCard(
 
         Spacer(modifier = Modifier.height(Theme.spacing.md))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+        // Equal-height tiles even when a long label (German "Gemeisterte Wörter") wraps.
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+        ) {
             StatTile(
                 icon = Icons.Default.LocalFireDepartment,
                 tint = MaterialTheme.colorScheme.error,
                 value = entry.currentStreak,
                 label = stringResource(Res.string.leaderboard_legend_streak),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             )
             StatTile(
                 icon = Icons.Default.Star,
                 tint = MaterialTheme.colorScheme.tertiary,
                 value = entry.longestStreak,
                 label = stringResource(Res.string.leaderboard_legend_best_streak),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             )
             StatTile(
                 icon = Icons.Default.School,
                 tint = MaterialTheme.colorScheme.primary,
                 value = entry.masteredWords,
                 label = stringResource(Res.string.leaderboard_legend_mastered),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).fillMaxHeight()
             )
         }
 
@@ -246,7 +252,7 @@ private fun StatTile(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
