@@ -6,6 +6,7 @@ import data.word.add.ImagePreparer
 import domain.word.add.service.IImagePreparer
 import domain.word.add.usecase.ExtractWordsFromImageUseCase
 import domain.word.add.usecase.ParseWordFileUseCase
+import domain.word.add.usecase.SuggestTranslationUseCase
 import domain.word.add.usecase.SuggestWordsUseCase
 import domain.word.add.repository.IAddWordsLanguageRepository
 import domain.word.add.repository.ISuggestionLevelRepository
@@ -30,6 +31,7 @@ fun addWordsModule() = module {
     factoryOf(::ParseWordFileUseCase)
     factoryOf(::ExtractWordsFromImageUseCase)
     factoryOf(::SuggestWordsUseCase)
+    factoryOf(::SuggestTranslationUseCase)
     factoryOf(::GetSuggestionLevelUseCase)
     factoryOf(::AddStarterWordsUseCase)
     factoryOf(::UploadPendingWordsUseCase)

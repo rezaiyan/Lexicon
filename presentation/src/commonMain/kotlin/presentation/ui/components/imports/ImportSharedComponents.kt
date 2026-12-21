@@ -66,6 +66,7 @@ import lexicon.resources.generated.resources.words_are_in
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
+import utils.localizedName
 
 private const val PreviewLineCount = 3
 
@@ -221,7 +222,7 @@ private fun LanguageRow(
         LanguageCodeTile(code = language.code, selected = highlighted)
         Column(modifier = Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(language.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(language.localizedName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
         Icon(
             Icons.Default.KeyboardArrowDown,
@@ -256,8 +257,9 @@ internal fun ImportLanguageListPage(
         if (q.isEmpty()) {
             languages
         } else {
-            languages.filter {
-                it.displayName.contains(q, ignoreCase = true) || it.nativeName.contains(q, ignoreCase = true)
+            languages.filter { language ->
+                listOf(language.displayName, language.localizedName, language.nativeName)
+                    .any { it.contains(q, ignoreCase = true) }
             }
         }
     }
@@ -281,7 +283,7 @@ internal fun ImportLanguageListPage(
             filtered.forEachIndexed { index, language ->
                 LanguageListRow(
                     code = language.code,
-                    name = language.displayName,
+                    name = language.localizedName,
                     nativeName = language.nativeName,
                     selected = language == selected,
                     showDivider = index < filtered.lastIndex,

@@ -43,7 +43,11 @@
 
     <!-- Notifications -->
     <string name="notification_enabled">Enabled</string>
-    <string name="notification_disabled">Disabled</string>
+    <string name="notification_disabled">Off</string>
+    <string name="notification_on">On</string>
+    <string name="theme_mode_auto">Automatic</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
     <string name="notification_disabled_system">Disabled in system settings</string>
     <string name="notification_permission_required">Permission not granted</string>
     <string name="notification_permission_title">Stay Connected with Your Words!</string>
@@ -200,7 +204,7 @@
     <string name="forgot">Nope</string>
     <string name="remembered">Got it!</string>
     <string name="did_you_remember">Did you get it?</string>
-    <string name="restart">Start over</string>
+    <string name="restart">See it again soon</string>
     <string name="advance">Keep going</string>
     <string name="browse_your_words">Browse your words</string>
     <string name="back">Back</string>
@@ -517,7 +521,7 @@
     <string name="trial_then_price">%1$d days free, then %2$s/year</string>
     <string name="free_trial_ends">Free trial ends: %1$s</string>
     <string name="subscribe">Subscribe</string>
-    <string name="subscription_unable_to_load">Couldn't load subscriptions -- check your connection and try again.</string>
+    <string name="subscription_unable_to_load">Couldn't load the plans</string>
     <string name="subscription_terms">Payment will be charged to your account. Your subscription will automatically renew unless you cancel at least 24 hours before the end of the current period. You can manage your subscription anytime in your account settings.</string>
     <string name="subscription_active">Active</string>
     <string name="subscription_cancelling">Expires Soon</string>
@@ -658,13 +662,13 @@
     <string name="edit_profile">Edit Profile</string>
     <string name="username">Username</string>
     <string name="username_hint">Choose a username</string>
-    <string name="username_description">2-30 characters: letters, numbers, spaces, underscores, hyphens</string>
+    <string name="username_description">Your name on the leaderboard. 2–30 letters, numbers, spaces, _ or -</string>
     <string name="email_label">Email</string>
     <string name="profile_updated">Profile updated</string>
 
     <!-- TTS Model Cache -->
-    <string name="tts_models">TTS Models</string>
-    <string name="tts_models_subtitle">Manage offline voice models</string>
+    <string name="tts_models">Voices</string>
+    <string name="tts_models_subtitle">Voices that read words aloud, even offline</string>
     <string name="tts_models_total_size">Total: %1$s</string>
     <string name="tts_models_downloaded_count">%1$d downloaded</string>
     <string name="tts_model_downloaded">Downloaded</string>
@@ -745,7 +749,6 @@
     <string name="word_rush_combo">%1$dx COMBO!</string>
     <string name="word_rush_accuracy">Accuracy</string>
     <string name="word_rush_avg_speed">Avg Speed</string>
-    <string name="word_rush_seconds">%1$.1fs</string>
     <string name="word_rush_grade_s">Lightning Fast!</string>
     <string name="word_rush_grade_a">Excellent!</string>
     <string name="word_rush_grade_b">Good Work!</string>
@@ -982,7 +985,7 @@
 
     <!-- Listening mode -->
     <string name="listening_title">Listening mode</string>
-    <string name="listening_card_subtitle">Pick words by level or tag and listen hands-free</string>
+    <string name="listening_card_subtitle">Listen hands-free, by level or tag</string>
     <string name="listening_card_action">Listen</string>
     <string name="listening_card_add_words">Add a few words to start listening</string>
     <string name="listening_loading">Preparing your words…</string>
@@ -1036,15 +1039,14 @@
     <string name="add_words_problem_nothing_suggested">No suggestions this time, so no credits were used. Try other topics.</string>
     <string name="listening_setup_intro">Hear a word, recall its meaning in the pause, then hear the answer. Nothing is graded.</string>
     <string name="listening_setup_words">Words to play</string>
-    <string name="listening_source_due">Due</string>
+    <string name="listening_source_due">Ready</string>
     <string name="listening_source_all">All</string>
     <string name="listening_source_level">Level</string>
     <string name="listening_source_tag">Tag</string>
-    <string name="listening_due_summary">%1$d words due for review, most overdue first</string>
+    <string name="listening_due_summary">%1$d words ready, the ones you need most first</string>
     <string name="listening_all_summary">All %1$d words, newest first</string>
     <string name="listening_pause_summary">%1$ds pause</string>
     <string name="listening_setup_how_many">How many</string>
-    <string name="listening_limit_all">All (%1$d)</string>
     <string name="listening_shuffle">Shuffle</string>
     <string name="listening_setup_playback">Playback</string>
     <string name="listening_start">Start listening · %1$d words</string>
@@ -1073,6 +1075,9 @@
     <string name="add_words_problem_ai_unavailable">The AI couldn't finish this time, so no credits were used. Please try again.</string>
     <string name="add_words_problem_timed_out">This took too long to answer. Check your connection and try again.</string>
     <string name="add_words_already_added">You already have this word.</string>
+    <string name="add_words_suggest_translation">Suggest a translation</string>
+    <string name="add_words_suggest_translation_cost">Suggest a translation · %1$s</string>
+    <string name="add_words_translating">Translating…</string>
     <string name="add_words_skipped_lines">Skipped lines: %1$d (missing translation or unreadable)</string>
     <string name="add_words_duplicates_skipped">%1$d already in your list, skipped</string>
     <string name="add_words_native_title">What language are the translations in?</string>
@@ -1248,19 +1253,19 @@
     <string name="no_tags_match">No tags match “%1$s”</string>
     <string name="insights_coming_up">Coming up</string>
     <string name="insights_offline">Couldn't load this week's summary. Your words below are up to date.</string>
-    <string name="insights_forecast_due_now">%1$d due now</string>
+    <string name="insights_forecast_due_now">%1$d for today</string>
     <string name="insights_forecast_all_caught_up">All caught up</string>
     <string name="insights_forecast_tomorrow">Tomorrow %1$d</string>
     <string name="insights_forecast_busiest">Busiest day %1$d</string>
     <string name="insights_forecast_review_now">Review now</string>
-    <string name="insights_hardest_right">%1$d%% right</string>
+    <string name="insights_hardest_right">%1$d% right</string>
     <string name="insights_review_hardest">Review these %1$d</string>
     <string name="insights_stage_new">New</string>
     <string name="insights_stage_learning">Learning</string>
     <string name="insights_stage_strong">Strong</string>
     <string name="insights_stage_mastered">Mastered</string>
     <!-- Words list -->
-    <string name="word_due_now">Due</string>
+    <string name="word_due_now">Ready</string>
     <string name="word_due_in_hours">in %1$dh</string>
     <string name="word_due_in_days">in %1$dd</string>
     <string name="sort_due_soonest">Due soonest</string>
@@ -1288,4 +1293,149 @@
     <string name="server_status_unavailable">Can't reach Lexicon's server</string>
     <string name="server_status_works_offline">Words and reviews still work. Sync and AI resume automatically.</string>
     <string name="server_status_retry">Retry</string>
+    <string name="conversation_title">Speak with a partner</string>
+    <string name="conversation_card_subtitle">Hands-free conversation practice</string>
+    <string name="conversation_setup_intro">Talk out loud in the language you're learning. Your partner listens, answers and keeps the chat going.</string>
+    <string name="conversation_setup_language">Language</string>
+    <string name="conversation_setup_level">Your level</string>
+    <string name="conversation_setup_topic">Topic</string>
+    <string name="conversation_setup_helpers">Partner helpers</string>
+    <string name="conversation_option_corrections">Gentle corrections</string>
+    <string name="conversation_option_corrections_hint">Shows a better way to say what you meant</string>
+    <string name="conversation_option_due_words">Use today's words</string>
+    <string name="conversation_option_due_words_hint">Your partner weaves in words you're learning</string>
+    <string name="conversation_option_recap">Recap at the end</string>
+    <string name="conversation_option_recap_hint">Summary, mistakes and new words to save</string>
+    <string name="conversation_scenario_free_talk">Free talk</string>
+    <string name="conversation_scenario_cafe">At a café</string>
+    <string name="conversation_scenario_travel">Travel</string>
+    <string name="conversation_scenario_shopping">Shopping</string>
+    <string name="conversation_scenario_doctor">At the doctor</string>
+    <string name="conversation_scenario_job_interview">Job interview</string>
+    <string name="conversation_scenario_small_talk">Small talk</string>
+    <string name="conversation_download_title">Download the speech model</string>
+    <string name="conversation_download_body">Speech is understood on your device. This one-time download is about 400 MB, best over Wi-Fi.</string>
+    <string name="conversation_download_action">Download</string>
+    <string name="conversation_downloading">Downloading… %1$d%</string>
+    <string name="conversation_download_failed">Download failed. Check your connection and try again.</string>
+    <string name="conversation_mic_denied">Lexicon needs the microphone to hear you. Allow it in Settings.</string>
+    <string name="conversation_start">Start talking</string>
+    <string name="conversation_starting">Getting your partner ready…</string>
+    <string name="conversation_partner_thinking">Thinking…</string>
+    <string name="conversation_partner_speaking">Your partner is speaking</string>
+    <string name="conversation_listening">Your turn, go ahead</string>
+    <string name="conversation_hearing">Listening…</string>
+    <string name="conversation_transcribing">Got it…</string>
+    <string name="conversation_paused">Paused</string>
+    <string name="conversation_turn_failed">Couldn't reach your partner.</string>
+    <string name="conversation_resume">Continue</string>
+    <string name="conversation_retry">Try again</string>
+    <string name="conversation_pause">Pause</string>
+    <string name="conversation_done">I'm done</string>
+    <string name="conversation_block_used_up">You've used this block of turns.</string>
+    <string name="conversation_keep_talking">Keep talking · %1$d credits</string>
+    <string name="conversation_out_of_credits">You're out of credits. End now to get your recap.</string>
+    <string name="conversation_turns_left">%1$d turns left in this block</string>
+    <string name="conversation_cost">Uses %1$d credits · you have %2$d</string>
+    <string name="conversation_cost_short">Needs %1$d credits, you have %2$d.</string>
+    <string name="conversation_first_free">Your first conversation is free</string>
+    <string name="conversation_error_no_credits">You're out of AI credits for now.</string>
+    <string name="conversation_you">You</string>
+    <string name="conversation_partner">Partner</string>
+    <string name="conversation_better">Better: %1$s</string>
+    <string name="conversation_focus_words">Try to use</string>
+    <string name="conversation_ending">Writing your recap…</string>
+    <string name="conversation_recap_title">Nice conversation!</string>
+    <string name="conversation_recap_none">Conversation ended.</string>
+    <string name="conversation_recap_mistakes">To work on</string>
+    <string name="conversation_recap_new_words">New words</string>
+    <string name="conversation_recap_save">Save %1$d words</string>
+    <string name="conversation_recap_saved">%1$d words added</string>
+    <string name="conversation_talk_again">Talk again</string>
+    <string name="conversation_close">Close</string>
+    <string name="conversation_error_network">No connection. Check your internet and try again.</string>
+    <string name="conversation_error_microphone">The microphone stopped working.</string>
+    <string name="conversation_error_download">The speech model could not be loaded. Try downloading it again.</string>
+    <string name="conversation_error_expired">This conversation ended after a long pause.</string>
+    <string name="conversation_error_generic">Something went wrong.</string>
+    <string name="conversation_memory_title">What your partner remembers</string>
+    <string name="conversation_memory_hint">Your partner learns about you as you talk, to pick up where you left off. Remove anything you like.</string>
+    <string name="conversation_memory_level">Your level last time: %1$s</string>
+    <string name="conversation_memory_facts">About you</string>
+    <string name="conversation_memory_mistakes">Mistakes you're working on</string>
+    <string name="conversation_memory_mistake_count">%1$d×</string>
+    <string name="conversation_memory_forget">Forget</string>
+    <string name="conversation_memory_forget_all">Forget everything</string>
+    <string name="study_today_progress">%1$d / %2$d words today</string>
+    <string name="study_today_done">Goal done · %1$d words</string>
+    <string name="completion_keep_going">Keep going · %1$d more</string>
+    <string name="completion_done_for_now">Done for now</string>
+    <string name="review_type_answer">Type the answer</string>
+    <string name="review_type_answer_hint">The meaning…</string>
+    <string name="review_check_answer">Check</string>
+    <string name="review_typed_right">✓ You wrote: %1$s</string>
+    <string name="review_typed_wrong">✗ You wrote: %1$s</string>
+    <string name="review_example_add">Show an example</string>
+    <string name="review_example_no_credits">Not enough credits for an example.</string>
+    <string name="review_example_failed">Couldn't write an example. Try again.</string>
+    <plurals name="review_example_add_cost">
+        <item quantity="one">Show an example · %1$d credit</item>
+        <item quantity="other">Show an example · %1$d credits</item>
+    </plurals>
+    <string name="study_today_count">%1$s today</string>
+    <string name="study_change_pace">Change pace</string>
+    <string name="pace_title">Your pace</string>
+    <string name="pace_subtitle">How many new words start each day. Reviews always come first, so a break never piles up.</string>
+    <string name="daily_goal_minutes">≈ %1$d min a day</string>
+    <plurals name="study_reserve">
+        <item quantity="one">%1$d new word lined up · %2$d a day</item>
+        <item quantity="other">%1$d new words lined up · %2$d a day</item>
+    </plurals>
+    <plurals name="study_catch_up">
+        <item quantity="one">Catching up · about %1$d day to go. New words wait till then.</item>
+        <item quantity="other">Catching up · about %1$d days to go. New words wait till then.</item>
+    </plurals>
+    <string name="import_pace_today">They all start today.</string>
+    <string name="import_pace_label">Words a day</string>
+    <plurals name="import_pace_days">
+        <item quantity="one">New words start %1$d a day, oldest first. All of these will have started in about %2$d day.</item>
+        <item quantity="other">New words start %1$d a day, oldest first. All of these will have started in about %2$d days.</item>
+    </plurals>
+    <string name="today_title">Today</string>
+    <string name="today_first_subtitle">About two minutes. See each word, then try to recall it.</string>
+    <string name="today_start">Start</string>
+    <string name="today_step_review_done">Reviews done</string>
+    <string name="today_step_meet_done">Today's new words done</string>
+    <string name="today_step_meet_paused">New words wait while you catch up</string>
+    <string name="today_step_use">Use them in a quick game</string>
+    <string name="today_step_use_done">Words used today</string>
+    <string name="today_minutes">about %1$d min</string>
+    <string name="today_skip">Skip today</string>
+    <string name="today_continue">Continue</string>
+    <string name="today_play">Play a round</string>
+    <string name="today_done_title">Today is done</string>
+    <string name="today_tomorrow">Tomorrow: %1$d to review · %2$d new</string>
+    <string name="today_catch_up_title">Catching up, a few light days</string>
+    <string name="today_day_today">Today</string>
+    <string name="today_day_n">Day %1$d</string>
+    <plurals name="today_first_title">
+        <item quantity="one">Let's learn your first %1$d word</item>
+        <item quantity="other">Let's learn your first %1$d words</item>
+    </plurals>
+    <plurals name="today_step_review">
+        <item quantity="one">Review %1$d word</item>
+        <item quantity="other">Review %1$d words</item>
+    </plurals>
+    <plurals name="today_step_meet">
+        <item quantity="one">Meet %1$d new word</item>
+        <item quantity="other">Meet %1$d new words</item>
+    </plurals>
+    <string name="review_meet_next">Got it, next word</string>
+    <plurals name="settings_pace_subtitle">
+        <item quantity="one">%1$d new word a day</item>
+        <item quantity="other">%1$d new words a day</item>
+    </plurals>
+    <string name="word_lined_up">Lined up</string>
+    <string name="word_known">Known</string>
+    <string name="settings_section_app">App</string>
 </resources>

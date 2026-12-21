@@ -8,11 +8,15 @@ import domain.wordrush.usecase.GetWordRushInsightsUseCase
 import domain.wordrush.usecase.GetWordRushRoundUseCase
 import domain.wordrush.usecase.ObserveWordRushAvailabilityUseCase
 import domain.wordrush.usecase.RecordWordRushGameUseCase
+import feature.study.ReviewCardUseCases
 import feature.study.ReviewViewModel
+import domain.word.usecase.AddExampleSentenceUseCase
 import feature.study.StudyProgressViewModel
 import feature.study.StudyFocusUseCases
 import feature.study.StudyTagUseCases
+import feature.study.StudyTodayUseCases
 import feature.study.listening.ListeningMiniPlayerViewModel
+import feature.study.conversation.ConversationViewModel
 import feature.study.listening.ListeningViewModel
 import feature.study.listening.playback.ListeningPlayerVisibility
 import feature.study.listening.playback.ListeningMediaBridge
@@ -56,14 +60,19 @@ fun studyModule() = module {
                 setLearningFocus = get(),
                 dismissFocusNudge = get(),
                 acknowledgeFocusIntro = get(),
+                markToday = get(),
             ),
+            todayUseCases = StudyTodayUseCases(getDailyGoal = get(), getStreak = get(), setDailyGoal = get()),
         )
     }
 
+    factoryOf(::AddExampleSentenceUseCase)
+    factoryOf(::ReviewCardUseCases)
     viewModelOf(::ReviewViewModel)
 
     listeningPlayback()
     viewModelOf(::ListeningViewModel)
+    viewModelOf(::ConversationViewModel)
     viewModel {
         WordRushViewModel(
             getWordRushRoundUseCase = get(),

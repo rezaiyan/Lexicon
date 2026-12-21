@@ -1,5 +1,8 @@
 package feature.study.ui.review
 
+import org.jetbrains.compose.resources.stringResource
+import lexicon.resources.generated.resources.review_meet_next
+import lexicon.resources.generated.resources.Res
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -32,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import domain.tts.model.TtsState
 import domain.word.model.Word
 import feature.study.model.ReviewType
+import feature.study.ui.components.CardExampleAction
+import feature.study.ui.components.CardTyping
 import feature.study.ui.components.FlashCard
 import theme.Theme
 
@@ -54,12 +59,17 @@ fun ReviewContent(
     onNavigateForward: () -> Unit,
     onReview: (Int) -> Unit,
     onEdit: (() -> Unit)? = null,
+    typing: CardTyping? = null,
+    example: CardExampleAction? = null,
     ttsState: TtsState = TtsState.Idle,
     onSpeakClick: (text: String, langCode: String) -> Unit = { _, _ -> },
     isAutoPlayEnabled: Boolean = false,
     onAutoPlayToggle: (Boolean) -> Unit = {},
     speechRate: Float = 1.0f,
     onSpeechRateChanged: (Float) -> Unit = {},
+    /** The card on screen is a new word being met: shown with its meaning, no rating. */
+    isMeeting: Boolean = false,
+    onMeetNext: () -> Unit = {},
 ) {
     // Swipe-up (front→back) or swipe-down (back→front) anywhere in the card slot
     // so one-handed users can trigger the flip from the bottom thumb zone.
@@ -97,7 +107,8 @@ fun ReviewContent(
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.md)
-                .pointerInput(isFlipped) {
+                .pointerInput(isFlipped, isMeeting) {
+                    if (isMeeting) return@pointerInput
                     detectVerticalDragGestures(
                         onDragEnd = {
                             val triggered = if (!isFlipped) rawDragY < -flipThresholdPx
@@ -132,12 +143,15 @@ fun ReviewContent(
                 if (word != null) {
                     FlashCard(
                         word = word,
-                        isFlipped = isFlipped,
-                        onFlip = onFlip,
+                        isFlipped = isFlipped || isMeeting,
+                        onFlip = if (isMeeting) ({}) else onFlip,
                         dragFeedbackY = dragFeedbackY,
                         ttsState = ttsState,
                         onSpeakClick = onSpeakClick,
                         onEdit = onEdit,
+                        // Only the card on screen: the one sliding out keeps no field or button.
+                        typing = typing.takeIf { index == currentIndex },
+                        example = example.takeIf { index == currentIndex },
                     )
                 }
             }
@@ -152,7 +166,11 @@ fun ReviewContent(
                 .padding(bottom = Theme.spacing.md)
         ) {
             when (reviewType) {
-                ReviewType.REVIEW -> ReviewRatingArea(isFlipped = isFlipped, onFlip = onFlip, onReview = onReview)
+                ReviewType.REVIEW -> if (isMeeting) {
+                    FooterButton(stringResource(Res.string.review_meet_next), onMeetNext)
+                } else {
+                    ReviewRatingArea(isFlipped = isFlipped, onFlip = onFlip, onReview = onReview)
+                }
                 ReviewType.BROWSE -> NavigationButtons(
                     currentIndex = currentIndex,
                     totalCount = words.size,

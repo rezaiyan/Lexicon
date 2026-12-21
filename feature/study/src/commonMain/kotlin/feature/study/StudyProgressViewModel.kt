@@ -4,17 +4,25 @@ import analytics.IAnalyticsTracker
 import androidx.lifecycle.viewModelScope
 import core.base.BaseViewModel
 import core.common.UiState
+import core.common.getOrNull
 import core.common.getOrThrow
 import domain.focus.model.LanguageSummary
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
+import domain.focus.usecase.MarkTodayUseCase
+import domain.focus.usecase.TodayMark
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
 import domain.notifications.usecase.ScheduleNotificationsUseCase
+import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.settings.usecase.GetSkipTagSelectorUseCase
+import domain.settings.usecase.SetDailyGoalWordsUseCase
+import domain.streak.usecase.GetStreakUseCase
 import domain.settings.usecase.SetSkipTagSelectorUseCase
 import domain.tag.model.Tag
+import domain.word.model.DailyPlan
+import domain.word.model.TodayPath
 import domain.word.usecase.EvaluateProgressUseCase
 import feature.study.model.ProgressScreenState
 import feature.study.util.ComposeNotificationTextResolver
@@ -29,11 +37,19 @@ data class StudyTagUseCases(
     val setSkipTagSelector: SetSkipTagSelectorUseCase,
 )
 
+/** Today's progress: the daily goal (the pace new words start at) and the streak. */
+data class StudyTodayUseCases(
+    val getDailyGoal: GetDailyGoalWordsUseCase,
+    val getStreak: GetStreakUseCase,
+    val setDailyGoal: SetDailyGoalWordsUseCase,
+)
+
 data class StudyFocusUseCases(
     val observeStudyFocus: ObserveStudyFocusUseCase,
     val setLearningFocus: SetLearningFocusUseCase,
     val dismissFocusNudge: DismissFocusNudgeUseCase,
     val acknowledgeFocusIntro: AcknowledgeFocusIntroUseCase,
+    val markToday: MarkTodayUseCase,
 )
 
 data class StudyProgressState(
@@ -46,8 +62,27 @@ data class StudyProgressState(
     val languages: List<LanguageSummary> = emptyList(),
     val nudge: LanguageSummary? = null,
     val showIntro: Boolean = false,
+    val reviewedToday: Int = 0,
+    val dailyGoal: Int = DEFAULT_DAILY_GOAL,
+    /** Days in a row with a review; null until the server answers (offline keeps it hidden). */
+    val streak: Int? = null,
+    /** What's left for today, the words in reserve and any catch-up; null until words load. */
+    val plan: DailyPlan? = null,
+    /** Today's steps: review, meet new words, use them; null until words load. */
+    val path: TodayPath? = null,
+    /** The day-done screen was already shown today. */
+    val celebratedToday: Boolean = false,
 ) {
     val showFocusSwitcher: Boolean get() = languages.size >= 2
+
+    private companion object {
+        const val DEFAULT_DAILY_GOAL = 10
+    }
+}
+
+sealed interface StudyProgressEffect {
+    /** Today's path was just finished: show the day-done moment (once a day). */
+    data object DayDone : StudyProgressEffect
 }
 
 class StudyProgressViewModel(
@@ -57,16 +92,21 @@ class StudyProgressViewModel(
     private val performanceTracer: IPerformanceTracer,
     private val tagUseCases: StudyTagUseCases,
     private val focusUseCases: StudyFocusUseCases,
+    private val todayUseCases: StudyTodayUseCases,
     private val notificationTextResolver: NotificationTextResolver = ComposeNotificationTextResolver,
-) : BaseViewModel<StudyProgressState, Nothing>() {
+) : BaseViewModel<StudyProgressState, StudyProgressEffect>() {
 
     override fun initialState() = StudyProgressState()
 
     private var progressObservationJob: Job? = null
 
+    /** Set once the day-done moment went out, so a second stream update can't repeat it. */
+    private var dayDoneSent = false
+
     init {
         startObservingProgress()
         observeSkipTagSelector()
+        loadToday()
     }
 
     fun selectFocus(focus: LearningFocus) {
@@ -89,6 +129,38 @@ class StudyProgressViewModel(
         viewModelScope.launch { focusUseCases.acknowledgeFocusIntro() }
     }
 
+    /** New pace (words a day); the plan follows once settings report the change. */
+    fun setPace(words: Int) {
+        updateState { copy(dailyGoal = words) }
+        viewModelScope.launch {
+            todayUseCases.setDailyGoal(words)
+            analyticsTracker.logEvent("daily_pace_changed", mapOf("words" to words.toString()))
+        }
+    }
+
+    /** Today's words were used (a round of Word Rush), or the learner skipped that step. */
+    fun markUsed() {
+        viewModelScope.launch { focusUseCases.markToday(TodayMark.Used) }
+    }
+
+    /** The day-done screen was shown; it appears once a day. */
+    fun markCelebrated() {
+        updateState { copy(celebratedToday = true) }
+        viewModelScope.launch { focusUseCases.markToday(TodayMark.Celebrated) }
+    }
+
+    private fun celebrateIfDayDone(isDayDone: Boolean, alreadyCelebrated: Boolean) {
+        if (!isDayDone) {
+            dayDoneSent = false
+            return
+        }
+        if (alreadyCelebrated || dayDoneSent) return
+        dayDoneSent = true
+        markCelebrated()
+        emitEffect(StudyProgressEffect.DayDone)
+        analyticsTracker.logEvent("today_day_done")
+    }
+
     private fun observeSkipTagSelector() {
         viewModelScope.launch {
             tagUseCases.getSkipTagSelector(Unit)
@@ -104,6 +176,15 @@ class StudyProgressViewModel(
     fun refreshStats() {
         progressObservationJob?.cancel()
         startObservingProgress()
+        loadToday()
+    }
+
+    /** The goal may have changed in settings and a finished session may have extended the streak. */
+    private fun loadToday() {
+        viewModelScope.launch {
+            todayUseCases.getDailyGoal().getOrNull()?.let { goal -> updateState { copy(dailyGoal = goal) } }
+            todayUseCases.getStreak(Unit).getOrNull()?.let { updateState { copy(streak = it.currentStreak) } }
+        }
     }
 
     private fun startObservingProgress() {
@@ -126,8 +207,14 @@ class StudyProgressViewModel(
                             tags = overview.tagStats.tags,
                             dueTags = overview.tagStats.dueTags,
                             stageTagsMap = overview.tagStats.tagsByLevel,
+                            reviewedToday = overview.reviewedToday,
+                            plan = overview.plan,
+                            path = overview.path,
+                            celebratedToday = overview.celebratedToday,
+                            dailyGoal = overview.plan?.pace ?: dailyGoal,
                         )
                     }
+                    celebrateIfDayDone(overview.path?.isDayDone == true, overview.celebratedToday)
                     performanceTracer.putMetric(trace, "total_words", stats.totalWords.toLong())
                     performanceTracer.putMetric(trace, "due_cards", stats.dueCards.toLong())
                     performanceTracer.stopTrace(trace)

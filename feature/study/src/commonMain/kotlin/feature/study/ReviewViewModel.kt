@@ -28,6 +28,11 @@ import domain.word.usecase.GetNextDueDateUseCase
 import domain.word.usecase.LoadReviewQueueUseCase
 import domain.word.usecase.ReviewWordUseCase
 import domain.word.usecase.UpdateWordUseCase
+import domain.word.usecase.AddExampleSentenceUseCase
+import domain.credits.usecase.ObserveCreditsUseCase
+import domain.credits.model.CreditAction
+import domain.word.model.AnswerCheck
+import core.error.DomainError
 import feature.study.model.ReviewError
 import feature.study.model.ReviewType
 import kotlinx.coroutines.Job
@@ -62,6 +67,7 @@ class ReviewViewModel(
     private val resolveCardLanguageUseCase: ResolveCardLanguageUseCase,
     private val getNextDueDateUseCase: GetNextDueDateUseCase,
     private val reportRescueCompletedUseCase: ReportRescueCompletedUseCase,
+    private val cardUseCases: ReviewCardUseCases,
 ) : BaseViewModel<ReviewViewModelState, ReviewEffect>() {
 
     override fun initialState() = ReviewViewModelState()
@@ -98,6 +104,9 @@ class ReviewViewModel(
     }
 
     private var sessionContext: SessionContext? = null
+
+    /** What the current session was loaded from, so "Keep going" can load the next batch. */
+    private var source: ReviewSource? = null
     private var cardShownTimestamp: Long = 0L
     private var ttsJob: Job? = null
 
@@ -111,6 +120,11 @@ class ReviewViewModel(
             .onEach { rate -> updateState { copy(speechRate = rate) } }
             .catch { }
             .launchIn(viewModelScope)
+
+        cardUseCases.observeCredits()
+            .onEach { credits -> updateState { copy(exampleCost = credits?.costOf(CreditAction.EXAMPLE_SENTENCE)) } }
+            .catch { }
+            .launchIn(viewModelScope)
     }
 
     // ---------------------------------------------------------------------------
@@ -118,6 +132,7 @@ class ReviewViewModel(
     // ---------------------------------------------------------------------------
 
     fun startSession(source: ReviewSource) {
+        this.source = source
         viewModelScope.launch {
             updateState { copy(review = ReviewState.Loading) }
             flushReviewSyncQueueUseCase() // Retry any pending syncs from prior sessions (best-effort)
@@ -136,8 +151,17 @@ class ReviewViewModel(
                     )
                     startSessionUseCase(StartStudySessionUseCase.Params(sessionId, sessionType))
                     analyticsTracker.logReviewSessionStart(cardCount = words.size)
+                    val reviewType = source.toReviewType()
+                    val meetFrom = ReviewState.Active.meetStart(words).takeIf { reviewType == ReviewType.REVIEW }
                     updateState {
-                        copy(review = ReviewState.Active(words = words, reviewType = source.toReviewType()))
+                        copy(
+                            review = ReviewState.Active(
+                                words = words,
+                                reviewType = reviewType,
+                                meetFrom = meetFrom,
+                                isMeeting = meetFrom == 0,
+                            )
+                        )
                     }
                     cardShownTimestamp = Clock.System.now().toEpochMilliseconds()
                     autoPlayIfEnabled()
@@ -191,8 +215,65 @@ class ReviewViewModel(
         }
     }
 
+    /** Next new word to meet; after the last one, back to the first for the quiz. */
+    fun meetNext() {
+        val active = currentState.review as? ReviewState.Active ?: return
+        if (!active.isMeeting) return
+        val first = active.meetFrom ?: 0
+        updateActiveState {
+            if (isLastCard) {
+                copy(currentIndex = first, isMeeting = false, meetFrom = null, isFlipped = false)
+            } else {
+                copy(currentIndex = currentIndex + 1)
+            }
+        }
+        cardShownTimestamp = Clock.System.now().toEpochMilliseconds()
+        autoPlayIfEnabled()
+    }
+
     fun flipCard() {
         updateActiveState { copy(isFlipped = !isFlipped) }
+    }
+
+    /** Shows the answer field on the front of the card on screen. */
+    fun startTyping() = updateActiveState { copy(typed = TypedAnswer(currentWord.id)) }
+
+    fun typeAnswer(text: String) = updateActiveState {
+        copy(typed = TypedAnswer(currentWord.id, text.take(MAX_TYPED_ANSWER)))
+    }
+
+    /** Checks what was typed against the translation and turns the card to show how it went. */
+    fun checkAnswer() {
+        val active = currentState.review as? ReviewState.Active ?: return
+        val typed = active.currentTyped?.takeIf { it.text.isNotBlank() } ?: return
+        val correct = AnswerCheck.matches(typed.text, active.currentWord.translation)
+        analyticsTracker.logEvent("review_typed_answer", mapOf("correct" to correct.toString()))
+        updateActiveState { copy(typed = typed.copy(correct = correct), isFlipped = true) }
+    }
+
+    /** Writes an example sentence for the card on screen (a credit) and saves it as the word's note. */
+    fun addExample() {
+        val active = currentState.review as? ReviewState.Active ?: return
+        val word = active.currentWord
+        if (word.description.isNotBlank() || active.currentExample?.status == CardExample.Status.Loading) return
+        updateActiveState { copy(example = CardExample(word.id, CardExample.Status.Loading)) }
+        viewModelScope.launch {
+            cardUseCases.addExample(word)
+                .onSuccess { updated ->
+                    analyticsTracker.logEvent("review_example_added")
+                    updateActiveState {
+                        copy(words = words.map { if (it.id == updated.id) updated else it }, example = null)
+                    }
+                }
+                .onFailure { error ->
+                    val status = if (error is DomainError.Commerce.InsufficientCredits) {
+                        CardExample.Status.NoCredits
+                    } else {
+                        CardExample.Status.Failed
+                    }
+                    updateActiveState { copy(example = CardExample(word.id, status)) }
+                }
+        }
     }
 
     fun navigateBack() {
@@ -286,6 +367,14 @@ class ReviewViewModel(
         updateState { copy(review = ReviewState.Idle) }
     }
 
+    /** "Keep going": another session from the same source, while more cards are due. */
+    fun keepGoing() {
+        val next = source?.continuation() ?: return
+        if ((currentState.review as? ReviewState.Completed)?.moreDue?.takeIf { it > 0 } == null) return
+        analyticsTracker.logEvent("review_keep_going")
+        startSession(next)
+    }
+
     fun acknowledgeCompletion() {
         emitEffect(ReviewEffect.SessionComplete)
         updateState { copy(review = ReviewState.Idle) }
@@ -310,8 +399,15 @@ class ReviewViewModel(
         if (active.isLastCard) {
             completeSession(knownCount, unknownCount)
         } else {
+            val next = active.currentIndex + 1
             updateState {
-                copy(review = active.copy(currentIndex = active.currentIndex + 1, isFlipped = false))
+                copy(
+                    review = active.copy(
+                        currentIndex = next,
+                        isFlipped = false,
+                        isMeeting = next == active.meetFrom,
+                    )
+                )
             }
             cardShownTimestamp = Clock.System.now().toEpochMilliseconds()
             autoPlayIfEnabled()
@@ -332,7 +428,10 @@ class ReviewViewModel(
                 }
         }
         val outro = ctx.rescue?.let { if (unknownCount == 0) it.outroWin else it.outroSoft }
-        updateState { copy(review = ReviewState.Completed(knownCount, unknownCount, missedWords, newStreak, outro)) }
+        val moreDue = source?.continuation()?.let { loadQueueUseCase(it).getOrNull()?.size } ?: 0
+        updateState {
+            copy(review = ReviewState.Completed(knownCount, unknownCount, missedWords, newStreak, outro, moreDue))
+        }
         // After the state change so a slow network never holds the last card on screen. Best-effort:
         // a lost report only undercounts finished rescues in the funnel.
         ctx.rescue?.let { rescue -> viewModelScope.launch { reportRescueCompletedUseCase(rescue.rescueId) } }
@@ -386,7 +485,7 @@ class ReviewViewModel(
     }
 
     private fun ReviewSource.toReviewType() = when (this) {
-        is ReviewSource.DueCards, is ReviewSource.ByTag, is ReviewSource.ByWords,
+        is ReviewSource.DueCards, is ReviewSource.FirstSession, is ReviewSource.ByTag, is ReviewSource.ByWords,
         is ReviewSource.ComebackRescue -> ReviewType.REVIEW
         is ReviewSource.ByStage, is ReviewSource.ByStageAndTag -> ReviewType.BROWSE
     }
@@ -397,4 +496,20 @@ class ReviewViewModel(
         message?.contains("network", ignoreCase = true) == true -> ReviewError.Network
         else -> ReviewError.Unknown(message ?: "Unknown error")
     }
+}
+
+/** What the review card can do beyond rating: write an example sentence, priced from the balance. */
+class ReviewCardUseCases(
+    val addExample: AddExampleSentenceUseCase,
+    val observeCredits: ObserveCreditsUseCase,
+)
+
+/** Long enough for any translation; stops a pasted essay. */
+private const val MAX_TYPED_ANSWER = 120
+
+/** What "Keep going" continues with after a session from this source; null when it doesn't apply. */
+private fun ReviewSource.continuation(): ReviewSource? = when (this) {
+    ReviewSource.FirstSession -> ReviewSource.DueCards
+    is ReviewSource.DueCards, is ReviewSource.ByTag -> this
+    else -> null
 }

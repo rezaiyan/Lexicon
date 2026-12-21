@@ -166,6 +166,7 @@ private fun AddWordsSheetContent(
                 AddWordsChooserContent(
                     aiCost = credits?.costOf(CreditAction.AI_SUGGESTION),
                     photoCost = credits?.costOf(CreditAction.PHOTO_EXTRACTION),
+                    catchingUp = state.catchingUp,
                     onAiAssistant = { openSource(WordOrigin.AiSuggestion, AddWordsPage.AiTopics) },
                     onTypeWord = { openSource(WordOrigin.Manual, AddWordsPage.Manual) },
                     onImportFile = { openSource(WordOrigin.File, AddWordsPage.File) },
@@ -206,6 +207,8 @@ private fun AddWordsSheetContent(
                     onChangeLanguage = changeLanguages,
                     onTermChange = manual::setTerm,
                     onTranslationChange = manual::setTranslation,
+                    onSuggestTranslation = { manual.suggestTranslation(state.languages) },
+                    translationCost = state.credits?.costOf(CreditAction.TEXT_TRANSLATION),
                     onNoteChange = manual::setNote,
                     onAddWord = { manual.add(state.languages, state.tagIds) },
                     onDone = {
@@ -304,6 +307,8 @@ private fun AddWordsSheetContent(
                     count = result.added,
                     duplicates = result.duplicates,
                     previewWords = result.previewTerms,
+                    plan = result.plan,
+                    onPaceSelected = host::setPace,
                     onStartReview = onStartReview,
                     onAddMore = { while (pages.canNavigateBack) pages.navigateBack() },
                     onDone = onClose,

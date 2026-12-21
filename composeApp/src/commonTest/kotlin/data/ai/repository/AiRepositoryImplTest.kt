@@ -10,6 +10,10 @@ import data.ai.remote.model.ExtractWordsResponse
 import data.ai.remote.model.ExtractedWordDto
 import data.ai.remote.model.SuggestWordsRequest
 import data.ai.remote.model.SuggestWordsResponse
+import data.ai.remote.model.ExampleSentenceRequest
+import data.ai.remote.model.ExampleSentenceResponse
+import data.ai.remote.model.TranslateTextRequest
+import data.ai.remote.model.TranslateTextResponse
 import data.ai.remote.model.SuggestedWordDto
 import domain.onboarding.model.ProficiencyLevel
 import domain.word.add.model.LanguagePair
@@ -105,5 +109,11 @@ class AiRepositoryImplTest {
             lastSuggestRequest = request
             return suggestResult
         }
+
+        override suspend fun translate(request: TranslateTextRequest): Try<TranslateTextResponse> =
+            Try.success(TranslateTextResponse(request.text, "translation"))
+
+        override suspend fun exampleSentence(request: ExampleSentenceRequest): Try<ExampleSentenceResponse> =
+            Try.success(ExampleSentenceResponse("Satz.", "Sentence."))
     }
 }

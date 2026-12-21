@@ -2,6 +2,7 @@ package components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,15 +81,16 @@ fun ErrorScreen(
     retryLabel: String? = null,
     onRetry: (() -> Unit)? = null
 ) {
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .padding(Theme.spacing.lg),
         contentAlignment = Alignment.Center
     ) {
+        // Inside a scrolling parent the height is unbounded and a second scroll crashes; the parent scrolls then.
+        val scroll = if (constraints.hasBoundedHeight) Modifier.verticalScroll(rememberScrollState()) else Modifier
         Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
+            modifier = scroll
                 .widthIn(max = Theme.dimensions.contentMaxWidth),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg)
@@ -159,15 +161,16 @@ fun EmptyScreen(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .padding(Theme.spacing.lg),
         contentAlignment = Alignment.Center
     ) {
+        // Inside a scrolling parent the height is unbounded and a second scroll crashes; the parent scrolls then.
+        val scroll = if (constraints.hasBoundedHeight) Modifier.verticalScroll(rememberScrollState()) else Modifier
         Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
+            modifier = scroll
                 .widthIn(max = Theme.dimensions.contentMaxWidth),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg)

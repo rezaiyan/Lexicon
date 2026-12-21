@@ -3,6 +3,7 @@ package data.focus.repository
 import core.common.Try
 import data.focus.local.ILearningFocusLocalDataSource
 import domain.focus.model.LearningFocus
+import domain.focus.model.TodayMarks
 import domain.focus.repository.ILearningFocusRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -33,6 +34,13 @@ class LearningFocusRepositoryImpl(
     override suspend fun acknowledgeIntro(): Try<Unit> = Try {
         localDataSource.setIntroAcknowledged()
     }
+
+    override fun observeTodayMarks(): Flow<TodayMarks> =
+        localDataSource.observe().map { TodayMarks(it?.usedDay, it?.celebratedDay) }.distinctUntilChanged()
+
+    override suspend fun markUsed(day: Long): Try<Unit> = Try { localDataSource.setUsedDay(day) }
+
+    override suspend fun markCelebrated(day: Long): Try<Unit> = Try { localDataSource.setCelebratedDay(day) }
 
     private fun LearningFocus.toCode(): String = when (this) {
         LearningFocus.All -> ALL_CODE

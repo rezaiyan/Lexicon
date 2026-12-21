@@ -8,7 +8,7 @@ import org.jetbrains.compose.resources.stringResource
 import presentation.ui.components.SettingsCard
 import theme.AppColors
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.notification_on_alerts_enabled
+import lexicon.resources.generated.resources.notification_on
 import lexicon.resources.generated.resources.notification_disabled
 import lexicon.resources.generated.resources.notification_permission_required
 import lexicon.resources.generated.resources.notifications
@@ -26,7 +26,7 @@ fun NotificationSettingsCard(
         title = stringResource(Res.string.notifications),
         subtitle = when {
             !systemNotificationsEnabled -> stringResource(Res.string.notification_permission_required)
-            notificationsEnabled -> stringResource(Res.string.notification_on_alerts_enabled)
+            notificationsEnabled -> stringResource(Res.string.notification_on)
             else -> stringResource(Res.string.notification_disabled)
         },
         onClick = onEnable,

@@ -39,7 +39,7 @@ tags:
 # 2. START REVIEW — Enter the flashcard experience
 # ─────────────────────────────────────────────
 # Long-press skips the tag picker a plain tap opens when tags have due words.
-- longPressOn: "Start Review"
+- tapOn: "Start Review"
 - waitForAnimationToEnd
 - waitForAnimationToEnd
 

@@ -37,7 +37,6 @@ import domain.word.usecase.DeleteWordUseCase
 import domain.word.usecase.FlushReviewSyncQueueUseCase
 import domain.word.usecase.GetDueWordsByTagUseCase
 import domain.settings.usecase.GetDailyGoalWordsUseCase
-import domain.word.usecase.GetDueWordsUseCase
 import domain.word.usecase.GetWordsByStageUseCase
 import domain.word.usecase.LoadReviewQueueUseCase
 import domain.word.usecase.GetNextDueDateUseCase
@@ -48,6 +47,14 @@ import fakes.FakeAnalyticsTracker
 import fakes.FakeLearningFocusRepository
 import fakes.FakeWidgetRefresher
 import fakes.fakeGetDailyWidgetDataUseCase
+import core.error.DomainError
+import domain.credits.usecase.ObserveCreditsUseCase
+import domain.word.usecase.AddExampleSentenceUseCase
+import fakes.FakeAiRepository
+import fakes.FakeCreditsRepository
+import fakes.creditBalance
+import feature.study.CardExample
+import feature.study.ReviewCardUseCases
 import feature.study.ReviewEffect
 import feature.study.ReviewState
 import feature.study.ReviewViewModel
@@ -86,6 +93,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
     private var stageWords: List<Word> = listOf(testWord(3))
     private var allWords: List<Word> = emptyList()
     private val engagementRepo = FakeRescueEngagementRepository()
+    private val ai = FakeAiRepository()
 
     private class FakeRescueEngagementRepository : INotificationEngagementRepository {
         val completedRescues = mutableListOf<Long>()
@@ -141,7 +149,12 @@ class ReviewViewModelTest : ViewModelTestBase() {
         override suspend fun updateWordLocal(word: Word): Try<Unit> = Try.success(Unit)
         override suspend fun batchSyncWords(words: List<Word>): Try<Unit> = Try.success(Unit)
         override suspend fun getAllWordsAsync(): Try<List<Word>> = Try.success(emptyList())
-        override fun getAllWords(): Flow<List<Word>> = flowOf(allWords)
+        // Due cards come from today's plan over all words, so the due list is part of "all".
+        override fun getAllWords(): Flow<List<Word>> = if (throwOnLoad) {
+            flow { throw RuntimeException("network connect failed") }
+        } else {
+            flowOf(allWords + dueWords.filter { due -> allWords.none { it.id == due.id } })
+        }
         override suspend fun getWordById(id: Int): Word? = null
         override suspend fun addWords(words: List<Word>): Try<AddWordsOutcome> = Try.success(AddWordsOutcome(words.size, 0))
         override suspend fun uploadPendingWords(): Try<Int> = Try.success(0)
@@ -221,7 +234,6 @@ class ReviewViewModelTest : ViewModelTestBase() {
         val recorder = fakeAnalyticsRecorder()
         return ReviewViewModel(
             loadQueueUseCase = LoadReviewQueueUseCase(
-                getDueWords = GetDueWordsUseCase(wordRepo),
                 getWordsByStage = GetWordsByStageUseCase(wordRepo),
                 getDueWordsByTag = GetDueWordsByTagUseCase(wordRepo),
                 getDailyGoalWords = GetDailyGoalWordsUseCase(settingsRepo),
@@ -248,6 +260,10 @@ class ReviewViewModelTest : ViewModelTestBase() {
             stopSpeakingUseCase = StopSpeakingUseCase(ttsRepo),
             analyticsTracker = FakeAnalyticsTracker(),
             reportRescueCompletedUseCase = ReportRescueCompletedUseCase(engagementRepo),
+            cardUseCases = ReviewCardUseCases(
+                addExample = AddExampleSentenceUseCase(ai, UpdateWordUseCase(wordRepo)),
+                observeCredits = ObserveCreditsUseCase(FakeCreditsRepository(creditBalance())),
+            ),
         )
     }
 
@@ -279,6 +295,24 @@ class ReviewViewModelTest : ViewModelTestBase() {
         assertIs<ReviewState.Active>(state)
         assertEquals(2, state.words.size)
         assertEquals(0, state.currentIndex)
+    }
+
+    @Test
+    fun `new words are met one by one before the quiz starts at the first of them`() = runTest {
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        assertTrue((vm.currentState.review as ReviewState.Active).isMeeting)
+
+        vm.meetNext()
+        val second = vm.currentState.review as ReviewState.Active
+        assertEquals(1, second.currentIndex)
+        assertTrue(second.isMeeting)
+
+        vm.meetNext()
+        val quiz = vm.currentState.review as ReviewState.Active
+        assertEquals(0, quiz.currentIndex)
+        assertFalse(quiz.isMeeting)
+        assertFalse(quiz.isFlipped)
     }
 
     @Test
@@ -415,6 +449,34 @@ class ReviewViewModelTest : ViewModelTestBase() {
         assertIs<ReviewState.Completed>(state)
         assertEquals(1, state.knownCount)
         assertEquals(1, state.unknownCount)
+    }
+
+    @Test
+    fun `completion offers the next batch and keepGoing starts it`() = runTest {
+        dueWords = listOf(testWord(1))
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        dueWords = listOf(testWord(2), testWord(3)) // still due after this session
+
+        vm.reviewWord(quality = 1)
+        assertEquals(2, assertIs<ReviewState.Completed>(vm.currentState.review).moreDue)
+        vm.keepGoing()
+
+        val next = assertIs<ReviewState.Active>(vm.currentState.review)
+        assertEquals(listOf(testWord(2).id, testWord(3).id), next.words.map { it.id })
+    }
+
+    @Test
+    fun `completion with nothing more due offers no next batch`() = runTest {
+        dueWords = listOf(testWord(1))
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        dueWords = emptyList()
+
+        vm.reviewWord(quality = 1)
+        vm.keepGoing()
+
+        assertEquals(0, assertIs<ReviewState.Completed>(vm.currentState.review).moreDue)
     }
 
     // ---------------------------------------------------------------------------
@@ -683,6 +745,64 @@ class ReviewViewModelTest : ViewModelTestBase() {
         vm.updateWord(testWord(1).copy(originalWord = "should-not-appear"))
         val state = vm.currentState.review as ReviewState.Active
         assertEquals("word1", state.words.first { it.id == 1 }.originalWord)
+    }
+
+    // ---------------------------------------------------------------------------
+    // Typing the answer and example sentences
+    // ---------------------------------------------------------------------------
+
+    @Test
+    fun `a typed answer is checked against the translation and turns the card`() = runTest {
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+
+        vm.startTyping()
+        vm.typeAnswer("Trans1")
+        vm.checkAnswer()
+
+        val state = vm.currentState.review as ReviewState.Active
+        assertTrue(state.isFlipped)
+        assertEquals(true, state.currentTyped?.correct)
+    }
+
+    @Test
+    fun `a typed answer belongs to its card only`() = runTest {
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        vm.startTyping()
+        vm.typeAnswer("bus")
+        vm.checkAnswer()
+
+        assertEquals(false, (vm.currentState.review as ReviewState.Active).currentTyped?.correct)
+        vm.navigateForward()
+        assertEquals(null, (vm.currentState.review as ReviewState.Active).currentTyped)
+    }
+
+    @Test
+    fun `an example sentence is saved as the note of a word without one`() = runTest {
+        dueWords = listOf(testWord(1).copy(description = ""))
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+
+        vm.addExample()
+
+        val state = vm.currentState.review as ReviewState.Active
+        assertEquals("Ein Beispiel.\nAn example.", state.currentWord.description)
+        assertEquals(null, state.currentExample)
+    }
+
+    @Test
+    fun `without credits the example shows why and the note stays empty`() = runTest {
+        dueWords = listOf(testWord(1).copy(description = ""))
+        ai.example = Try.failure(DomainError.Commerce.InsufficientCredits)
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+
+        vm.addExample()
+
+        val state = vm.currentState.review as ReviewState.Active
+        assertEquals("", state.currentWord.description)
+        assertEquals(CardExample.Status.NoCredits, state.currentExample?.status)
     }
 
     // ---------------------------------------------------------------------------

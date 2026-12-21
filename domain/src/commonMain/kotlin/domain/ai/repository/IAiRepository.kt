@@ -2,9 +2,11 @@ package domain.ai.repository
 
 import core.common.Try
 import domain.ai.model.AiGuidance
+import domain.ai.model.ExampleSentence
 import domain.onboarding.model.ProficiencyLevel
 import domain.word.add.model.LanguagePair
 import domain.word.add.model.WordDraft
+import domain.word.model.Word
 
 interface IAiRepository {
     /**
@@ -24,5 +26,11 @@ interface IAiRepository {
         topics: List<String>,
         guidance: AiGuidance = AiGuidance(),
     ): Try<List<WordDraft>>
+
+    /** [term], in the language [languages] learns, translated into their native language. Costs a credit. */
+    suspend fun translate(term: String, languages: LanguagePair): Try<String>
+
+    /** A short example sentence using [word], translated into its native language. Costs a credit. */
+    suspend fun exampleSentence(word: Word): Try<ExampleSentence>
 }
 

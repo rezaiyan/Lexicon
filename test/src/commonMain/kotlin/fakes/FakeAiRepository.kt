@@ -2,10 +2,12 @@ package fakes
 
 import core.common.Try
 import domain.ai.model.AiGuidance
+import domain.ai.model.ExampleSentence
 import domain.ai.repository.IAiRepository
 import domain.onboarding.model.ProficiencyLevel
 import domain.word.add.model.LanguagePair
 import domain.word.add.model.WordDraft
+import domain.word.model.Word
 
 class FakeAiRepository : IAiRepository {
     var drafts: Try<List<WordDraft>> = Try.success(emptyList())
@@ -37,5 +39,21 @@ class FakeAiRepository : IAiRepository {
         lastSuggestionRequest = Triple(languages, level, topics)
         lastSuggestionGuidance = guidance
         return suggestions
+    }
+
+    var translation: Try<String> = Try.success("translation")
+    val translated = mutableListOf<String>()
+
+    override suspend fun translate(term: String, languages: LanguagePair): Try<String> {
+        translated += term
+        return translation
+    }
+
+    var example: Try<ExampleSentence> = Try.success(ExampleSentence("Ein Beispiel.", "An example."))
+    val examplesFor = mutableListOf<Word>()
+
+    override suspend fun exampleSentence(word: Word): Try<ExampleSentence> {
+        examplesFor += word
+        return example
     }
 }

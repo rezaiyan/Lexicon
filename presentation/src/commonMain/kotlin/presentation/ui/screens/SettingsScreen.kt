@@ -46,6 +46,9 @@ import presentation.ui.components.settings.showNotificationSettingsSheet
 import presentation.ui.screens.settings.showTagManagerScreen
 import theme.Theme
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.settings_section_app
+import lexicon.resources.generated.resources.pace_subtitle
+import lexicon.resources.generated.resources.pace_title
 import lexicon.resources.generated.resources.delete_account
 import lexicon.resources.generated.resources.learning
 import lexicon.resources.generated.resources.navigate_back
@@ -98,6 +101,7 @@ private fun SettingsSections() {
 
         GroupedSection(title = stringResource(Res.string.learning)) {
             DailyGoalSettingsCard(
+                wordsPerDay = settingsState.dailyGoalWords,
                 onClick = {
                     overlayHost.showSizeToFitBottomSheet(tag = "daily-goal") { nav ->
                         val currentState by viewModel.state()
@@ -108,6 +112,8 @@ private fun SettingsSections() {
                                 nav.dismiss()
                             },
                             onClose = { nav.dismiss() },
+                            title = stringResource(Res.string.pace_title),
+                            subtitle = stringResource(Res.string.pace_subtitle),
                         )
                     }
                 }
@@ -179,7 +185,7 @@ private fun SettingsSections() {
             )
         }
 
-        GroupedSection(title = stringResource(Res.string.settings)) {
+        GroupedSection(title = stringResource(Res.string.settings_section_app)) {
             ThemeSettingsCard(
                 themeMode = themeMode,
                 onShowThemeDialog = {

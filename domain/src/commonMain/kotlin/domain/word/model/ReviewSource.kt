@@ -17,6 +17,15 @@ sealed class ReviewSource {
         override val sessionTypeLabel: String = "REVIEW"
     }
 
+    /**
+     * A new learner's first session, started right after onboarding: the first few of today's
+     * words, so the first win takes about two minutes.
+     */
+    data object FirstSession : ReviewSource() {
+        override val sessionTypeLabel: String = "REVIEW"
+        const val SIZE = 5
+    }
+
     /** A hand-picked set of words, e.g. from an Insights coach card. Not capped by the daily goal. */
     data class ByWords(val wordIds: List<Long>) : ReviewSource() {
         override val sessionTypeLabel: String = "REVIEW"

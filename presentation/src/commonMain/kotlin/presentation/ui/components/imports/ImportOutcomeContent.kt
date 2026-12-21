@@ -27,10 +27,12 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import components.BrandSegmentedRow
 import components.sheet.ConfirmDialog
 import components.sheet.ConfirmTone
 import components.sheet.SheetPrimaryButton
 import components.sheet.SheetTonalButton
+import domain.word.model.DailyPlan
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.add_words_duplicates_skipped
 import lexicon.resources.generated.resources.add_more_words
@@ -38,11 +40,15 @@ import lexicon.resources.generated.resources.ai_wizard_discard
 import lexicon.resources.generated.resources.ai_wizard_discard_message
 import lexicon.resources.generated.resources.ai_wizard_discard_title
 import lexicon.resources.generated.resources.done
+import lexicon.resources.generated.resources.import_pace_days
+import lexicon.resources.generated.resources.import_pace_label
+import lexicon.resources.generated.resources.import_pace_today
 import lexicon.resources.generated.resources.keep_editing
 import lexicon.resources.generated.resources.start_review
 import lexicon.resources.generated.resources.word_added_title
 import lexicon.resources.generated.resources.words_added_subtitle
 import lexicon.resources.generated.resources.words_added_title
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
@@ -80,6 +86,8 @@ internal fun ImportSuccessContent(
     onAddMore: () -> Unit,
     onDone: () -> Unit,
     duplicates: Int = 0,
+    plan: DailyPlan? = null,
+    onPaceSelected: (Int) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -116,12 +124,15 @@ internal fun ImportSuccessContent(
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
-            Text(
-                stringResource(Res.string.words_added_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            // "Ready for your first review" would contradict the pace card when some words wait
+            if (plan == null || plan.waiting == 0) {
+                Text(
+                    stringResource(Res.string.words_added_subtitle),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             if (duplicates > 0) {
                 Text(
                     stringResource(Res.string.add_words_duplicates_skipped, duplicates),
@@ -131,6 +142,8 @@ internal fun ImportSuccessContent(
                 )
             }
         }
+
+        plan?.let { PaceCard(it, onPaceSelected) }
 
         if (previewWords.isNotEmpty()) {
             FlowRow(
@@ -155,6 +168,40 @@ internal fun ImportSuccessContent(
                 SheetTonalButton(text = stringResource(Res.string.add_more_words), onClick = onAddMore)
             }
         }
+    }
+}
+
+/** When the new words start, with the pace right under it: a pile becomes a plan the learner sets. */
+@Composable
+private fun PaceCard(plan: DailyPlan, onPaceSelected: (Int) -> Unit) {
+    val days = plan.daysToStartWaiting
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Theme.shapes.large))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(Theme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
+    ) {
+        Text(
+            text = if (plan.waiting == 0) {
+                stringResource(Res.string.import_pace_today)
+            } else {
+                pluralStringResource(Res.plurals.import_pace_days, days, plan.pace, days)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        Text(
+            text = stringResource(Res.string.import_pace_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BrandSegmentedRow(
+            labels = DailyPlan.PACE_OPTIONS.map { it.toString() },
+            selectedIndex = DailyPlan.PACE_OPTIONS.indexOf(plan.pace).takeIf { it >= 0 },
+            onSelect = { onPaceSelected(DailyPlan.PACE_OPTIONS[it]) },
+        )
     }
 }
 

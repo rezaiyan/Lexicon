@@ -5,10 +5,11 @@ import androidx.lifecycle.viewModelScope
 import core.common.NoParamUseCase
 import core.common.fold
 import core.common.getOrDefault
-import core.common.onSuccess
+import core.common.getOrNull
 import domain.onboarding.model.SuggestedVocabulary
 import domain.onboarding.repository.IOnboardingRepository
 import domain.word.add.model.WordOrigin
+import domain.word.model.ReviewSource
 import domain.startup.model.AppStartupDestination
 import domain.word.add.usecase.AddStarterWordsUseCase
 import domain.word.add.usecase.UploadPendingWordsUseCase
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 import core.base.BaseViewModel
 import feature.auth.AuthPhase
 import presentation.model.AppUiState
+import presentation.navigation.NotificationNavigator
 
 class AppNavigationViewModel(
     private val onboardingRepository: IOnboardingRepository,
@@ -27,6 +29,7 @@ class AppNavigationViewModel(
     private val addStarterWordsUseCase: AddStarterWordsUseCase,
     private val uploadPendingWordsUseCase: UploadPendingWordsUseCase,
     private val analytics: IAnalyticsTracker,
+    private val navigator: NotificationNavigator = NotificationNavigator(),
 ) : BaseViewModel<AppUiState, Nothing>() {
 
     override fun initialState(): AppUiState = AppUiState.Auth()
@@ -58,11 +61,12 @@ class AppNavigationViewModel(
      */
     fun onOnboardingFinished(words: List<SuggestedVocabulary>) {
         viewModelScope.launch {
-            addStarterWordsUseCase(words).onSuccess { outcome ->
-                if (outcome.added > 0) analytics.logWordsImported(outcome.added, WordOrigin.Onboarding.analyticsName)
-            }
+            val added = addStarterWordsUseCase(words).getOrNull()?.added ?: 0
+            if (added > 0) analytics.logWordsImported(added, WordOrigin.Onboarding.analyticsName)
             onboardingRepository.markOnboardingCompleted()
             updateState { AppUiState.Ready }
+            // Straight into a two-minute first review: most people who land on the home screen first never start one.
+            if (added > 0) navigator.openReview(ReviewSource.FirstSession)
         }
     }
 

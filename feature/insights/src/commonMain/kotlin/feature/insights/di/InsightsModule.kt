@@ -1,5 +1,6 @@
 package feature.insights.di
 
+import domain.settings.repository.ISettingsRepository
 import domain.word.usecase.ObserveReviewForecastUseCase
 import feature.insights.coach.InsightsCoachUseCases
 import feature.insights.coach.InsightsCoachViewModel
@@ -9,7 +10,12 @@ import org.koin.dsl.module
 import time.is24HourClock
 
 fun insightsModule() = module {
-    factory { ObserveReviewForecastUseCase(wordRepository = get()) }
+    factory {
+        ObserveReviewForecastUseCase(
+            wordRepository = get(),
+            dailyGoal = get<ISettingsRepository>().observeDailyGoalWords(),
+        )
+    }
     factoryOf(::InsightsCoachUseCases)
 
     viewModel {

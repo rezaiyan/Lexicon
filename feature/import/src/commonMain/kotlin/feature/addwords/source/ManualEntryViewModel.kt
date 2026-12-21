@@ -7,12 +7,15 @@ import core.common.Try
 import core.common.flatMap
 import core.common.fold
 import core.common.map
+import core.common.onFailure
+import core.common.onSuccess
 import domain.word.add.model.AddWordsCommand
 import domain.word.add.model.AddWordsOutcome
 import domain.word.add.model.LanguagePair
 import domain.word.add.model.WordDraft
 import domain.word.add.model.WordOrigin
 import domain.word.add.usecase.AddWordsUseCase
+import domain.word.add.usecase.SuggestTranslationUseCase
 import feature.addwords.model.AddWordsProblem
 import feature.addwords.model.toProblem
 import kotlinx.coroutines.launch
@@ -26,6 +29,8 @@ data class ManualEntryState(
     val translation: String = "",
     val note: String = "",
     val isSaving: Boolean = false,
+    /** Waiting for an AI translation of [term]. */
+    val isTranslating: Boolean = false,
     val problem: AddWordsProblem? = null,
     /** True when the last attempt matched a word the user already has. */
     val alreadyAdded: Boolean = false,
@@ -34,6 +39,9 @@ data class ManualEntryState(
     val recent: List<AddedWord> = emptyList(),
 ) {
     val canAdd: Boolean get() = term.isNotBlank() && translation.isNotBlank() && !isSaving
+
+    /** Offered only while the translation is still empty: it never overwrites what the learner typed. */
+    val canSuggestTranslation: Boolean get() = term.isNotBlank() && translation.isBlank() && !isSaving && !isTranslating
 }
 
 sealed interface ManualEntryEffect {
@@ -45,6 +53,7 @@ sealed interface ManualEntryEffect {
 class ManualEntryViewModel(
     private val addWords: AddWordsUseCase,
     private val analytics: IAnalyticsTracker,
+    private val suggestTranslation: SuggestTranslationUseCase,
 ) : BaseViewModel<ManualEntryState, ManualEntryEffect>() {
 
     override fun initialState() = ManualEntryState()
@@ -54,6 +63,24 @@ class ManualEntryViewModel(
     fun setTranslation(value: String) = updateState { copy(translation = value, problem = null, alreadyAdded = false) }
 
     fun setNote(value: String) = updateState { copy(note = value) }
+
+    /** Fills the translation from AI (a credit); the learner can still edit it before adding. */
+    fun suggestTranslation(languages: LanguagePair?) {
+        val state = currentState
+        if (!state.canSuggestTranslation || languages == null) return
+        updateState { copy(isTranslating = true, problem = null, alreadyAdded = false) }
+        viewModelScope.launch {
+            suggestTranslation(SuggestTranslationUseCase.Params(state.term, languages))
+                .onSuccess { translated ->
+                    analytics.logEvent("translation_suggested")
+                    // Typed while waiting: keep the learner's own translation.
+                    updateState { copy(isTranslating = false, translation = translation.ifBlank { translated }) }
+                }
+                .onFailure { error ->
+                    updateState { copy(isTranslating = false, problem = error.toProblem(WordOrigin.Manual)) }
+                }
+        }
+    }
 
     /** Starts a new batch once its words were reported, so they are not counted twice. */
     fun clearSession() = updateState { ManualEntryState() }

@@ -31,18 +31,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import components.sheet.SheetPage
+import domain.word.model.DailyPlan
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.daily_goal
+import lexicon.resources.generated.resources.daily_goal_minutes
 import lexicon.resources.generated.resources.onboarding_words_per_day
 import lexicon.resources.generated.resources.settings_daily_goal_subtitle
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
-private val GoalOptions = listOf(5, 10, 20, 30)
 private val GoalCardMinHeight = 104.dp
 private val GoalSelectionBadgeSize = 22.dp
 private val GoalCheckIconSize = 14.dp
 private val SelectedBorder = 2.dp
+
+/** About 24 seconds a word: new ones take a few passes, reviews are quick. */
+private fun minutesFor(goal: Int) = goal * 2 / 5
 
 /** Daily goal picker; tapping a card applies it. */
 @Composable
@@ -50,15 +54,17 @@ fun DailyGoalContent(
     selectedGoal: Int,
     onGoalSelected: (Int) -> Unit,
     onClose: (() -> Unit)? = null,
+    title: String = stringResource(Res.string.daily_goal),
+    subtitle: String = stringResource(Res.string.settings_daily_goal_subtitle),
 ) {
     val wordsPerDayLabel = stringResource(Res.string.onboarding_words_per_day)
     SheetPage(
-        title = stringResource(Res.string.daily_goal),
-        subtitle = stringResource(Res.string.settings_daily_goal_subtitle),
+        title = title,
+        subtitle = subtitle,
         onClose = onClose,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
-            GoalOptions.chunked(2).forEach { rowGoals ->
+            DailyPlan.PACE_OPTIONS.chunked(2).forEach { rowGoals ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                     rowGoals.forEach { goal ->
                         DailyGoalCard(
@@ -136,6 +142,11 @@ private fun DailyGoalCard(
                 Text(
                     text = wordsPerDayLabel,
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(Res.string.daily_goal_minutes, minutesFor(goal)),
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

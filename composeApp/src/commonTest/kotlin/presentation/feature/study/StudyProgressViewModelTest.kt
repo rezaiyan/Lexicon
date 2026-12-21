@@ -2,17 +2,27 @@ package presentation.feature.study
 
 import domain.word.add.model.AddWordsOutcome
 import analytics.IAnalyticsTracker
+import app.cash.turbine.test
 import core.common.Try
 import fakes.FakePerformanceTracer
 import fakes.FakePushTokenRepository
 import feature.study.StudyProgressViewModel
+import feature.study.StudyProgressEffect
 import feature.study.StudyTagUseCases
 import feature.study.StudyFocusUseCases
+import feature.study.StudyTodayUseCases
+import fakes.FakeStreakRepository
+import domain.settings.usecase.GetDailyGoalWordsUseCase
+import domain.settings.usecase.SetDailyGoalWordsUseCase
+import domain.streak.model.StreakData
+import domain.streak.usecase.GetStreakUseCase
+import kotlinx.datetime.TimeZone
 import feature.study.model.ProgressScreenState
 import feature.study.util.NotificationText
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
+import domain.focus.usecase.MarkTodayUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
 import fakes.FakeLearningFocusRepository
@@ -22,6 +32,7 @@ import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
+import domain.word.model.TodayPath
 import domain.word.model.Word
 import domain.word.repository.DeleteWordsProgress
 import domain.word.repository.IWordRepository
@@ -40,6 +51,7 @@ import core.common.UiState
 import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -140,6 +152,7 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
 
     private val now = 1_000_000_000L
     private lateinit var focusRepo: FakeLearningFocusRepository
+    private val streakRepo = FakeStreakRepository()
 
     private fun word(id: Int, language: Language, tags: List<Long> = emptyList()) = Word(
         id = id,
@@ -176,13 +189,50 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
                 setSkipTagSelector = SetSkipTagSelectorUseCase(settingsRepo),
             ),
             focusUseCases = StudyFocusUseCases(
-                observeStudyFocus = ObserveStudyFocusUseCase(wordRepo, fakeTagRepo(tags), focusRepo) { now },
+                observeStudyFocus = ObserveStudyFocusUseCase(
+                    wordRepo, fakeTagRepo(tags), focusRepo, nowMillis = { now }, timeZone = { TimeZone.UTC },
+                ),
                 setLearningFocus = SetLearningFocusUseCase(focusRepo),
                 dismissFocusNudge = DismissFocusNudgeUseCase(focusRepo) { now },
                 acknowledgeFocusIntro = AcknowledgeFocusIntroUseCase(focusRepo),
+                markToday = MarkTodayUseCase(focusRepo, timeZone = { TimeZone.UTC }) { now },
+            ),
+            todayUseCases = StudyTodayUseCases(
+                getDailyGoal = GetDailyGoalWordsUseCase(settingsRepo),
+                getStreak = GetStreakUseCase(streakRepo),
+                setDailyGoal = SetDailyGoalWordsUseCase(settingsRepo),
             ),
             notificationTextResolver = { NotificationText(title = "title", message = "message") },
         )
+    }
+
+    @Test
+    fun `today shows words reviewed since midnight the daily goal and the streak`() = runTest {
+        streakRepo.streakResult = Try.success(StreakData(currentStreak = 4))
+        val words = flowOf(
+            listOf(
+                word(1, Language.GERMAN).copy(lastReviewDate = now),
+                word(2, Language.SPANISH).copy(lastReviewDate = now),
+                word(3, Language.GERMAN).copy(lastReviewDate = now - TWO_DAYS_MS),
+            ),
+        )
+
+        val vm = createViewModel(words = words)
+
+        assertEquals(2, vm.currentState.reviewedToday)
+        assertEquals(10, vm.currentState.dailyGoal)
+        assertEquals(4, vm.currentState.streak)
+    }
+
+    @Test
+    fun `a big pile of new words shows only today's pace with the rest lined up`() = runTest {
+        val vm = createViewModel(words = flowOf((1..30).map { word(it, Language.GERMAN) }))
+
+        val plan = assertNotNull(vm.currentState.plan)
+        assertEquals(10, plan.words.size)
+        assertEquals(20, plan.waiting)
+        val loaded = assertIs<UiState.Loaded<ProgressScreenState>>(vm.currentState.progress)
+        assertEquals(10, loaded.value.progressStats.dueCards)
     }
 
     @Test
@@ -241,9 +291,42 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `markUsed finishes the use step and markCelebrated is remembered for the day`() = runTest {
+        val vm = createViewModel(words = flowOf(listOf(word(1, Language.GERMAN))))
+        assertEquals(TodayPath.Step.Later, vm.currentState.path?.use)
+
+        vm.markUsed()
+        vm.markCelebrated()
+
+        assertEquals(TodayPath.Step.Done, vm.currentState.path?.use)
+        assertTrue(vm.currentState.celebratedToday)
+    }
+
+    @Test
+    fun `finishing the day sends the day-done moment once`() = runTest {
+        val day = 86_400_000L
+        val learned = word(1, Language.GERMAN).copy(
+            lastReviewDate = now - 3 * day, nextReviewDate = now + day, interval = 3, repetitions = 3, level = 2,
+        )
+        val vm = createViewModel(words = flowOf(listOf(learned)))
+
+        vm.effects.test {
+            vm.markUsed()
+            assertEquals(StudyProgressEffect.DayDone, awaitItem())
+            vm.refreshStats()
+            expectNoEvents()
+        }
+        assertTrue(vm.currentState.celebratedToday)
+    }
+
+    @Test
     fun `single language hides switcher`() = runTest {
         val vm = createViewModel(words = flowOf(listOf(word(1, Language.GERMAN))))
         assertFalse(vm.currentState.showFocusSwitcher)
         assertEquals(LearningFocus.All, vm.currentState.focus)
+    }
+
+    private companion object {
+        const val TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000L
     }
 }

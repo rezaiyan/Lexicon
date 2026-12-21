@@ -1,5 +1,9 @@
 package presentation.viewmodel
 
+import kotlinx.coroutines.flow.first
+import app.cash.turbine.test
+import domain.word.model.ReviewSource
+import presentation.navigation.NotificationNavigator
 import fakes.FakeTagRepository
 import domain.word.add.model.AddWordsOutcome
 import core.common.NoParamUseCase
@@ -98,6 +102,8 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
 
     private val analytics = FakeAnalyticsTracker()
 
+    private val navigator = NotificationNavigator()
+
     private fun createViewModel(
         hasCompleted: Boolean = true,
         totalWordCount: Int = 0,
@@ -113,6 +119,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
             addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
             uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
             analytics = analytics,
+            navigator = navigator,
         )
     }
 
@@ -264,6 +271,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
         assertEquals(Language.SPANISH, insertedWords.single().targetLanguage)
         assertEquals(true, onboardingMarkedComplete)
         assertEquals(listOf(1 to "onboarding"), analytics.wordsImported)
+        assertEquals(ReviewSource.FirstSession, navigator.reviewRequests.first())
     }
 
     @Test
@@ -276,6 +284,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
         assertEquals(emptyList(), insertedWords)
         assertEquals(true, onboardingMarkedComplete)
         assertEquals(emptyList(), analytics.wordsImported)
+        navigator.reviewRequests.test { expectNoEvents() }
     }
 
     @Test

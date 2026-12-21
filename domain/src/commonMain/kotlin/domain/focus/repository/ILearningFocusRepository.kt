@@ -2,6 +2,7 @@ package domain.focus.repository
 
 import core.common.Try
 import domain.focus.model.LearningFocus
+import domain.focus.model.TodayMarks
 import kotlinx.coroutines.flow.Flow
 
 /** Local-only preference storage for the learning focus feature. */
@@ -16,4 +17,9 @@ interface ILearningFocusRepository {
 
     fun observeIntroAcknowledged(): Flow<Boolean>
     suspend fun acknowledgeIntro(): Try<Unit>
+
+    /** Days (local midnight, epoch millis) the learner used today's words and saw the day-done screen. */
+    fun observeTodayMarks(): Flow<TodayMarks>
+    suspend fun markUsed(day: Long): Try<Unit>
+    suspend fun markCelebrated(day: Long): Try<Unit>
 }

@@ -8,6 +8,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
+import utils.DateStyle
+import utils.formatDate
 
 /** Label of a day separator; [Today] and [Yesterday] are localized by the UI. */
 @Immutable
@@ -44,8 +46,6 @@ sealed interface SupportTimelineItem {
 /** Messages further apart than this start a new bubble group. */
 private const val GROUP_GAP_MS = 5 * 60 * 1000L
 
-private val monthNames = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
 /**
  * Turns the conversation (oldest first) into list rows: a [SupportTimelineItem.DayHeader] before
  * each new day and bubbles flagged with their position inside a same-sender group.
@@ -73,9 +73,8 @@ fun buildSupportTimeline(
                     today -> SupportDay.Today
                     yesterday -> SupportDay.Yesterday
                     else -> {
-                        val month = monthNames[at.date.month.ordinal]
-                        val year = if (at.date.year == today.year) "" else " ${at.date.year}"
-                        SupportDay.Date("${at.date.day} $month$year")
+                        val style = if (at.date.year == today.year) DateStyle.DayMonth else DateStyle.DayMonthYear
+                        SupportDay.Date(formatDate(at.date, style))
                     }
                 }
                 add(SupportTimelineItem.DayHeader(at.date, day))

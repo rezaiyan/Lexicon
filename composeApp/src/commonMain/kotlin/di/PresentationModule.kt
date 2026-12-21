@@ -71,6 +71,7 @@ fun presentationModule() = module {
             addStarterWordsUseCase = get(),
             uploadPendingWordsUseCase = get(),
             analytics = get(),
+            navigator = get(),
         )
     }
 

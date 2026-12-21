@@ -320,7 +320,10 @@ CREATE TABLE LearningFocusEntity (
     id INTEGER NOT NULL PRIMARY KEY DEFAULT 1,
     focusCode TEXT,
     nudgeDismissedDay INTEGER,
-    introAcknowledged INTEGER NOT NULL DEFAULT 0
+    introAcknowledged INTEGER NOT NULL DEFAULT 0,
+    -- Local midnight (epoch millis) of the day the learner last used today's words / saw the day-done screen.
+    usedDay INTEGER,
+    celebratedDay INTEGER
 );
 
 getLearningFocus:
@@ -337,6 +340,12 @@ UPDATE LearningFocusEntity SET nudgeDismissedDay = ? WHERE id = 1;
 
 setLearningFocusIntroAcknowledged:
 UPDATE LearningFocusEntity SET introAcknowledged = 1 WHERE id = 1;
+
+setTodayUsedDay:
+UPDATE LearningFocusEntity SET usedDay = ? WHERE id = 1;
+
+setTodayCelebratedDay:
+UPDATE LearningFocusEntity SET celebratedDay = ? WHERE id = 1;
 
 clearLearningFocus:
 DELETE FROM LearningFocusEntity;

@@ -1,6 +1,28 @@
 package feature.study.ui.study
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -19,8 +41,6 @@ import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import components.animation.staggeredFadeSlide
-import feature.study.ui.components.LevelBucketCard
 import theme.AppColors
 import theme.Theme
 import lexicon.resources.generated.resources.Res
@@ -102,8 +122,8 @@ private val StageStyles = listOf(
 )
 
 /**
- * One card per learning stage. With [showEmptyStages] off, stages holding no words are left
- * out so the list only shows where the user's words actually are.
+ * Every learning stage in one card: a bar of where the words are, then a slim row per stage (tap to
+ * browse its words, long-press for the tag choice). With [showEmptyStages] off, empty stages are left out.
  */
 @Composable
 fun LearningStagesList(
@@ -112,39 +132,107 @@ fun LearningStagesList(
     onStageLongClick: ((LearningStage, String) -> Unit)? = null,
     showEmptyStages: Boolean = true,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.listGap)) {
-        StageStyles.forEachIndexed { index, style ->
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Theme.shapes.large))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(vertical = Theme.spacing.sm),
+    ) {
+        if (stats.totalWords > 0) StageBar(stats)
+        StageStyles.forEach { style ->
             val count = stats.countFor(style.stage)
-            if (count == 0 && !showEmptyStages) return@forEachIndexed
-            key(style.stage) {
-                val name = stringResource(style.nameResId)
-                // Descriptions read "Level 1 • Just discovered" in every locale: split into overline + subtitle
-                val fullDescription = stringResource(style.descriptionResId)
-                val hasOverline = fullDescription.contains(STAGE_DESCRIPTION_SEPARATOR)
-                LevelBucketCard(
-                    modifier = Modifier.staggeredFadeSlide(index + 1),
-                    level = name,
-                    overline = if (hasOverline) {
-                        fullDescription.substringBefore(STAGE_DESCRIPTION_SEPARATOR).trim().uppercase()
-                    } else {
-                        null
-                    },
-                    description = if (hasOverline) {
-                        fullDescription.substringAfter(STAGE_DESCRIPTION_SEPARATOR).trim()
-                    } else {
-                        fullDescription
-                    },
-                    count = count,
-                    color = style.color,
-                    icon = style.icon,
-                    onClick = { if (count > 0) onStageClick(style.stage, name) },
-                    onLongClick = if (count > 0 && onStageLongClick != null) {
-                        { onStageLongClick(style.stage, name) }
-                    } else {
-                        null
-                    },
+            if (count == 0 && !showEmptyStages) return@forEach
+            key(style.stage) { StageRow(style, count, onStageClick, onStageLongClick) }
+        }
+    }
+}
+
+@Composable
+private fun StageBar(stats: ProgressStats) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xs)
+            .height(StageBarHeight)
+            .clip(RoundedCornerShape(Theme.shapes.pill))
+            .clearAndSetSemantics { },
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs),
+    ) {
+        StageStyles.forEach { style ->
+            val count = stats.countFor(style.stage)
+            if (count > 0) {
+                Box(
+                    Modifier
+                        .weight(count.toFloat() / stats.totalWords)
+                        .fillMaxHeight()
+                        .background(style.color),
                 )
             }
         }
     }
 }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun StageRow(
+    style: StageStyle,
+    count: Int,
+    onStageClick: (LearningStage, String) -> Unit,
+    onStageLongClick: ((LearningStage, String) -> Unit)?,
+) {
+    val name = stringResource(style.nameResId)
+    // Descriptions read "Level 1 • Just discovered" in every locale. Stages go by name only
+    // (the word sheet shows no number either), so just the part after the dot.
+    val description = stringResource(style.descriptionResId).substringAfter(STAGE_DESCRIPTION_SEPARATOR).trim()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Theme.dimensions.touchTarget)
+            .combinedClickable(
+                enabled = count > 0,
+                role = Role.Button,
+                onClick = { onStageClick(style.stage, name) },
+                onLongClick = onStageLongClick?.let { { it(style.stage, name) } },
+            )
+            .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
+    ) {
+        Icon(style.icon, contentDescription = null, tint = style.color, modifier = Modifier.size(StageIconSize))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = if (count > 0) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (count > 0) style.color else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (count > 0) {
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(StageIconSize),
+            )
+        }
+    }
+}
+
+private val StageBarHeight = 10.dp
+private val StageIconSize = 20.dp

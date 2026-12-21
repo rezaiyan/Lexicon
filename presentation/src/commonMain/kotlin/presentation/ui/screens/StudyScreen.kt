@@ -46,7 +46,10 @@ import feature.study.ReviewEffect
 import feature.study.ReviewState
 import feature.study.ReviewViewModel
 import feature.study.StudyProgressViewModel
+import feature.study.conversation.ConversationViewModel
 import feature.study.listening.ListeningViewModel
+import feature.study.ui.conversation.ConversationCard
+import feature.study.ui.conversation.ConversationScreen
 import feature.study.ui.focus.FocusIntroCard
 import feature.study.ui.focus.FocusLanguageIcon
 import feature.study.ui.focus.FocusNudgeCard
@@ -57,6 +60,9 @@ import feature.study.ui.review.ReviewScreen
 import feature.study.ui.study.CollapsedStatsBar
 import feature.study.ui.study.LearningStagesSection
 import feature.study.ui.study.StatsSection
+import feature.study.ui.study.TodaySection
+import feature.study.ui.study.DayDoneContent
+import feature.study.StudyProgressEffect
 import feature.study.ui.study.TagsSection
 import feature.study.ui.wordrush.WordRushCard
 import feature.study.ui.wordrush.WordRushGameScreen
@@ -69,12 +75,12 @@ import lexicon.resources.generated.resources.focus_current
 import lexicon.resources.generated.resources.import_words
 import lexicon.resources.generated.resources.no_connection
 import lexicon.resources.generated.resources.offline_changes_will_sync
+import lexicon.resources.generated.resources.pace_subtitle
+import lexicon.resources.generated.resources.pace_title
 import lexicon.resources.generated.resources.retry
-import lexicon.resources.generated.resources.review_all_due
 import lexicon.resources.generated.resources.review_all_in_stage
 import lexicon.resources.generated.resources.settings
 import lexicon.resources.generated.resources.skip_tag_selector_label
-import lexicon.resources.generated.resources.start_review
 import lexicon.resources.generated.resources.study_error_title
 import lexicon.resources.generated.resources.study_load_failed
 import lexicon.resources.generated.resources.study_loading
@@ -92,6 +98,7 @@ import overlay.fullscreen.FullScreenContainer
 import overlay.fullscreen.FullScreenProperties
 import overlay.fullscreen.showFullScreen
 import presentation.navigation.NotificationNavigator
+import presentation.ui.components.DailyGoalContent
 import presentation.ui.components.imports.AddWordsSheet
 import theme.Theme
 
@@ -120,6 +127,7 @@ fun StudyScreen(
     val reviewViewModel = koinViewModel<ReviewViewModel>()
     val wordRushViewModel = koinViewModel<WordRushViewModel>()
     val listeningViewModel = koinViewModel<ListeningViewModel>()
+    val conversationViewModel = koinViewModel<ConversationViewModel>()
     val supportBadgeViewModel = koinViewModel<SupportBadgeViewModel>()
     val supportUnread by supportBadgeViewModel.state()
     val overlayHost = LocalOverlayHost.current
@@ -243,6 +251,22 @@ fun StudyScreen(
         }
     }
 
+    val openConversation: () -> Unit = {
+        // The partner talks and the mic listens: nothing else may play meanwhile.
+        listeningViewModel.pauseForOtherAudio()
+        conversationViewModel.open()
+        overlayHost.showFullScreen(
+            tag = "conversation",
+            properties = FullScreenProperties(
+                dismissOnBackPress = false,
+                isNavigationBarsPaddingEnabled = true,
+                container = FullScreenContainer.Background,
+            ),
+        ) { navigator ->
+            ConversationScreen(viewModel = conversationViewModel, onDismiss = navigator::dismiss)
+        }
+    }
+
     val openWordRush: () -> Unit = {
         wordRushViewModel.startGame()
         overlayHost.showFullScreen(
@@ -258,7 +282,11 @@ fun StudyScreen(
             val gameStateHolder = wordRushViewModel.state()
             OnEvents(wordRushViewModel.effects) { effect ->
                 when (effect) {
-                    WordRushEffect.GameComplete -> progressViewModel.refreshStats()
+                    WordRushEffect.GameComplete -> {
+                        // A round of Word Rush is today's "use them" step.
+                        progressViewModel.markUsed()
+                        progressViewModel.refreshStats()
+                    }
                 }
             }
             WordRushGameScreen(
@@ -315,6 +343,37 @@ fun StudyScreen(
                     nav.dismiss()
                 },
             )
+        }
+    }
+
+    val openPaceSheet: () -> Unit = {
+        overlayHost.showSizeToFitBottomSheet(
+            tag = "daily-pace",
+            properties = DismissableSheetProperties,
+        ) { nav ->
+            val sheetProgressState by progressViewModel.state()
+            DailyGoalContent(
+                selectedGoal = sheetProgressState.dailyGoal,
+                onGoalSelected = { words ->
+                    progressViewModel.setPace(words)
+                    nav.dismiss()
+                },
+                onClose = { nav.dismiss() },
+                title = stringResource(Res.string.pace_title),
+                subtitle = stringResource(Res.string.pace_subtitle),
+            )
+        }
+    }
+
+    OnEvents(progressViewModel.effects) { effect ->
+        when (effect) {
+            StudyProgressEffect.DayDone -> overlayHost.showSizeToFitBottomSheet(
+                tag = "day-done",
+                properties = DismissableSheetProperties,
+            ) { nav ->
+                val sheetState by progressViewModel.state()
+                DayDoneContent(plan = sheetState.plan, streak = sheetState.streak, onClose = { nav.dismiss() })
+            }
         }
     }
 
@@ -394,27 +453,29 @@ fun StudyScreen(
                         )
                     }
 
-                    StatsSection(
-                        modifier = Modifier.onGloballyPositioned { coordinates ->
-                            statsSectionBottom = (coordinates.positionInParent().y + coordinates.size.height).toInt()
-                        },
-                        evaluation = evaluation,
-                        dueCards = stats.dueCards,
-                        onImportWords = openImportSheet,
-                        onStartReviewLongPress = { openReviewScreen(ReviewSource.DueCards) },
-                        onStartReview = {
-                            reviewWithOptionalTagChoice(
-                                ReviewChoice(
-                                    title = { stringResource(Res.string.start_review) },
-                                    allLabel = { stringResource(Res.string.review_all_due) },
-                                    allCount = stats.dueCards,
-                                    tags = progressState.dueTags,
-                                    allSource = ReviewSource.DueCards,
-                                    tagSource = { tag -> ReviewSource.ByTag(tag.id) },
-                                )
-                            )
-                        },
-                    )
+                    val heroModifier = Modifier.onGloballyPositioned { coordinates ->
+                        statsSectionBottom = (coordinates.positionInParent().y + coordinates.size.height).toInt()
+                    }
+                    val path = progressState.path
+                    if (hasWords && path != null) {
+                        TodaySection(
+                            path = path,
+                            streak = progressState.streak,
+                            onStudy = openReviewScreen,
+                            onUse = openWordRush,
+                            onSkipUse = progressViewModel::markUsed,
+                            onChangePace = openPaceSheet,
+                            modifier = heroModifier,
+                        )
+                    } else {
+                        StatsSection(
+                            modifier = heroModifier,
+                            evaluation = evaluation,
+                            dueCards = stats.dueCards,
+                            onImportWords = openImportSheet,
+                            onStartReview = { openReviewScreen(ReviewSource.DueCards) },
+                        )
+                    }
 
                     progressState.nudge?.let { nudge ->
                         FocusNudgeCard(
@@ -433,6 +494,7 @@ fun StudyScreen(
                             listeningViewModel = listeningViewModel.takeIf { isListeningSupported },
                             onPlayWordRush = openWordRush,
                             onListen = openListening,
+                            onConverse = openConversation.takeIf { isListeningSupported },
                         )
 
                         LearningStagesSection(
@@ -473,13 +535,15 @@ private class ReviewChoice(
     val tagSource: (Tag) -> ReviewSource,
 )
 
-/** Word Rush and Listening side by side, equal height. Listening is null where TTS is unavailable. */
+/** Word Rush and Listening side by side, then the conversation partner. Null modes are unavailable here. */
 @Composable
 private fun PracticeSection(
     wordRushViewModel: WordRushViewModel,
     listeningViewModel: ListeningViewModel?,
     onPlayWordRush: () -> Unit,
     onListen: () -> Unit,
+    /** Null where on-device speech is unavailable (web). */
+    onConverse: (() -> Unit)?,
 ) {
     val wordRushStateHolder = wordRushViewModel.state()
     val wordRushBestStreak by remember { derivedStateOf { wordRushStateHolder.value.bestStreak } }
@@ -512,6 +576,7 @@ private fun PracticeSection(
                 )
             }
         }
+        if (onConverse != null) ConversationCard(onClick = onConverse, modifier = Modifier.fillMaxWidth())
     }
 }
 

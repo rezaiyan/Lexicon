@@ -47,6 +47,7 @@ import lexicon.resources.generated.resources.filter_tag
 import lexicon.resources.generated.resources.learning_progress
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import utils.localizedName
 
 private const val MaxLevel = 6f
 
@@ -67,7 +68,7 @@ internal fun WordDetailSheetContent(
         subtitle = word.translation,
         headerAccessory = {
             SheetBadge(
-                text = "${stageName(stage)} · Lv.${word.level}",
+                text = stageName(stage),
                 containerColor = color.copy(alpha = 0.15f),
                 contentColor = color,
             )
@@ -130,7 +131,7 @@ internal fun WordDetailSheetContent(
             SheetInfoRow(
                 icon = Icons.Default.Language,
                 label = stringResource(Res.string.detail_languages),
-                value = "${word.targetLanguage.displayName} → ${word.sourceLanguage.displayName}",
+                value = "${word.targetLanguage.localizedName} → ${word.sourceLanguage.localizedName}",
                 showDivider = true,
             )
             SheetInfoRow(
@@ -139,7 +140,8 @@ internal fun WordDetailSheetContent(
                 value = EpochDateFormatter.toShortDate(word.dateAdded),
                 showDivider = true,
             )
-            if (word.nextReviewDate > 0L) {
+            // A word not started yet has no review date of its own; the daily pace starts it.
+            if (word.nextReviewDate > 0L && word.lastReviewDate > 0L) {
                 SheetInfoRow(
                     icon = Icons.Default.School,
                     label = stringResource(Res.string.detail_next_review),

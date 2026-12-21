@@ -6,6 +6,8 @@ import core.common.Try
 import core.error.DomainError
 import domain.word.add.model.LanguagePair
 import domain.word.add.usecase.AddWordsUseCase
+import domain.word.add.usecase.SuggestTranslationUseCase
+import fakes.FakeAiRepository
 import fakes.FakeAnalyticsTracker
 import fakes.FakeWordRepository
 import feature.addwords.model.AddWordsProblem
@@ -27,8 +29,9 @@ class ManualEntryViewModelTest : ViewModelTestBase() {
     private val languages = LanguagePair(Language.GERMAN, Language.ENGLISH)
     private val words = FakeWordRepository()
     private val analytics = FakeAnalyticsTracker()
+    private val ai = FakeAiRepository()
 
-    private fun createViewModel() = ManualEntryViewModel(AddWordsUseCase(words, FakeTagRepository(), Clock.System), analytics)
+    private fun createViewModel() = ManualEntryViewModel(AddWordsUseCase(words, FakeTagRepository(), Clock.System), analytics, SuggestTranslationUseCase(ai))
 
     private fun ManualEntryViewModel.type(term: String, translation: String, note: String = "") {
         setTerm(term)
@@ -135,7 +138,7 @@ class ManualEntryViewModelTest : ViewModelTestBase() {
             override suspend fun addWords(words: List<domain.word.model.Word>) =
                 gate.await().let { this@ManualEntryViewModelTest.words.addWords(words) }
         }
-        val vm = ManualEntryViewModel(AddWordsUseCase(slowWords, FakeTagRepository(), Clock.System), analytics)
+        val vm = ManualEntryViewModel(AddWordsUseCase(slowWords, FakeTagRepository(), Clock.System), analytics, SuggestTranslationUseCase(ai))
         vm.type("Hund", "dog")
 
         vm.add(languages, emptySet())
@@ -143,6 +146,44 @@ class ManualEntryViewModelTest : ViewModelTestBase() {
         gate.complete(Unit)
 
         assertEquals(1, words.addedWords.size)
+    }
+
+    @Test
+    fun `suggestTranslation fills an empty translation`() {
+        val vm = createViewModel()
+        ai.translation = Try.success("dog")
+        vm.setTerm("Hund")
+
+        vm.suggestTranslation(languages)
+
+        assertEquals("dog", vm.currentState.translation)
+        assertEquals(listOf("Hund"), ai.translated)
+        assertFalse(vm.currentState.isTranslating)
+    }
+
+    @Test
+    fun `suggestTranslation is not offered once a translation is typed`() {
+        val vm = createViewModel()
+        vm.type("Hund", "hound")
+
+        vm.suggestTranslation(languages)
+
+        assertFalse(vm.currentState.canSuggestTranslation)
+        assertEquals("hound", vm.currentState.translation)
+        assertTrue(ai.translated.isEmpty())
+    }
+
+    @Test
+    fun `suggestTranslation failure shows a problem and keeps the term`() {
+        val vm = createViewModel()
+        ai.translation = Try.failure(DomainError.Network.NoConnection)
+        vm.setTerm("Hund")
+
+        vm.suggestTranslation(languages)
+
+        assertTrue(vm.currentState.problem != null)
+        assertEquals("", vm.currentState.translation)
+        assertFalse(vm.currentState.isTranslating)
     }
 
     @Test

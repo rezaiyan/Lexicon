@@ -6,39 +6,62 @@ import domain.focus.filterBy
 import domain.focus.model.StudyFocusOverview
 import domain.focus.repository.ILearningFocusRepository
 import domain.tag.repository.ITagRepository
+import domain.word.model.DailyPlan
+import domain.word.model.TodayPath
 import domain.word.repository.IWordRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /** One stream for the Study screen: focus, language list, nudge, intro, scoped stats and tags. */
 class ObserveStudyFocusUseCase(
     private val wordRepository: IWordRepository,
     private val tagRepository: ITagRepository,
     private val focusRepository: ILearningFocusRepository,
+    /** The learner's daily goal, which is also the pace new words start at. */
+    private val dailyGoal: Flow<Int> = flowOf(DailyPlan.DEFAULT_PACE),
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val nowMillis: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
 ) : NoParamFlowUseCase<StudyFocusOverview> {
 
     operator fun invoke(): Flow<StudyFocusOverview> = combine(
-        wordRepository.getAllWords(),
+        combine(wordRepository.getAllWords(), dailyGoal, focusRepository.observeTodayMarks(), ::Triple),
         tagRepository.getTags(),
         focusRepository.observePreference(),
         focusRepository.observeNudgeDismissedDay(),
         focusRepository.observeIntroAcknowledged(),
-    ) { words, tags, preference, dismissedDay, introAcknowledged ->
+    ) { (words, pace, marks), tags, preference, dismissedDay, introAcknowledged ->
         val now = nowMillis()
+        val midnight = startOfDay(now)
         val focus = LearningFocusPolicy.resolve(words, preference, now)
         val languages = LearningFocusPolicy.summaries(words, focus, now)
         val focusedWords = words.filterBy(focus)
+        val plan = DailyPlan.of(focusedWords, pace, now, midnight)
         StudyFocusOverview(
             focus = focus,
             languages = languages,
             nudge = LearningFocusPolicy.nudge(languages, focus, dismissedDay, now),
             showIntro = languages.size >= 2 && !introAcknowledged,
-            progressStats = LearningFocusPolicy.progressStats(focusedWords, now),
+            // "Due" on the home screen is what today's plan still holds, never the whole pile.
+            progressStats = LearningFocusPolicy.progressStats(focusedWords, now).copy(dueCards = plan.words.size),
             tagStats = LearningFocusPolicy.tagStats(tags, focusedWords, focus, now),
+            reviewedToday = words.count { it.lastReviewDate >= midnight },
+            plan = plan,
+            path = TodayPath.of(plan, usedToday = marks.usedDay == midnight),
+            celebratedToday = marks.celebratedDay == midnight,
         )
     }.distinctUntilChanged()
 
     override operator fun invoke(params: Unit) = invoke()
+
+    private fun startOfDay(nowMillis: Long): Long = localMidnight(nowMillis, timeZone())
 }
+
+/** Local midnight of [nowMillis] in [zone], epoch millis: the key for "today". */
+internal fun localMidnight(nowMillis: Long, zone: TimeZone): Long =
+    Instant.fromEpochMilliseconds(nowMillis).toLocalDateTime(zone).date.atStartOfDayIn(zone).toEpochMilliseconds()

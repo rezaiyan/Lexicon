@@ -1,6 +1,7 @@
 package feature.study.ui.study
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,7 +41,6 @@ import lexicon.resources.generated.resources.almost_a_master
 import lexicon.resources.generated.resources.almost_a_master_subtitle
 import lexicon.resources.generated.resources.building_foundation
 import lexicon.resources.generated.resources.building_foundation_subtitle
-import lexicon.resources.generated.resources.due_count
 import lexicon.resources.generated.resources.fully_mastered
 import lexicon.resources.generated.resources.fully_mastered_subtitle
 import lexicon.resources.generated.resources.getting_started
@@ -55,6 +56,11 @@ import lexicon.resources.generated.resources.ready_to_learn_subtitle
 import lexicon.resources.generated.resources.start_review
 import lexicon.resources.generated.resources.strong_knowledge
 import lexicon.resources.generated.resources.strong_knowledge_subtitle
+import lexicon.resources.generated.resources.study_catch_up
+import lexicon.resources.generated.resources.study_change_pace
+import lexicon.resources.generated.resources.study_reserve
+import lexicon.resources.generated.resources.study_today_count
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
@@ -73,7 +79,6 @@ fun StatsSection(
     dueCards: Int,
     onImportWords: () -> Unit,
     onStartReview: () -> Unit,
-    onStartReviewLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val accentColor = progressAccent(evaluation.tier)
@@ -118,14 +123,46 @@ fun StatsSection(
             dueCards > 0 -> HeroButton(
                 label = stringResource(Res.string.start_review),
                 badge = stringResource(
-                    Res.string.due_count,
+                    Res.string.study_today_count,
                     if (dueCards > MaxDisplayedDue) "$MaxDisplayedDue+" else dueCards.toString(),
                 ),
                 onClick = onStartReview,
-                onLongClick = onStartReviewLongPress,
             )
             else -> CaughtUpRow()
         }
+    }
+}
+
+/** Catch-up days or the words lined up, framed as a pace the learner controls (tap to change it). */
+@Composable
+internal fun PaceNote(catchUpDays: Int, waiting: Int, pace: Int, onChangePace: () -> Unit) {
+    val text = when {
+        catchUpDays > 0 -> pluralStringResource(Res.plurals.study_catch_up, catchUpDays, catchUpDays)
+        waiting > 0 -> pluralStringResource(Res.plurals.study_reserve, waiting, waiting, pace)
+        else -> return
+    }
+    val changePace = stringResource(Res.string.study_change_pace)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Theme.shapes.small))
+            .clickable(onClickLabel = changePace, role = Role.Button, onClick = onChangePace)
+            .padding(vertical = Theme.spacing.xxs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
 
@@ -174,7 +211,7 @@ private fun HeroRing(evaluation: ProgressEvaluation, accentColor: Color) {
 }
 
 @Composable
-private fun HeroButton(
+internal fun HeroButton(
     label: String,
     onClick: () -> Unit,
     badge: String? = null,

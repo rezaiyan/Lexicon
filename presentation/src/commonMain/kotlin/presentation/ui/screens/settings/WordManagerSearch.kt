@@ -1,9 +1,6 @@
 package presentation.ui.screens.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -16,6 +13,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Clear
@@ -41,8 +41,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import components.BrandFilterChip
 import domain.tag.model.Tag
 import domain.word.model.LearningStage
 import domain.word.model.WordSortOption
@@ -68,9 +69,9 @@ import lexicon.resources.generated.resources.sort_oldest
 import lexicon.resources.generated.resources.sort_oldest_first
 import lexicon.resources.generated.resources.sort_z_to_a
 import org.jetbrains.compose.resources.stringResource
-import components.BrandFilterChip
 import theme.Theme
 import utils.Language
+import utils.localizedName
 
 @Composable
 internal fun SearchRow(
@@ -411,7 +412,7 @@ private fun LanguageFilterChip(
 
     Box {
         BrandFilterChip(
-            label = selectedLanguage?.displayName ?: stringResource(Res.string.filter_language),
+            label = selectedLanguage?.localizedName ?: stringResource(Res.string.filter_language),
             selected = selectedLanguage != null,
             onClick = { expanded = true },
         )
@@ -431,7 +432,7 @@ private fun LanguageFilterChip(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            "${language.nativeName} (${language.displayName})",
+                            "${language.nativeName} (${language.localizedName})",
                             fontWeight = if (language == selectedLanguage) FontWeight.Bold else FontWeight.Normal
                         )
                     },

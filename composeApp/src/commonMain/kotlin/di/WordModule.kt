@@ -44,6 +44,7 @@ import domain.word.usecase.GetAllWordsUseCase
 import domain.word.usecase.GetSourceLanguageUseCase
 import domain.word.usecase.GetDueWordsByTagUseCase
 import domain.word.usecase.GetDueWordsUseCase
+import domain.word.usecase.GetTodayPlanUseCase
 import domain.word.usecase.LoadReviewQueueUseCase
 import domain.word.usecase.GetProgressStatsUseCase
 import domain.word.usecase.GetWordsByStageUseCase
@@ -105,7 +106,8 @@ fun wordModule() = module {
     singleOf(::EvaluateProgressUseCase)
     singleOf(::GetWordsByStageUseCase)
     singleOf(::GetDueWordsUseCase)
-    singleOf(::LoadReviewQueueUseCase)
+    single { LoadReviewQueueUseCase(get(), get(), get(), get(), get()) }
+    factory { GetTodayPlanUseCase(get(), get()) }
     singleOf(::GetDueWordsByTagUseCase)
     singleOf(::IsAiAvailableUseCase)
     singleOf(::SyncRemoteToLocalUseCase)

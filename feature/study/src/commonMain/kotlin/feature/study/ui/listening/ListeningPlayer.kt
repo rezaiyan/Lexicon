@@ -92,6 +92,7 @@ import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
 import utils.Language
+import utils.localizedName
 
 private val SPEED_OPTIONS = listOf(0.75f, 1.0f, 1.25f)
 private val PLAY_BUTTON_SIZE = 80.dp
@@ -317,7 +318,7 @@ private fun WordFaces(
 @Composable
 private fun LanguageLabel(languageCode: String) {
     Text(
-        text = Language.fromCode(Language.toCode(languageCode)).displayName.uppercase(),
+        text = Language.fromCode(Language.toCode(languageCode)).localizedName.uppercase(),
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

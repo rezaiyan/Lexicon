@@ -1,5 +1,6 @@
 package presentation.ui.screens.settings
 
+import expects.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -107,6 +108,8 @@ fun OverlayHost.showTagManagerScreen() {
 private fun TagManagerContent(onDismiss: () -> Unit) {
     val viewModel = koinViewModel<TagManagerViewModel>()
     val state by viewModel.state()
+    // A sheet opened from here registers later, so Back closes that sheet first.
+    BackHandler(onBack = onDismiss)
     val snackbarHostState = LocalSnackbarHostState.current
     val overlayHost = LocalOverlayHost.current
 

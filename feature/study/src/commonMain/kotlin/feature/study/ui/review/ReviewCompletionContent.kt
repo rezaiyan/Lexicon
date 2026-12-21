@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +46,8 @@ import lexicon.resources.generated.resources.completion_good_message
 import lexicon.resources.generated.resources.completion_good_title
 import lexicon.resources.generated.resources.completion_great_message
 import lexicon.resources.generated.resources.completion_great_title
+import lexicon.resources.generated.resources.completion_done_for_now
+import lexicon.resources.generated.resources.completion_keep_going
 import lexicon.resources.generated.resources.completion_missed_title
 import lexicon.resources.generated.resources.completion_okay_message
 import lexicon.resources.generated.resources.completion_okay_title
@@ -71,6 +74,8 @@ fun ReviewCompletionContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     outro: String? = null,
+    moreDue: Int = 0,
+    onKeepGoing: () -> Unit = {},
 ) {
     val totalCount = knownCount + unknownCount
     val scorePercent = if (totalCount > 0) (knownCount * 100) / totalCount else 0
@@ -159,20 +164,34 @@ fun ReviewCompletionContent(
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Theme.opacity.overlay))
-            Button(
-                onClick = onDismiss,
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.sm)
-                    .heightIn(min = 56.dp),
-                shape = RoundedCornerShape(Theme.shapes.pill),
+                    .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.sm),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = stringResource(Res.string.done),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
+                // More cards waiting: keeping the momentum is the main action, stopping the second.
+                Button(
+                    onClick = if (moreDue > 0) onKeepGoing else onDismiss,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    shape = RoundedCornerShape(Theme.shapes.pill),
+                ) {
+                    Text(
+                        text = if (moreDue > 0) {
+                            stringResource(Res.string.completion_keep_going, moreDue)
+                        } else {
+                            stringResource(Res.string.done)
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                if (moreDue > 0) {
+                    TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(text = stringResource(Res.string.completion_done_for_now))
+                    }
+                }
             }
         }
     }

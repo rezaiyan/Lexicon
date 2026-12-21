@@ -76,6 +76,7 @@ import lexicon.resources.generated.resources.unknown
 import lexicon.resources.generated.resources.young
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import utils.localizedName
 
 private val CardRadius = 28.dp
 private const val FlipDurationMs = 420
@@ -95,6 +96,8 @@ fun FlashCard(
     ttsState: TtsState = TtsState.Idle,
     onSpeakClick: (text: String, langCode: String) -> Unit = { _, _ -> },
     onEdit: (() -> Unit)? = null,
+    typing: CardTyping? = null,
+    example: CardExampleAction? = null,
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
@@ -157,7 +160,7 @@ fun FlashCard(
         ) {
             CardHeader(
                 level = word.level,
-                languageLabel = word.targetLanguage.displayName,
+                languageLabel = word.targetLanguage.localizedName,
                 onEdit = onEdit,
             )
             Box(
@@ -168,9 +171,9 @@ fun FlashCard(
                 contentAlignment = Alignment.Center,
             ) {
                 if (showingBack) {
-                    BackFace(word = word, ttsState = ttsState, onSpeakClick = onSpeakClick)
+                    BackFace(word = word, ttsState = ttsState, onSpeakClick = onSpeakClick, typing, example)
                 } else {
-                    FrontFace(word = word, ttsState = ttsState, onSpeakClick = onSpeakClick)
+                    FrontFace(word = word, ttsState = ttsState, onSpeakClick = onSpeakClick, typing)
                 }
             }
             if (showingBack) {
@@ -217,7 +220,12 @@ private fun CardHeader(level: Int, languageLabel: String, onEdit: (() -> Unit)?)
 }
 
 @Composable
-private fun FrontFace(word: Word, ttsState: TtsState, onSpeakClick: (String, String) -> Unit) {
+private fun FrontFace(
+    word: Word,
+    ttsState: TtsState,
+    onSpeakClick: (String, String) -> Unit,
+    typing: CardTyping?,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
@@ -228,11 +236,18 @@ private fun FrontFace(word: Word, ttsState: TtsState, onSpeakClick: (String, Str
             size = 52.dp,
             onClick = { onSpeakClick(word.originalWord, word.targetLanguage.code) },
         )
+        if (typing != null) AnswerField(typing)
     }
 }
 
 @Composable
-private fun BackFace(word: Word, ttsState: TtsState, onSpeakClick: (String, String) -> Unit) {
+private fun BackFace(
+    word: Word,
+    ttsState: TtsState,
+    onSpeakClick: (String, String) -> Unit,
+    typing: CardTyping?,
+    example: CardExampleAction?,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
@@ -265,13 +280,15 @@ private fun BackFace(word: Word, ttsState: TtsState, onSpeakClick: (String, Stri
                 .background(MaterialTheme.colorScheme.outlineVariant),
         )
         Text(
-            text = word.sourceLanguage.displayName.uppercase(),
+            text = word.sourceLanguage.localizedName.uppercase(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,
             color = Theme.colors.success,
         )
         HeadlineWord(text = word.translation, maxSize = 38)
+        typing?.let { TypedResult(it) }
+        if (word.description.isBlank() && example != null) ExampleButton(example)
         if (word.description.isNotBlank()) {
             Text(
                 text = word.description,

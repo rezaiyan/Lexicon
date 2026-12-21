@@ -1,5 +1,8 @@
 package feature.study.ui.review
 
+import feature.study.CardExample
+import feature.study.ui.components.CardExampleAction
+import feature.study.ui.components.CardTyping
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,11 +66,13 @@ fun ReviewScreen(
         }
     }
 
-    BackHandler(
-        enabled = reviewState is ReviewState.Active &&
-            reviewState.reviewType == ReviewType.REVIEW,
-    ) {
-        showExitConfirmation()
+    // A review in progress asks first; anything else (browsing, empty, error, the summary) just closes.
+    BackHandler {
+        when {
+            reviewState is ReviewState.Active && reviewState.reviewType == ReviewType.REVIEW -> showExitConfirmation()
+            reviewState is ReviewState.Completed -> viewModel.acknowledgeCompletion()
+            else -> onDismiss()
+        }
     }
 
     Column(
@@ -108,12 +113,35 @@ fun ReviewScreen(
                         )
                     }
                 },
+                typing = reviewState.currentTyped.let { typed ->
+                    CardTyping(
+                        text = typed?.text,
+                        correct = typed?.correct,
+                        onStart = viewModel::startTyping,
+                        onChange = viewModel::typeAnswer,
+                        onCheck = viewModel::checkAnswer,
+                    )
+                }.takeIf {
+                    // Typing a word you have barely met is a wall; it is offered once the word is settling in.
+                    reviewState.reviewType == ReviewType.REVIEW && reviewState.currentWord.level >= TYPING_MIN_LEVEL
+                },
+                example = reviewState.currentExample?.status.let { status ->
+                    CardExampleAction(
+                        cost = state.exampleCost,
+                        loading = status == CardExample.Status.Loading,
+                        noCredits = status == CardExample.Status.NoCredits,
+                        failed = status == CardExample.Status.Failed,
+                        onAdd = viewModel::addExample,
+                    )
+                },
                 ttsState = state.ttsState,
                 onSpeakClick = viewModel::speakWord,
                 isAutoPlayEnabled = reviewState.isAutoPlayEnabled,
                 onAutoPlayToggle = viewModel::setAutoPlay,
                 speechRate = state.speechRate,
                 onSpeechRateChanged = viewModel::setTtsSpeechRate,
+                isMeeting = reviewState.isMeeting,
+                onMeetNext = viewModel::meetNext,
             )
 
             is ReviewState.Completed -> ReviewCompletionContent(
@@ -122,8 +150,12 @@ fun ReviewScreen(
                 missedWords = reviewState.missedWords,
                 newStreak = reviewState.newStreak,
                 outro = reviewState.outro,
+                moreDue = reviewState.moreDue,
+                onKeepGoing = viewModel::keepGoing,
                 onDismiss = viewModel::acknowledgeCompletion,
             )
         }
     }
 }
+
+private const val TYPING_MIN_LEVEL = 2

@@ -62,7 +62,6 @@ import lexicon.resources.generated.resources.level_6_mastered
 import lexicon.resources.generated.resources.listening_all_summary
 import lexicon.resources.generated.resources.listening_due_summary
 import lexicon.resources.generated.resources.listening_estimate
-import lexicon.resources.generated.resources.listening_limit_all
 import lexicon.resources.generated.resources.listening_order_translation_first
 import lexicon.resources.generated.resources.listening_order_word_first
 import lexicon.resources.generated.resources.listening_pause_summary
@@ -216,12 +215,12 @@ private fun SourceHint(text: String) {
 // How many
 // ---------------------------------------------------------------------------
 
-/** Preset sizes below what is available, then "All (n)"; a cap that plays everything reads as All. */
+/** Preset sizes below what is available, then "All" (the count is in the hint above); a cap that plays everything reads as All. */
 @Composable
 private fun LimitPicker(selection: ListeningSelection, available: Int, onLimitSelected: (Int) -> Unit) {
     val presets = ListeningSelection.LIMIT_OPTIONS.filter { it < available }
     val playsAll = selection.sessionSize(available) == available
-    val labels = presets.map(Int::toString) + stringResource(Res.string.listening_limit_all, available)
+    val labels = presets.map(Int::toString) + stringResource(Res.string.listening_source_all)
     BrandSegmentedRow(
         labels = labels,
         selectedIndex = if (playsAll) presets.size else presets.indexOf(selection.limit),

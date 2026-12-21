@@ -52,6 +52,9 @@ interface ISettingsRepository {
     suspend fun syncDeviceTimezone(): Try<Unit> = Try.success(Unit)
 
     suspend fun getDailyGoalWords(): Try<Int> = Try.success(10)
+
+    /** The daily goal as it changes; it is also the pace new words start at. */
+    fun observeDailyGoalWords(): Flow<Int> = flowOf(10)
     suspend fun setDailyGoalWords(count: Int): Try<Unit> = Try.success(Unit)
 }
 

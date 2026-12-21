@@ -52,6 +52,8 @@ import lexicon.resources.generated.resources.select
 import lexicon.resources.generated.resources.word_due_in_days
 import lexicon.resources.generated.resources.word_due_in_hours
 import lexicon.resources.generated.resources.word_due_now
+import lexicon.resources.generated.resources.word_known
+import lexicon.resources.generated.resources.word_lined_up
 import lexicon.resources.generated.resources.word_row_status
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
@@ -154,6 +156,7 @@ internal fun WordCard(
             WordStatus(
                 stage = stage,
                 dueIn = DueIn.of(word.nextReviewDate, nowMs),
+                started = word.lastReviewDate > 0L,
                 modifier = Modifier.padding(start = Theme.spacing.inlineGap),
             )
         }
@@ -198,39 +201,53 @@ private fun SelectionCheck(checked: Boolean, modifier: Modifier = Modifier) {
 }
 
 /**
- * Right side of a row: a six-step strength meter (one step per level above new) over when the
- * word comes back. Reads as one phrase for screen readers.
+ * Right side of a row: where the word stands, never an alarm. Not started yet: "Lined up" (the daily
+ * pace starts it). Mastered: "Known". Otherwise a six-step strength meter over when it comes back.
+ * Reads as one phrase for screen readers.
  */
 @Composable
 private fun WordStatus(
     stage: LearningStage,
     dueIn: DueIn,
+    started: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val stageLabel = stageName(stage)
-    val dueLabel = when (dueIn) {
-        DueIn.Now -> stringResource(Res.string.word_due_now)
-        is DueIn.Hours -> stringResource(Res.string.word_due_in_hours, dueIn.hours)
-        is DueIn.Days -> stringResource(Res.string.word_due_in_days, dueIn.days)
+    val isKnown = stage == LearningStage.LEVEL_6_MASTERED
+    val statusLabel = when {
+        !started -> stringResource(Res.string.word_lined_up)
+        isKnown -> stringResource(Res.string.word_known)
+        dueIn == DueIn.Now -> stringResource(Res.string.word_due_now)
+        dueIn is DueIn.Hours -> stringResource(Res.string.word_due_in_hours, dueIn.hours)
+        dueIn is DueIn.Days -> stringResource(Res.string.word_due_in_days, dueIn.days)
+        else -> ""
     }
-    val description = stringResource(Res.string.word_row_status, stageLabel, dueLabel)
+    val description = stringResource(Res.string.word_row_status, stageLabel, statusLabel)
     Column(
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
     ) {
-        StrengthMeter(level = stage.level, color = levelColor(stage))
-        Text(
-            text = dueLabel,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (dueIn == DueIn.Now) FontWeight.Bold else FontWeight.Normal,
-            color = if (dueIn == DueIn.Now) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            maxLines = 1,
-        )
+        if (started) StrengthMeter(level = stage.level, color = levelColor(stage))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs),
+        ) {
+            if (isKnown && started) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = Theme.colors.success,
+                    modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
+                )
+            }
+            Text(
+                text = statusLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isKnown && started) Theme.colors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
     }
 }
 

@@ -119,6 +119,11 @@ Test pyramid: ViewModel (Turbine) -> Repository (fakes) -> DataSource (MockEngin
 GitHub Actions: `build.yml` (compile -> APK -> iOS framework), `test.yml` (tests -> iOS build).
 Secrets via `.github/actions/init-config/action.yml`.
 
+## Telegram
+
+The app never talks to Telegram directly; support chat goes through lexicon.server, which relays to the Ops HQ
+Support topic. Anything Telegram (admin notifications, support relay, webhook, bots, topics, tokens) is governed by the Telegram handbook: `~/projects/telegram-hub/README.md` (registry: `registry.json`, CLI: `tg`). Read it before changing any of it.
+
 ## Conventions
 
 - All new code follows target patterns — never perpetuate legacy

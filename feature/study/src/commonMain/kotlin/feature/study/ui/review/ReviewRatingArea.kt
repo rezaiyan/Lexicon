@@ -64,13 +64,13 @@ internal fun ReviewRatingArea(
             .heightIn(min = FooterMinHeight),
     ) { flipped ->
         Box(Modifier.fillMaxWidth().heightIn(min = FooterMinHeight), contentAlignment = Alignment.BottomCenter) {
-            if (flipped) RatingButtons(onReview) else ShowAnswerButton(onFlip)
+            if (flipped) RatingButtons(onReview) else FooterButton(stringResource(Res.string.show_answer), onFlip)
         }
     }
 }
 
 @Composable
-private fun ShowAnswerButton(onClick: () -> Unit) {
+internal fun FooterButton(label: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         modifier = Modifier
@@ -83,7 +83,7 @@ private fun ShowAnswerButton(onClick: () -> Unit) {
         ),
     ) {
         Text(
-            text = stringResource(Res.string.show_answer),
+            text = label,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
         )

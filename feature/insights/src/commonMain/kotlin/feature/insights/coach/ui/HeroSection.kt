@@ -125,8 +125,9 @@ private fun DayDot(day: DayDotUi) {
     ) {
         val fill = when {
             day.reviews > 0 -> MaterialTheme.colorScheme.primary
-            day.isFuture -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = Theme.opacity.overlay)
-            else -> MaterialTheme.colorScheme.surfaceVariant
+            // outlineVariant, not surfaceVariant: the latter vanishes on the tinted hero card in light theme.
+            day.isFuture -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = Theme.opacity.overlay)
+            else -> MaterialTheme.colorScheme.outlineVariant
         }
         Box(
             Modifier

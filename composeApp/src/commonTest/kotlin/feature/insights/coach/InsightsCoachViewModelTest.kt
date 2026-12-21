@@ -188,6 +188,10 @@ class InsightsCoachViewModelTest {
         sourceLanguage = Language.ENGLISH,
         targetLanguage = Language.GERMAN,
         nextReviewDate = due,
+        // Learned words: never-reviewed ones would start at the pace, not by their due date.
+        lastReviewDate = NOW - 3 * DAY_MS,
+        repetitions = 3,
+        interval = 3,
     )
 
     private companion object {

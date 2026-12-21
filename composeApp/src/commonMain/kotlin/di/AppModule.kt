@@ -23,6 +23,7 @@ fun appModule(
         profileModule(),
         leaderboardModule(),
         supportModule(),
+        conversationModule(),
         connectedAppsModule(),
         passkeyModule(),
         connectivityModule(),
