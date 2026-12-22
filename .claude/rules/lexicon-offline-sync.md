@@ -67,19 +67,23 @@ override fun observeWords(): Flow<List<Word>> =
     flow { emit(remote.fetchWords().getOrThrow()) }  // breaks offline
 ```
 
-### Fresh Sync (on login)
+### How Word Sync Actually Works
 
-`SyncRemoteToLocalUseCase` — always call after successful auth:
+`SyncRemoteToLocalUseCase` (called by `HandleLoginSuccessUseCase` after auth) → `WordRepositoryImpl.syncWithRemote()`.
+Its `clearFirst` flag is currently ignored. The flow:
 
-```kotlin
-// Remote wins on fresh sync — replace local with remote state
-override suspend fun syncRemoteToLocal(): Try<Unit> = Try {
-    val remoteWords = remote.fetchWords().getOrThrow()
-    local.replaceAll(remoteWords.map(WordDto::toEntity))  // atomic replace
-}
-```
+1. **Push first:** `uploadPendingWords()` (mutex-guarded) sends words added offline, so they reach the server
+   even when the pull is skipped.
+2. **Skip if fresh:** no pull when the last sync is newer than `SYNC_FRESH_THRESHOLD_MS`.
+3. **Incremental pull:** `syncFromRemote(updatedAfter = lastSync − clock skew)`; first sync pulls everything.
+4. **Resolve:** `data/word/sync/WordConflictResolver` matches remote words to local ones by server id or
+   content (term + translation + language). **Remote wins**; local words that were re-keyed get moved to their
+   server id (`localIdMoves`).
+5. **Tombstones:** `removeWordsDeletedElsewhere(since)` drops words the server reports deleted, except ones
+   still waiting to upload.
+6. Sync timestamp is written only on success, so a failed pull is retried in full next time.
 
-**Do NOT merge on fresh sync.** Remote is authoritative. Merging introduces conflicts.
+**Don't replace this with a wipe-and-replace (`replaceAll`)** — it would drop unsent offline words.
 
 ---
 
@@ -87,9 +91,9 @@ override suspend fun syncRemoteToLocal(): Try<Unit> = Try {
 
 When adding a new entity (e.g., `Note`, `Collection`):
 
-- [ ] SQLDelight schema + migration (`.sqm` file in order)
-- [ ] `LocalDataSource` interface in `domain`, impl in `data`
-- [ ] `RemoteDataSource` interface in `domain`, impl in `data` (Ktor)
+- [ ] SQLDelight schema + migration (`data/src/commonMain/sqldelight/data/core/database/<N>.sqm`, next number after the highest)
+- [ ] `I<Name>LocalDataSource` interface + impl in `data/<area>/local/`
+- [ ] `I<Name>RemoteDataSource` interface + impl in `data/<area>/remote/` (Ktor, DTOs alongside)
 - [ ] Repository: writes go local-first, reads are `Flow` from local
 - [ ] Add entity to `SyncRemoteToLocalUseCase` — sync on login
 - [ ] Backend sync failure must NOT block the local write `Try<Unit>`
@@ -101,7 +105,7 @@ When adding a new entity (e.g., `Note`, `Collection`):
 
 | Scenario | Resolution |
 |----------|-----------|
-| Local write + remote write before sync | **Remote wins** on next sync (replaceAll pattern) |
+| Local write + remote write before sync | **Remote wins** on next sync (`WordConflictResolver`) |
 | Local write, backend unreachable | Keep local, retry sync in background |
 | Backend returns 409 Conflict | Accept remote state, discard local version |
 | User deletes locally, remote still has it | Deletion propagates on next sync — do NOT restore from remote |
@@ -141,7 +145,7 @@ Tag word list flows (`observeWords`) re-emit whenever `WordTagEntity` changes �
 |---------|-----------|
 | Read from remote for UI | Read from `LocalDataSource` via `Flow` |
 | Block write on remote success | Write local first, sync in background |
-| Merge on fresh login sync | Replace local with remote (`replaceAll`) |
+| Wipe-and-replace local on sync | Push pending → incremental pull → `WordConflictResolver` (remote wins) |
 | Non-sequential migration numbers | Check last `.sqm` number, increment by 1 |
 | Non-atomic multi-table writes | Wrap in `db.transaction { }` |
 | Restore deleted items from sync | Track tombstones or skip deleted IDs |

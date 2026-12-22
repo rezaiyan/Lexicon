@@ -43,21 +43,22 @@ Present the implementation plan as a structured list:
 ### Domain layer (`:domain`)
 - `domain/{feature}/model/NewModel.kt` (if new model)
 - `domain/{feature}/repository/INewRepository.kt` (interface only)
-- `domain/{feature}/datasource/INewRemoteDataSource.kt`
 - `domain/{feature}/usecase/DoThingUseCase.kt`
 
 ### Data layer (`:data`)
-- `data/remote/dto/NewDto.kt`
-- `data/{feature}/datasource/NewRemoteDataSourceImpl.kt`
-- `data/{feature}/mapper/NewMappers.kt`
-- `data/{feature}/repository/NewRepositoryImpl.kt`
+- `data/{feature}/remote/NewRemoteDataSource.kt` — `INewRemoteDataSource` + impl + `@Serializable` DTOs
+- `data/{feature}/local/NewLocalDataSource.kt` (if persisted; SQLDelight `.sq`/`.sqm` under `data/src/commonMain/sqldelight/`)
+- `data/{feature}/mapper/NewMapper.kt`
+- `data/{feature}/NewRepositoryImpl.kt` (or `data/{feature}/repository/`)
 
-### Presentation layer
-- `presentation/ui/screens/{Feature}Screen.kt`
-- `presentation/viewmodel/{Feature}ViewModel.kt` (or `feature/{feature}/`)
+### Presentation layer (`:feature:{feature}` module)
+- `feature/{feature}/src/commonMain/kotlin/feature/{feature}/ui/{Feature}Screen.kt`
+- `feature/{feature}/src/commonMain/kotlin/feature/{feature}/{Feature}ViewModel.kt`
+- `feature/{feature}/.../navigation/` — route + graph registration
 
 ### DI
-- `di/AppModule.kt` — new registrations
+- `composeApp/src/commonMain/kotlin/di/{Feature}Module.kt` — data + use cases, included from `appModule()`
+- `feature/{feature}/.../di/{Feature}Module.kt` — ViewModel, wired through `PresentationModule.kt`
 
 ### Navigation (if new screen)
 - Route object/class

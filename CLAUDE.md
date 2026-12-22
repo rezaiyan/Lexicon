@@ -4,7 +4,7 @@ Guides Claude Code in this repo.
 
 ## Project Overview
 
-Lexicon = Kotlin Multiplatform (KMP) vocabulary app, Android + iOS. Jetpack Compose Multiplatform for UI, Clean Architecture + Event Sink MVVM.
+Lexicon = Kotlin Multiplatform (KMP) vocabulary app: Android, iOS and Web (wasmJs). Compose Multiplatform for UI, Clean Architecture + Event Sink MVVM.
 
 ## Build & Run Commands
 
@@ -12,8 +12,11 @@ Lexicon = Kotlin Multiplatform (KMP) vocabulary app, Android + iOS. Jetpack Comp
 ./gradlew composeApp:assembleDebug                          # Android debug APK
 ./gradlew composeApp:linkDebugFrameworkIosSimulatorArm64     # iOS framework (simulator)
 ./gradlew composeApp:compileKotlinMetadata                   # Compile common code
-./gradlew composeApp:cleanAllTests composeApp:allTests       # All common tests
-./gradlew composeApp:testDebugUnitTest                       # Android unit tests only
+./gradlew composeApp:cleanAllTests composeApp:allTests       # All tests, every target
+./gradlew composeApp:testDebugUnitTest                       # Android (JVM) unit tests — what CI runs
+./gradlew composeApp:wasmJsBrowserTest                       # Web tests — also in CI
+./gradlew detekt                                             # Lint (root task, scans every module)
+./gradlew checkModuleBoundaries                              # Module dependency rules (part of `check`)
 ./scripts/bump-version.sh --hotfix|--minor|--major           # Version bump
 ```
 
@@ -23,45 +26,52 @@ Copy `local.defaults.properties` → `local.properties`. Fill backend URL, OAuth
 
 ## Module Architecture
 
-### Current (flat — migrating to feature-based)
+### Current (mid-migration to feature modules)
 
 ```
-composeApp        -> App entry, DI (Koin), platform hooks
-presentation      -> Compose screens, ViewModels, navigation
-domain            -> Use cases, domain models, repository interfaces (pure Kotlin)
-data              -> Repository impls, SQLDelight DB, Ktor data sources
-core              -> HTTP client, Try<T>, BaseViewModel, UiState, OnEvents
-platforms         -> expect/actual bridges (Firebase, notifications, secure storage)
-design-system     -> Reusable Compose components and theming
+composeApp        -> App entry, DI wiring (Koin), platform hooks
+presentation      -> App shell: NavHost, tabs, remaining legacy screens; depends on every :feature:*
+feature/*         -> :feature:{auth,subscription,leaderboard,profile,onboarding,study,settings,
+                     words,import,insights,support} — screens, ViewModels, navigation, own Koin module
+domain            -> Use cases, domain models, repository interfaces (`domain/<area>/{model,repository,usecase}`)
+data              -> Repository impls, data source interfaces + impls, SQLDelight DB, Ktor, HttpClientProvider
+core              -> Try<T>, UseCase/FlowUseCase, DomainError, BaseViewModel, UiState, OnEvents
+platforms         -> expect/actual bridges (Firebase, notifications, SecureStorage)
+design-system     -> Reusable Compose components, theming, OverlayHost
 resources         -> Compose Multiplatform strings and assets
 utils             -> Shared helpers
-test              -> Shared test utilities
-build-logic       -> Convention plugin
+test              -> Shared fakes (`test/src/commonMain/kotlin/fakes/`) and test helpers
+build-logic       -> Convention plugins (`lexicon.kmp.feature-ui` for new feature modules)
 iosApp            -> Swift iOS entry
 ```
+
+New feature code goes in a `:feature:*` module (plugin `lexicon.kmp.feature-ui` gives it `:domain`, `:core`,
+`:design-system`, `:resources`), not in `presentation`.
 
 Data flow: **View -> ViewModel -> UseCase -> Repository -> DataSource**
 State flows back via Compose `mutableStateOf` snapshot state.
 
-### Target
+### Target (not built yet)
 
 ```
-:app -> :feature:{auth,study,words,profile,import}
+:app -> :feature:*
      -> :domain
      -> :core:{common,network,database,design-system,testing}
      -> :platforms, :resources
 ```
 
+`:app` and the `:core:*` split don't exist yet — today it's `composeApp` + `presentation` and one `:core`.
+
 ## Key Technical Details
 
 - Dependency versions in `gradle/libs.versions.toml`
-- **Android SDK**: minSdk 24, compileSdk/targetSdk 36
-- **DI**: Koin — `composeApp/src/commonMain/kotlin/di/AppModule.kt`
+- **Android SDK**: minSdk 24, compileSdk 37, targetSdk 36
+- **DI**: Koin — `appModule()` in `composeApp/src/commonMain/kotlin/di/AppModule.kt` composes per-area modules (`wordModule()`, `supportModule()`, …; feature ones live in `feature/*/di/`)
 - **Database**: SQLDelight (multiplatform)
 - **Networking**: Ktor with auth interceptor + error interceptor + auto token refresh/retry on 401/403
 - **Auth**: KMPAuth + Firebase Auth (Google OAuth, Apple Sign-In)
 - **Subscriptions**: RevenueCat KMP
-- **Navigation**: `androidx.navigation:navigation-compose` with bottom tabs
+- **Navigation**: `org.jetbrains.androidx.navigation:navigation-compose` with bottom tabs
 - **App versioning**: `versioning.properties`
 - **Architecture vision**: `doc/architecture-vision.html`
 
@@ -75,9 +85,9 @@ Patterns in `.claude/skills/` — load relevant skill for implementation. Guardr
 | **Screen** | `viewModel.state()` (Compose-native), `OnEvents`, `LexiconColumn`, content composable with data+lambdas | `screen-patterns` |
 | **UseCase** | `UseCase<P,R>` -> `Try<T>`, `FlowUseCase<P,R>` -> `Flow<T>`, stateless | `usecase-patterns` |
 | **Repository** | suspend -> `Try<T>`, stream -> `Flow<T>`, interface in domain, impl in data | `repository-patterns` |
-| **Data Source** | Interface in domain, impl in data, mappers as extension functions | `repository-patterns` |
+| **Data Source** | `I*DataSource` interface + impl both in `data/<area>/{local,remote}/` (domain sees only repository interfaces), mappers as extension functions | `repository-patterns` |
 | **Error Handling** | `DomainError` sealed hierarchy, `Try<T>` propagation DataSource→Repository→UseCase→ViewModel, `UiState<T>` for async sections | `error-handling` |
-| **DI** | `singleOf`/`factoryOf`/`viewModelOf`, interface binding, UseCase=factory, Repository=single | `di-patterns` |
+| **DI** | `singleOf`/`factoryOf`/`viewModelOf`, interface binding, UseCase=factory, Repository=single (target for new code; existing modules still register many use cases with `singleOf`) | `di-patterns` |
 | **Domain Model** | `@JvmInline value class` for invariants, pure data class, zero framework imports, domain events | `domain-model-patterns` |
 | **State Machine** | `sealed interface` states, pure `Reducer.reduce(state, command)` function, ViewModel dispatches side effects | `state-machines` |
 | **Navigation** | Type-safe `@Serializable` routes, `OverlayHost` for dialogs/sheets | `navigation-overlays` |
@@ -86,9 +96,12 @@ Patterns in `.claude/skills/` — load relevant skill for implementation. Guardr
 
 ### Module Boundaries (STRICT)
 
-- `domain` must NEVER import from: `data`, `presentation`, `platforms`, `core`, `composeApp`
+`./gradlew checkModuleBoundaries` (root `build.gradle.kts`, runs in `check`) catches forbidden `project(...)` dependencies of `:domain`, `:presentation` and `:design-system`. It does **not** check `:feature:*` or library dependencies — review those by hand.
+
+- `domain` may depend only on `:core` (for `Try<T>`, `UseCase`, `DomainError`) and `:utils`
+- `domain` must NEVER import from: `data`, `presentation`, `platforms`, `composeApp`
 - `domain` must NEVER reference: SQLDelight, Ktor, Koin, Compose, Android, iOS APIs
-- `presentation` must NEVER import from: `data` (only through `domain`)
+- `presentation` and `:feature:*` must NEVER import from: `data` (only through `domain`)
 - `design-system` must NEVER import from: `domain`, `data`, `presentation`
 
 ### Anti-patterns (NEVER use in new code)
@@ -108,16 +121,20 @@ Patterns in `.claude/skills/` — load relevant skill for implementation. Guardr
 
 Test pyramid: ViewModel (Turbine) -> Repository (fakes) -> DataSource (MockEngine) -> UseCase
 
-- Common tests: `composeApp/src/commonTest/kotlin/` — kotlin-test + coroutines-test + Turbine
-- Android tests: `composeApp/src/androidTest/kotlin/` — JUnit 4
+- Common tests: `composeApp/src/commonTest/kotlin/` — kotlin-test + coroutines-test + Turbine (nearly all tests live here, feature modules included)
+- Android-only tests: `data/src/androidUnitTest/` (there is no `composeApp/src/androidTest`)
+- E2E: Maestro flows in `maestro/`
 - **Fakes over mocks** — manual fakes for all deps
-- **Shared fakes**: reusable test utilities in `:core:testing`
+- **Shared fakes**: `:test` module, `test/src/commonMain/kotlin/fakes/` (there is no `:core:testing` yet)
 - Tests required for all new code: ViewModel + UseCase minimum
 
 ## CI/CD
 
-GitHub Actions: `build.yml` (compile -> APK -> iOS framework), `test.yml` (tests -> iOS build).
-Secrets via `.github/actions/init-config/action.yml`.
+GitHub Actions, `.github/workflows/`:
+- `ci.yml` — main pipeline: detekt → `testDebugUnitTest` + `wasmJsBrowserTest` → kover; `test-ios`; build/deploy Android, Web, iOS; Maestro
+- `maestro.yml`, `release.yml`, `release-appstore.yml`
+
+Secrets via `.github/actions/init-config/action.yml` (iOS signing: `.github/actions/ios-cert-setup`).
 
 ## Telegram
 
@@ -128,7 +145,7 @@ Support topic. Anything Telegram (admin notifications, support relay, webhook, b
 
 - All new code follows target patterns — never perpetuate legacy
 - Old code migrates gradually (see `doc/architecture-vision.html`)
-- Register new DI components in `AppModule.kt`
+- Register new DI components in the area's Koin module (e.g. `feature/support/di/SupportModule.kt`) and make sure `appModule()` in `AppModule.kt` includes it
 - Conventional commits, SOLID principles
 
 ## Workflow

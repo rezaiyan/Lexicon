@@ -46,6 +46,7 @@ fun ShareCard(data: ShareCardData, modifier: Modifier = Modifier) {
 ```
 
 ### 3. Bitmap Export (platform expect/actual)
+Existing sharing bridges: `expect fun getShareService(): ShareService` (`core/src/commonMain/kotlin/ShareService.kt`, text only: `share(title, text)`) and `shareTextAsFile` (`core/.../FileSharer.kt`). There is no image-share bridge yet.
 ```kotlin
 // Common
 expect class ShareCardExporter {
@@ -66,8 +67,7 @@ expect class ShareCardExporter {
 
 ## Data Sources
 
-All data comes from existing analytics use cases:
-- `GetStudyInsightsUseCase` → total cards, accuracy, mastered count
-- `GetDifficultWordsUseCase` → word conquered cards
-- `IAnalyticsRepository.getStudyInsights()` → overview stats
+All data comes from existing analytics repositories (there are no per-query analytics use cases):
+- `IAnalyticsStatsRepository.getStudyInsights()` → total cards, accuracy, mastered count, overview stats
+- `IAnalyticsWordRepository.getDifficultWords()` / `getComebackWords()` → word conquered cards
 - Streak data from existing `IStreakRepository`

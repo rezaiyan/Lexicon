@@ -18,6 +18,8 @@ Analytics Data (backend) → Pattern Detection (use cases) → Tip Generation �
 
 Coaching is **rule-based** (not ML) — derive tips from statistical patterns in the analytics data.
 
+**Already exists:** coach cards are computed on the backend by `CoachEngine` + `CoachRule`s (`analytics/insightsscreen/`, rules in `rules/HabitRules.kt`, `ProgressRules.kt`, `WordRules.kt`), served via `GET /analytics/insights-screen`, and rendered on the client by `InsightsCoachViewModel` / `CoachCardItem` (`domain/insights`: `CoachAction`, `ObserveInsightsScreenUseCase`, `DismissCoachCardUseCase`). Read these before adding a client-side tip pipeline.
+
 ## Pattern Detection Rules
 
 ### 1. Optimal Study Time
@@ -81,7 +83,7 @@ TIP: "You mastered 'word' after struggling with it — that's resilience!"
 ### Use Case
 ```kotlin
 class GetStudyTipsUseCase(
-    private val repository: IAnalyticsRepository,
+    private val repository: IAnalyticsWordRepository,
 ) : NoParamUseCase<List<StudyTip>> {
     override suspend fun invoke(params: Unit): Try<List<StudyTip>> = Try {
         val tips = mutableListOf<StudyTip>()
@@ -110,8 +112,8 @@ data class StudyTip(
 ```
 
 ### UI Placement
-- **Study screen**: Show top 1 tip as a dismissible card above the review button
-- **Insights screen**: Dedicated "Coaching" tab with all tips
+- **Today tab** (`TodayScreen`): Show top 1 tip as a dismissible card above the review button
+- **You tab** (`YouScreen`): one coach card at a time (`CoachCardItem`); cards come from the backend `CoachEngine`
 - **Post-session**: Show relevant tip after session complete (e.g., "Great session! You study best at this time")
 
 ## Tone Guidelines

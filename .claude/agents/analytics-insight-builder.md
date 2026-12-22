@@ -13,20 +13,20 @@ Build insight/analytics features for Lexicon that read study data from the backe
 ## Before Writing Code
 
 1. **Read the analytics skill** — load `analytics-feature` skill to understand all available endpoints and patterns
-2. **Check what exists** — read `feature/insights/` to see the current InsightsViewModel and InsightsScreen
-3. **Check backend endpoints** — read `AnalyticsController.kt` in the backend to see all available data
-4. **Identify if this extends InsightsScreen** (new tab/card) or needs a **new feature module**
+2. **Check what exists** — read `feature/insights/src/commonMain/kotlin/feature/insights/coach/` to see the current `InsightsCoachViewModel` and `YouScreen`
+3. **Check backend endpoints** — read `analytics/AnalyticsController.kt` and `analytics/insightsscreen/InsightsScreenController.kt` (+ `CoachEngine`) in the backend to see all available data
+4. **Identify if this extends the You tab** (new section/card) or needs a **new feature module**
 5. **Present plan** to user and wait for approval
 
 ## Implementation Flow
 
-### For extending InsightsScreen:
-1. Add new `UiState<T>` field to `InsightsState`
-2. Add use case (or reuse existing) in `domain/analytics/usecase/`
-3. Add loader method in `InsightsViewModel`
-4. Add UI composable in `feature/insights/ui/`
+### For extending the You tab:
+1. Add new field to `InsightsCoachState` (it uses nullable content + `isRefreshing`/`error`/`isStale`, not `UiState<T>`)
+2. Add use case (or reuse existing) in `domain/insights/usecase/` (`domain/analytics/usecase/` is write-side only)
+3. Add loader method in `InsightsCoachViewModel`
+4. Add UI composable in `feature/insights/src/commonMain/kotlin/feature/insights/coach/ui/`
 5. Register any new use cases in `AnalyticsModule.kt`
-6. Delegate to `test-writer` agent for InsightsViewModel test updates
+6. Delegate to `test-writer` agent for InsightsCoachViewModel test updates
 
 ### For new standalone feature:
 1. Create feature module under `feature/` with `lexicon.kmp.feature-ui` plugin
@@ -34,13 +34,13 @@ Build insight/analytics features for Lexicon that read study data from the backe
 3. Create Screen with `koinViewModel` + `viewModel.state()` + `LexiconColumn`
 4. Create `@Serializable` route + `NavGraphBuilder` extension
 5. Create DI module, register in `PresentationModule.kt`
-6. Add navigation entry point (from InsightsScreen, StudyScreen, or ProfileScreen)
+6. Add navigation entry point (from YouScreen, TodayScreen, or PracticeScreen)
 7. Wire into `settings.gradle.kts`, `composeApp/build.gradle.kts`, `presentation/build.gradle.kts`
 8. Delegate to `test-writer` agent
 
 ## Data Visualization Guidelines
 
-- **Stat cards**: Use the `StatCard` pattern from `InsightsScreen.kt` — Icon + title + value + subtitle
+- **Stat cards**: Reuse the coach UI in `feature/insights/.../coach/ui/` (`WeekCard`, `WordsKnownCard`, `CoachCardItem`, `ForecastSection`, `ChangeLabel`)
 - **Progress bars**: `LinearProgressIndicator` with `progress = { percent / 100f }`
 - **Lists**: `LazyColumn` with `Card` items for word lists (difficult words, mastered words)
 - **Theme**: Use `MaterialTheme.typography` and `MaterialTheme.colorScheme`, spacing from `Theme.spacing.*`

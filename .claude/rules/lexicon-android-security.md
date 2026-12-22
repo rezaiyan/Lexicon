@@ -18,7 +18,7 @@ These are hard requirements — never ship code that violates them.
 | **No custom TrustManager that accepts all certs** | Silent MITM vulnerability |
 | **No PII in logs** | Emails, tokens, word lists — none of it in `Log.*` |
 | **EncryptedSharedPreferences for sensitive local data** | Tokens, user preferences with PII |
-| **`android:debuggable="false"` in release** | Verified by `build.yml` CI |
+| **`android:debuggable="false"` in release** | Release build type default — not yet checked by CI (see CI Security Gates) |
 
 ---
 
@@ -140,9 +140,11 @@ Release builds must:
 
 ## CI Security Gates
 
-`build.yml` and `test.yml` should verify:
+Not implemented yet — candidates for the `build-android` job in `.github/workflows/ci.yml`:
 - APK is not debuggable: `aapt dump badging app-release.apk | grep debuggable` (should return nothing)
-- No `http://` in production string resources: `grep -r "http://" composeApp/src/main/res/` (should be empty)
+- No `http://` in production string resources: `grep -r "http://" composeApp/src/androidMain/res/` (should be empty)
+
+Current state worth knowing: `AndroidManifest.xml` has `android:allowBackup="true"` (the checklist below asks for `false`).
 
 ---
 
@@ -227,7 +229,10 @@ UserDefaults.standard.set(token, forKey: "auth_token")
 
 ### WasmJS `actual` SecureStorage
 
-The `SecureStorage` web actual must NOT use `localStorage`:
+The `SecureStorage` web actual must NOT use `localStorage`.
+
+> **Known gap (2026-11-10):** `platforms/src/wasmJsMain/kotlin/data/storage/WasmJsSecureStorage.kt` currently
+> **does** use `localStorage` (its KDoc admits it). Treat that as tech debt, not as the pattern to copy.
 
 ```kotlin
 // ✅ Web actual — use sessionStorage (cleared on tab close) or in-memory only

@@ -38,41 +38,46 @@ Build bottom-up:
 
 ### 2a. Database Migration (if new table/columns)
 - Add Flyway migration: `src/main/resources/db/migration/V{next_number}__{description}.sql`
-- Also add H2-compatible migration: `src/main/resources/db/migration-h2/` for local dev
-- Check existing migrations to determine the next version number
+- `git fetch` and check the last V-number locally **and** on `origin/main` before picking one
+- No H2 copy: tests use Testcontainers PostgreSQL; the local `h2` profile builds its schema from the entities
+
+The backend is **packaged by feature**: everything for a feature lives side by side in
+`src/main/kotlin/com/alirezaiyan/vokab/server/<feature>/` (see `words/`: `Word.kt`, `WordRepository.kt`,
+`WordService.kt`, `WordDto.kt`, `WordController.kt`). Cross-cutting code is in `shared/`. Use an existing
+package if the feature fits one; otherwise create a new package.
 
 ### 2b. Entity
-- Location: `domain/entity/`
-- JPA `@Entity` with `@Table`, `@Id @GeneratedValue(strategy = GenerationType.IDENTITY)`
+- Location: `<feature>/<Name>.kt`
+- JPA `@Entity` extending `shared/JpaEntity` (its KDoc explains the equals/toString rules)
 - Relationships via `@ManyToOne(fetch = FetchType.LAZY)` with `@JoinColumn`
-- Audit fields: `createdAt`, `updatedAt` with `@Column(updatable = false)` / `@PreUpdate`
 
 ### 2c. Repository
-- Location: `domain/repository/`
+- Location: `<feature>/<Name>Repository.kt`
 - Extend `JpaRepository<Entity, Long>`
 - Custom query methods follow Spring Data naming conventions
 - Complex queries: `@Query` annotation with JPQL
 
 ### 2d. Service
-- Location: `service/`
+- Location: `<feature>/<Name>Service.kt`
 - `@Service` with constructor injection
 - Business logic lives here, not in controllers
-- Throw appropriate exceptions — global handler maps them to HTTP status codes
+- Throw exceptions — `shared/GlobalExceptionHandler` maps them (`UserFacingException` for messages the user should see)
 
 ### 2e. DTOs
-- Location: `presentation/dto/`
+- Location: `<feature>/<Name>Dto.kt`
 - Separate request and response data classes
 - Validation: `@field:NotBlank`, `@field:Size`, `@field:Valid` on request DTOs
 
 ### 2f. Controller
-- Location: `presentation/controller/`
+- Location: `<feature>/<Name>Controller.kt`
 - `@RestController` with `@RequestMapping("/api/v1/{feature}")`
-- All endpoints return `ApiResponse<T>` wrapper (`success`, `data`, `message`)
-- Auth: `@AuthenticationPrincipal user: User`
+- All endpoints return `ApiResponse<T>` wrapper (`success`, `data`, `message`, optional `code`)
+- Auth: `@AuthenticationPrincipal user: AuthUser` (just `id`)
 - Validate: `@Valid @RequestBody`
-- Premium gates: `featureAccessService.hasActivePremiumAccess(user)`
-- Rate limiting: `rateLimitConfig.getBucket(user.id.toString())`
+- Premium gates: `featureAccessService.hasActivePremiumAccess(user.id)`
+- Rate limiting: add a named bucket to `shared/RateLimitConfig` (e.g. `getAiBucket`, `getSupportBucket`) and call `.consumeOrThrow { … }`
 - No business logic — delegate to services
+- An endpoint change also changes `openapi.json`: run `./gradlew test -PupdateOpenApi=true`
 
 ### Backend Patterns
 ```kotlin
@@ -83,17 +88,17 @@ class FeatureController(
     private val featureService: FeatureService,
 ) {
     @GetMapping
-    fun getFeature(@AuthenticationPrincipal user: User): ApiResponse<FeatureResponse> {
-        val result = featureService.getFeature(user)
+    fun getFeature(@AuthenticationPrincipal user: AuthUser): ApiResponse<FeatureResponse> {
+        val result = featureService.getFeature(user.id)
         return ApiResponse(success = true, data = result)
     }
 
     @PostMapping
     fun createFeature(
-        @AuthenticationPrincipal user: User,
+        @AuthenticationPrincipal user: AuthUser,
         @Valid @RequestBody request: CreateFeatureRequest,
     ): ApiResponse<FeatureResponse> {
-        val result = featureService.createFeature(user, request)
+        val result = featureService.createFeature(user.id, request)
         return ApiResponse(success = true, data = result)
     }
 }
@@ -103,8 +108,8 @@ class FeatureController(
 class FeatureService(
     private val featureRepository: FeatureRepository,
 ) {
-    fun getFeature(user: User): FeatureResponse { /* ... */ }
-    fun createFeature(user: User, request: CreateFeatureRequest): FeatureResponse { /* ... */ }
+    fun getFeature(userId: Long): FeatureResponse { /* ... */ }
+    fun createFeature(userId: Long, request: CreateFeatureRequest): FeatureResponse { /* ... */ }
 }
 ```
 
@@ -121,11 +126,15 @@ Work in the Lexicon client project.
 
 Build bottom-up:
 
+Reference layout (copy it): the support feature — `domain/support/{model,repository,usecase}/`,
+`data/support/{SupportRepositoryImpl.kt,local/,remote/}`, `composeApp/.../di/SupportModule.kt`,
+`feature/support/` (screen, ViewModel, navigation, `di/SupportModule.kt`).
+
 ### 3a. API DTO
-- Location: `data/src/commonMain/kotlin/data/remote/dto/`
+- Location: `data/src/commonMain/kotlin/data/<area>/remote/` (next to the remote data source)
 - `@Serializable` data classes matching backend request/response DTOs
 
-### 3b. Remote Data Source Interface (in domain)
+### 3b. Remote Data Source Interface (in data, same file or folder as the impl)
 ```kotlin
 interface IFeatureRemoteDataSource {
     suspend fun getFeature(): FeatureDto
@@ -145,7 +154,7 @@ class FeatureRemoteDataSourceImpl(
 ```
 
 ### 3d. Domain Model
-- Location: `domain/src/commonMain/kotlin/domain/model/`
+- Location: `domain/src/commonMain/kotlin/domain/<area>/model/`
 - Pure Kotlin data class — no serialization annotations, no framework imports
 
 ### 3e. Mapper
@@ -174,7 +183,9 @@ class FeatureRemoteDataSourceImpl(
 - `LexiconColumn` scaffold
 - Content composable: data + lambdas, VM method references as event sink
 
-### 3k. DI Registration (AppModule.kt)
+### 3k. DI Registration
+Data + domain bindings in `composeApp/src/commonMain/kotlin/di/<Area>Module.kt`, added to `appModule()` in
+`AppModule.kt`; the ViewModel in the feature module's `feature/<area>/di/` module (wired via `PresentationModule.kt`).
 ```kotlin
 singleOf(::FeatureRemoteDataSourceImpl) { bind<IFeatureRemoteDataSource>() }
 singleOf(::FeatureRepositoryImpl) { bind<IFeatureRepository>() }
@@ -182,11 +193,14 @@ factoryOf(::GetFeatureUseCase)
 viewModelOf(::FeatureViewModel)
 ```
 
-### 3l. Navigation
+### 3l. Screen location
+- New UI goes in a `:feature:<area>` module (plugin `lexicon.kmp.feature-ui`), not in `presentation`
+
+### 3m. Navigation
 - Add `@Serializable` route object/class
 - Register in NavHost (or feature subgraph)
 
-### 3m. Client Build & Verify
+### 3n. Client Build & Verify
 ```bash
 ./gradlew composeApp:compileKotlinMetadata
 ```

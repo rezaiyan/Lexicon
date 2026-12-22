@@ -4,7 +4,7 @@ Deep reference for animating within `Canvas` and `Modifier.drawBehind`/`drawWith
 
 ## When to Use Canvas Animation
 
-- Progress rings / arcs (like `ProgressRing`)
+- Progress rings / arcs
 - Custom charts and graphs
 - Particle effects, confetti
 - Path drawing / tracing
@@ -15,53 +15,63 @@ Deep reference for animating within `Canvas` and `Modifier.drawBehind`/`drawWith
 
 ## Animated Arc (Progress Ring Pattern)
 
-From `feature/study/ui/study/ProgressRing.kt`:
+Template: the app has no shared progress ring. If you need one, put it in `:design-system`.
 
 ```kotlin
 @Composable
-fun AnimatedArc(
-    progress: Float,       // 0f..1f target
-    color: Color,
+fun ProgressRing(
+    progress: Float,            // 0f..1f target — animated internally
+    progressBrush: Brush,
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 10.dp,
-    trackColor: Color = Color.LightGray
+    trackColor: Color = Color.Unspecified,
+    startAngle: Float = -90f,
+    sweepAngle: Float = 360f,
+    content: @Composable BoxScope.() -> Unit = {}
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = tween(1000, easing = FastOutSlowInEasing),
-        label = "arc"
+        animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+        label = "progressRing"
     )
 
-    Canvas(modifier = modifier) {
-        val sw = strokeWidth.toPx()
-        val diameter = size.minDimension - sw
-        val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
-        val arcSize = Size(diameter, diameter)
+    Box(modifier = modifier /* + progressBarRangeInfo semantics */, contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val sw = strokeWidth.toPx()
+            val diameter = size.minDimension - sw
+            val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
+            val arcSize = Size(diameter, diameter)
 
-        // Track
-        drawArc(
-            color = trackColor,
-            startAngle = -90f,
-            sweepAngle = 360f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(sw, cap = StrokeCap.Round)
-        )
+            // Track
+            drawArc(
+                color = trackColor,
+                startAngle = startAngle,
+                sweepAngle = sweepAngle,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = Stroke(sw, cap = StrokeCap.Round)
+            )
 
-        // Progress
-        drawArc(
-            color = color,
-            startAngle = -90f,
-            sweepAngle = 360f * animatedProgress,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(sw, cap = StrokeCap.Round)
-        )
+            // Progress
+            if (animatedProgress > 0f) {
+                drawArc(
+                    brush = progressBrush,
+                    startAngle = startAngle,
+                    sweepAngle = sweepAngle * animatedProgress,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(sw, cap = StrokeCap.Round)
+                )
+            }
+        }
+        content()   // e.g. a centred percentage label
     }
 }
 ```
+
+For a real arc in the code, see `ExcellentGlowRing` in `feature/study/src/commonMain/kotlin/feature/study/ui/wordrush/WordRushResultContent.kt` (rotating sweep gradient).
 
 ### Gradient Arc
 

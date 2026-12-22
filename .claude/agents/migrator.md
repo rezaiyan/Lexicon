@@ -12,36 +12,35 @@ Migrate existing Lexicon code to the target architecture patterns defined in `do
 
 ## Migration Phases (from the architecture vision)
 
-### Phase 1 — Foundation (Core Contracts) [LOW RISK]
+### Phase 1 — Foundation (Core Contracts) [LOW RISK] — DONE
 Additive only, no existing code changed:
-- Create `BaseViewModel<S, F>` base class in `:core`
-- Create `UseCase<P, R>` / `FlowUseCase<P, R>` interfaces in `:domain`
-- Create `UiState<T>` sealed interface in `:core`
-- Create `AppLogger` interface in `:core`
-- Create shared test fakes in `:core:testing`
+- [x] `BaseViewModel<S, F>` base class in `:core` (`core/base/BaseViewModel.kt`)
+- [x] `UseCase<P, R>` / `FlowUseCase<P, R>` interfaces — in `:core` (`core/common/UseCase.kt`), not `:domain`
+- [x] `UiState<T>` in `:core` (`core/common/UiState.kt`)
+- [ ] `AppLogger` interface in `:core` — not created
+- [x] Shared test fakes — in the `:test` module (`test/src/commonMain/kotlin/fakes/`), not `:core:testing`
 
-### Phase 2 — Repository Layer [MEDIUM RISK]
-- Add interfaces for all remote data sources (in `:domain`)
-- Standardize `IWordRepository` to `Try<T>` (callers of bare-Unit methods need updating)
+### Phase 2 — Repository Layer [MEDIUM RISK] — MOSTLY DONE
+- [x] Interfaces for remote data sources — they live in `:data` next to the impls, not `:domain`
+- [x] `IWordRepository` suspend methods return `Try<T>` (except nullable read `getWordById`)
 - Standardize mapper style to extension functions
 - Add repository-level tests with fake data sources
 - Add DataSource tests with MockEngine
-- Remove dead `NetworkErrorHandler`
-- Add logging + timing interceptors to HTTP pipeline
+- [x] Dead `NetworkErrorHandler` removed
+- [x] Logging + timing interceptor added (`LoggingTimingInterceptor`)
 
-### Phase 3 — ViewModel Layer [HIGH RISK — VM by VM]
-- Migrate VMs to `BaseViewModel` (start with simplest)
+### Phase 3 — ViewModel Layer [HIGH RISK — VM by VM] — MOSTLY DONE
+- [x] All ViewModels extend `BaseViewModel`
 - Consolidate fragmented StateFlows into single data class state
 - Standardize use case signatures to `UseCase<P,R>` / `FlowUseCase<P,R>`
 - Add ViewModel tests with Turbine
-- Decompose `LexiconApp.kt` navigation (AppShell, NavigationGraph, AppFlowCoordinator, EffectHandler)
-- Remove stateful use cases
+- [x] Decompose `LexiconApp.kt` navigation — `AppShell` and `NavigationGraph` exist (`AppFlowCoordinator` / `EffectHandler` were never created)
+- [ ] Remove stateful use cases — e.g. `ScheduleNotificationsUseCase` still has `private var hasScheduled`
 
-### Phase 4 — Feature Modules [HIGH RISK]
-- Extract `:feature:auth` (self-contained, good first candidate)
-- Extract `:feature:study`, `:feature:words`, `:feature:profile`, `:feature:import`
-- Feature-owned Koin modules
-- Feature-owned navigation subgraphs
+### Phase 4 — Feature Modules [HIGH RISK] — DONE
+- [x] `:feature:{auth,subscription,leaderboard,profile,onboarding,study,settings,words,import,insights,support}` extracted
+- [x] Feature-owned Koin modules (`feature/<name>/.../di/`)
+- [x] Feature-owned navigation (`feature/<name>/.../navigation/`)
 
 ## Your Task
 
@@ -87,6 +86,6 @@ When invoked:
 ## What We Keep (do not change)
 - `Try<T>` sealed class — well-designed, just ensure consistent usage
 - HTTP interceptor pipeline — AuthInterceptor, RefreshAndRetry, ErrorInterceptor
-- Room DB + migrations — stable and working
+- SQLDelight DB + `.sqm` migrations — stable and working
 - Koin DI — just redistribute ownership to features over time
 - Platform abstractions (expect/actual) — clean boundary

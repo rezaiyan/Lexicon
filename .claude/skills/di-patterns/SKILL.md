@@ -8,8 +8,16 @@ allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep"]
 
 # Lexicon DI Patterns (Koin)
 
-All DI registrations go in `composeApp/src/commonMain/kotlin/di/AppModule.kt` (current flat structure).
-In the target feature module architecture, each feature owns a `FeatureModule.kt`.
+Registrations are split by area. `composeApp/src/commonMain/kotlin/di/AppModule.kt` only `includes(...)` them:
+
+| Where | What |
+|---|---|
+| `composeApp/src/commonMain/kotlin/di/<Area>Module.kt` (`WordModule.kt`, `AuthModule.kt`, `AnalyticsModule.kt`, `NetworkModule.kt`, …) | Data sources, repositories, domain use cases for that area |
+| `composeApp/src/commonMain/kotlin/di/PresentationModule.kt` | App-level presentation objects (`AppNavigationViewModel`, managers) + `includes(...)` of every feature module |
+| `feature/<name>/src/commonMain/kotlin/feature/<name>/di/<Name>Module.kt` | That feature's ViewModels and feature-local use cases |
+| `composeApp/src/{androidMain,iosMain,wasmJsMain,mobileMain}/kotlin/di/*PlatformModule.kt` / `MobileModule.kt` | Platform objects: DB driver + `LexiconDatabase`, platform `SecureStorage`, … |
+
+Put a new registration in the module that owns the area — never straight into `AppModule.kt`.
 
 ---
 
@@ -24,6 +32,8 @@ In the target feature module architecture, each feature owns a `FeatureModule.kt
 | `ViewModel` | `viewModel` | Tied to screen lifecycle; one per screen |
 | `HttpClient` | `single` | One configured Ktor client for the whole app |
 
+Existing modules differ on use cases: most are still `singleOf` (e.g. `ReviewWordUseCase`, `GetDueWordsUseCase` in `WordModule.kt`). That is legacy — new use cases use `factoryOf`.
+
 ---
 
 ## Registration Syntax
@@ -31,38 +41,40 @@ In the target feature module architecture, each feature owns a `FeatureModule.kt
 ### Single (one instance, app-scoped)
 
 ```kotlin
-// Bind implementation to its interface (preferred pattern)
-singleOf(::WordRemoteDataSourceImpl) { bind<IWordRemoteDataSource>() }
-singleOf(::WordLocalDataSourceImpl) { bind<IWordLocalDataSource>() }
-singleOf(::WordRepositoryImpl) { bind<IWordRepository>() }
+// Bind implementation to its interface (preferred for new code)
+singleOf(::AnalyticsStatsRemoteDataSource) bind IAnalyticsStatsDataSource::class   // AnalyticsModule.kt
+singleOf(::ListeningRecorderImpl) bind IListeningRecorder::class                   // ListeningModule.kt
 
-// With manual constructor args (when Koin can't auto-resolve)
-single<IAuthRepository> {
-    AuthRepositoryImpl(
-        remote = get(),
-        local = get(),
-        tokenStore = get(),
-    )
+// With manual constructor args (when Koin can't auto-resolve, e.g. a scope or a non-injected value)
+single<IWordRepository> {
+    val uploadScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    WordRepositoryImpl(get(), get(), get(), get(), get(), uploadScope)            // WordModule.kt
 }
 ```
+
+Most existing modules use `single<IX> { Impl(param = get()) }` even where `singleOf(::Impl) bind IX::class` would work (e.g. `single<IWordLocalDataSource> { WordLocalDataSource(queries = get()) }`). Don't copy that for new code.
 
 ### Factory (new instance per injection)
 
 ```kotlin
-factoryOf(::GetDueWordsUseCase)
-factoryOf(::ReviewWordUseCase)
-factoryOf(::SyncWordsUseCase)
-
-// Parameterized use cases — Koin resolves constructor params automatically
-factoryOf(::ParseWordFileUseCase)
+factoryOf(::GetWordRushWordsUseCase)   // feature/study/.../di/StudyModule.kt
+factoryOf(::ParseWordFileUseCase)      // Koin resolves constructor params automatically
 ```
 
 ### ViewModel
 
 ```kotlin
-viewModelOf(::StudyViewModel)
-viewModelOf(::WordManagerViewModel)
-viewModelOf(::AuthViewModel)
+viewModelOf(::ReviewViewModel)          // feature/study/.../di/StudyModule.kt
+viewModelOf(::AddWordsViewModel)        // feature/import/.../di/AddWordsPresentationModule.kt
+
+// When params need grouping or explicit wiring
+viewModel {
+    StudyProgressViewModel(
+        analyticsTracker = get(),
+        /* ... */
+        tagUseCases = StudyTagUseCases(getSkipTagSelector = get(), setSkipTagSelector = get()),
+    )
+}
 ```
 
 ---
@@ -70,62 +82,51 @@ viewModelOf(::AuthViewModel)
 ## Full Layer Registration Example
 
 ```kotlin
-// One feature's complete DI block — order: DataSources → Repository → UseCases → ViewModel
-val wordModule = module {
+// One area's DI block — order: DataSources → Repository → UseCases
+fun fooModule() = module {
     // Data sources
-    singleOf(::WordRemoteDataSourceImpl) { bind<IWordRemoteDataSource>() }
-    singleOf(::WordLocalDataSourceImpl) { bind<IWordLocalDataSource>() }
+    singleOf(::FooRemoteDataSource) bind IFooRemoteDataSource::class
+    singleOf(::FooLocalDataSource) bind IFooLocalDataSource::class
 
     // Repository
-    singleOf(::WordRepositoryImpl) { bind<IWordRepository>() }
+    singleOf(::FooRepositoryImpl) bind IFooRepository::class
 
     // Use cases — factory, not single
-    factoryOf(::GetAllWordsUseCase)
-    factoryOf(::GetDueWordsUseCase)
-    factoryOf(::ReviewWordUseCase)
-    factoryOf(::UpdateWordUseCase)
-    factoryOf(::DeleteWordUseCase)
-    factoryOf(::SyncWordsUseCase)
+    factoryOf(::GetFooUseCase)
+    factoryOf(::SaveFooUseCase)
+}
 
-    // ViewModel
-    viewModelOf(::WordManagerViewModel)
+// feature/foo/.../di/FooModule.kt — ViewModels
+fun fooFeatureModule() = module {
+    viewModelOf(::FooViewModel)
 }
 ```
+
+Modules are functions (`fun wordModule() = module { }`, some take args like `networkModule(backendUrl)`), included from `appModule(...)` or `presentationModule()`.
 
 ---
 
 ## Current AppModule.kt Structure
 
-Until feature modules are extracted, everything is registered flat:
-
 ```kotlin
-val appModule = module {
-    // Core infrastructure
-    single<HttpClient> { buildHttpClient(get(), get()) }
-    single { DatabaseDriverFactory(get()) }
-    single { LexiconDatabase(get<DatabaseDriverFactory>().createDriver()) }
-
-    // Analytics (separate file: AnalyticsModule.kt)
-    includes(analyticsModule)
-
-    // Words
-    singleOf(::WordRemoteDataSourceImpl) { bind<IWordRemoteDataSource>() }
-    singleOf(::WordLocalDataSourceImpl) { bind<IWordLocalDataSource>() }
-    singleOf(::WordRepositoryImpl) { bind<IWordRepository>() }
-    factoryOf(::GetDueWordsUseCase)
-    factoryOf(::ReviewWordUseCase)
-    // ...
-    viewModelOf(::ReviewViewModel)
-
-    // Auth
-    singleOf(::AuthRemoteDataSourceImpl) { bind<IAuthRemoteDataSource>() }
-    singleOf(::AuthRepositoryImpl) { bind<IAuthRepository>() }
-    factoryOf(::LoginWithGoogleUseCase)
-    viewModelOf(::AuthViewModel)
-
-    // etc.
+fun appModule(
+    backendUrl: String = "",
+    platform: Platform,
+): Module = module {
+    includes(
+        networkModule(backendUrl),          // HttpClient via HttpClientProvider
+        authModule(backendUrl),
+        wordModule(),
+        notificationModule(backendUrl, platform),
+        // ... tts, listening, addWords, credits, settings, onboarding, profile,
+        // leaderboard, support, connectedApps, passkey, connectivity
+        presentationModule(),               // includes every feature/*/di module
+        analyticsModule(),
+    )
 }
 ```
+
+`LexiconDatabase` and its driver are registered in the platform modules (`AndroidPlatformModule.kt`, `IOSPlatformModule.kt`, …), not here.
 
 ---
 
@@ -134,30 +135,21 @@ val appModule = module {
 ### One implementation per interface (most common)
 
 ```kotlin
-singleOf(::WordRepositoryImpl) { bind<IWordRepository>() }
+singleOf(::AnalyticsWordRemoteDataSource) bind IAnalyticsWordDataSource::class
 ```
 
-### Multiple implementations (strategy pattern)
+### Platform-specific
 
 ```kotlin
-single<ISchedulingAlgorithm> {
-    val preset = get<ISettingsRepository>().getReviewPreset()
-    when (preset) {
-        ReviewPreset.EASY -> EasyScheduler()
-        ReviewPreset.BALANCED -> BalancedScheduler()
-        ReviewPreset.EXPERT -> ExpertScheduler()
-    }
-}
-```
+// composeApp/src/commonMain/kotlin/di/AuthModule.kt — common adapter over the platform storage
+single<ISecureStorage> { SecureStorageAdapter(platformStorage = get()) }
 
-### Platform-specific (expect/actual in platforms module)
+// composeApp/src/androidMain/kotlin/di/AndroidPlatformModule.kt
+single<SecureStorage> { AndroidSecureStorage(context) }
 
-```kotlin
-// In commonMain/di/AppModule.kt — declare as single
-single<ISecureStorage> { SecureStorageFactory.create() }
-
-// In androidMain — actual SecureStorageFactory delegates to Keystore
-// In iosMain — actual SecureStorageFactory delegates to Keychain
+// composeApp/src/iosMain/kotlin/di/IOSPlatformModule.kt — Keychain
+single<IOSPlatformSecureStorage> { IOSKeychainSecureStorage() }
+single<SecureStorage> { get<IOSPlatformSecureStorage>() }
 ```
 
 ---
@@ -167,9 +159,9 @@ single<ISecureStorage> { SecureStorageFactory.create() }
 ```kotlin
 // Screen composable — get ViewModel via koinViewModel()
 @Composable
-fun StudyScreen(
-    navigator: StudyNavigator,
-    viewModel: StudyViewModel = koinViewModel(),
+fun FeatureScreen(
+    onNavigateBack: () -> Unit,
+    viewModel: FeatureViewModel = koinViewModel(),
 ) {
     val state by viewModel.state()
     // ...
@@ -185,13 +177,13 @@ fun StudyScreen(
 
 ```kotlin
 // BAD — single for UseCase (hides accidental state, wrong lifecycle)
-singleOf(::ReviewWordUseCase)  // should be factoryOf
+singleOf(::ReviewWordUseCase)  // should be factoryOf (existing WordModule still does this — legacy)
 
 // BAD — factory for Repository (creates new DB connection per injection)
-factoryOf(::WordRepositoryImpl)  // should be singleOf
+factoryOf(::WordRepositoryImpl)  // should be single
 
 // BAD — manual get() chains inside single {} when singleOf works
-single { WordRepositoryImpl(get(), get()) }  // prefer singleOf(::WordRepositoryImpl) { bind<...>() }
+single<IFooRepository> { FooRepositoryImpl(get(), get()) }  // prefer singleOf(::FooRepositoryImpl) bind IFooRepository::class
 
 // BAD — registering in Screen composable directly
 @Composable fun Screen() {
@@ -204,43 +196,39 @@ class ReviewViewModel : BaseViewModel<...>() {
 }
 
 // GOOD — constructor injection always
-class ReviewViewModel(
+class FeatureViewModel(
     private val reviewWordUseCase: ReviewWordUseCase,
     private val getDueWordsUseCase: GetDueWordsUseCase,
-) : BaseViewModel<ReviewState, ReviewEffect>()
+) : BaseViewModel<FeatureState, FeatureEffect>()
 ```
 
 ---
 
-## Target Feature Module DI (when extracted)
+## Feature Module DI
 
-When the flat structure is migrated to feature modules, each feature exports its own Koin module:
+Each feature module already exports its own Koin module, included from `PresentationModule.kt`:
 
 ```kotlin
-// feature/study/src/commonMain/kotlin/feature/study/StudyModule.kt
-val studyModule = module {
-    singleOf(::StudyRemoteDataSourceImpl) { bind<IStudyRemoteDataSource>() }
-    factoryOf(::GetDueWordsUseCase)
-    factoryOf(::ReviewWordUseCase)
+// feature/study/src/commonMain/kotlin/feature/study/di/StudyModule.kt
+fun studyModule() = module {
+    factoryOf(::GetWordRushWordsUseCase)
     viewModelOf(::ReviewViewModel)
-    viewModelOf(::StudyProgressViewModel)
+    viewModel { StudyProgressViewModel(/* ... */) }
 }
 
-// composeApp/di/AppModule.kt
-val appModule = module {
-    includes(studyModule, authModule, wordsModule, profileModule, importModule)
-}
+// composeApp/src/commonMain/kotlin/di/PresentationModule.kt
+includes(authModule(), studyModule(), wordsModule(), profileModule(), settingsModule(), /* ... */)
 ```
 
 ---
 
 ## Checklist
 
-1. DataSource → `singleOf` with `bind<IInterface>()`
-2. Repository → `singleOf` with `bind<IInterface>()`
+1. DataSource → `singleOf(::Impl) bind IInterface::class`
+2. Repository → `singleOf(::Impl) bind IInterface::class` (or `single<I> { Impl(...) }` when args can't be auto-resolved)
 3. UseCase → `factoryOf`
-4. ViewModel → `viewModelOf`
+4. ViewModel → `viewModelOf` (or `viewModel { }`), in the feature's `di/<Name>Module.kt`
 5. Never field-inject with `by inject()` — always constructor inject
 6. Never `get<T>()` inside a Compose composable — use `koinViewModel()` for VMs
-7. New registrations go in `AppModule.kt` (or the feature's own module when extracted)
+7. New registrations go in the module that owns the area (`composeApp/.../di/<Area>Module.kt` or `feature/<name>/.../di/`), not `AppModule.kt`
 8. `HttpClient` and DB driver are `single` — never `factory`

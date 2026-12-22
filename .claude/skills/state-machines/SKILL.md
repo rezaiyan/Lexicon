@@ -1,6 +1,6 @@
 ---
 name: state-machines
-description: Model complex screens as sealed interface state machines with pure reducers — StudySession pattern, TransitionResult, and integration with BaseViewModel
+description: Model complex screens and flows as sealed-type state machines — sealed screen states (ReviewState), pure reducers returning a transition result (ListeningReducer → ListeningTransition), and how ViewModels/controllers run the side effects
 argument-hint: "<screen or flow to model as a state machine>"
 user-invocable: true
 allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep"]
@@ -8,7 +8,12 @@ allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep"]
 
 # Lexicon State Machine Patterns
 
-Use state machines when a screen has mutually exclusive states with different data (not just different boolean flags). The study session, import wizard, and TTS download flow are natural state machines.
+Use state machines when a screen has mutually exclusive states with different data (not just different boolean flags). Two real references in the codebase:
+
+| Reference | File | What it shows |
+|---|---|---|
+| `ReviewState` | `feature/study/src/commonMain/kotlin/feature/study/ReviewViewModelState.kt` | Sealed screen state held inside the ViewModel's state data class |
+| `ListeningReducer` | `domain/src/commonMain/kotlin/domain/listening/model/ListeningSession.kt` | Pure reducer: session + command → `ListeningTransition` |
 
 ---
 
@@ -25,280 +30,198 @@ Use state machines when a screen has mutually exclusive states with different da
 
 ---
 
-## Sealed Interface Pattern
+## Sealed Screen State (ReviewState)
+
+The ViewModel state stays one `data class`; the mutually exclusive part is a sealed field:
 
 ```kotlin
-// domain/src/commonMain/kotlin/domain/study/model/SessionState.kt
-sealed interface SessionState {
-    // No data needed — show empty/idle UI
-    data object Idle : SessionState
+// feature/study/ReviewViewModelState.kt
+data class ReviewViewModelState(
+    val review: ReviewState = ReviewState.Idle,
+    val ttsState: TtsState = TtsState.Idle,                  // orthogonal to the review phase
+    val speechRate: Float = TtsSettings.DEFAULT_SPEECH_RATE,
+)
 
-    // Loading data — show skeleton
-    data class Loading(val filter: SessionFilter) : SessionState
+sealed class ReviewState {
+    data object Idle : ReviewState()
+    data object Loading : ReviewState()
+    data class Error(val error: ReviewError, val source: ReviewSource) : ReviewState()   // source → retry
+    data class Empty(val nextDueAt: Long? = null) : ReviewState()
 
-    // Core state — all data for the active study experience
     data class Active(
-        val sessionId: String,
-        val queue: List<Word>,       // remaining cards to show
-        val currentCard: Word,
-        val phase: CardPhase,        // SHOWING_FRONT | SHOWING_BACK
-        val progress: SessionProgress,
-        val startedAt: Long,
-    ) : SessionState
+        val words: List<Word>,
+        val currentIndex: Int = 0,
+        val isFlipped: Boolean = false,
+        val reviewType: ReviewType,
+        val knownCount: Int = 0,
+        val unknownCount: Int = 0,
+        val isAutoPlayEnabled: Boolean = false,
+        val missedWords: List<Word> = emptyList(),
+    ) : ReviewState() {
+        val currentWord: Word get() = words[currentIndex]
+        val isLastCard: Boolean get() = currentIndex == words.size - 1
+    }
 
-    // User paused — snapshot of Active so we can resume
-    data class Paused(val snapshot: Active) : SessionState
-
-    // Session done — show summary
     data class Completed(
-        val sessionId: String,
-        val summary: SessionSummary,
-    ) : SessionState
+        val knownCount: Int,
+        val unknownCount: Int,
+        val missedWords: List<Word> = emptyList(),
+        val newStreak: Int? = null,
+        val outro: String? = null,
+    ) : ReviewState()
+}
+```
 
-    // Something went wrong — show error + allow retry
-    data class Failed(
-        val error: Throwable,
-        val filter: SessionFilter,
-    ) : SessionState
+Transitions that only make sense in one state go through a guarded helper (`ReviewViewModel`):
+
+```kotlin
+private fun updateActiveState(reducer: ReviewState.Active.() -> ReviewState.Active) {
+    val active = currentState.review as? ReviewState.Active ?: return   // ignored outside Active
+    updateState { copy(review = active.reducer()) }
 }
 
-enum class CardPhase { SHOWING_FRONT, SHOWING_BACK }
-
-data class SessionProgress(
-    val reviewed: Int,
-    val correct: Int,
-    val total: Int,
-) {
-    val accuracy: Float get() = if (reviewed == 0) 0f else correct.toFloat() / reviewed
-    val isComplete: Boolean get() = reviewed >= total
+fun flipCard() {
+    updateActiveState { copy(isFlipped = !isFlipped) }
 }
 ```
 
 ---
 
-## Pure Reducer
+## Pure Reducer (ListeningReducer)
 
-The reducer is a pure function — no side effects, no coroutines, no DI. Given state + command → new state.
+When the transition logic is non-trivial, put it in a pure reducer in `:domain` — no `suspend`, no I/O, no clock, no DI. Given state + command → a transition result:
 
 ```kotlin
-// domain/src/commonMain/kotlin/domain/study/SessionReducer.kt
-object SessionReducer {
+// domain/listening/model/ListeningSession.kt
+data class ListeningSession(
+    val words: List<Word>,
+    val index: Int = 0,
+    val step: ListeningStep = ListeningStep.Prompt,
+    val repetition: Int = 0,
+) {
+    val currentWord: Word get() = words[index]
+    val isLastWord: Boolean get() = index == words.lastIndex
+    fun example(): Utterance? = /* description in the learned language, or null */
+}
 
-    sealed interface Command {
-        data class Start(val filter: SessionFilter, val words: List<Word>) : Command
-        data object Flip : Command
-        data class Review(val quality: ReviewQuality) : Command
-        data object Pause : Command
-        data object Resume : Command
-        data object Abandon : Command
+sealed interface ListeningStep {
+    data object Prompt : ListeningStep
+    data object Pause : ListeningStep
+    data object Answer : ListeningStep
+    data object Example : ListeningStep
+    data object Gap : ListeningStep
+}
+
+sealed interface ListeningCommand {
+    data object StepCompleted : ListeningCommand
+    data object Next : ListeningCommand
+    data object Previous : ListeningCommand
+    data object Restart : ListeningCommand
+}
+
+sealed interface ListeningTransition {
+    data class Continue(val session: ListeningSession) : ListeningTransition
+    data object Finished : ListeningTransition
+}
+
+/** Pure state machine for a listening session. No I/O, no clock. */
+object ListeningReducer {
+
+    fun reduce(
+        session: ListeningSession,
+        command: ListeningCommand,
+        repeatCount: Int,
+    ): ListeningTransition = when (command) {
+        ListeningCommand.StepCompleted -> completeStep(session, repeatCount)
+        ListeningCommand.Next -> advance(session)
+        ListeningCommand.Previous -> ListeningTransition.Continue(
+            session.copy(index = (session.index - 1).coerceAtLeast(0), step = ListeningStep.Prompt, repetition = 0)
+        )
+        ListeningCommand.Restart -> ListeningTransition.Continue(
+            session.copy(step = ListeningStep.Prompt, repetition = 0)
+        )
     }
 
-    fun reduce(state: SessionState, command: Command): SessionState = when {
-        // Start: Idle/Failed → Loading → Active
-        command is Command.Start && state is SessionState.Idle ->
-            if (command.words.isEmpty()) {
-                SessionState.Failed(
-                    error = IllegalStateException("No cards to review"),
-                    filter = command.filter,
-                )
-            } else {
-                SessionState.Active(
-                    sessionId = generateSessionId(),
-                    queue = command.words.drop(1),
-                    currentCard = command.words.first(),
-                    phase = CardPhase.SHOWING_FRONT,
-                    progress = SessionProgress(reviewed = 0, correct = 0, total = command.words.size),
-                    startedAt = currentTimeMs(),
-                )
-            }
-
-        // Flip: Active(FRONT) → Active(BACK)
-        command is Command.Flip && state is SessionState.Active
-                && state.phase == CardPhase.SHOWING_FRONT ->
-            state.copy(phase = CardPhase.SHOWING_BACK)
-
-        // Review: Active → Active (next card) or Completed
-        command is Command.Review && state is SessionState.Active
-                && state.phase == CardPhase.SHOWING_BACK -> {
-            val isCorrect = command.quality == ReviewQuality.REMEMBERED
-            val newProgress = state.progress.copy(
-                reviewed = state.progress.reviewed + 1,
-                correct = state.progress.correct + if (isCorrect) 1 else 0,
+    private fun completeStep(session: ListeningSession, repeatCount: Int): ListeningTransition =
+        when (session.step) {
+            ListeningStep.Prompt -> ListeningTransition.Continue(session.copy(step = ListeningStep.Pause))
+            ListeningStep.Pause -> ListeningTransition.Continue(session.copy(step = ListeningStep.Answer))
+            ListeningStep.Answer -> ListeningTransition.Continue(
+                session.copy(step = if (session.example() != null) ListeningStep.Example else ListeningStep.Gap)
             )
-            if (state.queue.isEmpty()) {
-                SessionState.Completed(
-                    sessionId = state.sessionId,
-                    summary = SessionSummary(
-                        totalReviewed = newProgress.reviewed,
-                        correctCount = newProgress.correct,
-                        durationMs = currentTimeMs() - state.startedAt,
-                    ),
-                )
+            ListeningStep.Example -> ListeningTransition.Continue(session.copy(step = ListeningStep.Gap))
+            ListeningStep.Gap -> if (session.repetition + 1 < repeatCount) {
+                ListeningTransition.Continue(session.copy(step = ListeningStep.Prompt, repetition = session.repetition + 1))
             } else {
-                state.copy(
-                    currentCard = state.queue.first(),
-                    queue = state.queue.drop(1),
-                    phase = CardPhase.SHOWING_FRONT,
-                    progress = newProgress,
-                )
+                advance(session)
             }
         }
 
-        // Pause: Active → Paused
-        command is Command.Pause && state is SessionState.Active ->
-            SessionState.Paused(snapshot = state)
-
-        // Resume: Paused → Active
-        command is Command.Resume && state is SessionState.Paused ->
-            state.snapshot
-
-        // Abandon: any → Idle
-        command is Command.Abandon -> SessionState.Idle
-
-        // Illegal transition — log and return current state unchanged
-        else -> {
-            println("WARN: Illegal transition: ${state::class.simpleName} + ${command::class.simpleName}")
-            state
-        }
-    }
+    private fun advance(session: ListeningSession): ListeningTransition =
+        if (session.isLastWord) ListeningTransition.Finished
+        else ListeningTransition.Continue(session.copy(index = session.index + 1, step = ListeningStep.Prompt, repetition = 0))
 }
 ```
 
 **Rules:**
 - Pure function: no `suspend`, no side effects, no DI
-- Returns the **same** state type — not a result wrapper
-- Illegal transitions return current state unchanged (log a warning, don't crash)
-- Each valid `state × command` pair produces exactly one output state
-- Helper functions (`generateSessionId`, `currentTimeMs`) are injected via parameters or platform expect/actual — never global mutable state
+- Return a sealed transition result when a command can end the machine (`Continue(session)` vs `Finished`) — the caller handles each case exhaustively
+- Inputs that vary at runtime (e.g. `repeatCount`) are parameters, not globals
+- Each valid `state × command` pair produces exactly one output
+- Anything time- or I/O-related (speaking, delays, clock) stays outside the reducer
 
 ---
 
-## ViewModel Integration
+## Driving the Reducer (side effects outside)
 
-The ViewModel dispatches commands to the reducer and handles side effects separately:
+The caller performs the side effects for the current step, then asks the reducer what comes next. In listening mode that caller is `ListeningPlaybackController` (`feature/study/.../listening/playback/`, app-scoped so playback survives the screen), which `ListeningViewModel` talks to:
 
 ```kotlin
-class ReviewViewModel(
-    private val getDueWordsUseCase: GetDueWordsUseCase,
-    private val reviewWordUseCase: ReviewWordUseCase,
-    private val analyticsRecorder: IAnalyticsRecorder,
-) : BaseViewModel<ReviewState, ReviewEffect>() {
-
-    override fun initialState() = ReviewState(session = SessionState.Idle)
-
-    // Event sink — called from UI
-    fun startSession(filter: SessionFilter = SessionFilter.All) {
-        viewModelScope.launch {
-            updateState { copy(session = SessionState.Loading(filter)) }
-            getDueWordsUseCase(filter).collect { words ->
-                val command = SessionReducer.Command.Start(filter, words)
-                val newSession = SessionReducer.reduce(state.value.session, command)
-                updateState { copy(session = newSession) }
-                if (newSession is SessionState.Active) {
-                    analyticsRecorder.startSession(newSession.sessionId)
-                }
+// ListeningPlaybackController (simplified)
+private fun play() {
+    playJob = scope.launch {
+        while (true) {
+            val current = active ?: return@launch
+            performStep(current)                       // speak / delay — side effects
+            when (val transition = ListeningReducer.reduce(
+                current.session, ListeningCommand.StepCompleted, settings.repeatCount,
+            )) {
+                is ListeningTransition.Continue -> updateActive { copy(session = transition.session) }
+                ListeningTransition.Finished -> { finish(current); return@launch }
             }
         }
     }
-
-    fun flipCard() {
-        val newSession = SessionReducer.reduce(
-            state.value.session,
-            SessionReducer.Command.Flip,
-        )
-        updateState { copy(session = newSession) }
-    }
-
-    fun reviewCard(quality: ReviewQuality) {
-        val currentSession = state.value.session as? SessionState.Active ?: return
-        val command = SessionReducer.Command.Review(quality)
-        val newSession = SessionReducer.reduce(currentSession, command)
-        updateState { copy(session = newSession) }
-
-        // Side effects: persist review, record analytics
-        viewModelScope.launch {
-            reviewWordUseCase(
-                ReviewWordUseCase.Params(currentSession.currentCard, quality)
-            ).fold(
-                onSuccess = { /* state already updated via reducer */ },
-                onFailure = { e -> updateState { copy(error = e.message) } }
-            )
-            analyticsRecorder.recordReview(currentSession.currentCard.id, quality)
-
-            if (newSession is SessionState.Completed) {
-                analyticsRecorder.endSession(currentSession.sessionId, newSession.summary)
-                emitEffect(ReviewEffect.ShowCompletionSheet(newSession.summary))
-            }
-        }
-    }
-
-    fun pauseSession() {
-        val newSession = SessionReducer.reduce(state.value.session, SessionReducer.Command.Pause)
-        updateState { copy(session = newSession) }
-    }
-
-    fun resumeSession() {
-        val newSession = SessionReducer.reduce(state.value.session, SessionReducer.Command.Resume)
-        updateState { copy(session = newSession) }
-    }
-}
-
-// Screen state holds the session state machine
-data class ReviewState(
-    val session: SessionState = SessionState.Idle,
-    val error: String? = null,
-)
-
-sealed interface ReviewEffect {
-    data class ShowCompletionSheet(val summary: SessionSummary) : ReviewEffect
-    data object NavigateBack : ReviewEffect
 }
 ```
+
+In a `BaseViewModel`, do the same: read `currentState`, call the reducer synchronously, `updateState { }` with the result, and launch side effects in `viewModelScope`.
 
 ---
 
 ## Screen Rendering
 
-Map state machine states to UI — exhaustive `when` ensures compile-time coverage:
+Map states to UI with an exhaustive `when` — the compiler catches a missing state (`feature/study/ui/review/ReviewScreen.kt`):
 
 ```kotlin
-@Composable
-fun ReviewContent(
-    state: ReviewState,
-    onFlip: () -> Unit,
-    onReview: (ReviewQuality) -> Unit,
-    onPause: () -> Unit,
-    // ...
-) {
-    when (val session = state.session) {
-        is SessionState.Idle ->
-            IdlePrompt(onStart = { /* trigger load */ })
+when (reviewState) {
+    ReviewState.Idle,
+    ReviewState.Loading -> LoadingState()
 
-        is SessionState.Loading ->
-            LoadingIndicator()
+    is ReviewState.Error -> ErrorState(
+        error = reviewState.error,
+        onRetry = { viewModel.startSession(reviewState.source) },
+    )
 
-        is SessionState.Active ->
-            StudyCard(
-                card = session.currentCard,
-                phase = session.phase,
-                progress = session.progress,
-                onFlip = onFlip,
-                onReview = onReview,
-                onPause = onPause,
-            )
+    is ReviewState.Empty -> EmptyState(nextDueAt = reviewState.nextDueAt, onDismiss = onDismiss)
 
-        is SessionState.Paused ->
-            PausedOverlay(onResume = { /* resume */ })
+    is ReviewState.Active -> ReviewContent(words = reviewState.words, /* ... */)
 
-        is SessionState.Completed ->
-            CompletionScreen(summary = session.summary)
-
-        is SessionState.Failed ->
-            ErrorState(
-                message = session.error.message ?: "Something went wrong",
-                onRetry = { /* retry with session.filter */ },
-            )
-    }
+    is ReviewState.Completed -> ReviewCompletionContent(
+        knownCount = reviewState.knownCount,
+        unknownCount = reviewState.unknownCount,
+        onDismiss = viewModel::acknowledgeCompletion,
+        /* ... */
+    )
 }
 ```
 
@@ -306,46 +229,34 @@ fun ReviewContent(
 
 ## Testing the Reducer (Pure Function = Easy Tests)
 
-```kotlin
-class SessionReducerTest {
+Real example: `composeApp/src/commonTest/kotlin/domain/listening/ListeningReducerTest.kt`.
 
-    private val words = listOf(
-        Word(id = 1, originalWord = "hello", /* ... */),
-        Word(id = 2, originalWord = "world", /* ... */),
+```kotlin
+class ListeningReducerTest {
+
+    private fun word(id: Int) = Word(
+        id = id, originalWord = "Hund$id", translation = "dog$id", description = "",
+        sourceLanguage = Language.ENGLISH, targetLanguage = Language.GERMAN, nextReviewDate = 0L,
     )
 
+    private val twoWords = ListeningSession(listOf(word(1), word(2)))
+
+    private fun ListeningTransition.session() = (this as ListeningTransition.Continue).session
+
     @Test
-    fun `start command transitions Idle to Active`() {
-        val result = SessionReducer.reduce(
-            state = SessionState.Idle,
-            command = SessionReducer.Command.Start(SessionFilter.All, words),
-        )
-        assertIs<SessionState.Active>(result)
-        assertEquals(words.first(), (result as SessionState.Active).currentCard)
+    fun `StepCompleted walks prompt pause answer gap then next word`() {
+        var session = twoWords
+        repeat(4) {
+            session = ListeningReducer.reduce(session, ListeningCommand.StepCompleted, repeatCount = 1).session()
+        }
+        assertEquals(ListeningStep.Prompt, session.step)
+        assertEquals(1, session.index)
     }
 
     @Test
-    fun `review last card transitions Active to Completed`() {
-        val active = SessionState.Active(
-            sessionId = "test",
-            queue = emptyList(),    // no more cards
-            currentCard = words.first(),
-            phase = CardPhase.SHOWING_BACK,
-            progress = SessionProgress(reviewed = 1, correct = 1, total = 2),
-            startedAt = 0L,
-        )
-        val result = SessionReducer.reduce(
-            active,
-            SessionReducer.Command.Review(ReviewQuality.REMEMBERED),
-        )
-        assertIs<SessionState.Completed>(result)
-    }
-
-    @Test
-    fun `illegal transition returns current state`() {
-        val idle = SessionState.Idle
-        val result = SessionReducer.reduce(idle, SessionReducer.Command.Flip)
-        assertEquals(idle, result)
+    fun `Next on the last word finishes`() {
+        val last = twoWords.copy(index = 1)
+        assertIs<ListeningTransition.Finished>(ListeningReducer.reduce(last, ListeningCommand.Next, repeatCount = 1))
     }
 }
 ```
@@ -358,17 +269,17 @@ class SessionReducerTest {
 |---|---|
 | Import wizard | `Idle → FileSelected → Extracting → Preview → Importing → Done / Failed` |
 | TTS download | `Idle → Downloading(progress) → Available / Failed` |
-| Auth flow | `Verifying → LoggedIn / LoggedOut / NeedsOnboarding` |
+| Auth flow | `Auth(Verifying) → Ready / Auth(LoginRequired) / Onboarding` (`AppUiState`) |
 | Avatar upload | `Idle → Picking → Uploading(progress) → Done / Failed` |
 
 ---
 
 ## Checklist
 
-1. Sealed interface with one subtype per exclusive state
+1. Sealed type with one subtype per exclusive state
 2. Each subtype carries exactly the data it needs (no shared nullable fields)
-3. Reducer is a pure function — `fun reduce(state, command): State`
-4. Illegal transitions: return current state + log, never crash
-5. ViewModel calls reducer synchronously, handles side effects in `viewModelScope.launch`
-6. Screen rendering uses exhaustive `when` on the sealed interface
+3. Non-trivial transitions live in a pure reducer in `:domain` (`fun reduce(state, command, …): Transition`)
+4. Transitions that apply to one state only are guarded (`as? State.Active ?: return`), never crash
+5. Caller (ViewModel or controller) calls the reducer synchronously and runs side effects outside it
+6. Screen rendering uses exhaustive `when` on the sealed type
 7. Tests for the reducer are pure unit tests — no coroutines, no mocks

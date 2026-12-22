@@ -4,7 +4,6 @@ description: Create Compose Multiplatform screens following Lexicon's BaseViewMo
 argument-hint: "<screen-description>"
 user-invocable: true
 allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep"]
-agent: test-writer
 ---
 
 # Lexicon Screen Patterns
@@ -18,11 +17,11 @@ Every screen follows this exact structure:
 ```kotlin
 @Composable
 fun FeatureScreen(
+    snackbarHostState: SnackbarHostState,       // passed in by the feature's NavGraphBuilder extension
     onNavigateTo: (Destination) -> Unit = {},  // navigation callbacks
 ) {
     val viewModel = koinViewModel<FeatureViewModel>()
     val overlayHost = LocalOverlayHost.current
-    val snackbarHostState = LocalSnackbarHostState.current
 
     // Compose-native state — no collectAsState needed
     val state by viewModel.state()
@@ -49,6 +48,8 @@ fun FeatureScreen(
 }
 ```
 
+`LocalSnackbarHostState` is defined in `:presentation` (`presentation/ui/LexiconApp.kt`) and only screens still in `:presentation` can read it. Screens in `:feature:*` modules get the `SnackbarHostState` as a parameter (see `profileGraph(snackbarHostState = …)` in `NavigationGraph.kt`). `LocalOverlayHost` is in `:design-system` (`overlay/OverlayHost.kt`) and works everywhere.
+
 ## Layout Rhythm
 
 Apply consistent spacing rhythm for a calm, scannable UI:
@@ -58,24 +59,24 @@ LexiconColumn(title = "Screen Title") {
     // Section 1 — hero or summary
     HeroCard(...)
 
-    Spacer(Modifier.height(Theme.spacing.lg))  // 24dp between sections
+    Spacer(Modifier.height(Theme.spacing.sectionGap))  // 32dp between sections
 
     // Section 2 — content list
     SectionHeader(title = "Recent")
-    Spacer(Modifier.height(Theme.spacing.sm))  // 12dp heading → content
+    Spacer(Modifier.height(Theme.spacing.sectionHeaderGap))  // 12dp heading → content
     items.forEach { item ->
         ItemCard(item)
-        Spacer(Modifier.height(Theme.spacing.md))  // 16dp between cards
+        Spacer(Modifier.height(Theme.spacing.listGap))  // 8dp between cards
     }
 }
 ```
 
-Key spacing rules:
-- **Screen horizontal margins**: handled by `LexiconColumn` — `Theme.spacing.md` (16dp)
-- **Between content sections**: `Theme.spacing.lg` (24dp) — major visual breaks
-- **Between related items** (cards in a list): `Theme.spacing.md` (16dp)
-- **Between heading and its content**: `Theme.spacing.xs` (8dp) to `Theme.spacing.sm` (12dp)
-- **Card internal padding**: `Theme.spacing.md` (16dp)
+Key spacing rules (semantic aliases in `AppSpacing`, `design-system/.../theme/AppTokens.kt`):
+- **Screen horizontal margins**: handled by `LexiconColumn` — `Theme.spacing.screenGutter` (16dp)
+- **Between content sections**: `Theme.spacing.sectionGap` (32dp) — major visual breaks
+- **Between related items** (cards in a list): `Theme.spacing.listGap` (8dp)
+- **Between heading and its content**: `Theme.spacing.sectionHeaderGap` (12dp)
+- **Card internal padding**: `Theme.spacing.cardPadding` (16dp)
 - **Bottom clearance from nav bar**: `Theme.spacing.lg` (24dp) minimum
 
 ### Content Organization
@@ -132,16 +133,19 @@ When state contains `UiState<T>` fields:
 ```kotlin
 @Composable
 private fun FeatureContent(state: FeatureScreenState, ...) {
-    when (val offerings = state.offerings) {
+    when (val items = state.items) {
         is UiState.Loading -> LoadingScreen()
-        is UiState.Error -> ErrorScreen(message = offerings.message, onRetry = onRetry)
-        is UiState.Empty -> EmptyScreen(title = "No items")
-        is UiState.Success -> {
-            OfferingsGrid(offerings = offerings.data, ...)
+        is UiState.Error -> ErrorScreen(message = items.message, onRetry = onRetry)
+        is UiState.Loaded -> if (items.value.isEmpty()) {
+            EmptyScreen(title = "No items")
+        } else {
+            ItemsGrid(items = items.value, ...)
         }
     }
 }
 ```
+
+`UiState` (`core/common/UiState.kt`) has exactly three cases: `Loading`, `Error(message, throwable)`, `Loaded(value)`.
 
 ## OnEvents Pattern
 
@@ -216,13 +220,19 @@ Card(
 
 ## LexiconColumn API
 
+From `design-system/src/commonMain/kotlin/components/scaffold/LexiconScaffold.kt`:
+
 ```kotlin
 @Composable
 fun LexiconColumn(
     title: String? = null,
     showNavigationIcon: Boolean = false,
+    navigationIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
+    navigationIconContentDescription: String? = null,
+    onNavigationClick: () -> Unit = {},
     actionIcon1: ActionIconConfig? = null,
     actionIcon2: ActionIconConfig? = null,
+    actionIcon3: ActionIconConfig? = null,
     scrollable: Boolean = true,
     scrollState: ScrollState? = null,
     topBarColor: TopBarColor = TopBarColor.Background,
@@ -231,11 +241,11 @@ fun LexiconColumn(
 )
 ```
 
-## Status Screens (from design-system)
+## Status Screens (from design-system, `components/StatusScreen.kt`)
 
 - `LoadingScreen(modifier, message?)` — centered spinner
-- `ErrorScreen(message, title?, icon?, onRetry?)` — full error with retry
-- `EmptyScreen(title, subtitle?, icon?)` — empty state
+- `ErrorScreen(message, modifier, title?, icon?, iconTint, retryLabel?, onRetry?)` — full error with retry
+- `EmptyScreen(title, modifier, subtitle?, icon: (@Composable () -> Unit)?, actionLabel?, onAction?)` — empty state
 
 ## Checklist
 
@@ -246,5 +256,5 @@ fun LexiconColumn(
 5. VM methods passed as references for event sink
 6. Content wrapped in `LexiconColumn`
 7. Content composable is pure: takes data + lambdas, no ViewModel
-8. Screen registered in NavHost
-9. ViewModel registered in AppModule.kt via `viewModelOf(::FeatureViewModel)`
+8. Screen registered in the NavHost (`presentation/ui/NavigationGraph.kt`) or the feature's `NavGraphBuilder` extension
+9. ViewModel registered in the feature's `di/<Name>Module.kt` via `viewModelOf(::FeatureViewModel)` (or `viewModel { }`)

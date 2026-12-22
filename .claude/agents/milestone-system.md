@@ -53,7 +53,7 @@ data class Milestone(
 ### Detection Logic
 ```kotlin
 class CheckMilestonesUseCase(
-    private val repository: IAnalyticsRepository,
+    private val repository: IAnalyticsStatsRepository,
     private val milestoneStore: IMilestoneStore,  // Tracks which milestones already achieved
 ) : NoParamUseCase<List<Milestone>> {
     override suspend fun invoke(params: Unit): Try<List<Milestone>> = Try {
@@ -89,13 +89,13 @@ interface IMilestoneStore {
 ```kotlin
 // Triggered via ViewModel effect after session end
 sealed class ReviewEffect {
-    data class StartReview(val firstWord: Word) : ReviewEffect()
+    data object SessionComplete : ReviewEffect()             // existing
     data class CelebrateMilestone(val milestone: Milestone) : ReviewEffect()  // NEW
 }
 ```
 
 Show as `OverlayHost.showFullScreen`:
-- Confetti animation (use Compottie or custom Canvas particles)
+- Confetti animation (reuse `ConfettiOverlay` in `design-system/.../components/animation/ConfettiAnimation.kt`; Compottie is also a dependency)
 - Large icon/emoji
 - Title + description
 - "Share" button → share card
@@ -107,8 +107,8 @@ Use `LazyVerticalGrid` with `Card` items.
 
 ## Integration Points
 
-1. **After session end** in `ReviewViewModel.onReviewSessionComplete()`:
+1. **After session end** in `ReviewViewModel.completeSession()` (private, calls `endSessionInternal(..., completedNormally = true)`):
    - Call `checkMilestonesUseCase()`
    - If new milestones, emit `CelebrateMilestone` effect
 2. **Profile screen**: Add "Achievements" section showing badge grid
-3. **InsightsScreen**: Show recent achievements in Overview tab
+3. **You tab** (`YouScreen`): Show recent achievements as a section

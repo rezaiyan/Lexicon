@@ -21,75 +21,44 @@ A container transform has 4 synchronized layers:
 
 ---
 
-## Lexicon's TransitionOverlay
+## Status in Lexicon
 
-Located at `design-system/src/commonMain/kotlin/overlay/transition/TransitionOverlay.kt`.
+There is **no** container-transform overlay in the codebase (no `TransitionOverlay`, no shared `smoothStep`). What exists:
 
-### Architecture
+- `OverlayHost.showFullScreen(tag, properties) { navigator -> }` — `design-system/src/commonMain/kotlin/overlay/fullscreen/`. `FullScreenOverlay` fades in (`Theme.motion.durationMedium2`, `easingDecelerate`) and slides up 300px (`durationLong`), reversing on dismiss. Use it when a full-screen reveal is enough.
+- `OverlayHost.showFullscreenBottomSheet(...)` for sheet-style full-screen content.
+
+For a true source → destination morph, build it with the recipe below and put the reusable part (overlay + `smoothStep`) in `design-system` so the next screen can reuse it.
+
+### Recommended architecture
 
 ```
-OverlayHost
-  └── TransitionOverlay(sourceRect, content)
-        ├── Scrim (0% -> 32% black, first half)
-        ├── Container (morphs position, size, corner radius)
-        │     └── Content (window-reveal technique, full-size clipped by container)
-        └── progress: Animatable(0f -> 1f)
+OverlayHost.show(YourTransformOverlay(sourceRect, content))
+  ├── Scrim (0% -> Theme.opacity.dimming black, first half)
+  ├── Container (morphs position, size, corner radius)
+  │     └── Content (window-reveal technique, full-size clipped by container)
+  └── progress: Animatable(0f -> 1f)
 ```
-
-### How It Works
 
 1. Source element captures its **window position** via `onGloballyPositioned`
 2. Overlay measures its own window position to compute relative coordinates
 3. `Animatable` drives `progress` from 0 to 1 (enter) or 1 to 0 (exit)
 4. Every frame: container position/size/corner = `lerp(source, fullScreen, progress)`
-5. Content is rendered at **full screen size**, offset into the container, and **clipped** by the morphing shape — this is the "window reveal" technique
+5. Content is rendered at **full screen size**, offset into the container, and **clipped** by the morphing shape — the "window reveal" technique
 
-### Timing
+### Recommended timing
 
 | Phase | Duration | Easing |
 |-------|----------|--------|
-| Enter | 500ms | `CubicBezierEasing(0.05, 0.7, 0.1, 1.0)` — emphasized decelerate |
-| Exit | 350ms | `FastOutSlowInEasing` — standard |
+| Enter | `Theme.motion.durationLong` (500ms) | `CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)` — emphasized decelerate |
+| Exit | 350ms (between `durationMedium` and `durationMedium2`) | `Theme.motion.easingStandard` |
 | Scrim fade-in | First 50% of enter | `smoothStep(0, 0.5, progress)` |
 | Surface fill | 5%-35% of enter | `smoothStep(0.05, 0.35, progress)` |
 | Content reveal | 12%-50% of enter | `smoothStep(0.12, 0.5, progress)` |
 
-### Usage
-
-```kotlin
-// 1. Capture source rect
-var sourceRect by remember { mutableStateOf(Rect.Zero) }
-
-Card(
-    modifier = Modifier.onGloballyPositioned { coords ->
-        val pos = coords.positionInWindow()
-        sourceRect = Rect(
-            left = pos.x,
-            top = pos.y,
-            right = pos.x + coords.size.width.toFloat(),
-            bottom = pos.y + coords.size.height.toFloat()
-        )
-    },
-    onClick = {
-        overlayHost.show(
-            TransitionOverlay(
-                sourceRect = sourceRect,
-                sourceCornerRadiusDp = 12f
-            ) { progress, navigator ->
-                // progress: 0f (collapsed at source) -> 1f (full screen)
-                DetailScreen(
-                    transitionProgress = progress,
-                    onDismiss = { navigator.dismiss() }
-                )
-            }
-        )
-    }
-)
-```
-
 ### Choreography Inside the Transform
 
-Use `smoothStep` to stagger child elements based on `transitionProgress`:
+Define `smoothStep` once (see `choreography/CHOREOGRAPHY.md`) and stagger children on `transitionProgress`:
 
 ```kotlin
 @Composable
@@ -121,7 +90,7 @@ fun DetailScreen(transitionProgress: Float, onDismiss: () -> Unit) {
 
 ## Building Custom Container Transforms
 
-When `TransitionOverlay` doesn't fit (e.g., non-fullscreen destination, card-to-card):
+The steps below work for full-screen and non-fullscreen (card-to-card) destinations:
 
 ### Step 1: Capture source and destination bounds
 
@@ -145,7 +114,7 @@ val progress = remember { Animatable(0f) }
 
 LaunchedEffect(isExpanded) {
     if (isExpanded) {
-        progress.animateTo(1f, tween(500, easing = EmphasizedDecelerateEasing))
+        progress.animateTo(1f, tween(500, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))  // emphasized decelerate)
     } else {
         progress.animateTo(0f, tween(350, easing = FastOutSlowInEasing))
     }
@@ -180,7 +149,7 @@ Box(
 
 ## Window Reveal vs Scale
 
-**Window reveal** (what TransitionOverlay uses): content is rendered at full destination size, clipped by the expanding container. Looks polished because text/images don't distort.
+**Window reveal** (recommended): content is rendered at full destination size, clipped by the expanding container. Looks polished because text/images don't distort.
 
 **Scale** (simpler but lower quality): content scales from source size to destination size. Text and images stretch. Only use for simple icons or uniform shapes.
 
@@ -237,7 +206,7 @@ SharedTransitionLayout {
 }
 ```
 
-**Note:** SharedTransitionLayout is experimental and may not be stable in Compose Multiplatform yet. Prefer `TransitionOverlay` for production code.
+**Note:** SharedTransitionLayout is experimental and may not be stable in Compose Multiplatform yet. Check it works on all targets (Android, iOS, wasmJs) before relying on it; otherwise use the manual recipe above.
 
 ---
 
@@ -245,6 +214,6 @@ SharedTransitionLayout {
 
 1. **Don't animate `Modifier.size()`** for the container — use `Modifier.requiredSize()` with `graphicsLayer` or manual sizing. Regular `size()` can be overridden by parent constraints.
 2. **Window coordinates shift** when the keyboard appears or system bars change — re-capture source rect if needed.
-3. **Camera distance** for 3D transforms: default is too close. Use `graphicsLayer { cameraDistance = 12.dp.toPx() }`.
+3. **Camera distance** for 3D transforms: default is too close. `FlashCard.kt` uses `cameraDistance = 14f * density`.
 4. **Scrim must be behind the container** in z-order, not on top of existing content.
 5. **Exit animation should be faster** than enter (350ms vs 500ms) — users want to get back quickly.

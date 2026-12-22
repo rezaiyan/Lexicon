@@ -4,7 +4,6 @@ description: Create ViewModels following Lexicon's BaseViewModel<State, Effect> 
 argument-hint: "<viewmodel-description>"
 user-invocable: true
 allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep"]
-agent: test-writer
 ---
 
 # Lexicon ViewModel Patterns
@@ -13,11 +12,13 @@ Use this skill when creating or modifying ViewModels.
 
 ## BaseViewModel
 
-All ViewModels extend `BaseViewModel<S, F>` — one atomic Compose state, one effect channel:
+All ViewModels extend `BaseViewModel<S, F>` (`core/src/commonMain/kotlin/core/base/BaseViewModel.kt`) — one atomic Compose state, one effect channel:
 
 ```kotlin
 abstract class BaseViewModel<S, F> : ViewModel() {
     private val _state = mutableStateOf(initialState())
+
+    val currentState: S get() = _state.value   // non-composable reads (tests, handlers)
 
     @Composable
     fun state(): State<S> = _state  // Compose snapshot — auto-recompose on read
@@ -25,7 +26,7 @@ abstract class BaseViewModel<S, F> : ViewModel() {
     private val _effects = Channel<F>(Channel.BUFFERED)
     val effects: Flow<F> = _effects.receiveAsFlow()
 
-    abstract fun initialState(): S
+    protected abstract fun initialState(): S
 
     protected fun updateState(reducer: S.() -> S) {
         _state.value = _state.value.reducer()
@@ -41,34 +42,39 @@ abstract class BaseViewModel<S, F> : ViewModel() {
         onFailure: S.(Throwable) -> S,
     ) {
         fold(
-            onSuccess = { updateState { onSuccess(it) } },
-            onFailure = { updateState { onFailure(it) } }
+            onSuccess = { value -> updateState { onSuccess(value) } },
+            onFailure = { error -> updateState { onFailure(error) } },
         )
     }
+
+    // Also available for delegating to handler classes:
+    // protected val effectsSendChannel: SendChannel<F>
+    // protected val stateAccess: StateAccess<S>   (current + update(reducer))
 }
 ```
 
 ## ViewModel Structure (Event Sink Pattern)
 
-Public methods ARE the event sink — no sealed Event class needed:
+Public methods ARE the event sink — no sealed Event class needed. (`FeatureViewModel` is a template name; the use cases are real.)
 
 ```kotlin
-class StudyViewModel(
-    private val getDueWordsUseCase: GetDueWordsUseCase,
-    private val reviewWordUseCase: ReviewWordUseCase,
-) : BaseViewModel<StudyState, StudyEffect>() {
+class FeatureViewModel(
+    private val getDueWordsUseCase: GetDueWordsUseCase,   // NoParamFlowUseCase<List<Word>>
+    private val reviewWordUseCase: ReviewWordUseCase,     // UseCase<Params, ReviewWordResult>
+) : BaseViewModel<FeatureState, FeatureEffect>() {
 
-    override fun initialState() = StudyState()
+    override fun initialState() = FeatureState()
 
     init {
         loadWords()
     }
 
     // Event sink — public methods called directly from UI
+    // quality: 0 = forgot, 1 = remembered (2-button SRS)
     fun reviewWord(word: Word, quality: Int) {
         viewModelScope.launch {
             reviewWordUseCase(ReviewWordUseCase.Params(word, quality)).reduce(
-                onSuccess = { copy(reviewedCount = reviewedCount + 1) },
+                onSuccess = { result -> copy(reviewedCount = reviewedCount + 1, lastLevel = result.newLevel) },
                 onFailure = { copy(error = it.message) }
             )
         }
@@ -77,7 +83,7 @@ class StudyViewModel(
     fun deleteWord(wordId: Int) { /* ... */ }
 
     fun startReview() {
-        emitEffect(StudyEffect.ShowReviewSheet)
+        emitEffect(FeatureEffect.ShowReviewSheet)
     }
 
     private fun loadWords() {
@@ -95,47 +101,50 @@ One `data class` per screen — all fields in one atomic update:
 
 ```kotlin
 @Stable  // @Stable (not @Immutable) because state contains collections
-data class StudyState(
+data class FeatureState(
     val words: List<Word> = emptyList(),
     val reviewedCount: Int = 0,
+    val lastLevel: Int? = null,
     val isLoading: Boolean = true,
     val error: String? = null,
 )
 ```
 
-For screens with async sections, use `UiState<T>` within the state:
+For screens with async sections, use `UiState<T>` within the state (real example, `feature/subscription/.../model/SubscriptionUiModel.kt`):
 
 ```kotlin
-@Stable
 data class SubscriptionScreenState(
-    val offerings: UiState<SubscriptionOffering> = UiState.Loading,
-    val customerInfo: SubscriptionCustomerInfo? = null,
-    val isSubscribed: Boolean = false,
+    val content: UiState<SubscriptionContent> = UiState.Loading,
+    val selectedPlanId: String? = null,
     val isPurchasing: Boolean = false,
+    val monthlyAiCredits: Int? = null,
 )
 ```
 
 ## UiState<T> Sealed Interface
 
+From `core/src/commonMain/kotlin/core/common/UiState.kt` (also `isLoading()/isError()/isLoaded()` and `onLoading/onError/onLoaded` helpers):
+
 ```kotlin
 @Stable
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
-    data class Success<T>(val data: T) : UiState<T>
-    data class Error(val message: String?) : UiState<Nothing>
-    data object Empty : UiState<Nothing>
+    data class Error(val message: String, val throwable: Throwable? = null) : UiState<Nothing>
+    data class Loaded<T>(val value: T) : UiState<T>
 }
 ```
+
+There is no `Empty` case — model "nothing to show" inside the loaded value or as a separate state field.
 
 ## Effects
 
 One-shot side effects (navigation, snackbar, etc.):
 
 ```kotlin
-sealed interface StudyEffect {
-    data class ShowReviewSheet(val word: Word) : StudyEffect
-    data class ShowSnackbar(val message: String) : StudyEffect
-    data object NavigateBack : StudyEffect
+sealed interface FeatureEffect {
+    data object ShowReviewSheet : FeatureEffect
+    data class ShowSnackbar(val message: String) : FeatureEffect
+    data object NavigateBack : FeatureEffect
 }
 ```
 
@@ -151,7 +160,7 @@ UI -> vm::method -> ViewModel -> updateState -> mutableStateOf<S> -> snapshot re
 - No sealed `Event` boilerplate — direct method calls are simpler and more discoverable
 - Method references (`vm::reviewWord`) are type-safe — compiler checks arity and types
 - Content composables receive lambdas — trivially previewable with no ViewModel dependency
-- `OnEvents` already exists in `:core` — just standardize its usage
+- `OnEvents` already exists in `:core` (`core/src/commonMain/kotlin/OnEvents.kt`, package `events`) — just standardize its usage
 
 ## Error Handling Rules
 
@@ -163,8 +172,11 @@ UI -> vm::method -> ViewModel -> updateState -> mutableStateOf<S> -> snapshot re
 
 ## DI Registration
 
+ViewModels are registered in the owning feature's Koin module (`feature/<name>/src/commonMain/kotlin/feature/<name>/di/<Name>Module.kt`, included from `composeApp/src/commonMain/kotlin/di/PresentationModule.kt`). App-level VMs stay in `PresentationModule.kt`.
+
 ```kotlin
-viewModelOf(::StudyViewModel)
+viewModelOf(::FeatureViewModel)          // when Koin can resolve every constructor param
+viewModel { FeatureViewModel(get(), get()) }  // when params need grouping or explicit wiring
 ```
 
 ## Checklist
@@ -178,4 +190,4 @@ viewModelOf(::StudyViewModel)
 7. `.catch {}` for Flow errors — no try-catch
 8. No `!!` anywhere
 9. Use cases injected via constructor
-10. Registered in AppModule.kt via `viewModelOf(::FeatureViewModel)`
+10. Registered in the feature's `di/<Name>Module.kt` via `viewModelOf(::FeatureViewModel)` (or `viewModel { }`)

@@ -9,29 +9,30 @@ You are an architecture reviewer for Lexicon, a Kotlin Multiplatform app followi
 
 ## Module Dependency Rules (STRICT)
 
+Current modules (`settings.gradle.kts`):
 ```
-:app
+:composeApp
   |
-:feature:auth  :feature:study  :feature:words  :feature:profile  :feature:import
+:presentation
   |
-:domain
+:feature:{auth,subscription,leaderboard,profile,onboarding,study,settings,words,import,insights,support}
   |
-:core:common  :core:network  :core:database  :core:design-system  :core:testing
+:domain   :data
   |
-:platforms  :resources
+:core  :utils  :design-system  :platforms  :resources        (:test = shared fakes)
 ```
 
-During migration (current state), the flat module structure is:
+Dependency direction:
 ```
-presentation -> domain <- data
-     |                     |
-  design-system        core (Ktor)
-                       platforms (expect/actual)
+presentation / feature -> domain <- data
+     |                                |
+  design-system                  core (Ktor), platforms (expect/actual)
+domain -> core (Try, UseCase contracts), utils
 ```
 
 ### Forbidden Dependencies
-- `domain` must NEVER import from: `data`, `presentation`, `platforms`, `core`, `composeApp`
-- `domain` must NEVER reference: Room, Ktor, Koin, Compose, Android, iOS APIs
+- `domain` must NEVER import from: `data`, `presentation`, `platforms`, `composeApp` (`core` is allowed: `Try`, `UseCase`, `DomainError`)
+- `domain` must NEVER reference: SQLDelight, Ktor, Koin, Compose, Android, iOS APIs
 - `presentation` must NEVER import from: `data` (only through `domain` interfaces)
 - `design-system` must NEVER import from: `domain`, `data`, `presentation`
 
@@ -55,7 +56,7 @@ presentation -> domain <- data
 - Interface in `domain`, implementation in `data`
 - Suspend methods return `Try<T>` — never throw
 - Stream methods return `Flow<T>`
-- Data sources have interfaces in `domain`, implementations in `data`
+- Data source interfaces and implementations both live in `data` (domain sees only repository interfaces)
 - Mappers are extension functions: `Dto.toDomain()`, `Entity.toDomain()`
 
 #### Code Style

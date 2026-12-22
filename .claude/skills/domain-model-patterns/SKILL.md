@@ -16,17 +16,24 @@ Domain is the heart of the app. It has zero dependencies on Ktor, SQLDelight, Ko
 
 ```
 :domain must NEVER import from:
-  data, presentation, platforms, core, composeApp
+  data, presentation, platforms, composeApp, feature/*
   Ktor, SQLDelight, Koin, Compose, Android, iOS APIs
+
+:domain MAY import:
+  :core  — core.common (Try, UseCase/FlowUseCase, helpers) and core.error (DomainError)
+  :utils — e.g. utils.Language
+  kotlinx.coroutines (Flow), kotlinx.datetime, kotlin.time
 ```
 
-Domain models are pure Kotlin. No annotations except `@Suppress` when needed.
+`domain/build.gradle.kts` also lists `koin-core` and `kotlinx-serialization-json`, but no domain file imports Koin — keep it that way.
+
+Domain models are pure Kotlin. No annotations except `@Suppress` / `@JvmInline` when needed. (One existing exception: `domain/auth/model/FeatureAccess.kt` uses `@Serializable` — don't copy it.)
 
 ---
 
 ## 1. Plain Domain Models (most common)
 
-Data classes with only standard Kotlin types:
+Data classes with only standard Kotlin (and `:utils`) types:
 
 ```kotlin
 // domain/src/commonMain/kotlin/domain/word/model/Word.kt
@@ -35,62 +42,61 @@ data class Word(
     val originalWord: String,
     val translation: String,
     val description: String,
-    val sourceLanguage: String,
-    val targetLanguage: String,
-    val level: Int,           // 0–6 SRS bucket — never use raw Int in logic, validate at boundaries
-    val easeFactor: Float,    // 1.3–2.5
-    val interval: Int,        // days; must be > 0 at level 6
-    val repetitions: Int,
-    val lastReviewDate: Long,
+    val sourceLanguage: Language,   // utils.Language
+    val targetLanguage: Language,
+    val level: Int = 0,             // 0–6 SRS bucket — validate at boundaries
+    val easeFactor: Float = 2.5f,
+    val interval: Int = 0,
+    val repetitions: Int = 0,
+    val lastReviewDate: Long = 0L,
     val nextReviewDate: Long,
-    val dateAdded: Long,
+    val dateAdded: Long = kotlin.time.Clock.System.now().toEpochMilliseconds(),
     val tagIds: List<Long> = emptyList(),
-)
+) {
+    val identity: WordIdentity get() = /* normalized term + translation + learning language */
+}
 ```
 
 **Rules:**
-- No `@Serializable`, `@Entity`, `@Parcelize` on domain models — those belong in data layer DTOs/entities
+- No `@Serializable`, `@Entity`, `@Parcelize` on domain models — those belong in data layer remote models/entities
 - No nullable fields unless `null` carries real domain meaning (not "loading" or "unset")
-- Prefer `Long` for timestamps (epoch millis), `String` for language codes, `Int` for DB IDs
+- Prefer `Long` for timestamps (epoch millis), `Language` for languages, `Int` for DB IDs
 
 ---
 
 ## 2. Value Objects (for concepts with invariants)
 
-Use `@JvmInline value class` when the underlying type isn't enough — when you need validation, methods, or type safety:
+Use `@JvmInline value class` when the underlying type isn't enough — when you need validation, methods, or type safety. Real example:
 
 ```kotlin
-// SRS level with enforced bounds and behavior
+// domain/src/commonMain/kotlin/domain/ai/model/AiGuidance.kt
 @JvmInline
-value class SRSLevel(val value: Int) {
+value class AiInstruction private constructor(val text: String) {
+    companion object {
+        const val MAX_LENGTH = 300
+        private val WHITESPACE = Regex("""\s+""")
+
+        /** Single-spaced and trimmed; null when nothing is left. Longer text is cut to [MAX_LENGTH]. */
+        fun of(raw: String): AiInstruction? =
+            raw.replace(WHITESPACE, " ").trim().take(MAX_LENGTH).ifEmpty { null }?.let(::AiInstruction)
+    }
+}
+```
+
+The private constructor + factory makes an invalid value impossible. Candidates that don't exist yet (`Word` still uses raw `Int`/`Float`): an SRS level bounded to 0..6, an ease factor bounded to 1.3..2.5, type-safe ids. Shape for an `init`-validated one:
+
+```kotlin
+@JvmInline
+value class SrsLevel(val value: Int) {
     init { require(value in 0..6) { "SRS level must be 0–6, got $value" } }
-
-    fun isNew(): Boolean = value == 0
     fun isMastered(): Boolean = value == 6
-    fun advance(): SRSLevel = SRSLevel(minOf(value + 1, 6))
-    fun penalize(by: Int = 2): SRSLevel = SRSLevel(maxOf(value - by, 0))
 }
-
-// Ease factor with bounds
-@JvmInline
-value class EaseFactor(val value: Float) {
-    init { require(value in 1.3f..2.5f) { "Ease factor must be 1.3–2.5, got $value" } }
-
-    fun increase(by: Float = 0.1f): EaseFactor = EaseFactor(minOf(value + by, 2.5f))
-    fun decrease(by: Float = 0.2f): EaseFactor = EaseFactor(maxOf(value - by, 1.3f))
-}
-
-// Type-safe IDs — prevents passing wordId where userId is expected
-@JvmInline value class WordId(val value: Long)
-@JvmInline value class UserId(val value: String)
-@JvmInline value class TagId(val value: Long)
-@JvmInline value class SessionId(val value: String)
 ```
 
 **When to use value objects:**
 - The raw type (Int, String, Float) has domain rules (e.g., 0..6, must be positive)
-- The value has behavior (`.advance()`, `.isMastered()`)
-- You need compile-time prevention of swapping similar types (WordId vs UserId)
+- The value has behavior (`.isMastered()`)
+- You need compile-time prevention of swapping similar types
 
 **When NOT to use:**
 - Simple data bags — use data class
@@ -98,123 +104,88 @@ value class EaseFactor(val value: Float) {
 
 ---
 
-## 3. Enumerations for Fixed Domains
+## 3. Enumerations and Presets for Fixed Domains
 
 ```kotlin
-enum class ReviewQuality { FORGOT, REMEMBERED }
-
-enum class ReviewPreset(
-    val successesToAdvance: Int,
-    val forgotPenalty: Int,
-) {
-    EASY(successesToAdvance = 1, forgotPenalty = 1),
-    BALANCED(successesToAdvance = 2, forgotPenalty = 2),
-    RIGOROUS(successesToAdvance = 3, forgotPenalty = 2),
-    EXPERT(successesToAdvance = 3, forgotPenalty = 3),
-}
-
+// domain/auth/model/AuthUser.kt
 enum class SubscriptionStatus { FREE, TRIAL, ACTIVE, EXPIRED, CANCELLED }
+
+// domain/settings/model/ReviewSettings.kt — validated data class with named presets
+data class ReviewSettings(
+    val successesToAdvance: Int = 1, // 1–3
+    val forgotPenalty: Int = 2,      // 1–3
+) {
+    init {
+        require(successesToAdvance in 1..3) { "Successes to advance must be between 1 and 3" }
+        require(forgotPenalty in 1..3) { "Forgot penalty must be between 1 and 3" }
+    }
+    companion object {
+        val EASY = ReviewSettings(successesToAdvance = 1, forgotPenalty = 1)
+        val BALANCED = ReviewSettings(successesToAdvance = 1, forgotPenalty = 2)
+        val RIGOROUS = ReviewSettings(successesToAdvance = 2, forgotPenalty = 3)
+        val EXPERT = ReviewSettings(successesToAdvance = 3, forgotPenalty = 3)
+    }
+}
 ```
+
+Review quality is a plain `Int` today: `0` = forgot, `1` = remembered (see `ReviewWordUseCase`).
 
 ---
 
 ## 4. Sealed Interfaces for State Machines
 
-When a concept has mutually exclusive states with different data, use `sealed interface`:
+When a concept has mutually exclusive states with different data, use a sealed type. Real domain example — `domain/listening/model/ListeningSession.kt`:
 
 ```kotlin
-// domain/src/commonMain/kotlin/domain/study/model/SessionState.kt
-sealed interface SessionState {
-    data object Idle : SessionState
-
-    data class Loading(val filter: SessionFilter) : SessionState
-
-    data class Active(
-        val sessionId: SessionId,
-        val queue: List<Word>,   // remaining cards
-        val currentCard: Word,
-        val phase: CardPhase,
-        val progress: SessionProgress,
-        val startedAt: Long,
-    ) : SessionState
-
-    data class Paused(val snapshot: Active) : SessionState
-
-    data class Completed(
-        val sessionId: SessionId,
-        val summary: SessionSummary,
-    ) : SessionState
-
-    data class Failed(
-        val error: DomainError,
-        val filter: SessionFilter,
-    ) : SessionState
+sealed interface ListeningStep {
+    data object Prompt : ListeningStep
+    data object Pause : ListeningStep
+    data object Answer : ListeningStep
+    data object Example : ListeningStep
+    data object Gap : ListeningStep
 }
 
-enum class CardPhase { SHOWING_FRONT, SHOWING_BACK }
-
-data class SessionProgress(
-    val reviewed: Int,
-    val correct: Int,
-    val total: Int,
-) {
-    val accuracy: Float get() = if (reviewed == 0) 0f else correct.toFloat() / reviewed
-    val isComplete: Boolean get() = reviewed >= total
+sealed interface ListeningTransition {
+    data class Continue(val session: ListeningSession) : ListeningTransition
+    data object Finished : ListeningTransition
 }
 ```
+
+See the `state-machines` skill for the reducer (`ListeningReducer`) and screen-state (`ReviewState`) patterns.
 
 ---
 
 ## 5. Domain Events (Target Architecture)
 
-Domain events capture "something happened" — they enable decoupled reactions without direct calls:
+Not in the codebase yet — no `DomainEvent` type exists. If you introduce one, capture "something happened" with plain domain types so reactions stay decoupled:
 
 ```kotlin
-// domain/src/commonMain/kotlin/domain/event/DomainEvent.kt
-sealed class DomainEvent {
-    abstract val occurredAt: Long
-    abstract val userId: UserId
+// domain/src/commonMain/kotlin/domain/event/DomainEvent.kt (proposed)
+sealed interface DomainEvent {
+    val occurredAt: Long
 
     data class CardReviewed(
-        override val userId: UserId,
         override val occurredAt: Long,
-        val wordId: WordId,
-        val sessionId: SessionId,
-        val quality: ReviewQuality,
-        val previousLevel: SRSLevel,
-        val newLevel: SRSLevel,
+        val wordId: Int,
+        val sessionId: String,
+        val quality: Int,          // 0 forgot, 1 remembered
+        val previousLevel: Int,
+        val newLevel: Int,
         val responseTimeMs: Long,
-    ) : DomainEvent()
-
-    data class SessionStarted(
-        override val userId: UserId,
-        override val occurredAt: Long,
-        val sessionId: SessionId,
-        val filter: SessionFilter,
-        val totalCards: Int,
-    ) : DomainEvent()
-
-    data class SessionCompleted(
-        override val userId: UserId,
-        override val occurredAt: Long,
-        val sessionId: SessionId,
-        val summary: SessionSummary,
-    ) : DomainEvent()
+    ) : DomainEvent
 
     data class CardAdded(
-        override val userId: UserId,
         override val occurredAt: Long,
-        val wordId: WordId,
+        val wordId: Int,
         val word: String,
         val translation: String,
-    ) : DomainEvent()
+    ) : DomainEvent
 
     data class StreakUpdated(
-        override val userId: UserId,
         override val occurredAt: Long,
         val newStreak: Int,
         val longestStreak: Int,
-    ) : DomainEvent()
+    ) : DomainEvent
 }
 ```
 
@@ -225,84 +196,60 @@ sealed class DomainEvent {
 Repository interfaces live in domain. They depend only on domain types:
 
 ```kotlin
-// domain/src/commonMain/kotlin/domain/word/repository/IWordRepository.kt
+// domain/src/commonMain/kotlin/domain/word/repository/IWordRepository.kt (excerpt)
 interface IWordRepository {
     // Streams — reactive, never fail directly (errors surface in VM via .catch)
     fun getAllWords(): Flow<List<Word>>
     fun getDueCards(): Flow<List<Word>>
 
     // Commands — suspend, always Try<T>
-    suspend fun updateWord(word: Word): Try<Word>
+    suspend fun updateWord(word: Word): Try<Unit>
     suspend fun deleteWord(id: Int): Try<Unit>
-    suspend fun insertWords(words: List<Word>): Try<Int>
+    suspend fun addWords(words: List<Word>): Try<AddWordsOutcome>
     suspend fun syncWithRemote(): Try<Unit>
+    suspend fun getTotalCount(): Try<Int>
 
     // Non-fallible queries
     suspend fun getWordById(id: Int): Word?
-    suspend fun getTotalCount(): Int
 }
 ```
 
 ---
 
-## 7. Data Source Interfaces (in :domain)
+## 7. Data Source Interfaces (in :data, not :domain)
 
-Data sources are also abstracted in domain so repositories depend on interfaces:
-
-```kotlin
-// domain/src/commonMain/kotlin/domain/word/datasource/IWordRemoteDataSource.kt
-interface IWordRemoteDataSource {
-    suspend fun fetchWords(): List<WordDto>
-    suspend fun addWords(words: List<WordDto>): List<WordDto>
-    suspend fun updateWord(word: WordDto): WordDto
-    suspend fun deleteWord(id: Int)
-    suspend fun deleteWords(ids: List<Int>)
-}
-```
-
-**Note:** `WordDto` is in `:data` module. If the interface references it, it creates a coupling. For strict domain purity, define domain-level request/response types or use domain models directly in the interface. Check existing patterns in the codebase for current convention.
+Data source interfaces are **not** in domain. They live in `:data` next to their implementations (e.g. `data/src/commonMain/kotlin/data/word/remote/IWordRemoteDataSource.kt`, `data/word/local/WordLocalDataSource.kt` → `IWordLocalDataSource`), because they speak data-layer types (`RemoteWord`, `WordEntity`). Repositories in `:data` depend on them; domain only sees repository interfaces.
 
 ---
 
 ## 8. Mapper Extension Functions (in :data)
 
-Mappers convert between data layer types (DTOs, DB entities) and domain models. Always in the data layer:
+Mappers convert between data layer types (remote models, DB entities) and domain models. Always in the data layer, in a `mapper/` package:
 
 ```kotlin
-// data/src/commonMain/kotlin/data/word/mapper/WordMappers.kt
-
-// DTO → Domain
-fun WordDto.toDomain(): Word = Word(
-    id = id,
-    originalWord = originalWord,
-    translation = translation,
-    level = level.coerceIn(0, 6),        // sanitize at boundary
-    easeFactor = easeFactor.coerceIn(1.3f, 2.5f),  // enforce invariants at entry
-    interval = interval.coerceAtLeast(1), // never allow 0 interval
-    // ...
-)
+// data/src/commonMain/kotlin/data/word/mapper/WordMapper.kt
 
 // DB Entity → Domain
-fun WordEntity.toDomain(): Word = Word(
+fun WordEntity.toDomain(fallbackLanguage: Language = Language.ENGLISH, tagIds: List<Long> = emptyList()): Word = Word(
     id = id.toInt(),
     originalWord = originalWord,
     translation = translation,
-    level = level.toInt().coerceIn(0, 6),
+    sourceLanguage = resolveLanguage(sourceLanguage, fallbackLanguage),   // sanitize at boundary
+    level = level.toInt(),
     // ...
 )
 
-// Domain → DTO (for writes)
-fun Word.toDto(): WordDto = WordDto(
-    id = id,
-    originalWord = originalWord,
-    // ...
-)
+// Domain → Entity data (for writes)
+fun Word.toEntityData(): WordEntityData = WordEntityData(...)
+
+// data/src/commonMain/kotlin/data/tag/mapper/TagMapper.kt — Remote → Domain
+fun RemoteTag.toDomain(): Tag = Tag(id = id, name = name, wordCount = wordCount, createdAt = createdAt, updatedAt = updatedAt)
 ```
 
 **Rules:**
-- Always sanitize/coerce values at the boundary (DTO → Domain is the trust boundary)
+- Always sanitize/coerce values at the boundary (remote/entity → domain is the trust boundary)
 - Mapper functions are extension functions, not classes
-- Named `toDomain()`, `toDto()`, `toEntity()` — always consistent naming
+- Named `toDomain()` / `toEntityData()` / `toRemote()` — consistent naming
 - Never call mappers from domain layer — only from data layer
 
 ---
@@ -312,40 +259,30 @@ fun Word.toDto(): WordDto = WordDto(
 ```
 domain/src/commonMain/kotlin/domain/
 ├── word/
-│   ├── model/
-│   │   └── Word.kt
-│   ├── repository/
-│   │   └── IWordRepository.kt
-│   ├── datasource/
-│   │   └── IWordRemoteDataSource.kt
-│   │   └── IWordLocalDataSource.kt
-│   └── usecase/
-│       ├── GetDueWordsUseCase.kt
-│       ├── ReviewWordUseCase.kt
-│       └── ...
-├── study/
-│   ├── model/
-│   │   ├── SessionState.kt
-│   │   └── SessionSummary.kt
-│   └── ...
+│   ├── model/          Word.kt, ReviewWordResult.kt, ProgressStats.kt, LearningStage.kt, ...
+│   ├── repository/     IWordRepository.kt, IReviewSyncRepository.kt
+│   ├── add/            add-words pipeline models + use cases
+│   └── usecase/        GetDueWordsUseCase.kt, ReviewWordUseCase.kt, ...
+├── listening/
+│   └── model/          ListeningSession.kt (ListeningReducer), ...
 ├── analytics/
-│   ├── model/
-│   │   └── StudyInsights.kt
-│   └── ...
-└── shared/
-    ├── DomainError.kt
-    └── DomainEvent.kt
+│   ├── model/          StudyInsights.kt, StudySession.kt, ...
+│   ├── repository/     IAnalyticsRecorder.kt, IAnalyticsStatsRepository.kt, IAnalyticsWordRepository.kt
+│   └── usecase/
+└── ... (ai, auth, settings, tag, study, subscription, ...)
+
+core/src/commonMain/kotlin/core/error/DomainError.kt   ← DomainError lives in :core, not :domain
 ```
 
 ---
 
 ## Checklist
 
-1. Zero imports from: data, presentation, platforms, core, Ktor, SQLDelight, Koin, Compose
+1. Zero imports from: data, presentation, platforms, composeApp, Ktor, SQLDelight, Koin, Compose (`:core` and `:utils` are allowed)
 2. Domain models are plain `data class` with standard Kotlin types
-3. Value objects use `@JvmInline value class` with `init { require(...) }`
+3. Value objects use `@JvmInline value class` with `init { require(...) }` or a private constructor + factory
 4. Sealed interfaces for mutually exclusive states with different data
 5. Repository interfaces: suspend → `Try<T>`, stream → `Flow<T>`, non-fallible → `T?`
-6. Mappers are extension functions in `:data`, named `toDomain()` / `toDto()` / `toEntity()`
-7. Sanitize values at the DTO→Domain boundary (coerce, clamp)
-8. Domain events are `sealed class DomainEvent` with `occurredAt` and `userId`
+6. Mappers are extension functions in `:data` (`mapper/` package), named `toDomain()` / `toEntityData()` / `toRemote()`
+7. Sanitize values at the remote/entity → domain boundary (coerce, clamp)
+8. If you add domain events, use a sealed type with `occurredAt` and plain domain types

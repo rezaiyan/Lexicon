@@ -1,10 +1,11 @@
 ---
-description: Compose Multiplatform performance rules — recomposition guards, remember, stable types, derivedStateOf for Lexicon KMP
+description: Compose Multiplatform performance rules — recomposition guards, remember, stability under strong skipping, derivedStateOf for Lexicon KMP
 ---
 
 # Compose Multiplatform Performance
 
 **Goal:** Minimize recompositions. Every unnecessary recomposition wastes battery and causes jank.
+Deeper guide: the `recomposition` skill.
 
 ---
 
@@ -13,7 +14,7 @@ description: Compose Multiplatform performance rules — recomposition guards, r
 A composable recomposes when its inputs change. Inputs = parameters + read `State<T>`. **Control what changes.**
 
 ```kotlin
-// ✅ Pass only what the composable needs — stable, minimal surface
+// ✅ Pass only what the composable needs — minimal surface
 @Composable
 fun WordCard(value: String, translation: String, onClick: () -> Unit)
 
@@ -24,33 +25,31 @@ fun WordCard(word: Word, onClick: () -> Unit)
 
 ---
 
-## Stability — The Root Cause of Unexpected Recompositions
+## Stability — Strong Skipping Is On
 
-Compose skips recomposition only for **stable** types. Unstable types = always recompose.
+Lexicon builds with the Kotlin 2.x Compose compiler, where **strong skipping is the default** (no stability config
+file in the repo). What that means:
 
-**Stable by default:** primitives, `String`, `@Immutable` / `@Stable` annotated classes, Kotlin `data class` with only stable fields.
+- Every restartable composable is skippable, even with unstable params (`List<T>`, external classes).
+- Stable params are compared with `equals`; **unstable params are compared by instance (`===`)**.
+- Lambdas are remembered automatically by the compiler, keyed on what they capture.
 
-**Unstable by default:** `List<T>`, `Map<K,V>`, `Set<T>`, classes from external libraries.
-
-```kotlin
-// ✅ Use kotlinx.collections.immutable for stable collections
-@Composable
-fun WordList(words: ImmutableList<Word>) { ... }
-
-// ❌ List<T> is unstable — recomposes on every parent recomposition
-@Composable
-fun WordList(words: List<Word>) { ... }
-```
+So the risk is no longer "`List<T>` always recomposes" — it's **producing a new instance when nothing changed**:
 
 ```kotlin
-// ✅ Mark domain models stable when all fields are stable
-@Immutable
-data class Word(val id: WordId, val value: String, val translation: String, val level: Int)
+// ❌ New list instance every recomposition → child never skips
+WordList(words = state.words.filter { it.isDue })
 
-// ✅ Or mark the composable parameter stable explicitly
-@Stable
-data class WordUiState(val words: ImmutableList<Word>, val isLoading: Boolean)
+// ✅ Same instance until the input changes
+val due = remember(state.words) { state.words.filter { it.isDue } }
+WordList(words = due)
+
+// ✅ Better: derive it in the ViewModel and keep it in state
 ```
+
+`kotlinx.collections.immutable` is **not** a dependency. Don't add `ImmutableList` just for stability; plain
+`List<T>` in an immutable `data class` state (replaced via `updateState { copy(...) }`) is the project norm.
+Use `@Immutable` / `@Stable` only on UI models where `equals` skipping clearly matters.
 
 ---
 
@@ -59,14 +58,14 @@ data class WordUiState(val words: ImmutableList<Word>, val isLoading: Boolean)
 ```kotlin
 // ✅ Cache derived value — only recalculates when words changes
 @Composable
-fun WordStats(words: ImmutableList<Word>) {
+fun WordStats(words: List<Word>) {
     val masteredCount = remember(words) { words.count { it.level == 6 } }
     Text("Mastered: $masteredCount")
 }
 
 // ❌ Recalculates on every recomposition
 @Composable
-fun WordStats(words: ImmutableList<Word>) {
+fun WordStats(words: List<Word>) {
     val masteredCount = words.count { it.level == 6 }
     Text("Mastered: $masteredCount")
 }
@@ -75,32 +74,29 @@ fun WordStats(words: ImmutableList<Word>) {
 **Rules:**
 - `remember { }` — no key, cached for the composable's lifetime
 - `remember(key) { }` — recalculate when `key` changes
-- `rememberUpdatedRef` — for callbacks that capture mutable state (avoid stale closures)
+- `rememberUpdatedState(value)` — for long-lived effects/callbacks that must see the latest value (avoid stale closures)
 
 ---
 
 ## `derivedStateOf` — Derive State from Other State
 
-Use when computed value should only trigger recomposition when the **result** changes, not every time the source state changes.
+Use when a **`State` you read** changes often but the derived result changes rarely. It only tracks snapshot
+state reads — a plain parameter captured inside it goes stale.
 
 ```kotlin
-// ✅ Only recomposes when hasDueWords result changes (true→false or vice versa)
+// ✅ Scroll position changes every frame; showFab flips rarely
+val listState = rememberLazyListState()
+val showFab by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+
+// ❌ `words` is a parameter, not State — derivedStateOf never sees the new list
 @Composable
-fun StudyButton(words: ImmutableList<Word>) {
-    val hasDueWords by remember {
-        derivedStateOf { words.any { it.level < 6 } }
-    }
-    if (hasDueWords) StudyButton()
+fun StudyButton(words: List<Word>) {
+    val hasDueWords by remember { derivedStateOf { words.any { it.level < 6 } } }
 }
 
-// ❌ Recomposes every time words list changes, even if hasDueWords didn't change
-@Composable
-fun StudyButton(words: ImmutableList<Word>) {
-    if (words.any { it.level < 6 }) StudyButton()
-}
+// ✅ For parameters, key the remember instead
+val hasDueWords = remember(words) { words.any { it.level < 6 } }
 ```
-
-**Rule:** Use `derivedStateOf` when the source changes frequently but the derived result changes rarely.
 
 ---
 
@@ -109,12 +105,12 @@ fun StudyButton(words: ImmutableList<Word>) {
 ```kotlin
 // ✅ Stable key — Compose reuses existing composables on reorder/insert
 LazyColumn {
-    items(words, key = { it.id.value }) { word ->
+    items(words, key = { it.id }) { word ->
         WordCard(word.value, word.translation)
     }
 }
 
-// ❌ No key — full list recomposition on any change
+// ❌ No key — items are matched by position
 LazyColumn {
     items(words) { word -> WordCard(word.value, word.translation) }
 }
@@ -124,27 +120,15 @@ Always provide `key` for `items()`, `itemsIndexed()`, and animated lists.
 
 ---
 
-## Lambda Stability — Avoid Recompositions from Callbacks
+## Lambdas
+
+Strong skipping auto-remembers lambdas, so `{ viewModel.deleteWord(word.id) }` is fine. Method references
+(`viewModel::deleteWord`) remain the event-sink default because they read cleanly. Use
+`rememberUpdatedState` when a lambda is handed to a long-lived effect:
 
 ```kotlin
-// ✅ Stable lambda via event sink (Lexicon pattern) — same reference, no recomposition
-WordCard(
-    value = word.value,
-    onDelete = viewModel::deleteWord  // method reference — stable
-)
-
-// ❌ Lambda literal — new instance every recomposition
-WordCard(
-    value = word.value,
-    onDelete = { viewModel.deleteWord(word.id) }  // new lambda each time
-)
-```
-
-When a lambda captures a mutable variable, wrap with `rememberUpdatedState`:
-
-```kotlin
-val currentOnAction by rememberUpdatedState(onAction)
-val stableCallback = remember { { currentOnAction() } }
+val currentOnTimeout by rememberUpdatedState(onTimeout)
+LaunchedEffect(Unit) { delay(3_000); currentOnTimeout() }
 ```
 
 ---
@@ -159,7 +143,7 @@ class WordListViewModel(...) : BaseViewModel<...>() {
             repository.observeWords()
                 .map { it.sortedBy(Word::value) }      // off main thread
                 .flowOn(Dispatchers.Default)
-                .collect { updateState { copy(words = it.toImmutableList()) } }
+                .collect { updateState { copy(words = it) } }
         }
     }
 }
@@ -178,9 +162,9 @@ fun WordList(words: List<Word>) {
 
 | ❌ Never | ✅ Instead |
 |---------|-----------|
-| `List<T>` params | `ImmutableList<T>` (kotlinx.collections.immutable) |
+| Building new lists/objects inline as params | `remember(key) { }` or derive in ViewModel |
 | Computation in composable body | `remember(key) { }` or ViewModel |
-| Lambda literals in params | Method references or `remember { }` |
 | Missing `key` in `LazyColumn` items | `items(list, key = { it.id })` |
 | Reading whole state object | Pass only the fields the composable needs |
 | `derivedStateOf` without `remember` | Always wrap: `remember { derivedStateOf { } }` |
+| `derivedStateOf` over plain parameters | `remember(param) { }` |

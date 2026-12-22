@@ -1,14 +1,14 @@
 ---
 name: lexicon-mcp-servers
-description: Project-specific MCP servers configured in .mcp.json (context7, github). Pilot-core MCP servers are documented in ~/.claude/rules/mcp-servers.md.
+description: Project-specific MCP servers configured in .mcp.json (context7, github). Global MCP servers are documented in ~/.claude/rules/mcp-servers.md.
 ---
 
 # Lexicon MCP Servers
 
-**Last Updated:** 2026-04-08
-**Config file:** `.mcp.json` (repo root)
+**Last Updated:** 2026-11-10
+**Config file:** `.mcp.json` (repo root) — exactly two servers: `context7`, `github`
 
-Only user-added project MCP servers are documented here. Pilot-core MCP servers (mem-search, web-search, web-fetch, grep-mcp, codegraph) live in `~/.claude/rules/mcp-servers.md`.
+Only project MCP servers are documented here. Global ones (brave-search, web-fetch, context-mode, plus plugin servers such as Firebase) are in `~/.claude/rules/mcp-servers.md` and the plugin configs.
 
 ---
 

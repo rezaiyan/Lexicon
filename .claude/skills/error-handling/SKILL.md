@@ -15,44 +15,47 @@ Error handling is the most common source of silent failures. Follow this guide e
 ## The Error Propagation Stack
 
 ```
-DataSource (throws) → Repository (wraps in Try<T>) → UseCase (returns Try<T>) → ViewModel (.reduce()) → Screen (UiState.Error)
+Remote DataSource (Try<T>, mapped to DomainError) → Repository (Try<T>) → UseCase (Try<T>) → ViewModel (.reduce()) → Screen (UiState.Error)
+Local DataSource (throws)  ─┘
 ```
 
 Each layer has one job. Never let errors leak past the layer boundary they belong to.
 
 ---
 
-## Layer 1: Data Source — Always Throw
+## Layer 1: Data Source
 
-Data sources throw raw exceptions. They don't wrap. Callers decide how to handle.
+**Remote** data sources go through `ApiClient` (`data/core/network/client/ApiClient.kt`), which already returns `Try<T>` and maps failures with `Throwable.toDomainError()` (`data/core/error/DomainErrorMapper.kt`) — 401/403 → `DomainError.Auth.*`, 429 → `Network.RateLimited`, timeouts/IO → `Network.Timeout`/`NoConnection`, etc.
 
 ```kotlin
-class WordRemoteDataSourceImpl(private val client: HttpClient) : IWordRemoteDataSource {
-    override suspend fun fetchWords(): List<WordDto> =
-        client.get("words").body()  // Ktor throws on network failure — let it
+class TagRemoteDataSource(private val apiClient: ApiClient) : ITagRemoteDataSource {
+    override suspend fun getTags(): Try<List<RemoteTag>> =
+        apiClient.get<List<RemoteTag>>("/tags").map { it ?: emptyList() }
 }
 ```
 
+**Local** (SQLDelight) data sources return plain values and let exceptions throw; the repository wraps them.
+
 ---
 
-## Layer 2: Repository — Always Wrap in Try<T>
+## Layer 2: Repository — Always Return Try<T>
 
-Repositories are the **only** place that converts throws → `Try<T>`. Use `Try { }` block or `.getOrElse`.
+Repositories wrap local throws with `Try { }` and unwrap remote `Try` with `.getOrThrow()` inside the block (or chain with `flatMap`/`fold`).
 
 ```kotlin
-class WordRepositoryImpl(
-    private val remote: IWordRemoteDataSource,
-    private val local: IWordLocalDataSource,
-) : IWordRepository {
+class TagRepositoryImpl(
+    private val localDataSource: ITagLocalDataSource,
+    private val remoteDataSource: ITagRemoteDataSource,
+) : ITagRepository {
 
-    override suspend fun syncWithRemote(): Try<Unit> = Try {
-        val words = remote.fetchWords()  // may throw
-        local.replaceAll(words.map { it.toDomain() })  // may throw
+    override suspend fun syncTagsFromRemote(): Try<Unit> = Try {
+        val remoteTags = remoteDataSource.getTags().getOrThrow()   // failure → Try.Failure
+        localDataSource.replaceAllTags(remoteTags.map { it.toDomain() })  // may throw
     }
-
-    override suspend fun getWordById(id: Int): Word? =
-        local.getWordById(id)  // non-fallible reads return T? directly — no Try needed
 }
+
+// Non-fallible reads return T? directly — no Try needed (IWordRepository)
+suspend fun getWordById(id: Int): Word?
 ```
 
 ### Rules
@@ -67,21 +70,21 @@ class WordRepositoryImpl(
 Use cases don't catch — they compose. Return whatever the repository gives you.
 
 ```kotlin
-class SyncWordsUseCase(
+// domain/word/usecase/SyncRemoteToLocalUseCase.kt
+class SyncRemoteToLocalUseCase(
     private val wordRepository: IWordRepository,
-) : NoParamUseCase<Unit> {
-    override suspend fun invoke(params: Unit): Try<Unit> =
-        wordRepository.syncWithRemote()  // just thread through
+) : UseCase<Boolean, Unit> {
+    override suspend operator fun invoke(clearFirst: Boolean): Try<Unit> =
+        wordRepository.syncRemoteToLocal(clearFirst)  // just thread through
 }
 
-// Multi-step use case: chain with flatMap
-class LoginUseCase(
-    private val authRepository: IAuthRepository,
-    private val wordRepository: IWordRepository,
-) : UseCase<LoginParams, AuthUser> {
-    override suspend fun invoke(params: LoginParams): Try<AuthUser> =
-        authRepository.login(params.credential)
-            .flatMap { user -> wordRepository.syncWithRemote().map { user } }
+// Multi-step use case: chain with flatMap (domain/word/usecase/ReviewWordUseCase.kt)
+suspend operator fun invoke(word: Word, quality: Int): Try<ReviewWordResult> {
+    val previousLevel = word.level
+    val computed = applySpacedRepetition(word, quality)
+    return wordRepository.updateWordLocal(computed)
+        .flatMap { reviewSyncRepository.enqueue(computed.id) }
+        .flatMap { Try.success(ReviewWordResult(computed, previousLevel)) }
 }
 ```
 
@@ -93,8 +96,8 @@ class LoginUseCase(
 fun syncWords() {
     viewModelScope.launch {
         updateState { copy(isLoading = true) }
-        syncWordsUseCase(Unit).reduce(
-            onSuccess = { copy(isLoading = false, words = it) },
+        syncRemoteToLocalUseCase(false).reduce(
+            onSuccess = { copy(isLoading = false) },
             onFailure = { copy(isLoading = false, error = it.toUserMessage()) }
         )
     }
@@ -102,7 +105,7 @@ fun syncWords() {
 
 // For Flow use cases — errors go via .catch {}
 private fun observeWords() {
-    getWordsUseCase(Unit)
+    getAllWordsUseCase(Unit)
         .onEach { words -> updateState { copy(words = words) } }
         .catch { e -> updateState { copy(error = e.toUserMessage()) } }
         .launchIn(viewModelScope)
@@ -115,67 +118,77 @@ private fun observeWords() {
 
 ```kotlin
 @Composable
-fun StudyScreen(viewModel: StudyViewModel = koinViewModel()) {
+fun FeatureScreen(viewModel: FeatureViewModel = koinViewModel()) {
     val state by viewModel.state()
     OnEvents(viewModel.effects) { effect ->
         when (effect) {
-            is StudyEffect.ShowError -> /* snackbar */
+            is FeatureEffect.ShowError -> /* snackbarHostState.showError(effect.message) */
         }
     }
-    when (val wordState = state.words) {
-        is UiState.Loading -> LoadingIndicator()
-        is UiState.Success -> WordList(wordState.data)
-        is UiState.Error   -> ErrorCard(wordState.message, onRetry = viewModel::loadWords)
-        is UiState.Empty   -> EmptyState()
+    when (val words = state.words) {
+        is UiState.Loading -> LoadingScreen()
+        is UiState.Loaded -> if (words.value.isEmpty()) EmptyScreen(title = "No words yet") else WordList(words.value)
+        is UiState.Error -> ErrorScreen(message = words.message, onRetry = viewModel::loadWords)
     }
 }
 ```
 
 ---
 
-## DomainError Hierarchy (Target Architecture)
+## DomainError Hierarchy
 
-When error type matters to the UI (e.g., show paywall on `Commerce.PremiumRequired`), use typed `DomainError` instead of raw `Throwable`. Define in `:domain`:
+When error type matters to the UI (e.g., show paywall on `Commerce.PremiumRequired`), use the typed `DomainError` instead of raw `Throwable`. It already exists in `core/src/commonMain/kotlin/core/error/DomainError.kt` (package `core.error`) — extend it there, don't redefine it. Abridged:
 
 ```kotlin
-sealed class DomainError : Exception() {
+sealed class DomainError(message: String? = null, cause: Throwable? = null) : Exception(message, cause) {
+    sealed class Network(message: String? = null) : DomainError(message) {
+        data object NoConnection : Network("No internet connection")
+        data object Timeout : Network("Connection timed out")
+        data class ServerError(val code: Int, val body: String? = null) : Network("Server error: $code")
+        data object RateLimited : Network("Too many requests")
+    }
+    sealed class Auth(message: String? = null) : DomainError(message) {
+        data object NotAuthenticated : Auth()
+        data object SessionExpired : Auth()
+        data object Unauthorized : Auth()
+    }
+    sealed class Passkey(...)  : DomainError(message) { /* Cancelled, NoPasskeys, AlreadyRegistered, Unavailable, SetupProblem, Rejected, Removed, Failed(reason) */ }
+    sealed class Commerce : DomainError() {
+        data object PremiumRequired : Commerce()
+        data object InsufficientCredits : Commerce()
+        data object PurchaseFailed : Commerce()
+        data object PurchaseCancelled : Commerce()
+        // PaymentPending, RestoreFailed, ManagementUnavailable
+    }
     sealed class Learning : DomainError() {
-        data class NoDueCards(val filter: String?) : Learning()
+        data object NoDueCards : Learning()
         data object SessionNotActive : Learning()
     }
     sealed class Data : DomainError() {
         data class NotFound(val type: String, val id: String) : Data()
-        data class DuplicateCard(val word: String) : Data()
+        data class DuplicateEntry(val identifier: String) : Data()
     }
-    sealed class Network : DomainError() {
-        data object NoConnection : Network()
-        data object Timeout : Network()
-        data class ServerError(val code: Int, val body: String?) : Network()
-    }
-    sealed class Auth : DomainError() {
-        data object NotAuthenticated : Auth()
-        data object SessionExpired : Auth()
-    }
-    sealed class Commerce : DomainError() {
-        data object PremiumRequired : Commerce()
-        data object PurchaseFailed : Commerce()
-    }
+    sealed class Validation(message: String) : DomainError(message) { /* BlankField(fieldName) */ }
+    sealed class AddWords(message: String? = null) : DomainError(message) { /* EmptyInput, InvalidDraft, UnsupportedFile, FileTooLarge, ImageTooLarge, ImageUnreadable, NothingRecognized, InstructionsRefused */ }
 }
 ```
 
 ### Where to throw DomainError
 
 ```kotlin
-// Repository maps raw exceptions → DomainError
-override suspend fun getDueWords(filter: SessionFilter): Try<List<Word>> = Try {
-    val words = local.getDueWords(filter)
-    if (words.isEmpty()) throw DomainError.Learning.NoDueCards(filter.tagName)
-    words
+// Data layer returns a typed failure (data/word/add/ImagePreparer.kt)
+override suspend fun prepare(image: ByteArray, quarterTurns: Int): Try<ByteArray> = withContext(dispatcher) {
+    if (image.size < ImageLimits.MIN_UPLOAD_BYTES) {
+        return@withContext Try.failure(DomainError.AddWords.ImageUnreadable)
+    }
+    // ... re-encode attempts ...
+    Try.failure(DomainError.AddWords.ImageTooLarge(ImageLimits.MAX_UPLOAD_BYTES))
 }
+// Inside a Try { } block, `throw DomainError.X` works the same way.
 
 // ViewModel branches on typed error
 reviewUseCase(params).reduce(
-    onSuccess = { copy(words = it) },
+    onSuccess = { copy(lastLevel = it.newLevel) },
     onFailure = { error ->
         when (error) {
             is DomainError.Commerce.PremiumRequired ->
@@ -193,16 +206,16 @@ reviewUseCase(params).reduce(
 
 ## Error → User Message Mapping
 
-Put this extension in `:core:common` or `:presentation`:
+Already exists: `Throwable.toUserMessage()` in `core/src/commonMain/kotlin/core/error/DomainErrorExt.kt` maps every `DomainError` subtype to a user-facing string (fallback: `message` or a generic text). Add a branch there when you add a subtype — don't write a second mapper.
 
 ```kotlin
 fun Throwable.toUserMessage(): String = when (this) {
     is DomainError.Network.NoConnection -> "No internet connection"
     is DomainError.Network.Timeout      -> "Request timed out. Try again."
-    is DomainError.Auth.SessionExpired  -> "Session expired. Please sign in again."
-    is DomainError.Commerce.PremiumRequired -> "This feature requires a subscription"
-    is DomainError.Learning.NoDueCards  -> "No cards due for review"
-    else -> message ?: "Something went wrong"
+    is DomainError.Auth.SessionExpired  -> "Your session expired. Please sign in again."
+    is DomainError.Commerce.PremiumRequired -> "This feature requires a subscription."
+    is DomainError.Learning.NoDueCards  -> "No cards due for review."
+    // ...
 }
 ```
 
@@ -212,10 +225,12 @@ fun Throwable.toUserMessage(): String = when (this) {
 
 ```kotlin
 // SAFE — wrap code that can throw
-val result: Try<Word> = Try { remoteDataSource.fetchWord(id) }
+val result: Try<Word?> = Try { localDataSource.getWordById(id) }
 
 // SAFE — chain without losing cancellation safety
-result.map { it.toDomain() }.flatMap { repo.save(it) }
+remoteDataSource.getTags()
+    .map { list -> list.map { it.toDomain() } }
+    .flatMap { tags -> Try { localDataSource.replaceAllTags(tags) } }
 
 // SAFE — fold at call site
 result.fold(
@@ -223,9 +238,11 @@ result.fold(
     onFailure = { e -> /* handle error */ }
 )
 
-// SAFE — recover to a default
-result.recover { Try.Success(Word.empty()) }
+// SAFE — recover to a default value (the lambda returns T, not Try<T>)
+val tags: Try<List<RemoteTag>> = remoteDataSource.getTags().recover { emptyList() }
 ```
+
+Also available: `getOrNull`, `getOrDefault`, `getOrElse`, `getOrThrow`, `exceptionOrNull`, `isSuccess` / `isFailure`, `onSuccess` / `onFailure`, `mapFailure`, `zipWith`, `Try.zipUnit(...)`.
 
 ### Critical: CancellationException is always re-thrown
 
@@ -248,15 +265,15 @@ val result = Try { remoteCall() }
 
 ```kotlin
 // BAD — bare throw from suspend function (breaks caller contract)
-override suspend fun syncWords(): Unit = remoteDataSource.fetchWords().let { local.save(it) }
+override suspend fun syncWords(): Unit = remoteDataSource.getWords().getOrThrow().let { local.save(it) }
 
 // BAD — try-catch for control flow
 suspend fun getWords(): List<Word> {
-    return try { remote.fetchWords() } catch (e: Exception) { emptyList() }
+    return try { local.getAllWordsAsync() } catch (e: Exception) { emptyList() }
 }
 
 // BAD — wrapping in runCatching unnecessarily (use Try<T> instead)
-suspend fun getWords(): Result<List<Word>> = runCatching { remote.fetchWords() }
+suspend fun getWords(): Result<List<Word>> = runCatching { local.getAllWordsAsync() }
 
 // BAD — swallowing errors silently
 .catch { /* empty */ }
@@ -272,24 +289,26 @@ fun observeWords(): Flow<List<Word>>  // errors via .catch {} in VM
 
 ## UiState<T> Reference
 
+From `core/src/commonMain/kotlin/core/common/UiState.kt`:
+
 ```kotlin
+@Stable
 sealed interface UiState<out T> {
     data object Loading : UiState<Nothing>
-    data class Success<T>(val data: T) : UiState<T>
-    data class Error(val message: String?) : UiState<Nothing>
-    data object Empty : UiState<Nothing>
+    data class Error(val message: String, val throwable: Throwable? = null) : UiState<Nothing>
+    data class Loaded<T>(val value: T) : UiState<T>
 }
+// helpers: isLoading()/isError()/isLoaded(), onLoading { } / onError { msg, t -> } / onLoaded { value -> }
 
 // In state
-data class InsightState(
+data class FeatureState(
     val stats: UiState<StudyInsights> = UiState.Loading,
-    val heatmap: UiState<List<HeatmapDay>> = UiState.Loading,
 )
 
 // In ViewModel
 statsUseCase(Unit).reduce(
-    onSuccess = { copy(stats = UiState.Success(it)) },
-    onFailure = { copy(stats = UiState.Error(it.toUserMessage())) }
+    onSuccess = { copy(stats = UiState.Loaded(it)) },
+    onFailure = { copy(stats = UiState.Error(it.toUserMessage(), it)) }
 )
 ```
 
@@ -297,12 +316,12 @@ statsUseCase(Unit).reduce(
 
 ## Checklist
 
-1. Data sources: throw raw exceptions — no wrapping
+1. Remote data sources: return `Try<T>` via `ApiClient` (failures already mapped to `DomainError`); local data sources may throw
 2. Repository suspend methods: always return `Try<T>`
 3. Repository Flow methods: errors via `.catch {}` in VM — no `Flow<Try<T>>`
 4. Use cases: thread `Try<T>` through — use `flatMap` for multi-step
 5. ViewModels: `.reduce()` for Try, `.catch {}` for Flow
 6. Never catch `CancellationException` inside a `Try` block
-7. Use `DomainError` subtypes when UI needs to branch on error type
-8. `UiState<T>` for async sections that have Loading/Success/Error/Empty states
+7. Use `DomainError` subtypes (`core.error`) when UI needs to branch on error type
+8. `UiState<T>` for async sections: `Loading` / `Loaded` / `Error`
 9. Never use `!!` — use `requireNotNull(x) { "reason" }` or safe calls

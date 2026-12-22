@@ -5,64 +5,74 @@ description: Spring Boot backend quick reference for Lexicon — path, stack, ar
 # Lexicon Backend (lexicon.server)
 
 **Path:** `~/projects/lexicon.server`
-**Full docs:** `~/projects/lexicon.server/.claude/` — `api.md`, `architecture.md`, `tech-stack.md`, `CLAUDE.md`
+**Full docs:** `~/projects/lexicon.server/CLAUDE.md` and `~/projects/lexicon.server/.claude/` — `api.md`, `architecture.md`, `tech-stack.md`, `configuration.md`, `email.md`
 
 ---
 
 ## Tech Stack
 
-| Layer | Tool | Version |
-|-------|------|---------|
-| Framework | Spring Boot | 3.5.6 |
-| Language | Kotlin | 1.9.25 |
-| JVM | Java | 21 |
-| DB | PostgreSQL (prod) / H2 (test) | Flyway 11.8.0 |
-| Auth | JWT RS256 (JJWT 0.12.3) | stateless sessions |
-| Push | Firebase Admin SDK | 9.2.0 |
-| Rate limit | Bucket4j | 8.10.1 |
-| Testing | JUnit 5 + MockK | 1.13.8 |
-| Coverage | JaCoCo | 80% threshold |
+Versions live in `~/projects/lexicon.server/gradle/libs.versions.toml` — check there, not here.
+
+| Layer | Tool |
+|-------|------|
+| Framework | Spring Boot 4.x (Tomcat pinned in `build.gradle.kts` for CVEs) |
+| Language / JVM | Kotlin 2.x, Java 21 toolchain (Gradle needs `JAVA_HOME` = JDK 21) |
+| DB | PostgreSQL (prod + tests via Testcontainers), H2 only for the local `h2` profile; Flyway |
+| Auth | JWT RS256 via JJWT (`RS256JwtTokenProvider`), stateless sessions; passkeys (WebAuthn) |
+| Push | Firebase Admin SDK |
+| Rate limit | Bucket4j |
+| Testing | JUnit 5 + MockK |
+| Coverage | JaCoCo (`jacocoTestReport` runs after `test`, prints line coverage) |
 
 ---
 
 ## Architecture
 
-**3-layer strict:** Controller → Service → Repository. No shortcuts.
+**Package by feature**, 3 layers inside each: Controller → Service → Repository. No shortcuts.
+Packages under `src/main/kotlin/com/alirezaiyan/vokab/server/`: `admin`, `ai`, `analytics`, `auth`, `conversation`,
+`credits`, `email`, `listening`, `mcp`, `notification`, `shared`, `study`, `subscription`, `support`, `user`, `wordrush`, `words`.
+Entity, repository, service, DTO and controller for a feature sit side by side in its package (e.g. `words/Word.kt`,
+`WordRepository.kt`, `WordService.kt`, `WordDto.kt`, `WordController.kt`). Cross-cutting code is in `shared/`.
 
 ```
-Controllers (17)   → @RestController, @RequestMapping("/api/v1/...")
-Services (27)      → @Service, @Transactional on writes
-Repositories       → Spring Data JPA + custom JPQL/native SQL
+Controllers   → @RestController, @RequestMapping("/api/v1/...")
+Services      → @Service, @Transactional on writes
+Repositories  → Spring Data JPA + custom JPQL/native SQL
 ```
 
-**All responses wrapped:**
+**All responses wrapped** (`shared/ApiResponse.kt`):
 ```kotlin
 data class ApiResponse<T>(
     val success: Boolean,
     val data: T? = null,
-    val message: String? = null
+    val message: String? = null,
+    val code: String? = null,   // machine-readable ApiErrorCode, omitted when null
 )
-// 200 success, 400 validation, 401 auth, 404 not found, 500 error
 ```
 
-**JWT filter:** `JwtAuthenticationFilter` — reads `Authorization: Bearer <token>`, validates RS256, looks up user. Admin bypass via `X-Admin-Key` header.
+**Auth:** `JwtAuthenticationFilter` reads `Authorization: Bearer <token>` (RS256). Controllers take
+`@AuthenticationPrincipal user: AuthUser`. Admin paths: `AdminAuthenticationFilter`, `X-Admin-Key` header.
 
 ---
 
 ## Key Conventions
 
-**Error handling:** Throw standard exceptions → `GlobalExceptionHandler` maps them:
+**Error handling:** Throw exceptions → `shared/GlobalExceptionHandler` maps them, e.g.:
 ```kotlin
-IllegalArgumentException     → 400
-NoSuchElementException       → 404
-AuthenticationException      → 401
-AccessDeniedException        → 403
+IllegalArgumentException, MethodArgumentNotValidException → 400
+UserFacingException             → 400, message shown to the user
+InsufficientCreditsException    → 402
+RateLimitExceededException      → 429
+UpstreamServiceException        → 502
+AuthenticationException, AuthRejectedException, BadCredentialsException → 401
+NoSuchElementException          → 404
+DataIntegrityViolationException → 409
 ```
-Never return error details in body — use `message` field only.
+Read the handler for exact statuses before relying on one. Never return error details in body — use `message` (+ `code`).
 
 **Transactions:** `@Transactional` on writes, `@Transactional(readOnly = true)` on reads. Avoid long transactions with external API calls.
 
-**Database migrations:** Flyway manages schema — `ddl-auto: validate` (NEVER create/update). New schema change = new `.sql` file in `migration/` with sequential version number (check last V-number in `migration/` before creating).
+**Database migrations:** Flyway manages schema — `ddl-auto: validate` (NEVER create/update). New schema change = new `.sql` file in `src/main/resources/db/migration/` with the next sequential V-number. `git fetch` first and check the last V-number on `origin/main` too. No H2 copy needed: the `h2` profile builds its schema from the entities.
 
 **Analytics:** `EventService.track()` must never throw — fire-and-forget. Failures don't fail the primary operation.
 
@@ -77,14 +87,14 @@ Never return error details in body — use `message` field only.
 ```bash
 cd ~/projects/lexicon.server
 
-./gradlew build                  # Full build + tests
-./gradlew bootRun                # Run locally (H2 database)
-./scripts/start-dev.sh           # Dev server with hot reload
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)   # default JDK 25 fails
 
-./gradlew test                   # All tests
+./gradlew build                  # Full build + tests (Docker must be running)
+./scripts/start-dev.sh           # Local dev server, in-memory H2 (`h2` profile)
+
+./gradlew test                   # All tests (also writes JaCoCo report)
 ./gradlew test --tests "*.WordServiceTest"  # Single class
-
-./gradlew koverHtmlReport        # Coverage report (must be ≥80%)
+./gradlew test -PupdateOpenApi=true         # Rewrite openapi.json instead of failing on a diff
 ```
 
 **Deploy:** `ali server` (git push + Docker rebuild on VPS)

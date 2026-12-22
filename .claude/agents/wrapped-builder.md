@@ -140,7 +140,7 @@ Delegate to `share-card-generator` agent for the export logic.
 ## Entry Points
 
 - **Profile screen**: "View your [Year] Wrapped" card (only visible after sufficient data)
-- **Insights screen**: "Year in Review" button in overview tab
+- **You tab** (`YouScreen`): "Year in Review" entry
 - **Push notification**: Annual/quarterly trigger from backend scheduled job
 
 ## Minimum Data Requirements

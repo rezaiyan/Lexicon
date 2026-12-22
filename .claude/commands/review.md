@@ -13,10 +13,12 @@ Review the current changes (staged + unstaged) against Lexicon's architecture co
 ## What to Check
 
 ### Architecture Boundaries
-- Domain module: NO platform dependencies (no Android, iOS, Ktor, Room, Compose imports)
+- Domain module: NO platform dependencies (no Android, iOS, Ktor, SQLDelight, Compose imports); `:core` contracts (`Try`, `UseCase`, `DomainError`) are allowed
 - Data flow direction: View -> ViewModel -> UseCase -> Repository -> DataSource
 - `presentation` never imports from `data` directly
-- New components registered in `AppModule.kt`
+- New components registered in their area's Koin module (included from `appModule()` / `PresentationModule.kt`)
+- New UI lives in a `:feature:*` module, not `presentation`
+- `./gradlew detekt` and `./gradlew checkModuleBoundaries` pass
 
 ### Target Pattern Compliance
 - **ViewModel**: extends `BaseViewModel<State, Effect>`, single data class state, event sink methods, `updateState`/`emitEffect`/`.reduce()`, `.catch {}` for Flows

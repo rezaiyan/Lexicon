@@ -13,7 +13,7 @@ You are an analytics correctness auditor for Lexicon, a KMP vocabulary learning 
 
 ```
 startSession(sessionId)          ← must be AWAITED before any recordReviewEvent
-  └─ recordReviewEvent(...)      ← must be inside `if (currentSessionId != null)` guard
+  └─ recordReviewEvent(...)      ← must be inside the `sessionContext` guard (`buildEventParams()` returns null without a session)
   └─ recordReviewEvent(...)
   └─ ...
 endSession(sessionId, summary)   ← must be called on completion AND in onCleared()
@@ -36,6 +36,7 @@ Search for:
 - `analyticsRecorder.startSession`
 - `analyticsRecorder.recordReview`
 - `analyticsRecorder.endSession`
+- `StartStudySessionUseCase`, `RecordReviewEventUseCase`, `EndStudySessionUseCase` (ViewModels call these, not the recorder directly)
 - `IAnalyticsRecorder`
 - `AnalyticsRecorderImpl`
 
@@ -53,7 +54,7 @@ For each ViewModel or use case that calls analytics:
 - [ ] Is the sessionId consistent (same value passed to start, recordReview, end)?
 
 ### recordReviewEvent check
-- [ ] Is it inside a null check: `if (currentSessionId != null)` or equivalent?
+- [ ] Is it guarded by the session context (`sessionContext` / `buildEventParams()` returning null) or equivalent?
 - [ ] Is it called after `startSession` has completed (not racing)?
 - [ ] Does the `newLevel` passed to recordReview match what `ReviewWordUseCase` actually computed?
 

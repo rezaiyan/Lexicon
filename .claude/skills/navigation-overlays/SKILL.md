@@ -22,61 +22,76 @@ object FeatureDestination  // no params
 data class DetailDestination(val itemId: String)  // with params
 ```
 
-### Tab Destinations
+### Tabs
 
-- `TabDestination.Study`
-- `TabDestination.Profile`
-- `TabDestination.Settings`
+The bottom bar (`presentation/ui/AppShell.kt`, enum `TabItem`) has four tabs, routed by two kinds of destinations:
+
+| Tab | Route | Defined in |
+|---|---|---|
+| Today (start destination) | `TabDestination.Today` | `presentation/model/Tab.kt` |
+| Practice | `TabDestination.Practice` | `presentation/model/Tab.kt` |
+| Words | `TabDestination.Words` | `presentation/model/Tab.kt` |
+| You | `YouRoute` | `:feature:insights` (`feature/insights/navigation/YouRoute.kt`) |
+
+`SettingsRoute` (also in `Tab.kt`), `ProfileRoute` (Account) and `SubscriptionRoute` are pushed on top of a tab, not tabs; the bar keeps the tab they were opened from highlighted.
+
+`Today` and `YouRoute` keep their old names through `@SerialName`: a back stack saved before an update must still restore. Never change those, and do the same when renaming a route.
 
 ### Registering a Screen
 
-Add to `NavHost` block in `NavigationGraph.kt` (or feature subgraph):
+Add to the `NavHost` block in `presentation/ui/NavigationGraph.kt` (or the feature's subgraph):
 
 ```kotlin
 composable<FeatureDestination> {
     FeatureScreen(
-        onNavigateBack = { navController.popBackStack() },
+        onNavigateBack = { navController.navigateUp() },
         onNavigateTo = { dest -> navController.navigate(dest) }
     )
 }
 ```
 
-### Feature Subgraphs (target structure)
+### Feature Subgraphs
 
-Each feature module exports its own navigation subgraph:
+Feature modules export a typed `NavGraphBuilder` extension that `NavigationGraph.kt` calls. Existing ones: `profileGraph` (`:feature:profile`), `subscriptionGraph` (`:feature:subscription`), `youGraph` (`:feature:insights`). Leaderboard and support are sheets, opened with `OverlayHost.showLeaderboard()` / `OverlayHost.showSupport()`. Today, Practice and Words screens are still `composable<…>` entries in `:presentation`.
 
 ```kotlin
-// In :feature:study
-fun NavGraphBuilder.studyGraph(navController: NavHostController) {
-    navigation(startDestination = "study/review", route = "study") {
-        composable("study/review") { ReviewScreen(...) }
-        composable("study/progress") { ProgressScreen(...) }
-    }
+// feature/profile/.../navigation/ProfileRoute.kt
+@Serializable
+data object ProfileRoute
+
+fun NavGraphBuilder.profileGraph(
+    snackbarHostState: SnackbarHostState,
+    onNavigateBack: () -> Unit,
+    onOpenSubscription: () -> Unit,
+) {
+    composable<ProfileRoute> { /* ProfileScreen(...) */ }
 }
 
-// In NavigationGraph.kt — assembles all subgraphs
-NavHost(...) {
-    authGraph(navController)
-    studyGraph(navController)
-    wordsGraph(navController)
-    profileGraph(navController)
+// presentation/ui/NavigationGraph.kt
+NavHost(navController = navController, startDestination = TabDestination.Today, ...) {
+    profileGraph(snackbarHostState = snackbarHostState, onNavigateBack = { navController.navigateUp() }, onOpenSubscription = { ... })
+    subscriptionGraph(snackbarHostState = snackbarHostState, onNavigateBack = { navController.navigateUp() })
+    youGraph(onShowLeaderboard = { overlayHost.showLeaderboard() }, ...)
+    composable<TabDestination.Today> { TodayScreen(...) }
+    composable<TabDestination.Practice> { PracticeScreen(...) }
+    composable<TabDestination.Words> { WordManagerScreen(...) }
+    composable<SettingsRoute> { SettingsScreen(...) }
 }
 ```
 
-### Decomposed Navigation Files (target)
+### Navigation Files (`presentation/src/commonMain/kotlin/presentation/ui/`)
 
 | File | Responsibility |
 |---|---|
-| `AppShell.kt` | Scaffold, bottom nav, snackbar host — pure layout |
-| `NavigationGraph.kt` | Top-level NavHost, delegates to feature subgraphs |
-| `AppFlowCoordinator.kt` | Auth gate, onboarding, splash -> ready transitions |
-| `EffectHandler.kt` | Global snackbar + navigation side-effects |
+| `LexiconApp.kt` | App root: `AppUiState` transitions (Auth, Onboarding, FirstSession, VocabularyPreview, Ready); defines `LocalSnackbarHostState` |
+| `AppShell.kt` | Scaffold, bottom nav, snackbar host |
+| `NavigationGraph.kt` | Top-level NavHost, calls feature subgraphs; `selectTab` / `navigateToTab` helpers |
+| `GlobalEffectHandler.kt` | `HandleVocabularyEffects` — global snackbars for import / review effects |
 
 ### Rules
 
 - Pass navigation callbacks as lambdas — **never pass `NavController` to screens**
-- Use `launchSingleTop = true` for tab navigation
-- Use `popUpTo(graph.findStartDestination().id)` to reset tab stacks
+- Switch tabs with `navController.selectTab(destination, isSelected)` (reselect pops to the tab root; otherwise `navigateToTab`, which uses `popUpTo(graph.findStartDestination().id) { saveState = true }`, `launchSingleTop = true`, `restoreState = true`)
 
 ## Sheets & Prompts
 
@@ -115,7 +130,7 @@ overlayHost.showSizeToFitBottomSheet(tag = "rename-tag") { nav ->
         footer = {
             SheetFooterRow(
                 secondary = { SheetTonalButton(text = cancel, onClick = { nav.dismiss() }, modifier = it) },
-                primary = { SheetPrimaryButton(text = save, onClick = ..., enabled = canSave, modifier = it) },
+                primary = { PrimaryButton(text = save, onClick = ..., enabled = canSave, modifier = it) },
             )
         },
     ) {
@@ -154,7 +169,10 @@ overlayHost.showSizeToFitBottomSheet(tag = "word-detail") { sheetNav ->
   `SheetPage(onBack, onClose)` **null**. Standalone sheets pass `onClose`.
 - System back pops a page before dismissing the sheet. A page that needs custom back (e.g. discard prompt)
   composes its own `expects.BackHandler` — it outranks the pager's handler.
-- Flows holding unsaved input use `LockedSheetProperties` (no drag-to-dismiss); everything else keeps the handle.
+- Flows holding unsaved input use locked `BottomSheetProperties` (no drag-to-dismiss); everything else keeps the handle.
+  `LockedSheetProperties` is `internal` to `:presentation` (`presentation/src/commonMain/kotlin/presentation/ui/screens/StudySessions.kt`): reuse it there;
+  in a `:feature:*` module build the same value: `BottomSheetProperties(dismissOnTouchOutside = false,
+  dismissOnBackPress = false, isNavigationBarsPaddingEnabled = true, sheetGesturesEnabled = false, showDragHandle = false)`.
 
 ### Fullscreen sheets
 
@@ -167,29 +185,27 @@ overlayHost.showFullscreenBottomSheet(tag = "detail", properties = LockedSheetPr
 ## Snackbar
 
 ```kotlin
-val snackbarHostState = LocalSnackbarHostState.current
-
-snackbarHostState.showSnackbar(
-    message = "Done!",
-    duration = SnackbarDuration.Short
-)
+// In :presentation: LocalSnackbarHostState.current. In :feature:* modules: the SnackbarHostState parameter.
+snackbarHostState.showSnackbar("Done!")   // neutral
+snackbarHostState.showSuccess("Saved")    // success tone
+snackbarHostState.showError("Couldn't save")  // error tone + dismiss action
 ```
 
-Prefix with `[Error]` for error-styled snackbars.
+`showSuccess` / `showError` are in `design-system/.../components/snackbar/LexiconSnackbar.kt` (they pass a `LexiconSnackbarVisuals` with a `SnackbarTone`).
 
 ## Animations
 
-Existing utilities in `StudyAnimations.kt`:
-- `Modifier.staggeredFadeSlide(index)` — staggered list entrance
-- `rememberPulseScale(stopAfterMs)` — pulsing CTA effect
-- `rememberAnimatedCounter(target, durationMs)` — number counting
-- Screen transitions (fade + slide) already configured in NavHost
+Existing utilities in `design-system/src/commonMain/kotlin/components/animation/StaggeredFadeSlide.kt`:
+- `Modifier.staggeredFadeSlide(index, baseDelayMs = 55)` — staggered list entrance
+- `rememberPulseScale(stopAfterMs = 0)` — pulsing CTA effect
+- `rememberAnimatedCounter(target, durationMillis = 700)` — number counting
+- Screen transitions (300 ms fade in / fade out) already configured on the NavHost
 
 ## Bottom Sheet Visual Style
 
 - Rounded top corners `Theme.shapes.large`; `SheetPage` owns content padding, title hierarchy and sticky footer
 - Scrim: black at 32% opacity
-- Footer: `SheetPrimaryButton` (pill, full width) alone, or `SheetFooterRow` (tonal/destructive secondary + primary)
+- Footer: `PrimaryButton` (pill, full width) alone, or `SheetFooterRow` (tonal/destructive secondary + primary)
 - Never hand-roll sheet headers, footers, list rows or text fields — use the kit
 
 ## Search Bar Pattern
@@ -229,8 +245,8 @@ LazyRow(
 ## Checklist
 
 1. Routes defined as `@Serializable` data classes/objects
-2. Screen registered in NavHost in `LexiconApp.kt`
+2. Screen registered in the NavHost in `presentation/ui/NavigationGraph.kt` (or the feature's `NavGraphBuilder` extension)
 3. Navigation via callback lambdas — no `NavController` in screens
 4. Prompts are sheets via `OverlayHost` built from `components.sheet` — no dialogs, no raw `ModalBottomSheet`
-6. Sub-steps are `BottomSheetPages` pages, never nested sheets
-5. Each overlay has a unique `tag` string
+5. Sub-steps are `BottomSheetPages` pages, never nested sheets
+6. Each overlay has a unique `tag` string

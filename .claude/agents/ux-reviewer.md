@@ -39,11 +39,11 @@ Every screen must handle all four states. Flag any that are missing or broken:
 
 Flag any deviations from the design system:
 
-- **Hardcoded colors** — any `Color(0xFF...)` or named color literals not from `Theme.colorScheme.*`
-- **Hardcoded text sizes** — any `.sp` values not from `Theme.typography.*`
+- **Hardcoded colors** — any `Color(0xFF...)` or named color literals not from `Theme.colors.*` / `MaterialTheme.colorScheme.*`
+- **Hardcoded text sizes** — any `.sp` values not from `MaterialTheme.typography.*`
 - **Magic spacing** — any `.dp` values not from design-system spacing constants or `Theme.spacing.*`
-- **Custom components that duplicate existing design-system components** — check `design_system/` before flagging
-- **Missing component** — if a new component was created, should it be promoted to `design_system/`?
+- **Custom components that duplicate existing design-system components** — check `design-system/` before flagging
+- **Missing component** — if a new component was created, should it be promoted to `design-system/`?
 - **Inconsistent elevation/shadow** — should follow M3 elevation tokens
 
 ### 3. Interaction Quality

@@ -18,11 +18,23 @@ Use this skill when implementing animations, transitions, or any motion in Compo
 
 **Core rule:** Every animation must have a *purpose*. If removing the animation doesn't degrade UX, remove it.
 
+## Deep-dive references (in this skill folder)
+
+| Topic | File |
+|---|---|
+| Container transform (source → destination morph, window reveal) | [container-transform/CONTAINER_TRANSFORM.md](container-transform/CONTAINER_TRANSFORM.md) |
+| Choreography (progress windows, staggered entrances) | [choreography/CHOREOGRAPHY.md](choreography/CHOREOGRAPHY.md) |
+| Layout animation (`AnimatedContent`, `AnimatedVisibility`, `animateContentSize`) | [layout-animation/LAYOUT_ANIMATION.md](layout-animation/LAYOUT_ANIMATION.md) |
+| Advanced specs (`keyframes`, `snap`, decay, custom easing, `repeatable` / `infiniteRepeatable`) | [keyframes-specs/KEYFRAMES_SPECS.md](keyframes-specs/KEYFRAMES_SPECS.md) |
+| Gesture-driven animation (`Animatable`, drag, swipe-to-dismiss, `AnchoredDraggable`, velocity) | [gesture-animation/GESTURE_ANIMATION.md](gesture-animation/GESTURE_ANIMATION.md) |
+| 3D transforms (card flip, camera distance, tilt, parallax via `graphicsLayer`) | [3d-transforms/3D_TRANSFORMS.md](3d-transforms/3D_TRANSFORMS.md) |
+| Canvas drawing (progress ring arc, path drawing, shimmer, particles, waveform) | [canvas-drawing/CANVAS_DRAWING.md](canvas-drawing/CANVAS_DRAWING.md) |
+
 ---
 
 ## Lexicon Motion Tokens (`Theme.motion`)
 
-Always use `Theme.motion` — never hardcode durations or easing. Defined in `design-system/src/commonMain/kotlin/theme/AppTheme.kt`:
+Always use `Theme.motion` — never hardcode durations or easing. Defined in `AppMotion`, `design-system/src/commonMain/kotlin/theme/AppTokens.kt`:
 
 ```kotlin
 val motion = Theme.motion
@@ -42,6 +54,13 @@ motion.easingStandard    // FastOutSlowInEasing — cubic-bezier(0.4, 0.0, 0.2, 
 motion.easingDecelerate  // LinearOutSlowInEasing — cubic-bezier(0.0, 0.0, 0.2, 1.0)
 motion.easingAccelerate  // FastOutLinearInEasing — cubic-bezier(0.4, 0.0, 1.0, 1.0)
 motion.easingLinear      // LinearEasing — cubic-bezier(0.0, 0.0, 1.0, 1.0)
+motion.easingEmphasized  // CubicBezierEasing(0.2, 0, 0, 1) — large/dramatic transitions
+
+// Springs
+motion.settle<Float>()   // things that land: a flipped card, an opened tile (small overshoot)
+motion.press<Float>()    // feedback under the finger (no overshoot)
+
+motion.reduced           // the device asks for less motion: durations are 0 and springs snap
 ```
 
 ---
@@ -147,7 +166,7 @@ val alpha by animateFloatAsState(
 )
 
 val color by animateColorAsState(
-    targetValue = if (active) Theme.colors.primary else Theme.colors.surface,
+    targetValue = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
     animationSpec = tween(motion.durationMedium),
     label = "color"
 )
@@ -203,7 +222,15 @@ LaunchedEffect(isOpen) {
 }
 ```
 
+### Reduced motion
+
+Tokens handle it for you: with "remove animations" on, `Theme.motion` durations are 0 and `settle()`/`press()` snap. Two things you must do yourself:
+- **Loops:** use `animateLoop(from, to, durationMillis)` (`components/animation`), never a bare `rememberInfiniteTransition` or a loop on a token duration (0 ms would spin). It stays at `from` when motion is reduced.
+- **Decoration** (confetti, shake, pulse): skip it when `motion.reduced`.
+
 ### Level 5: InfiniteTransition — looping animations
+
+In app code call `animateLoop`; this is what it does inside:
 
 ```kotlin
 val infiniteTransition = rememberInfiniteTransition(label = "pulse")
@@ -258,34 +285,15 @@ A source element morphs into a destination. The container expands/collapses whil
 
 **When:** navigating between a list item and its detail, FAB to screen, card to full-screen.
 
-Lexicon has `TransitionOverlay` in `design-system/src/commonMain/kotlin/overlay/transition/TransitionOverlay.kt`:
+Lexicon has **no** container-transform overlay today. The closest built-in is `OverlayHost.showFullScreen(...)` (`design-system/src/commonMain/kotlin/overlay/fullscreen/FullScreenHostExt.kt`); `FullScreenOverlay` animates in with a fade (`durationMedium2`, `easingDecelerate`) plus a 300px slide-up (`durationLong`) and reverses on dismiss — it does not morph from a source rect:
 
 ```kotlin
-// Usage with OverlayHost
-val sourceRect = remember { mutableStateOf(Rect.Zero) }
-
-Card(
-    modifier = Modifier.onGloballyPositioned { coords ->
-        val pos = coords.positionInWindow()
-        sourceRect.value = Rect(pos.x, pos.y, pos.x + coords.size.width, pos.y + coords.size.height)
-    },
-    onClick = {
-        overlayHost.show(TransitionOverlay(
-            sourceRect = sourceRect.value,
-            sourceCornerRadiusDp = 12f
-        ) { progress, navigator ->
-            DetailScreen(transitionProgress = progress, onDismiss = { navigator.dismiss() })
-        })
-    }
-)
+overlayHost.showFullScreen(tag = "word-detail") { navigator ->
+    DetailScreen(onDismiss = { navigator.dismiss() })
+}
 ```
 
-Key implementation details:
-- Enter: 500ms with emphasized-decelerate easing
-- Exit: 350ms with standard easing
-- Scrim fades to 32% black during first half
-- Content revealed via "window reveal" (clipped by expanding container)
-- `transitionProgress` (0f-1f) passed to content for per-element choreography
+For a real source → destination morph, build it yourself (record the source bounds with `onGloballyPositioned`, animate one `progress` 0f→1f, lerp bounds/corner radius, cross-fade content). See [container-transform/CONTAINER_TRANSFORM.md](container-transform/CONTAINER_TRANSFORM.md) → "Building Custom Container Transforms". Sensible timing: enter `Theme.motion.durationLong` with `easingEmphasized`, exit `durationMedium` with `easingStandard`, scrim to `Theme.opacity.dimming` during the first half.
 
 ### 2. Shared Axis
 
@@ -359,7 +367,7 @@ Choreography coordinates multiple elements within a single transition.
 
 ### Staggered Entrance
 
-Lexicon has `Modifier.staggeredFadeSlide()` in `design-system/src/commonMain/kotlin/components/animation/StaggeredFadeSlide.kt`:
+Lexicon has `Modifier.staggeredFadeSlide(index, baseDelayMs = 55)` in `design-system/src/commonMain/kotlin/components/animation/StaggeredFadeSlide.kt` (same file: `rememberPulseScale`, `rememberAnimatedCounter`):
 
 ```kotlin
 // Usage — each item delays by index * 55ms
@@ -375,13 +383,17 @@ Column {
 
 ### Manual choreography within a transition
 
-Use `transitionProgress` (0-1) with `smoothStep` to sequence element appearances:
+Drive several elements from one `progress` (0-1) and give each its own window with a `smoothStep` helper (define it next to the composable — there is no shared one in the codebase):
 
 ```kotlin
+/** Hermite smoothstep — smooth S-curve mapping [edge0..edge1] to [0..1]. */
+private fun smoothStep(edge0: Float, edge1: Float, x: Float): Float {
+    val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
+}
+
 @Composable
 fun DetailContent(transitionProgress: Float) {
-    val motion = Theme.motion
-
     // Header appears first (0.0 - 0.4 of overall transition)
     val headerAlpha = smoothStep(0f, 0.4f, transitionProgress)
 
@@ -400,17 +412,7 @@ fun DetailContent(transitionProgress: Float) {
 }
 ```
 
-### Shared `smoothStep` utility
-
-Already in `overlay/transition/TransitionOverlay.kt`:
-
-```kotlin
-/** Hermite smoothstep — smooth S-curve mapping [edge0..edge1] to [0..1]. */
-fun smoothStep(edge0: Float, edge1: Float, x: Float): Float {
-    val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
-    return t * t * (3f - 2f * t)
-}
-```
+If a second screen needs `smoothStep`, move it into `design-system/.../components/animation/` instead of copying it.
 
 ---
 
@@ -551,7 +553,7 @@ Card(
 
 ## MaterialTheme.motionScheme (M3 1.3+)
 
-Compose Material 3 ships `MotionScheme` — a theme-level provider of spring-based animation specs. Available in this project (Compose Multiplatform 1.10.2+).
+Compose Material 3 ships `MotionScheme` — a theme-level provider of spring-based animation specs. Available in this project (Compose Multiplatform 1.10.3), but not used anywhere in the codebase yet — all existing animations use `Theme.motion` tweens.
 
 ### API
 
@@ -642,4 +644,4 @@ AnimatedContent(
 7. Spring used for interruptible/gesture animations, tween for designed/fixed animations
 8. Duration matches element size: small elements = short, large elements = long
 9. Staggered lists use `staggeredFadeSlide` or manual delay choreography
-10. Container transforms use `TransitionOverlay` with `OverlayHost`
+10. Full-screen reveals use `OverlayHost.showFullScreen` (fade + slide); true container transforms are hand-built — see `container-transform/CONTAINER_TRANSFORM.md`

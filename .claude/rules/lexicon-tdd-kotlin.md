@@ -13,18 +13,19 @@ description: TDD workflow for Lexicon KMP — kotlin-test, Turbine, MockEngine, 
 ## Test Structure
 
 ```
-composeApp/src/commonTest/kotlin/    ← shared (all platforms)
-composeApp/src/androidTest/kotlin/   ← Android-only (JUnit 4)
-core/testing/src/commonMain/kotlin/  ← shared fakes, rules, helpers
+composeApp/src/commonTest/kotlin/    ← shared (all platforms) — almost every test, feature modules included
+data/src/androidUnitTest/            ← Android-only (JVM)
+test/src/commonMain/kotlin/fakes/    ← shared fakes (`:test` module; `:core:testing` doesn't exist yet)
 ```
 
 All new test files: `commonTest` by default unless the feature is platform-specific.
+CI runs `composeApp:testDebugUnitTest` + `composeApp:wasmJsBrowserTest`; iOS tests in the `test-ios` job.
 
 ---
 
 ## Fakes Over Mocks
 
-**Prefer hand-written fakes in `:core:testing`.** Mocks are brittle — they test implementation, not behavior.
+**Prefer hand-written fakes in the `:test` module** (check `test/src/commonMain/kotlin/fakes/` before writing a new one). Mocks are brittle — they test implementation, not behavior.
 
 ```kotlin
 // ✅ Fake — controls behavior, survives refactors
@@ -33,7 +34,7 @@ class FakeWordRepository : WordRepository {
     var shouldFail = false
 
     override suspend fun getWords(): Try<List<Word>> =
-        if (shouldFail) Try.failure(DomainError.Unknown) else Try.success(words.toList())
+        if (shouldFail) Try.failure(DomainError.Network.NoConnection) else Try.success(words.toList())
 
     override suspend fun saveWord(word: Word): Try<Unit> {
         words.add(word)
@@ -125,7 +126,7 @@ fun `invoke maps repository failure to DomainError`() = runTest {
     val result = useCase(Unit)
 
     assertTrue(result.isFailure)
-    assertIs<DomainError.Unknown>(result.failureOrThrow())
+    assertIs<DomainError.Network.NoConnection>(result.exceptionOrNull())
 }
 ```
 
@@ -174,6 +175,8 @@ fun `loadWords when called sets loading state to true`()
 fun `saveWord when word already exists returns duplicate error`()
 ```
 
+**No commas (or other chars Kotlin/Native rejects: `.` `:` `;` `<` `>` `[` `]` `/` `\`) in backtick names** — Android passes but the iOS build in CI fails.
+
 ---
 
 ## Anti-Patterns
@@ -186,4 +189,4 @@ fun `saveWord when word already exists returns duplicate error`()
 | Testing `private` methods | Test through `public` API |
 | One test file testing multiple classes | One test file per class |
 | Shared mutable state between tests | Fresh instance in each `@Test` |
-| `mockk` for internal collaborators | Hand-written fake in `:core:testing` |
+| `mockk` for internal collaborators | Hand-written fake in `:test` (`test/src/commonMain/kotlin/fakes/`) |

@@ -6,7 +6,7 @@
 
 ## What the App Is
 
-Lexicon = **offline-first, multilingual vocabulary learning app** for Android and iOS (KMP). Users add words, study via 7-level spaced repetition, track progress through analytics. Supports Google/Apple Sign-In, cloud sync, leaderboards, TTS, AI-powered import, subscriptions (RevenueCat), push notifications.
+Lexicon = **offline-first, multilingual vocabulary learning app** for Android, iOS and web (KMP, wasmJs). Users add words, study via 7-level spaced repetition, track progress through analytics. Supports Google/Apple Sign-In, cloud sync, leaderboards, TTS, AI-powered import, subscriptions (RevenueCat), push notifications.
 
 ---
 
@@ -14,16 +14,17 @@ Lexicon = **offline-first, multilingual vocabulary learning app** for Android an
 
 ```
 App Launch
-  └─ AppNavigationViewModel
-       ├─ AuthPhase.Verifying → VerifySessionUseCase
-       │    ├─ Valid session → check onboarding
-       │    │    ├─ Has words → AppUiState.Ready (Study/Settings tabs)
-       │    │    └─ No words  → Onboarding
-       │    └─ No/expired session → AppUiState.LoginRequired
-       └─ Auth events → Login → sync words → init push + subscriptions
+  └─ AppNavigationViewModel (initial AppUiState.Auth(phase = AuthPhase.Verifying))
+       ├─ DetermineAppStartupStateUseCase → AppStartupDestination
+       │    ├─ Ready        → AppUiState.Ready (Today | Practice | Words | You tabs)
+       │    ├─ FirstRun     → AppUiState.Onboarding(stage = Guest) — nobody has used the app on this device
+       │    ├─ SaveProgress → AppUiState.Auth(LoginRequired, progress) — a guest learned words, now asked to sign in
+       │    └─ RequiresAuth → AppUiState.Auth(LoginRequired) — signed out after finishing onboarding
+       ├─ Guest first run → words picked → AppUiState.FirstSession → Auth(progress) → sign in → Onboarding(Setup) | Ready
+       └─ Signed in, onboarding not completed → DeterminePostAuthDestinationUseCase (word count) → Onboarding(SignedIn) | Ready
 ```
 
-**Key file**: `presentation/src/commonMain/kotlin/presentation/viewmodel/AppNavigationViewModel.kt`
+**Key files**: `presentation/src/commonMain/kotlin/presentation/viewmodel/AppNavigationViewModel.kt`, `domain/src/commonMain/kotlin/domain/startup/usecase/`
 
 ---
 
@@ -47,7 +48,7 @@ App Launch
 - **Remembered** → increment repetitions; advance level when `repetitions >= successesToAdvance`; ease factor +0.1 (max 2.5)
 - **Forgot** → drop by `forgotPenalty` levels; reset repetitions; ease factor -0.2 (min 1.3)
 
-**Configurable presets**: EASY / BALANCED (default) / RIGOROUS / EXPERT
+**Presets**: `ReviewSettings.EASY / BALANCED / RIGOROUS / EXPERT` exist, but `SpacedRepetition.kt` and `GetReviewSettingsUseCase` hard-code `BALANCED` (successesToAdvance 1, forgotPenalty 2) — not user-configurable today
 **Key use case**: `ReviewWordUseCase`
 **ViewModels**: `ReviewViewModel`, `StudyProgressViewModel`
 
@@ -75,7 +76,7 @@ On login: sync words from backend → init push notifications → init RevenueCa
 - CRUD: `GetAllWordsUseCase`, `UpdateWordUseCase`, `DeleteWordUseCase`, `DeleteWordsUseCase`
 - Filtering: `GetDueWordsUseCase`, `GetWordsByStageUseCase`, `GetDueWordsByTagUseCase` (filter due cards by tag)
 - Bulk: `BatchUpdateLanguagesUseCase`, `DeleteWordsUseCase` (with progress)
-- Duplicate detection: `isSameContent()` — compares `originalWord` + `translation`
+- Duplicate detection: `WordDraft.key` (`DraftKey` of lowercased term + translation), applied in `AddWordsUseCase`
 - Progress stats: `GetProgressStatsUseCase` → counts per level, due count
 
 **Sync**: `SyncRemoteToLocalUseCase` (backend = source of truth on fresh sync)
@@ -124,14 +125,13 @@ syncTagsFromRemote(): Try<Unit>
 - `WordTagAssignmentViewModel` — tag assignment for single word; state: `WordTagAssignmentState(wordId, tags, selectedTagIds, isLoading, isSaving)`
 
 **Screens/components** (in `presentation/`):
-- `TagManagerScreen` — full-screen manager: create / rename / delete tags
-- `TagAssignmentSheet` — bottom sheet to assign tags to word (accessed from `WordManagerDetailSheet`)
-- `TagManagerCard` — settings card navigating to `TagManagerScreen`
-- `TagsSection` — study progress screen component showing tags as clickable `LevelBucketCard` rows (each click launches tag-filtered review)
+- `TagManagerScreen.kt` (`OverlayHost.showTagManagerScreen()`, opened from `WordManagerScreen`) — manager: create / rename / delete tags
+- `TagAssignmentSheet.kt` (`TagChecklistContent`) — assign tags to a word (a `WordDetailPage` in `WordManagerScreen`; also used by `BatchTagAssignmentContent`)
+- `TagsSection` (in `feature/study/ui/study/`) — tags as chips with word counts on the Practice tab (a tap launches tag-filtered review)
 
 **Study integration**:
 - `StudyProgressViewModel` subscribes to `GetTagsUseCase` → `state.tags` shown in `TagsSection`
-- `ReviewViewModel.ReviewWordUseCases` includes `getDueWordsByTag` — clicking tag on Study screen launches review filtered to that tag's due words
+- `ReviewSource.ByTag` → `LoadReviewQueueUseCase` (uses `GetDueWordsByTagUseCase`) — tapping a tag on the Practice tab launches review filtered to that tag's due words
 - Word list flows (`getAllWords`, `getDueCards`) use `combine()` to re-emit when `WordTagEntity` rows change — tag assignment instantly refreshes all dependent screens
 
 ---
@@ -163,20 +163,16 @@ One pipeline: source → `WordDraft` candidates → shared review → `AddWordsU
 
 **Session-level metrics**: totalCards, correctCount, incorrectCount, durationMs, reviewType, completedNormally.
 
-**Insight queries available**:
+**Insight reads** — no per-query use cases; these are repository methods (each backed by a `GET /analytics/...` endpoint):
 
-| Query | Description |
-|-------|-------------|
-| `GetStudyInsightsUseCase` | Lifetime totals: cards, accuracy, time, sessions, words mastered |
-| `GetAccuracyTrendUseCase` | 30-day daily accuracy trend |
-| `GetDifficultWordsUseCase` | Words with highest error rate |
-| `GetAccuracyByLevelUseCase` | Accuracy per learning level (0–6) |
-| `GetBestStudyTimeUseCase` | Hour of day with best performance |
-| `GetStudyHeatmapUseCase` | Calendar heatmap (last 30 days) |
-| `GetWeeklyReportUseCase` | This week vs. last week comparison |
-| `GetAccuracyByDayOfWeekUseCase` | Accuracy per weekday |
-| `GetLevelTransitionsUseCase` | Progression between levels |
-| `GetResponseTimeTrendUseCase` | Speed improvements over time |
+| Repository | Methods |
+|------------|---------|
+| `IAnalyticsStatsRepository` | `getStudyInsights`, `getDailyStats`, `getStudyHeatmap`, `getRecentSessions`, `getWeeklyReport`, `getMonthlyStats`, `getResponseTimeTrend`, `syncToBackend` |
+| `IAnalyticsWordRepository` | `getDifficultWords`, `getMostReviewedWords`, `getAccuracyByLevel`, `getAccuracyByHourOfDay`, `getAccuracyByDayOfWeek`, `getWordsMastered`, `getLanguagePairStats`, `getComebackWords`, `getLevelTransitions` |
+
+**You tab** (`feature/insights/coach/` — `InsightsCoachViewModel` / `YouScreen`) reads `domain/insights` (`ObserveInsightsScreenUseCase`, `RefreshInsightsScreenUseCase`, `DismissCoachCardUseCase`), backed by `GET /analytics/insights-screen`; coach cards come from the backend `CoachEngine`.
+
+`domain/analytics/usecase/` holds only the write side: `StartStudySessionUseCase`, `RecordReviewEventUseCase`, `EndStudySessionUseCase`, `RetryAnalyticsSyncUseCase`.
 
 Analytics split across two repository interfaces: `IAnalyticsRecorder` (write) and `IAnalyticsStatsRepository` + `IAnalyticsWordRepository` (read).
 
@@ -186,7 +182,7 @@ Analytics split across two repository interfaces: `IAnalyticsRecorder` (write) a
 
 **ProfileStats**: `currentStreak`, `longestStreak`, `memberSince`, `weeklyActivity` (List<DayActivity>), `languages` (List<LanguagePair>).
 
-**Avatar**: Upload/delete via `UploadAvatarUseCase` / `DeleteAvatarUseCase`.
+**Avatar**: backend has `POST/DELETE /users/me/avatar`; no client avatar use cases exist.
 
 **Streaks**: `GetStreakUseCase`, `RecordStreakActivityUseCase` (called on session completion).
 
@@ -205,7 +201,7 @@ All stored locally via `ISettingsRepository`:
 | Motivational messages | Boolean | |
 | Daily reminder time | Time | |
 | Min due cards threshold | Int | Minimum before reminder fires |
-| Review difficulty | successesToAdvance (1–3), forgotPenalty (1–3) | |
+| Review difficulty | successesToAdvance (1–3), forgotPenalty (1–3) | Not persisted — hard-coded to `ReviewSettings.BALANCED` |
 | TTS speech rate | Float 0.5–2.0 | |
 | Per-language TTS voice | Map<lang, voice> | |
 
@@ -252,18 +248,20 @@ Global ranking by streak / mastered words. Each `LeaderboardEntry`: rank, displa
 
 Collected: `targetLanguage`, `nativeLanguage`, `level`, `interests` → submitted via `SubmitPreferencesUseCase` → backend returns suggested vocabulary → user previews/approves → `AddStarterWordsUseCase` (through `AddWordsUseCase`, saves the pair as last used).
 
-Onboarding skipped if user already has words in local DB.
+A new user picks words and does a first session as a guest, before signing in (`GetGuestProgressUseCase` tracks what they learned; signing in keeps it).
+
+After sign-in, onboarding is skipped if the user already has words in local DB.
 
 ---
 
 ## Navigation Structure
 
-**Main navigation**: Bottom tabs — Study | Settings
+**Main navigation**: Bottom tabs — Today | Practice | Words | You (`presentation/ui/AppShell.kt`). Settings, Account (`ProfileRoute`) and Subscription are pushed on top of a tab.
 
-**Feature graphs**: Profile, Subscription, Insights
+**Feature graphs**: `youGraph` (`YouRoute`), `profileGraph` (`ProfileRoute`), `subscriptionGraph` (`SubscriptionRoute`)
 
 **App-level states** (AppNavigationViewModel):
-- `Verifying` → `LoginRequired` → `Onboarding` → `VocabularyPreview` → `Ready`
+- `Auth`, `Onboarding` (stage `Guest` / `SignedIn` / `Setup`), `FirstSession`, `VocabularyPreview`, `Ready` — transitions in `critical-risks.md` §4
 
 **Key file**: `presentation/src/commonMain/kotlin/presentation/ui/NavigationGraph.kt`
 
@@ -273,25 +271,17 @@ Onboarding skipped if user already has words in local DB.
 
 | Domain | Endpoints |
 |--------|-----------|
-| Words | GET/POST/PUT/DELETE `/words`, PATCH `/words/languages`, DELETE batch |
-| Tags | GET `/tags`, POST `/tags`, PUT `/tags/{id}`, DELETE `/tags/{id}`, PUT `/words/{id}/tags` |
-| Auth | POST `/auth/login/{google,apple}`, POST `/auth/logout`, POST `/auth/verify-session`, DELETE `/auth/account` |
-| Analytics | POST `/analytics/sessions/{start,end}`, POST `/analytics/events`; GET `/analytics/{insights,stats/*,words/*}` |
-| Profile | GET/PUT `/profile`, POST/DELETE `/profile/avatar`, GET `/profile/stats` |
-| Notifications | POST `/notifications/register-token`, POST `/notifications/schedule` |
+| Words | GET/POST `/words`, PATCH/DELETE `/words/{id}`, GET `/words/deleted`, POST `/words/batch-delete`, POST `/words/batch-update`, POST `/words/batch-assign-tags`, PUT `/words/{id}/tags` |
+| Tags | GET `/tags`, POST `/tags`, PUT `/tags/{id}`, DELETE `/tags/{id}` |
+| Auth | POST `/auth/google`, POST `/auth/apple`, POST `/auth/refresh`, POST `/auth/logout`, DELETE `/auth/delete-account`; passkeys under `/auth/passkeys` |
+| Analytics | POST `/analytics/sync`; GET `/analytics/{insights,daily-stats,difficult-words,most-reviewed,accuracy-by-level,accuracy-by-hour,accuracy-by-day-of-week,sessions,heatmap,level-transitions,words-mastered,language-stats,monthly-stats,response-time-trend,comeback-words,weekly-report}`; GET `/analytics/insights-screen` |
+| Users / Profile | `/users/me`, POST/DELETE `/users/me/avatar`, GET `/users/profile-stats`, GET `/users/feature-access`, GET `/users/feature-flags` |
+| Notifications | POST `/notifications/register-token`, DELETE `/notifications/token/{token}`, GET/DELETE `/notifications/tokens`, POST `/notifications/{notificationLogId}/opened`; rescue under `/notifications/rescue` |
 | Leaderboard | GET `/leaderboard` |
-| Features | GET `/features/access` |
-| Onboarding | POST `/onboarding/preferences`, GET `/onboarding/status` |
-| Streaks | GET `/streaks`, POST `/streaks/activity` |
-| AI | POST `/ai/extract-words`, POST `/ai/suggest-vocabulary` |
-
----
-
-## Progress Evaluation Tiers
-
-`EvaluateProgressUseCase` maps `progressFraction` (0.0–1.0) to tier:
-
-`EMPTY → GETTING_STARTED → BUILDING → PROGRESSING → HALFWAY → STRONG → ALMOST_MASTER → MASTERED`
+| Onboarding | POST `/onboarding/preferences` |
+| Streak | GET `/streak`, POST `/streak/record` |
+| AI | POST `/ai/extract-words`, `/ai/extract-vocabulary`, `/ai/suggest-vocabulary`, `/ai/translate-text`; GET `/ai/generate-insight` |
+| Other | `/settings`, `/subscriptions`, `/credits`, `/listening`, `/word-rush`, `/support`, `/mcp/connections`, `/email`, `/events` |
 
 ---
 

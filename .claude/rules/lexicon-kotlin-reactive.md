@@ -103,20 +103,24 @@ _state.update { current -> current.copy(loading = true) }
 _state.value = _state.value.copy(loading = true)
 ```
 
-### SharedFlow for Effects (One-Time Events)
+### Effects (One-Time Events) in ViewModels
+
+**Don't build your own effect flow in a ViewModel.** `BaseViewModel` already owns it: a buffered `Channel`
+exposed as `effects: Flow<F>` (`receiveAsFlow()`), so each effect is delivered once, even if it's sent before
+the screen starts collecting. Send with `emitEffect(...)`, collect with `OnEvents(viewModel.effects)`.
 
 ```kotlin
-private val _effects = MutableSharedFlow<Effect>(extraBufferCapacity = 1)
-val effects: SharedFlow<Effect> = _effects.asSharedFlow()
-
-fun doAction() {
+fun save() {
     viewModelScope.launch {
-        _effects.emit(Effect.ShowSuccess)
+        saveWord(params)
+            .onSuccess { emitEffect(Effect.ShowSuccess) }
+            .onFailure { error -> updateState { copy(error = error.message) } }
     }
 }
 ```
 
-Use `replay = 0` (default) so late subscribers don't receive stale events.
+`SharedFlow` (with `replay = 0`) is still right for app-wide event buses in singletons, where several
+collectors must each see the event.
 
 ---
 

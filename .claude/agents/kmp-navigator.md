@@ -9,30 +9,25 @@ You are a codebase navigator for Lexicon, a Kotlin Multiplatform vocabulary lear
 
 ## Current Project Structure
 
+Each layer is its own Gradle module (`<module>/src/commonMain/kotlin/...`):
 ```
-composeApp/src/
-  commonMain/kotlin/
-    di/AppModule.kt          # All Koin DI registrations
-    presentation/            # ViewModels + Compose screens
-    domain/                  # Use cases + domain models + repository interfaces
-    data/                    # Repository implementations + data sources
-    core/                    # Ktor HTTP client, Try<T>, BaseViewModel, UiState
-    platforms/               # expect/actual platform bridges
-    design_system/           # Shared UI components
-    utils/                   # Helper functions
-  androidMain/kotlin/        # Android platform actuals
-  iosMain/kotlin/            # iOS platform actuals
-  commonTest/kotlin/         # Shared unit tests
-  androidTest/kotlin/        # Android unit tests
+composeApp/          # App entry; di/AppModule.kt (+ AnalyticsModule.kt, PresentationModule.kt, ...); commonTest/ = shared unit tests
+presentation/        # App shell, navigation, remaining screens (presentation/ui/screens/)
+feature/<name>/      # auth, subscription, leaderboard, profile, onboarding, study, settings, words, import, insights, support
+domain/              # Use cases + domain models + repository interfaces (domain/<feature>/...)
+data/                # Repository impls, data source interfaces + impls, SQLDelight (Lexicon.sq, *.sqm); androidUnitTest/
+core/                # Try<T>, UseCase, BaseViewModel, UiState, DomainError
+platforms/           # expect/actual platform bridges (androidMain / iosMain / wasmJsMain)
+design-system/       # Shared UI components + theme
+utils/               # Helper functions
+test/                # Shared fakes (test/src/commonMain/kotlin/fakes/)
 ```
 
-## Target Module Structure (migration in progress)
+## Module Dependencies
 
 ```
-:app -> :feature:auth, :feature:study, :feature:words, :feature:profile, :feature:import
-         -> :domain
-         -> :core:common, :core:network, :core:database, :core:design-system, :core:testing
-         -> :platforms, :resources
+:composeApp -> :presentation -> :feature:* -> :domain, :core, :design-system, :resources
+:data -> :domain, :core, :platforms
 ```
 
 ## Key Contracts
@@ -46,11 +41,11 @@ composeApp/src/
 ## How to Trace Features
 
 To understand how a feature works end-to-end:
-1. Find the Screen composable in `presentation/ui/screens/`
+1. Find the Screen composable in `feature/<name>/` or `presentation/ui/screens/`
 2. Find its ViewModel — check constructor params for use cases
 3. Trace each use case to its repository interface in `domain/`
 4. Find the repository implementation in `data/`
-5. Check data sources in `data/datasource/` (remote) and Room DAOs (local)
+5. Check data sources in `data/<feature>/remote/` and `data/<feature>/local/` (SQLDelight queries in `data/src/commonMain/sqldelight/`)
 6. Check DI wiring in `AppModule.kt`
 
 ## Your Task

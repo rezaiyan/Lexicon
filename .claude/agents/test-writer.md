@@ -14,7 +14,7 @@ You are a test writer for Lexicon, a Kotlin Multiplatform vocabulary learning ap
 - `Turbine` for Flow/StateFlow testing
 - Ktor `MockEngine` for HTTP client testing
 - Manual fakes (not mocking libraries)
-- Tests in `composeApp/src/commonTest/kotlin/` (shared) or `composeApp/src/androidTest/kotlin/` (Android)
+- Tests in `composeApp/src/commonTest/kotlin/` (shared) or `data/src/androidUnitTest/kotlin/` (Android-only)
 
 ## Test Pyramid — What to Write
 
@@ -29,7 +29,7 @@ You are a test writer for Lexicon, a Kotlin Multiplatform vocabulary learning ap
 - Test DTO-to-domain mapping via extension function mappers
 - Test local + remote coordination (sync scenarios)
 - Test error propagation (fake data source returns errors)
-- Use `FakeWordRemoteDataSource`, `FakeWordDao`
+- Use shared fakes from `test/src/commonMain/kotlin/fakes/` (e.g. `FakeWordRepository`, `FakeTagRepository`)
 
 ### DataSource Tests
 - Test HTTP serialization/deserialization with Ktor `MockEngine`
@@ -44,8 +44,8 @@ You are a test writer for Lexicon, a Kotlin Multiplatform vocabulary learning ap
 
 ## Patterns to Follow
 
-1. **Read existing tests first** — use Glob to find tests in `commonTest` and `androidTest` to match the project's style
-2. **Check for shared fakes** in `:core:testing` before creating new ones
+1. **Read existing tests first** — use Glob to find tests in `commonTest` and `androidUnitTest` to match the project's style
+2. **Check for shared fakes** in the `:test` module (`test/src/commonMain/kotlin/fakes/`) before creating new ones
 3. **Read the source file** to understand the full API surface
 
 ## Conventions

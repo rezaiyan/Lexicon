@@ -45,42 +45,47 @@ Modifier.graphicsLayer {
 
 ## Card Flip Animation
 
-From `FlashCard.kt` — a full 180-degree Y-axis rotation:
+From `feature/study/src/commonMain/kotlin/feature/study/ui/components/FlashCard.kt` — a full 180-degree Y-axis rotation (excerpt):
 
 ```kotlin
+private const val FlipDurationMs = 420
+
 @Composable
-fun FlippableCard(
+fun FlashCard(
+    word: Word,
     isFlipped: Boolean,
-    front: @Composable () -> Unit,
-    back: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    onFlip: () -> Unit,
+    modifier: Modifier = Modifier,
+    /* dragFeedbackY, ttsState, onSpeakClick, onEdit */
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
-        animationSpec = tween(420, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = FlipDurationMs, easing = FastOutSlowInEasing),
         label = "cardFlip"
     )
-
-    // Camera distance controls perspective distortion
-    // Too close (< 8): extreme perspective, looks warped
-    // Too far (> 20): flat, no 3D feel
-    val density = LocalDensity.current
-    val cameraDistance = with(density) { 12.dp.toPx() }
+    val showingBack = rotation > 90f
+    // Fades the face content in after the edge-on moment of the flip so text never appears mirrored.
+    val faceAlpha = (kotlin.math.abs(rotation - 90f) / 90f).coerceIn(0f, 1f)
 
     Card(
-        modifier = modifier.graphicsLayer {
-            rotationY = rotation
-            this.cameraDistance = cameraDistance
-        }
+        modifier = modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                rotationY = rotation
+                cameraDistance = 14f * density   // default is 8f * density
+            },
     ) {
-        if (rotation <= 90f) {
-            // Front face — normal
-            front()
-        } else {
-            // Back face — counter-rotate text so it reads correctly
-            Box(Modifier.graphicsLayer { rotationY = 180f }) {
-                back()
-            }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(onClick = onFlip)
+                // Un-mirror the back face and fade content around the edge-on moment.
+                .graphicsLayer {
+                    rotationY = if (showingBack) 180f else 0f
+                    alpha = faceAlpha
+                },
+        ) {
+            if (showingBack) BackFace(word, /* ... */) else FrontFace(word, /* ... */)
         }
     }
 }
@@ -88,9 +93,9 @@ fun FlippableCard(
 
 ### Key details:
 
-1. **Camera distance** — `12.dp.toPx()` gives natural perspective. Scale with card size.
-2. **Content switching at 90 degrees** — at exactly 90deg the card is edge-on (invisible). Switch content here.
-3. **Counter-rotate back content** — back face text would be mirrored without `rotationY = 180f`.
+1. **Camera distance** — `14f * density` gives natural perspective for the full-size review card (Compose default is `8f * density`). Scale with card size.
+2. **Content switching at 90 degrees** — at exactly 90deg the card is edge-on (invisible). Switch content here (`showingBack = rotation > 90f`).
+3. **Counter-rotate back content** — back face text would be mirrored without `rotationY = 180f` on the inner layer; `faceAlpha` hides the swap.
 4. **Color transition** — animate card color at the flip midpoint for a polished feel:
 
 ```kotlin
@@ -114,22 +119,23 @@ graphicsLayer {
 }
 ```
 
-| Distance (dp) | Effect |
+| Distance (× density) | Effect |
 |---------------|--------|
-| 4.dp | Extreme perspective — dramatic but can look warped |
-| 8.dp | Default Compose value — moderate perspective |
-| 12.dp | Recommended for card flips — natural feel |
-| 16.dp | Subtle perspective — good for large elements |
-| 24.dp+ | Nearly orthographic — minimal 3D feel |
+| 4 | Extreme perspective — dramatic but can look warped |
+| 8 | Default Compose value — moderate perspective |
+| 12–14 | Recommended for card flips — natural feel (`FlashCard` uses 14) |
+| 16 | Subtle perspective — good for large elements |
+| 24+ | Nearly orthographic — minimal 3D feel |
 
 **Rule:** scale camera distance with element size. Larger elements need more distance.
 
 ```kotlin
-val cameraDistanceDp = when {
-    cardHeight < 200.dp -> 10.dp
-    cardHeight < 400.dp -> 12.dp
-    else -> 16.dp
+val distanceFactor = when {
+    cardHeight < 200.dp -> 10f
+    cardHeight < 400.dp -> 12f
+    else -> 16f
 }
+// inside graphicsLayer { cameraDistance = distanceFactor * density }
 ```
 
 ---
@@ -159,18 +165,7 @@ graphicsLayer {
 }
 ```
 
-### Real example from ReviewComponents.kt:
-
-```kotlin
-// Progress bar scales from left edge
-GradientProgressBar(
-    modifier = Modifier.graphicsLayer {
-        alpha = barProgress
-        scaleX = barProgress
-        transformOrigin = TransformOrigin(0f, 0.5f) // expand from left
-    }
-)
-```
+Use the left-center origin when animating a bar such as `GradientProgressBar` (`design-system/.../components/AnimatedProgressBar.kt`) growing from its start edge.
 
 ---
 
@@ -345,7 +340,7 @@ Modifier.graphicsLayer {
 1. **graphicsLayer is the cheapest animation path** — it only modifies the RenderNode, no relayout
 2. **Use lambda form** — `Modifier.graphicsLayer { }` not `Modifier.graphicsLayer(alpha = ...)`. The lambda form defers state reads to the draw phase.
 3. **Combine related transforms in one graphicsLayer** — don't chain multiple `.graphicsLayer { }` calls
-4. **Camera distance uses pixels** — always convert from dp: `with(density) { 12.dp.toPx() }` or use `density` property inside graphicsLayer
+4. **Camera distance uses pixels** — always convert from dp: use the `density` property inside graphicsLayer, e.g. `cameraDistance = 14f * density` (as in `FlashCard.kt`)
 5. **Avoid graphicsLayer on every LazyColumn item** — hundreds of separate RenderNodes can hurt scrolling. Only apply to items that are actively animating.
 
 ```kotlin

@@ -14,28 +14,51 @@ Use this skill when creating UI components or working with theming.
 
 Before creating any UI component, **always check the design-system module first** (`design-system/src/commonMain/kotlin/`):
 - Search existing components in `components/` — reuse before creating new ones
-- Search existing theme tokens in `theme/AppTheme.kt` — never invent new spacing/color/shape values
+- Search existing theme tokens in `theme/AppTokens.kt` (spacing, dimensions, shapes, elevation, motion, opacity, breakpoints, gradients) and `theme/AppColors.kt` (semantic colors) — never invent new spacing/color/shape values. `theme/AppTheme.kt` holds the color schemes and the `Theme` accessor object.
 
 ## Theme Access
 
-Always use the `Theme` object — never hardcode values:
+Always use the `Theme` object — never hardcode values. Colors from the M3 scheme come from `MaterialTheme.colorScheme`, text styles from `MaterialTheme.typography`.
 
 ```kotlin
-val spacing = Theme.spacing       // xxxs(2dp) xs(4dp) s(8dp) m(16dp) l(24dp) xl(32dp) xxl(40dp) xxxl(48dp)
-val dimensions = Theme.dimensions // iconSmall(16dp) iconMedium(24dp) iconLarge(32dp) touchTarget(48dp)
-val shapes = Theme.shapes         // extraSmall(4dp) small(8dp) medium(12dp) large(16dp) pill(100dp)
-val elevation = Theme.elevation   // none(0dp) low(1dp) medium(4dp) high(8dp) modal(12dp)
-val motion = Theme.motion         // instant(100ms) fast(200ms) normal(300ms) slow(500ms)
-val semantic = Theme.semanticColors  // success/warning/info + container variants
+val spacing = Theme.spacing       // none(0) xxxs(2dp) xxs(4dp) xs(8dp) sm(12dp) md(16dp) lg(24dp) xl(32dp) xxl(40dp) xxxl(48dp)
+                                  // aliases: screenGutter(md) sectionGap(xl) sectionHeaderGap(sm) cardPadding(md) heroPadding(lg)
+                                  //          listGap(xs) inlineGap(sm) textGap(xxs) buttonPaddingVertical(sm) buttonPaddingHorizontal(lg)
+val dimensions = Theme.dimensions // iconSizeSmall(16dp) iconSizeMedium(20dp) iconSize(24dp) iconSizeLarge(28dp) iconSizeXLarge(32dp)
+                                  // iconSizeHuge(48dp) touchTarget(48dp) touchTargetSmall(40dp) buttonHeight(56dp) hairlineThickness(0.5dp) ...
+val shapes = Theme.shapes         // extraSmall(4dp) small(8dp) medium(12dp) large(16dp) extraLarge(24dp) wordCard(28dp) pill(100dp)
+val elevation = Theme.elevation   // none(0dp) low(1dp) medium(2dp) high(4dp) extraHigh(6dp) overlay(8dp) modal(12dp)
+val motion = Theme.motion         // durationXShort(100) durationShort(150) durationShort2(200) durationMedium(300) durationMedium2(400)
+                                  // durationLong(500) durationXLong(800) durationXXLong(1200) + easingStandard/Decelerate/Accelerate/Linear/Emphasized
+                                  // springs settle() press(); `reduced` = the device asks for less motion
+val opacity = Theme.opacity       // hover(0.08) focus/pressed(0.12) dragged(0.16) disabled(0.38) hint(0.60) muted(0.80) dimming(0.32) overlay(0.50)
+val colors = Theme.colors         // AppSemanticColors: success/warning (+ on*/container variants), stageNew/Learning/Strong/Known
+val word = Theme.word             // the serif (Literata): hero(42) title(28) row(18) example(18), only for words being learned and their examples
+val breakpoints = Theme.breakpoints // compact(0) medium(600dp) expanded(840dp) large(1200dp)
 val gradients = Theme.gradients   // premiumHero, primaryWash, surfaceFade
 ```
 
 ## Brand Colors
 
-- Primary: `#7F5AF0` (Purple)
-- Secondary: `#2CB67D` (Green)
-- Tertiary: `#FF8906` (Orange)
-- Error: `#E53170` (Red)
+Light / dark, from `LightColorScheme` / `DarkColorScheme` in `theme/AppTheme.kt`. Screens read `MaterialTheme.colorScheme`, never `AppColors.primary`.
+
+- Primary: `#6A45E0` / `#A78BFA` (purple): the one main action and what is selected
+- Secondary: green, for right answers and done
+- Tertiary: orange, **the streak only**
+- Surfaces: page `background`, card `surface`, sheet `surfaceContainerLow`
+- Text colours must keep 4.5:1 on all three surfaces; `ThemeContrastTest` checks both themes. For a brand colour used as text, call `.legible()`.
+
+## Word stages
+
+A word has four stages for the learner: New, Learning, Strong, Known (`LearningStage` in domain, `WordStage` in `components/WordStage.kt`, same order). Show one with `StageBadge` or `StageMeter`; never print a level number or another stage name.
+
+## Icons and logo
+
+`Icons.Rounded.*` everywhere; only unselected tabs are `Icons.Outlined`. The logo is `LexiconLogo(size)`, the open book from the app icon.
+
+## Catalogue
+
+Debug builds: Settings → Design catalogue shows every token and component in both themes. Add new shared components to `catalogue/DesignCatalogue.kt`.
 
 ## Visual Style Philosophy
 
@@ -49,10 +72,10 @@ The UI chrome stays calm and neutral — user content (words, progress, achievem
 ### Whitespace as Design Element
 
 Whitespace is a first-class design element, not empty filler. Every content block needs breathing room:
-- `Theme.spacing.lg` (24dp) between content sections
-- `Theme.spacing.md` (16dp) within cards and between related items
-- Screen horizontal margins: `Theme.spacing.md` (16dp) on phone, `Theme.spacing.lg` (24dp) on tablet
-- Between heading and its content: `Theme.spacing.xs` (8dp) to `Theme.spacing.sm` (12dp)
+- `Theme.spacing.sectionGap` (32dp) between content sections
+- `Theme.spacing.cardPadding` (16dp) within cards; `Theme.spacing.listGap` (8dp) between related items
+- Screen horizontal margins: `Theme.spacing.screenGutter` (16dp) on phone, `Theme.spacing.lg` (24dp) on tablet
+- Between heading and its content: `Theme.spacing.sectionHeaderGap` (12dp)
 - Generous spacing reduces cognitive load — users scan content quickly without fatigue
 
 ### Surface Hierarchy
@@ -65,7 +88,7 @@ Layer surfaces with distinct background/elevation to communicate depth:
 | **Surface** | `colorScheme.surface` | `Theme.elevation.low` (1dp) | Cards, content areas |
 | **Raised** | `colorScheme.surface` | `Theme.elevation.high` (4dp) | Bottom sheets, floating search |
 | **Overlay** | `colorScheme.surface` | `Theme.elevation.modal` (12dp) | Modals, dialogs |
-| **Scrim** | Black at 32% opacity | — | Behind modals/sheets |
+| **Scrim** | Black at `Theme.opacity.dimming` (32%) | — | Behind modals/sheets |
 
 Shadows are **soft and subtle** — never harsh or dramatic. Cards at rest use very subtle shadows (1dp). Shadows deepen on interaction (press/focus) to provide feedback.
 
@@ -98,7 +121,7 @@ Rules:
 
 | Type | Style | When |
 |------|-------|------|
-| **Primary** | Filled, pill shape (`Theme.shapes.pill`), primary color | Single most important action per screen |
+| **Primary** | `PrimaryButton` (filled pill, optional icon, badge, loading) | Single most important action per screen |
 | **Secondary** | Outlined, pill shape, `onSurface` border | Alternative actions |
 | **Tertiary** | Filled tonal, pill shape | Less prominent actions |
 | **Text** | Underlined or plain text, no background | Inline links, minor actions |
@@ -107,12 +130,12 @@ Rules:
 - **Only ONE primary (filled) CTA per screen** — color scarcity directs attention
 - Minimum touch target: `Theme.dimensions.touchTarget` (48dp)
 - Pill shape (`Theme.shapes.pill`) for all buttons — visually distinct from content cards
-- Vertical padding: 14dp, horizontal padding: 24dp
+- Padding: `Theme.spacing.buttonPaddingVertical` (12dp) / `Theme.spacing.buttonPaddingHorizontal` (24dp); height `Theme.dimensions.buttonHeight` (56dp)
 - Pressed state: darken + scale(0.97f) via `graphicsLayer`
 
 ### Typography Usage
 
-Use hierarchy through weight and color, not excessive size jumps:
+Use hierarchy through weight and color, not excessive size jumps. Styles are `MaterialTheme.typography.*` (there is no `Theme.typography`):
 
 | Role | Style | Weight | Color | Max per screen |
 |------|-------|--------|-------|---------------|
@@ -127,7 +150,7 @@ Rule: Maximum 3 distinct font sizes per visible screen section. Create hierarchy
 
 ### Dividers
 
-- Hairline: `Theme.dimensions.dividerHairline` (0.5dp), `outlineVariant` color
+- Hairline: `Theme.dimensions.hairlineThickness` (0.5dp) (or `dividerThickness`, 1dp), `outlineVariant` color
 - Space above and below: `Theme.spacing.lg` (24dp) — dividers are visual breaths, not just lines
 - Never stack heavy visual elements — dividers are subtle separators between content sections
 
@@ -147,11 +170,15 @@ Rule: Maximum 3 distinct font sizes per visible screen section. Create hierarchy
 
 ## Available Components
 
-- `LoadingScreen(modifier, message?)` — centered spinner
-- `ErrorScreen(message, title?, icon?, onRetry?)` — full error with retry
-- `EmptyScreen(title, subtitle?, icon?)` — empty state
-- `Pill(text, color)` / `CounterPill(text, color?)` — badges
-- `AnimatedProgressBar(progress, color)` / `GradientProgressBar(progress, gradientColors)` — progress
+- `PrimaryButton(text, onClick, isLoading?, icon?, badge?)` — the one main button
+- `Skeleton(label, blocks)` / `ListSkeleton(label)` — loading placeholder for a page or list
+- `StageBadge(level, stage)` / `StageMeter(level, stage)` — where a word stands
+- `rememberHaptics()` — `Haptic.Soft/Light/Medium/Success/Reject`
+- `LoadingScreen(modifier, message?)` — centered spinner, for waits that need a message (`components/StatusScreen.kt`)
+- `ErrorScreen(message, title?, icon?, retryLabel?, onRetry?)` — full error with retry
+- `EmptyScreen(title, subtitle?, icon?, actionLabel?, onAction?)` — empty state
+- `Pill(text, color)` / `CounterPill(text, color?)` — badges (`components/Pill.kt`)
+- `GradientProgressBar(progress, gradientColors)` — progress (`components/AnimatedProgressBar.kt`)
 - `SectionHeader(title)` — section dividers
 
 ### Sheet kit — `components/sheet/` (all sheets & prompts)
@@ -160,7 +187,7 @@ Rule: Maximum 3 distinct font sizes per visible screen section. Create hierarchy
 |---|---|
 | Page scaffold (toolbar, eyebrow/title/subtitle, scroll, sticky footer) | `SheetPage` |
 | Confirm / destructive prompt | `ConfirmSheetContent` (+ `ConfirmTone.Brand/Danger`); `ConfirmDialog` only over an open sheet |
-| Footer buttons | `SheetPrimaryButton`, `SheetTonalButton`, `SheetTextButton`, `SheetDestructiveIconButton`, `SheetFooterRow` |
+| Footer buttons | `PrimaryButton`, `SheetTonalButton`, `SheetTextButton`, `SheetDestructiveIconButton`, `SheetFooterRow` |
 | Grouped rows container | `SheetGroup` |
 | Rows | `SheetOptionRow` (nav/action), `SheetRadioRow`, `SheetCheckboxRow`, `SheetSwitchRow`, `SheetInfoRow` (read-only) |
 | Leading icon / selectable card | `IconTile`, `SelectableCard` |

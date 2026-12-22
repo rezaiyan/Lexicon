@@ -112,10 +112,10 @@ fun LevelDistributionBar(
 
 ## Existing Components to Reuse
 
-Check `design-system/` and `feature/study/ui/study/` before creating new components:
-- `WordDistributionBar` — existing level distribution bar (study screen)
-- `ProgressRing` — circular progress indicator
-- `ProportionalBar` — proportional segment bar
-- `WeeklyActivitySection` — weekly activity display
+Check `design-system/`, `feature/study/src/commonMain/kotlin/feature/study/ui/study/` and `feature/insights/src/commonMain/kotlin/feature/insights/coach/ui/` before creating new components:
+- `StageMeter` / `StageBadge` — where a word stands (`design-system/.../components/WordStage.kt`)
+- `GradientProgressBar` — progress bar (`design-system/.../components/AnimatedProgressBar.kt`)
+- `LevelBars` — level indicator bars (`design-system/.../components/sheet/SheetIndicators.kt`)
+- `ForecastSection` — insights forecast display (`feature/insights/.../coach/ui/ForecastSection.kt`)
 
 Read these first and extend or adapt before building from scratch.

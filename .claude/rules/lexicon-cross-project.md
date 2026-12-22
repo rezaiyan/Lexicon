@@ -57,7 +57,7 @@ cd ~/projects/lexicon.server && ./scripts/start-dev.sh
 
 # Terminal 2: Client (Android emulator)
 cd ~/projects/Lexicon && ./gradlew composeApp:assembleDebug
-# Point local.properties → BACKEND_URL=http://10.0.2.2:8080
+# Point local.properties → vokab.backend.url=http://10.0.2.2:8080
 ```
 
 For iOS simulator, use `http://localhost:8080` (not 10.0.2.2).
@@ -68,11 +68,13 @@ For iOS simulator, use `http://localhost:8080` (not 10.0.2.2).
 
 **Check before creating a migration:**
 ```bash
-ls ~/projects/lexicon.server/src/main/resources/migration/ | sort | tail -5
-# Last file: V31__some_name.sql → next is V32__your_name.sql
+cd ~/projects/lexicon.server && git fetch -q
+ls src/main/resources/db/migration/ | sort -V | tail -3
+git ls-tree --name-only origin/main src/main/resources/db/migration/ | sort -V | tail -3
+# Last file: V57__some_name.sql → next is V58__your_name.sql
 ```
 
-Also add an H2-compatible version in `migration-h2/` if the SQL uses PostgreSQL-specific syntax.
+No H2 copy: tests run on Testcontainers PostgreSQL, and the local `h2` profile builds its schema from the entities.
 
 ---
 
@@ -111,9 +113,8 @@ Never ship a client that requires a backend feature before the backend is deploy
 ## Cross-Project Checklist
 
 - [ ] API contract defined before coding (URL, request/response shape)
-- [ ] Flyway migration sequential (check last V-number)
-- [ ] H2 migration added if using PostgreSQL-specific SQL
-- [ ] Backend tests pass (`./gradlew test`)
+- [ ] Flyway migration sequential (check last V-number, local and `origin/main`)
+- [ ] Backend tests pass (`./gradlew test`, JDK 21, Docker running)
 - [ ] Client compiles (`./gradlew composeApp:compileKotlinMetadata`)
 - [ ] Both run locally and the client calls the endpoint successfully
 - [ ] Backend deployed before client ships

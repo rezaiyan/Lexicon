@@ -24,8 +24,8 @@ For each changed file, identify which risk categories apply:
 | `ReviewWordUseCase`, SRS algorithm, `level`, `interval`, `easeFactor` | **Risk 1: SRS Algorithm** |
 | `AnalyticsRecorder`, `recordReview`, `startSession`, `endSession`, `sessionId` | **Risk 2: Analytics Session Lifecycle** |
 | `ReviewViewModel` | **Risk 2: Analytics** + **Risk 1: SRS** |
-| `TokenRefreshManager`, `AuthInterceptor`, token refresh | **Risk 3: Token Refresh Race Conditions** |
-| `AppNavigationViewModel`, `AppUiState`, onboarding | **Risk 4: Navigation State Machine** |
+| `TokenRefreshManager`, `AuthInterceptor`, `RefreshAndRetryInterceptor`, token refresh | **Risk 3: Token Refresh Race Conditions** |
+| `AppNavigationViewModel`, `AppUiState`, `DetermineAppStartupStateUseCase`, `DeterminePostAuthDestinationUseCase`, onboarding | **Risk 4: Navigation State Machine** |
 | `syncRemoteToLocal`, `deleteWord`, `batchUpdate` | **Risk 5: Word Sync & Deletion** |
 | `TagLocalDataSource`, `deleteTag`, `setWordTags`, `syncTagsFromRemote` | **Risk 9: Tag Cascades & Reactivity** |
 | `SettingsLocalDataSourceImpl`, Boolean/Long/Int settings | **Risk 6: Settings Persistence** |
@@ -44,21 +44,23 @@ For each matched risk, check the specific invariants against the diff:
 - [ ] `LEVEL_INTERVALS` map not modified
 
 ### Risk 2 (Analytics)
-- [ ] `startSession()` is awaited before any `recordReviewEvent()` calls
-- [ ] `recordReviewEvent()` is inside `if (currentSessionId != null)` guard
-- [ ] `endSession()` is called on session completion AND ViewModel `onCleared()`
+- [ ] `startSessionUseCase(...)` still awaited inline in `ReviewViewModel.startSession()` (not a fire-and-forget `launch`)
+- [ ] Events still recorded only through the `sessionContext` / `buildEventParams()` guard
+- [ ] Session ended on completion AND in `onCleared()` (`launch(NonCancellable) { endSessionInternal(...) }`)
 - [ ] No removal of `Mutex` from `AnalyticsRecorderImpl.sessions`
-- [ ] `newLevel` in analytics matches what `ReviewWordUseCase` computes
+- [ ] `endSession` persists to `LexiconAnalyticsLocalQueue` **before** syncing, and doesn't throw on network failure
+- [ ] Analytics still gets `result.newLevel` from `ReviewWordUseCase` (no separate level computation)
 
 ### Risk 3 (Token Refresh)
-- [ ] Double-check after Mutex acquire is still present
+- [ ] Mutex + double-check in `TokenRefreshManager` still present (inline proactive refresh relies on it)
 - [ ] `AuthenticationException` vs transient error distinction preserved
-- [ ] Proactive refresh not made blocking
+- [ ] `RefreshAndRetryInterceptor` still retries on 401/403
+- [ ] `getTokenExpiresAt()` still non-suspend
 
 ### Risk 4 (Navigation)
 - [ ] `AppUiState.Ready` only reached after both auth AND onboarding checks
-- [ ] `hasCompletedOnboarding()` edge case (reinstall + surviving Keychain) handled
-- [ ] `getTotalCount()` fallback to 0 → Onboarding preserved (safe fallback)
+- [ ] `hasCompletedOnboarding()` edge case (reinstall + surviving Keychain) handled — logic in `DetermineAppStartupStateUseCase` / `DeterminePostAuthDestinationUseCase`
+- [ ] `getTotalCount()` fallback to 0 → Onboarding preserved (safe fallback), same use cases
 
 ### Risk 5 (Sync/Delete)
 - [ ] Delete order: backend first, then local

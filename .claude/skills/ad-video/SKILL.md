@@ -45,7 +45,7 @@ export const C = {
   violet: '#7F5AF0',      // primary — brand, focus, the "Lexicon" moment
   violetSoft: '#A78BFA',  // primary on dark
   lavender: '#C0BFF2',    // icon left shard
-  iconFrom: '#7B91F0',    // icon gradient, bottom-left (sampled from app-icon-1024.png)
+  iconFrom: '#7B91F0',    // icon gradient, bottom-left (sampled from public/lexicon/icon-1024.png)
   iconTo: '#6C21DC',      // icon gradient, top-right (sampled)
   green: '#2CB67D',       // remembered / correct / progress
   mint: '#3DDC84',        // level-up highlight
@@ -56,6 +56,8 @@ export const C = {
   paper: '#F8F6F7',       // light background
   white: '#FFFFFE',
   muted: '#6B7280',
+  // brand.ts also has neutrals (surfaceVariant, outline, mutedOnDark) and colors sampled from the
+  // captured app (card, speaker, nope, barRest, weekFrom/weekTo, …) — use those for recreated UI
 };
 export const F = { ui: 'DM Sans', mono: 'JetBrains Mono' }; // DM Sans 400/500/600/700 from public/lexicon/fonts
 ```
@@ -85,7 +87,7 @@ Landing-page voice (alirezaiyan.com/lexicon): short, plain, second person — "R
 
 Recreate UI as React components (crisp at any size, animatable per element) — screenshots are *reference*, not footage. Exception: an App Store app preview must be mostly real captured app footage (Apple rule) — that's a different deliverable.
 
-**Already captured (2026-10-24, dark theme, showcase account "Alex"):** 30 stills in `public/lexicon/ref/` (`01`–`28` by screen, plus `buchseite.jpg`, the German book page used for the photo scan). Footage, 1080×2400, in `public/lexicon/rec/`:
+**Already captured (2026-10-24, dark theme, showcase account "Alex"):** 33 files in `public/lexicon/ref/`: stills `01`–`30` by screen (plus `04b-words-list-scrolled.png`; `29` = Spanish scan results, `30` = passkey sign-in), `buchseite.jpg` (the German book page used for the photo scan) and `page-es.jpg` (the Spanish one). Footage, 1080×2400, in `public/lexicon/rec/`:
 
 | Clip | Shows |
 |---|---|

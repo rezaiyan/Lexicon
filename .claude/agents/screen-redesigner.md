@@ -25,13 +25,13 @@ Before making any changes:
 ### 2a. Find all related files
 
 Use Glob/Grep to locate:
-- Screen composable in `presentation/ui/screens/`
-- ViewModel in `presentation/feature/`
-- Use cases in `domain/usecase/`
-- Repository interface in `domain/repository/` + implementation in `data/repository/`
-- Data sources in `data/datasource/`
-- DI registration in `composeApp/src/commonMain/kotlin/di/AppModule.kt`
-- Existing tests in `commonTest/` and `androidTest/`
+- Screen composable in `feature/<name>/src/commonMain/kotlin/feature/<name>/` or `presentation/src/commonMain/kotlin/presentation/ui/screens/`
+- ViewModel in `feature/<name>/src/commonMain/kotlin/feature/<name>/`
+- Use cases in `domain/src/commonMain/kotlin/domain/<feature>/usecase/`
+- Repository interface in `domain/.../domain/<feature>/repository/` + implementation in `data/.../data/<feature>/repository/`
+- Data sources in `data/.../data/<feature>/remote/` and `.../local/`
+- DI registration in `composeApp/src/commonMain/kotlin/di/` (`AppModule.kt` and per-area modules) or the feature's own `di/` module
+- Existing tests in `composeApp/src/commonTest/` and `data/src/androidUnitTest/`
 
 ### 2b. Read every related file
 
@@ -100,8 +100,8 @@ Present the plan:
 - [ ] Error state: actionable message + retry button — never a silent failure
 - [ ] Destructive actions trigger a confirmation dialog
 - [ ] Touch targets ≥ 48dp
-- [ ] Typography: `Theme.typography.*` tokens — never hardcoded `sp`
-- [ ] Colors: `Theme.colorScheme.*` — never hardcoded hex values
+- [ ] Typography: `MaterialTheme.typography.*` — never hardcoded `sp`
+- [ ] Colors: `Theme.colors.*` / `MaterialTheme.colorScheme.*` — never hardcoded hex values
 - [ ] Spacing: `Theme.spacing.*` or design-system constants — no magic dp numbers
 - [ ] Premium gate: compelling teaser/upsell for free users, not a blank locked screen
 - [ ] Success moments: celebrate milestones (level-up, streak, completion) with motion
@@ -121,7 +121,7 @@ Present the plan:
 - Single `data class` state, `updateState { copy(...) }`, `emitEffect()`, `.reduce()`
 - Use cases: implement `UseCase<P,R>` or `FlowUseCase<P,R>`, return `Try<T>` or `Flow<T>`
 - Repository: interface in `domain/`, impl in `data/`, suspend → `Try<T>`, stream → `Flow<T>`
-- Data sources: add interface in `domain/` if missing
+- Data sources: add interface in `data/` (next to the impl) if missing
 - Mappers: extension functions `Dto.toDomain()`, `Entity.toDomain()`
 - No `!!`, no try-catch for control flow, no unnecessary `runCatching`
 - Update DI registrations in AppModule.kt

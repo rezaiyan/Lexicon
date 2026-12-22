@@ -10,7 +10,7 @@
 - `repetitions` MUST reset to 0 when word advances level
 - Ease factor bounds: min 1.3, max 2.5 — tuned for algorithm convergence
 - Level 6 interval grows exponentially via `(word.interval * easeFactor).toInt()` capped at 365 days
-- Quality value not 0 or 1 silently treated as FORGOT — intentional
+- Only `quality == 0` is FORGOT — any quality ≥ 1 is treated as REMEMBERED (intentional)
 
 **Traps:**
 - `word.interval` must never be 0 at level 6. If it is, `0 * easeFactor = 0` → word reviews every minute forever
@@ -23,26 +23,27 @@
 
 ## 2. Analytics Session Lifecycle — MOST CRITICAL
 
-**Fundamental risk:** Analytics sessions exist **only in memory**. App killed mid-session → all buffered review events permanently lost. No local persistence for pending sync.
+**Fundamental risk:** An **open** session's review events exist **only in memory** (`AnalyticsRecorderImpl.sessions`). App killed mid-session → that session's buffered events are permanently lost. Ended sessions are persisted (see below).
 
 **In `AnalyticsRecorderImpl`:**
-- `startSession()` / `endSession()` use in-memory Mutex-protected map — no disk persistence
-- On sync failure, session goes into `retryQueue` — also in memory, lost on process death
+- `startSession()` / `recordReviewEvent()` write to an in-memory Mutex-protected `sessions` map
+- `endSession()` removes the session from the map, skips empty sessions (0 cards, 0 events), and persists the request to the SQLDelight-backed `LexiconAnalyticsLocalQueue` **before** syncing; the queue is cleared only on sync success
+- Pending queue is retried via `retryPendingSync()` (`RetryAnalyticsSyncUseCase`, called from `AppNavigationViewModel` on startup)
 - `recordReviewEvent()` on non-existent session ID = **silent no-op** — no error, no warning
 
 **In `ReviewViewModel`:**
-- `beginAnalyticsSession()` launches `startSession()` as **fire-and-forget coroutine** — NOT awaited
-- `reviewWord()` called immediately after; if `startSession` not complete, events recorded against session backend never saw
-- Session settings (successesToAdvance, forgotPenalty) also loaded fire-and-forget — `reviewWord()` may run with defaults
-- `onCleared()` launches `endAnalyticsSession()` without await — ViewModel destroyed quickly → final session may not send
+- `startSession()` awaits `startSessionUseCase(...)` inline before the review becomes `Active` — events can't race session creation
+- Events are guarded by `sessionContext`: `buildEventParams()` returns null when `sessionContext` is null, so no event is recorded without a session
+- `onCleared()` ends an open session via `viewModelScope.launch(NonCancellable) { endSessionInternal(...) }`
 
 **Do not:**
-- Assume `startSession` completed before first `reviewWord` call
-- Move `recordEvent()` outside `if (currentSessionId != null)` guard
+- Move `startSessionUseCase(...)` into a separate fire-and-forget `launch`
+- Record events outside the `sessionContext` / `buildEventParams()` guard
 - Remove Mutex from `AnalyticsRecorderImpl.sessions`
+- Persist to `localQueue` after (instead of before) the sync attempt
 - Change `endSession` to throw on network failure (must succeed locally even when sync fails)
 
-**Divergence risk:** `ReviewViewModel` computes `newLevel` locally (using `sessionSettings`) and sends to analytics. `ReviewWordUseCase` computes actual new level independently. If settings differ, analytics shows different level progressions than DB.
+**Resolved: level divergence** — `ReviewViewModel` now sends `result.newLevel` from `ReviewWordUseCase` to analytics, so recorded levels match the DB.
 
 ---
 
@@ -54,14 +55,16 @@
 - Distinguishes `AuthenticationException` (clears tokens → forces logout) from transient errors (keeps tokens) — must preserve this distinction
 
 **In `AuthInterceptor`:**
-- Proactive refresh triggers when token expires in < 5 minutes — **fire-and-forget**, request continues with current token
-- **Race condition:** Request may send with old token during proactive refresh, resulting in 401
-- No 401-retry handler in interceptor — app relies on proactive refresh being early enough
+- Proactive refresh triggers when token expires in < 5 minutes — awaited **inline** (`tokenRefreshManager.refresh()`); on failure the request continues with the current token
+- Concurrent requests are serialized by `TokenRefreshManager`'s Mutex + double-check, so only one refresh hits the backend
 
-**Token expiry trap:** Backend doesn't return `expiresIn` → `tokenExpiresAt` stored as 0 → `timeUntilExpiry` always negative → proactive refresh never triggers → user eventually hits 401 with no auto-recovery.
+**In `RefreshAndRetryInterceptor`:**
+- Refreshes and retries the request on 401/403 — the safety net when proactive refresh didn't happen in time
+
+**Resolved: token expiry trap** — the backend returns `expiresIn` (`AuthDto` / `TokenService`), and `TokenManager.saveTokens` stores `tokenExpiresAt` only when `expiresInMs > 0`. If `expiresAt` is 0, proactive refresh is skipped and `RefreshAndRetryInterceptor` covers it.
 
 **Do not:**
-- Make proactive refresh blocking (would deadlock concurrent requests)
+- Remove the Mutex/double-check in `TokenRefreshManager` (inline refresh relies on it to avoid N parallel refreshes)
 - Remove `AuthenticationException` vs. transient-error distinction
 - Change `getTokenExpiresAt()` to suspend function (called from synchronous context)
 
@@ -71,15 +74,21 @@
 
 **State transitions:**
 ```
-Auth(Verifying) → Auth(LoginRequired) | Auth(NeedsOnboardingCheck) | Ready
-Auth(NeedsOnboardingCheck) → Onboarding | Ready   (based on word count)
+Auth(Verifying) → Ready | Onboarding(Guest) | Auth(LoginRequired) | Auth(LoginRequired, progress)
+Onboarding(Guest) → FirstSession(isGuest = true) → Auth(LoginRequired, progress)
+Onboarding(Guest) ⇄ Auth(LoginRequired, fromFirstRun = true)   ["I have an account" / back]
+Auth(progress) → Onboarding(Setup) | Ready                     [sign-in; Ready if the account already had words]
+Auth(no progress) → Ready | Onboarding(SignedIn)               [sign-in; onboarding flag, then word count]
+Onboarding(SignedIn) → FirstSession(isGuest = false) → Onboarding(Setup)
 Onboarding → VocabularyPreview → Ready
 Any → Auth(LoginRequired)  [on logout]
 ```
 
+Startup/post-auth decisions live in `DetermineAppStartupStateUseCase` and `DeterminePostAuthDestinationUseCase` (`domain/startup/usecase/`); the ViewModel maps their `AppStartupDestination` to `AppUiState`.
+
 **Traps:**
-- `hasCompletedOnboarding()` is persisted flag — can be true even when user has no auth tokens (e.g., reinstall with Keychain surviving). Code handles this edge case explicitly; don't remove it.
-- `getTotalCount()` failing returns 0 by default — sends user to Onboarding instead of skipping. Safe fallback.
+- `hasCompletedOnboarding()` (read in `DetermineAppStartupStateUseCase`) is persisted flag — can be true even when user has no auth tokens (e.g., reinstall with Keychain surviving). Code handles this edge case explicitly; don't remove it.
+- `getTotalCount()` (in `DeterminePostAuthDestinationUseCase`) failing returns 0 by default — sends user to Onboarding instead of skipping. Safe fallback.
 - `markOnboardingCompleted()` called in multiple branches — if fails, subsequent logic assumes success. No compensation.
 
 **Invariant:** `AppUiState.Ready` reached only if user authenticated AND onboarding complete. Never transition to Ready without both checks.
@@ -196,11 +205,13 @@ fun insertWordTagsByWordIdsAndUserId(wordIds: List<Long>, tagId: Long, userId: L
 
 // In WordService.kt
 @Transactional
-fun batchAssignTags(user: User, wordIds: List<Long>, tagIds: List<Long>): Int {
-    wordRepository.deleteWordTagsByWordIdsAndUserId(wordIds, user.id!!)
-    tagIds.forEach { tagId ->
-        wordRepository.insertWordTagsByWordIdsAndUserId(wordIds, tagId, user.id!!)
+fun batchAssignTags(userId: Long, wordIds: List<Long>, tagIds: List<Long>): Int {
+    if (wordIds.isEmpty()) return 0
+    wordRepository.deleteWordTagsByWordIdsAndUserId(wordIds, userId)
+    if (tagIds.isNotEmpty()) {
+        wordRepository.insertWordTagsBulkByWordIdsAndUserId(wordIds, tagIds, userId)
     }
+    wordRepository.touchByIdInAndUserId(wordIds, userId, Instant.now(clock))
     return wordIds.size
 }
 ```
@@ -238,10 +249,10 @@ override suspend fun batchSetWordTags(wordIds: List<Long>, tagIds: List<Long>) {
 
 | Area | Risk | Impact |
 |------|------|--------|
-| Analytics session (in-memory only) | **CRITICAL** | Silent loss of all review data on crash |
-| ReviewViewModel startSession fire-and-forget | **CRITICAL** | Events orphaned to unregistered sessions |
+| Analytics open session (in-memory until endSession) | **CRITICAL** | Silent loss of the in-progress session's events on crash |
+| ReviewViewModel startSession ordering | **HIGH** | Events orphaned if startSessionUseCase is made fire-and-forget again |
 | ReviewWordUseCase interval=0 at level 6 | **HIGH** | Mastered word reviews every minute forever |
-| Token refresh race condition | **HIGH** | User hits 401 despite valid session |
+| Token refresh single-flight (Mutex) | **HIGH** | Parallel refreshes / forced logout if Mutex or AuthenticationException distinction removed |
 | Tag cascade delete ordering | **HIGH** | Orphan WordTagEntity rows that can never be cleaned up |
 | Tag syncTagsFromRemote divergence | **HIGH** | Tag assignments silently lost if word-tag re-fetch fails |
 | AppNavigationViewModel onboarding flag | **MEDIUM** | User stuck in wrong screen after reinstall |

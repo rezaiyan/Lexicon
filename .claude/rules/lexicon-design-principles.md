@@ -163,10 +163,10 @@ Every piece of knowledge has one authoritative home. But **don't over-DRY** — 
 | Duplicate | Canonical Home |
 |-----------|---------------|
 | Domain model constructors/validators | `@JvmInline value class` or domain factory |
-| Test fakes | `:core:testing` module |
+| Test fakes | `:test` module (`test/src/commonMain/kotlin/fakes/`) |
 | Compose theme tokens | `Theme.*` in `:design-system` |
 | Error mapping (Entity → DomainError) | Mapper extension in `data` layer |
-| Test coroutine setup | `TestCoroutineRule` in `:core:testing` |
+| Test coroutine setup | `runTest` + injected `TestDispatcher` (no shared rule class exists) |
 
 ```kotlin
 // ✅ Single canonical mapper

@@ -25,26 +25,22 @@ AnimatedContent(
 
 ### Direction-aware transitions
 
-From `OnboardingScreen.kt` — forward slides right-to-left, backward slides left-to-right:
+From `feature/onboarding/.../ui/OnboardingScreen.kt` (`OnboardingQuestions`) — forward slides right-to-left, backward slides left-to-right:
 
 ```kotlin
 AnimatedContent(
-    targetState = step,
+    targetState = state.step,
     transitionSpec = {
-        val forward = targetState > initialState
+        val direction = if (targetState > initialState) 1 else -1
+        val slide = tween<IntOffset>(StepTransitionMillis)   // 300
+        val fade = tween<Float>(StepTransitionMillis)
         ContentTransform(
-            targetContentEnter = slideInHorizontally(
-                animationSpec = tween(300),
-                initialOffsetX = { if (forward) it else -it }
-            ) + fadeIn(tween(300)),
-            initialContentExit = slideOutHorizontally(
-                animationSpec = tween(300),
-                targetOffsetX = { if (forward) -it else it }
-            ) + fadeOut(tween(300))
+            targetContentEnter = slideInHorizontally(slide) { it * direction } + fadeIn(fade),
+            initialContentExit = slideOutHorizontally(slide) { -it * direction } + fadeOut(fade),
         )
     },
-    label = "step"
-) { currentStep -> ... }
+    label = "onboarding_step",
+) { step -> ... }
 ```
 
 ### Fade-through (M3 pattern for unrelated content)

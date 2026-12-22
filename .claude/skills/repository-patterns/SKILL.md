@@ -4,7 +4,6 @@ description: Create repositories following Lexicon's consistent Try<T>/Flow<T> c
 argument-hint: "<repository-description>"
 user-invocable: true
 allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep"]
-agent: test-writer
 ---
 
 # Lexicon Repository Patterns
@@ -18,9 +17,9 @@ Every repository method follows exactly one of two rules:
 ### Rule 1: Suspend -> always Try<T>
 
 ```kotlin
-suspend fun updateWord(word: Word): Try<Word>
+suspend fun updateWord(word: Word): Try<Unit>
 suspend fun deleteWord(id: Int): Try<Unit>
-suspend fun insertWords(words: List<Word>): Try<Int>
+suspend fun addWords(words: List<Word>): Try<AddWordsOutcome>
 suspend fun syncWithRemote(): Try<Unit>
 ```
 
@@ -47,6 +46,8 @@ suspend fun getWordById(id: Int): Word?
 
 ## Repository Interface (in :domain)
 
+`domain/src/commonMain/kotlin/domain/word/repository/IWordRepository.kt` (excerpt):
+
 ```kotlin
 interface IWordRepository {
     // Reactive streams
@@ -54,9 +55,9 @@ interface IWordRepository {
     fun getDueCards(): Flow<List<Word>>
 
     // One-shot operations — always Try<T>
-    suspend fun updateWord(word: Word): Try<Word>
+    suspend fun updateWord(word: Word): Try<Unit>
     suspend fun deleteWord(id: Int): Try<Unit>
-    suspend fun insertWords(words: List<Word>): Try<Int>
+    suspend fun addWords(words: List<Word>): Try<AddWordsOutcome>
     suspend fun syncWithRemote(): Try<Unit>
 
     // Non-fallible reads
@@ -64,115 +65,106 @@ interface IWordRepository {
 }
 ```
 
-## Data Source Interfaces (in :domain)
+## Data Source Interfaces (in :data)
 
-Every remote data source has an interface in `:domain` so repositories depend on abstractions:
+Data source interfaces (`I*DataSource`) live next to their implementations in `:data` — repositories depend on the interface, so tests can swap in fakes. (None live in `:domain`.)
+
+Remote data sources wrap the shared `ApiClient` and return `Try<T>`; local data sources wrap SQLDelight queries and return plain values / `Flow`.
 
 ```kotlin
-// In :domain
-interface IWordRemoteDataSource {
-    suspend fun fetchWords(): List<WordDto>
-    suspend fun addWords(words: List<WordDto>): List<WordDto>
-    suspend fun updateWord(word: WordDto): WordDto
-    suspend fun deleteWord(id: Int)
+// data/src/commonMain/kotlin/data/tag/remote/ITagRemoteDataSource.kt
+interface ITagRemoteDataSource {
+    suspend fun getTags(): Try<List<RemoteTag>>
+    suspend fun createTag(name: String): Try<RemoteTag>
+    suspend fun deleteTag(id: Long): Try<Unit>
+    suspend fun batchUpdateWordTags(wordIds: List<Long>, tagIds: List<Long>): Try<Unit>
 }
-```
 
-```kotlin
-// In :data — implementation
-class WordRemoteDataSourceImpl(
-    private val client: HttpClient,
-) : IWordRemoteDataSource {
-    override suspend fun fetchWords(): List<WordDto> {
-        return client.get("words").body()
-    }
+// data/src/commonMain/kotlin/data/tag/remote/TagRemoteDataSource.kt — implementation
+class TagRemoteDataSource(
+    private val apiClient: ApiClient,
+) : ITagRemoteDataSource {
+    override suspend fun getTags(): Try<List<RemoteTag>> =
+        apiClient.get<List<RemoteTag>>("/tags").map { it ?: emptyList() }
     // ...
+}
+
+// data/src/commonMain/kotlin/data/tag/local/ITagLocalDataSource.kt
+interface ITagLocalDataSource {
+    fun getTags(): Flow<List<Tag>>
+    suspend fun replaceAllTags(tags: List<Tag>)
+    suspend fun batchSetWordTags(wordIds: List<Long>, tagIds: List<Long>)
 }
 ```
 
 ## Mapper Pattern
 
-Use extension functions for all DTO <-> Domain mapping. Consistent, discoverable, testable:
+Use extension functions for all remote/entity <-> domain mapping, in a `mapper/` package. Consistent, discoverable, testable:
 
 ```kotlin
-// In :data — mapper file (e.g., WordMapper.kt)
-fun WordDto.toDomain(): Word = Word(
+// data/src/commonMain/kotlin/data/tag/mapper/TagMapper.kt
+fun RemoteTag.toDomain(): Tag = Tag(
     id = id,
-    originalWord = original,
-    translatedWord = translated,
-    bucket = bucket,
-    lastReviewedAt = lastReviewed,
+    name = name,
+    wordCount = wordCount,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
 )
 
-fun Word.toDto(): WordDto = WordDto(
-    id = id,
-    original = originalWord,
-    translated = translatedWord,
-    bucket = bucket,
-    lastReviewed = lastReviewedAt,
-)
-
-fun WordEntity.toDomain(): Word = Word(...)
-fun Word.toEntity(): WordEntity = WordEntity(...)
+// data/src/commonMain/kotlin/data/word/mapper/WordMapper.kt
+fun WordEntity.toDomain(fallbackLanguage: Language = Language.ENGLISH, tagIds: List<Long> = emptyList()): Word = Word(...)
+fun Word.toEntityData(): WordEntityData = WordEntityData(...)
 ```
 
-**Never** use top-level functions, in-class methods, or companion object methods for mapping.
+**Never** use in-class methods or companion object methods for mapping in new code. (Existing exception: `Word.toRemote()` is a private member of `WordRemoteSyncHandler` — don't copy it.)
 
 ## Repository Implementation (in :data)
 
 ```kotlin
-class WordRepositoryImpl(
-    private val localDataSource: WordDao,
-    private val remoteDataSource: IWordRemoteDataSource,
-) : IWordRepository {
+// data/src/commonMain/kotlin/data/tag/repository/TagRepositoryImpl.kt
+class TagRepositoryImpl(
+    private val localDataSource: ITagLocalDataSource,
+    private val remoteDataSource: ITagRemoteDataSource,
+) : ITagRepository {
 
-    override fun getAllWords(): Flow<List<Word>> {
-        return localDataSource.getAllWords().map { entities ->
-            entities.map { it.toDomain() }
-        }
-    }
+    override fun getTags(): Flow<List<Tag>> = localDataSource.getTags()   // reads from local
 
-    override suspend fun updateWord(word: Word): Try<Word> = Try {
-        val dto = remoteDataSource.updateWord(word.toDto())
-        val entity = word.toEntity()
-        localDataSource.update(entity)
-        dto.toDomain()
-    }
-
-    override suspend fun syncWithRemote(): Try<Unit> = Try {
-        val remote = remoteDataSource.fetchWords()
-        val entities = remote.map { it.toDomain().toEntity() }
-        localDataSource.upsertAll(entities)
+    override suspend fun syncTagsFromRemote(): Try<Unit> = Try {
+        val remoteTags = remoteDataSource.getTags().getOrThrow()
+        localDataSource.replaceAllTags(remoteTags.map { it.toDomain() })
     }
 }
 ```
 
 ## Testability
 
-With interfaces for data sources, tests can swap in fakes:
+With interfaces for data sources, tests can swap in fakes. Shared repository fakes live in the `:test` module (`test/src/commonMain/kotlin/fakes/`, e.g. `FakeTagRepository`, `FakeWordRepository`); data-source fakes go next to the test that needs them:
 
 ```kotlin
-class FakeWordRemoteDataSource : IWordRemoteDataSource {
-    private val words = mutableListOf<WordDto>()
+class FakeTagRemoteDataSource : ITagRemoteDataSource {
+    private val tags = mutableListOf<RemoteTag>()
+    var failure: Throwable? = null
 
-    fun seed(vararg dto: WordDto) { words.addAll(dto) }
+    fun seed(vararg tag: RemoteTag) { tags.addAll(tag) }
 
-    override suspend fun fetchWords() = words.toList()
-    override suspend fun addWords(words: List<WordDto>) = words.also { this.words.addAll(it) }
-    override suspend fun updateWord(word: WordDto) = word.also { /* update in list */ }
-    override suspend fun deleteWord(id: Int) { words.removeAll { it.id == id } }
+    override suspend fun getTags() = failure?.let { Try.failure(it) } ?: Try.success(tags.toList())
+    // ... remaining interface methods
 }
 ```
 
 ## DI Registration
 
+In the module that owns the area (tags/words: `composeApp/src/commonMain/kotlin/di/WordModule.kt`):
+
 ```kotlin
 // Data source
-singleOf(::WordRemoteDataSourceImpl) { bind<IWordRemoteDataSource>() }
+singleOf(::TagRemoteDataSource) bind ITagRemoteDataSource::class
 
 // Repository
-singleOf(::WordRepositoryImpl) { bind<IWordRepository>() }
+singleOf(::TagRepositoryImpl) bind ITagRepository::class
 ```
+
+That's the target for new code. Existing modules mostly write `single<ITagRemoteDataSource> { TagRemoteDataSource(apiClient = get()) }` — equivalent, but don't copy it where `singleOf` works.
 
 ## Batch Operations
 
@@ -180,13 +172,13 @@ singleOf(::WordRepositoryImpl) { bind<IWordRepository>() }
 ```kotlin
 // NEVER do this — partial failure leaves state inconsistent
 wordIds.forEach { wordId ->
-    remoteDataSource.assignTags(wordId, tagIds).getOrThrow() // fails on word #3? 1–2 are done, 3–N are not
+    remoteDataSource.updateWordTags(wordId, tagIds).getOrThrow() // fails on word #3? 1–2 are done, 3–N are not
 }
 ```
 
 **Correct pattern — single batch endpoint:**
 ```kotlin
-// UseCase
+// UseCase (domain/tag/usecase/BatchAssignTagsUseCase.kt)
 override suspend fun invoke(params: BatchAssignTagsParams): Try<Int> = Try {
     tagRepository.batchAssignWordTags(
         wordIds = params.wordIds.map { it.toLong() },
@@ -195,13 +187,13 @@ override suspend fun invoke(params: BatchAssignTagsParams): Try<Int> = Try {
     params.wordIds.size
 }
 
-// Repository
+// Repository (TagRepositoryImpl)
 override suspend fun batchAssignWordTags(wordIds: List<Long>, tagIds: List<Long>): Try<Unit> = Try {
     remoteDataSource.batchUpdateWordTags(wordIds, tagIds).getOrThrow()  // single HTTP request
     localDataSource.batchSetWordTags(wordIds, tagIds)                    // single SQLDelight transaction
 }
 
-// Local data source — wrap entire batch in ONE transaction
+// Local data source (TagLocalDataSource) — wrap entire batch in ONE transaction
 override suspend fun batchSetWordTags(wordIds: List<Long>, tagIds: List<Long>) {
     queries.transaction {                         // ← one transaction wraps all words
         wordIds.forEach { wordId ->
@@ -236,12 +228,12 @@ fun insertWordTagsByWordIdsAndUserId(wordIds: List<Long>, tagId: Long, userId: L
 
 ## Checklist
 
-1. Interface in `:domain` — implementation in `:data`
+1. Repository interface in `:domain` — implementation in `:data`
 2. Suspend methods return `Try<T>` — never throw
 3. Stream methods return `Flow<T>`
-4. Data source has interface in `:domain`, impl in `:data`
-5. Mappers are extension functions: `Dto.toDomain()`, `Domain.toDto()`, `Entity.toDomain()`
+4. Data source has an `I*DataSource` interface in `:data`, next to its impl
+5. Mappers are extension functions in a `mapper/` package: `Remote*.toDomain()`, `Entity.toDomain()`, `Domain.toEntityData()`
 6. No platform imports in repository interfaces
-7. Registered in AppModule.kt with `bind<Interface>()`
+7. Registered in the owning `di/<Area>Module.kt` with `singleOf(::Impl) bind IInterface::class`
 8. Batch mutations use a single dedicated endpoint — never loop N sequential HTTP requests
 9. Join table modifications use native `@Modifying @Query` — never `save()` the parent entity just for join table changes

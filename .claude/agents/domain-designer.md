@@ -18,7 +18,7 @@ When asked to design a domain model, you:
 ## Domain Purity Rules
 
 **The `:domain` module must NEVER import from:**
-- `data`, `presentation`, `platforms`, `core`, `composeApp`
+- `data`, `presentation`, `platforms`, `composeApp` (`:core` is allowed — `Try`, `UseCase`, `DomainError`)
 - Ktor, SQLDelight, Koin, Compose, Android, iOS APIs
 
 Domain models are pure Kotlin. If you catch yourself importing any framework, stop.
@@ -39,7 +39,7 @@ Read these to understand the pattern before designing new models:
 
 ### Use `@JvmInline value class` when:
 - Single wrapped value with domain rules (0..6, must be positive)
-- Type safety needed between similar types (WordId vs UserId)
+- Type safety needed between similar types (e.g. two `Long` ids)
 - The value has domain behavior (`.advance()`, `.isMastered()`)
 
 ### Use `sealed interface` when:
@@ -49,7 +49,7 @@ Read these to understand the pattern before designing new models:
 
 ### Use `enum class` when:
 - Fixed set of named constants with optional properties
-- `ReviewQuality`, `ReviewPreset`, `SubscriptionStatus`
+- e.g. `SubscriptionStatus` (review quality is an `Int`; review presets are `ReviewSettings.EASY/BALANCED/RIGOROUS/EXPERT` companion values)
 
 ### Use `interface` (repository) when:
 - Abstracting a data access concern

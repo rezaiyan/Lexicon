@@ -16,9 +16,11 @@ Deep reference for coordinating multiple elements within a single transition —
 
 Map a single `progress` (0-1) to per-element windows using `smoothStep`. Each element fades/slides within its own sub-range of the overall progress.
 
+There is no shared `smoothStep` in the codebase yet — define it next to the composable that needs it (move it to `design-system/.../components/animation/` once a second caller appears):
+
 ```kotlin
 /** Hermite smoothstep — smooth S-curve mapping [edge0..edge1] to [0..1]. */
-fun smoothStep(edge0: Float, edge1: Float, x: Float): Float {
+private fun smoothStep(edge0: Float, edge1: Float, x: Float): Float {
     val t = ((x - edge0) / (edge1 - edge0)).coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
 }
@@ -59,21 +61,16 @@ fun ChoreographedContent(progress: Float) {
 }
 ```
 
-### Real example: ReviewComponents.kt
+### Real example: ReviewCompletionContent.kt
 
-The review screen choreographs 7+ elements within a single container transform:
+No screen uses progress windows today. The closest real choreography is the review completion screen (`feature/study/ui/review/ReviewCompletionContent.kt`), which sequences its blocks with `staggeredFadeSlide` (Technique 2):
 
 ```
-Element              Window        Effect
+Element              Stagger index   Effect
 ────────────────────────────────────────────────
-Card                 0.20 - 0.55  scale 0.88->1, slideY 20->0
-Close button         0.35 - 0.60  fade + slideX -24->0
-Title                0.40 - 0.65  fade + slideY -16->0
-Counter pill         0.45 - 0.70  fade + scale 0.6->1
-Progress bar         0.50 - 0.75  fade + scaleX from left origin
-Edit button          0.50 - 0.78  fade + slideY 32->0
-Rating label         0.55 - 0.82  fade + slideY 12->0
-Rating buttons       0.60 - 0.88  fade + slideY + scale 0.92->1
+DoneMark             0               fade + slide up 24px, 320ms
+Headline             1               same, +55ms
+Results (SheetGroup) 2               same, +110ms
 ```
 
 ---

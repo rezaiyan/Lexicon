@@ -127,32 +127,32 @@ Output a structured plan before writing any code:
 
 Work in `{backend-path}/src/main/kotlin/com/alirezaiyan/vokab/server/` — read `backend-path` from `.claude/infra.local.md`.
 
-Build bottom-up:
+Build bottom-up. The backend is packaged by feature: entity, repository, service, DTOs and controller sit together in one package (e.g. `words/`: `Word.kt`, `WordRepository.kt`, `WordService.kt`, `WordDto.kt`, `WordController.kt`).
 
 ### 2a. Database Migration (if new table/columns)
 
 - Flyway migration: `src/main/resources/db/migration/V{next}__{description}.sql`
-- H2-compatible copy: `db/migration-h2/` for local dev
+- No `migration-h2/` copy: the local `h2` profile runs with Flyway off (PostgreSQL shims in `db/h2-dev-init.sql`); tests run the real migrations on Testcontainers PostgreSQL
 - New tables: always include `created_at TIMESTAMP NOT NULL DEFAULT NOW()` and `updated_at TIMESTAMP NOT NULL DEFAULT NOW()`
 - New columns on existing tables: use `ALTER TABLE ... ADD COLUMN ... DEFAULT NULL` (avoid NOT NULL without DEFAULT on populated tables)
 
 ### 2b. Entity
 
-Location: `domain/entity/`
+Location: the feature package (e.g. `words/Word.kt`)
 - `@Entity @Table`, `@Id @GeneratedValue`
 - Relationships: `@ManyToOne(fetch = FetchType.LAZY)` — avoid EAGER for collections
 - Use `@CreationTimestamp` / `@UpdateTimestamp` on timestamp fields
 
 ### 2c. Repository
 
-Location: `domain/repository/`
+Location: the feature package (e.g. `words/WordRepository.kt`)
 - Extend `JpaRepository<Entity, Long>`
 - Named query methods for simple lookups
 - `@Query` with JPQL for anything complex — avoid native SQL unless no JPQL equivalent
 
 ### 2d. Service
 
-Location: `service/`
+Location: the feature package (e.g. `words/WordService.kt`)
 - Constructor-injected dependencies only
 - `@Transactional` on write methods; `@Transactional(readOnly = true)` on reads
 - Idempotency: consider what happens when a POST is called twice with the same payload
@@ -160,7 +160,7 @@ Location: `service/`
 
 ### 2e. DTOs
 
-Location: `presentation/dto/`
+Location: the feature package (e.g. `words/WordDto.kt`)
 - Separate request and response classes — never expose JPA entities directly
 - Validate request DTOs: `@NotNull`, `@Size`, `@Min`, `@Max`, `@Email`, etc.
 - Design response DTOs for client convenience — include computed fields to reduce client-side round trips
@@ -168,16 +168,16 @@ Location: `presentation/dto/`
 
 ### 2f. Controller
 
-Location: `presentation/controller/`
+Location: the feature package (e.g. `words/WordController.kt`)
 - All responses: `ApiResponse<T>` wrapper (`success`, `data`, `message`)
-- Auth: `@AuthenticationPrincipal user: User`
+- Auth: `@AuthenticationPrincipal user: AuthUser`
 - HTTP semantics: 200 (GET/PUT), 201 (POST that creates), 204 (DELETE), 400 (validation), 403 (premium gate or forbidden), 404 (not found), 409 (conflict)
 - No business logic — delegate entirely to the service
 
 ### Backend Rules
 
 - Premium gate: `featureAccessService.hasActivePremiumAccess(user)` → return 403 with a clear `message` field
-- Rate limiting: `rateLimitConfig.getBucket(user.id.toString())`
+- Rate limiting: use a named bucket on `RateLimitConfig` (`shared/RateLimitConfig.kt`), e.g. `rateLimitConfig.getAiBucket(user.id.toString())` — others: `getImageProcessingBucket`, `getSupportBucket`, `getOnboardingBucket`, `getAuthBucket`, …
 - Validate with `@Valid` on all request bodies
 - List endpoints: paginate from day one; never return unbounded lists
 - Breaking API changes: flag them explicitly — existing app versions may be in the field
@@ -190,14 +190,14 @@ Work in `~/projects/Lexicon`. Build bottom-up.
 
 ### 3a. API DTO (data module)
 
-Location: `data/src/commonMain/kotlin/data/remote/dto/`
+Location: `data/src/commonMain/kotlin/data/<feature>/remote/model/`
 - `@Serializable` data classes matching backend response shape
 - Include all fields even if the current screen ignores some
 
-### 3b. Remote Data Source Interface (domain module)
+### 3b. Remote Data Source Interface (data module)
 
 ```kotlin
-// domain — interface only, no Ktor imports
+// data — interface lives next to its impl (e.g. data/<feature>/remote/)
 interface IFeatureRemoteDataSource {
     suspend fun getFeature(): FeatureDto
     suspend fun createFeature(request: CreateFeatureRequest): FeatureDto
@@ -218,8 +218,8 @@ class FeatureRemoteDataSourceImpl(
 
 ### 3d. Domain Model
 
-Location: `domain/src/commonMain/kotlin/domain/model/`
-- Pure Kotlin data class — no `@Serializable`, no Room, no platform annotations
+Location: `domain/src/commonMain/kotlin/domain/<feature>/model/`
+- Pure Kotlin data class — no `@Serializable`, no SQLDelight, no platform annotations
 - Fields should reflect the user's mental model, not the DB schema or DTO shape
 
 ### 3e. Mapper
@@ -238,7 +238,7 @@ fun Feature.toDto(): FeatureDto = FeatureDto(...)
 
 ### 3g. Repository Implementation (data module)
 
-- Depends on `IFeatureRemoteDataSource` (interface), local DAO if caching
+- Depends on `IFeatureRemoteDataSource` (interface), local data source (SQLDelight) if caching
 - Maps DTOs to domain models via extension mappers
 - Offline-first: cache reads locally, invalidate on write
 
@@ -286,8 +286,8 @@ when {
 - [ ] Error state: actionable copy + retry button
 - [ ] Destructive actions trigger a confirmation dialog before execution
 - [ ] Touch targets ≥ 48dp
-- [ ] Typography uses `Theme.typography.*` tokens — never hardcoded `sp` values
-- [ ] Colors from `Theme.colorScheme.*` — never hardcoded hex
+- [ ] Typography uses `MaterialTheme.typography.*` — never hardcoded `sp` values
+- [ ] Colors from `Theme.colors.*` / `MaterialTheme.colorScheme.*` — never hardcoded hex
 - [ ] Spacing from `Theme.spacing.*` or design-system constants — no magic numbers
 - [ ] Premium content: teaser/upsell UI for free users, not a blank locked screen
 - [ ] Transitions use motion tokens — check `motion` skill for correct curves and durations
@@ -312,7 +312,7 @@ viewModelOf(::FeatureViewModel)
 
 ### Client Rules
 
-- `domain` module: pure Kotlin only — no Ktor, Room, Compose, or platform imports
+- `domain` module: pure Kotlin only — no Ktor, SQLDelight, Compose, or platform imports (`:core` contracts are fine)
 - No `!!`, no try-catch for control flow, no unnecessary `runCatching`
 - All new code follows new patterns — `BaseViewModel`, `UseCase<P,R>`, `Try<T>`
 - Design-system first — reuse before creating; add to design-system if needed in 2+ places
