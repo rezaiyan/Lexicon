@@ -65,6 +65,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
+import theme.legible
 
 private val StepDot = 32.dp
 private val Connector = 2.dp
@@ -136,7 +137,7 @@ private fun StreakPill(days: Int) {
             text = stringResource(Res.string.completion_streak_days, days),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = AppColors.tertiary,
+            color = AppColors.tertiary.legible(),
         )
     }
 }

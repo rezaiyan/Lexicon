@@ -62,8 +62,6 @@
     <string name="delete_account_long_press_hint">长按头像以访问账户删除</string>
     <string name="proceed_to_final_confirmation">进行最终确认</string>
     <string name="ready_to_proceed_deletion">准备进行账户删除。请在下方确认。</string>
-    <string name="day_streak">连续天数</string>
-    <string name="best_streak">最佳记录</string>
     
     <!-- Notifications -->
     <string name="notification_enabled">已启用</string>
@@ -635,7 +633,7 @@
     <string name="word_rush_prompt_recognize">这是什么意思？</string>
     <string name="word_rush_prompt_recall">用%1$s怎么说？</string>
     <string name="word_rush_paused">已暂停</string>
-    <string name="word_rush_paused_body">你离开时计时器已暂停。</string>
+    <string name="word_rush_paused_body">计时器已暂停，准备好了再继续。</string>
     <string name="word_rush_resume">继续</string>
     <string name="word_rush_out_of_lives">生命已用完</string>
     <string name="word_rush_points">积分</string>
@@ -904,6 +902,12 @@
     <string name="level_format">Lv.%1$d</string>
     <string name="stage_words_string">%1$s 单词</string>
     <string name="next_review_in">%1$s 后下次复习</string>
+    <string name="card_reveal_translation">显示译文</string>
+    <string name="card_show_original">显示原词</string>
+    <string name="countdown_hours_minutes">%1$d小时%2$d分钟</string>
+    <string name="countdown_hours">%1$d小时</string>
+    <string name="countdown_minutes">%1$d分钟</string>
+    <string name="countdown_moment">片刻</string>
     <string name="no_words_scheduled">干得好，暂时没有安排复习。导入更多单词，继续成长。</string>
     <string name="stop_review">停止复习</string>
     <string name="confirm_languages">确认语言</string>
@@ -973,7 +977,6 @@
     <string name="detail_languages">语言</string>
     <string name="detail_added">添加时间</string>
     <string name="detail_next_review">下次复习</string>
-    <string name="detail_reviews">复习次数</string>
     <string name="delete_word">删除单词</string>
     <string name="delete_word_title">删除单词？</string>
     <string name="delete_word_message">“%1$s”将被永久删除，此操作无法撤销。</string>

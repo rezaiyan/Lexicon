@@ -63,6 +63,8 @@ import androidx.compose.ui.unit.sp
 import domain.tts.model.TtsState
 import domain.word.model.Word
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.card_reveal_translation
+import lexicon.resources.generated.resources.card_show_original
 import lexicon.resources.generated.resources.consolidating
 import lexicon.resources.generated.resources.edit
 import lexicon.resources.generated.resources.familiar
@@ -76,6 +78,7 @@ import lexicon.resources.generated.resources.unknown
 import lexicon.resources.generated.resources.young
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import theme.legible
 import utils.localizedName
 
 private val CardRadius = 28.dp
@@ -139,17 +142,15 @@ fun FlashCard(
             modifier = Modifier
                 .fillMaxSize()
                 .semantics {
-                    contentDescription = if (isFlipped) {
-                        "${word.translation}. Tap to show original word"
-                    } else {
-                        "${word.originalWord}. Tap to reveal translation"
-                    }
+                    contentDescription = if (isFlipped) word.translation else word.originalWord
                 }
                 .clickable(
                     interactionSource = interactionSource,
                     indication = LocalIndication.current,
                     role = Role.Button,
-                    onClickLabel = if (isFlipped) "Show original word" else "Reveal translation",
+                    onClickLabel = stringResource(
+                        if (isFlipped) Res.string.card_show_original else Res.string.card_reveal_translation,
+                    ),
                     onClick = onFlip,
                 )
                 // Un-mirror the back face and fade content around the edge-on moment.
@@ -284,7 +285,7 @@ private fun BackFace(
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,
-            color = Theme.colors.success,
+            color = Theme.colors.success.legible(),
         )
         HeadlineWord(text = word.translation, maxSize = 38)
         typing?.let { TypedResult(it) }
@@ -372,7 +373,7 @@ fun MasteryLevelBadge(level: Int, modifier: Modifier = Modifier) {
             text = masteryText,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = masteryColor,
+            color = masteryColor.legible(),
             maxLines = 1,
         )
     }

@@ -94,8 +94,6 @@
     <string name="delete_account_long_press_hint">プロフィール画像を長押しでアカウント削除にアクセス</string>
     <string name="proceed_to_final_confirmation">最終確認へ進む</string>
     <string name="ready_to_proceed_deletion">アカウント削除の準備ができました。以下で確認してください。</string>
-    <string name="day_streak">連続日数</string>
-    <string name="best_streak">最高記録</string>
     <string name="words">%1$d 語</string>
     <string name="weekly_activity">週間アクティビティ</string>
     <string name="total_reviews_format">%1$d 回復習</string>
@@ -375,7 +373,6 @@
     <string name="detail_languages">言語</string>
     <string name="detail_added">追加日</string>
     <string name="detail_next_review">次の復習</string>
-    <string name="detail_reviews">復習回数</string>
     <string name="delete_word">単語を削除</string>
     <string name="delete_word_title">単語を削除しますか？</string>
     <string name="delete_word_message">「%1$s」は完全に削除されます。この操作は取り消せません。</string>
@@ -794,7 +791,7 @@
     <string name="word_rush_prompt_recognize">どういう意味？</string>
     <string name="word_rush_prompt_recall">%1$sではどの単語？</string>
     <string name="word_rush_paused">一時停止中</string>
-    <string name="word_rush_paused_body">離れている間、タイマーは止まっていました。</string>
+    <string name="word_rush_paused_body">タイマーは止まっています。準備ができたら再開しましょう。</string>
     <string name="word_rush_resume">再開</string>
     <string name="word_rush_out_of_lives">ライフがなくなりました</string>
     <string name="word_rush_points">ポイント</string>
@@ -1006,6 +1003,12 @@
     <string name="back_to_study">学習に戻る</string>
     <string name="nothing_due_message">今は復習する単語がありません。間隔反復は休みを挟むと効果的です。</string>
     <string name="next_review_in">次の復習まで %1$s</string>
+    <string name="card_reveal_translation">訳を表示</string>
+    <string name="card_show_original">元の単語を表示</string>
+    <string name="countdown_hours_minutes">%1$d時間%2$d分</string>
+    <string name="countdown_hours">%1$d時間</string>
+    <string name="countdown_minutes">%1$d分</string>
+    <string name="countdown_moment">あとわずか</string>
     <string name="no_words_scheduled">よくできました。予定されている復習はまだありません。単語を追加して、さらに伸ばしましょう。</string>
     <string name="stop_review">復習をやめる</string>
     <string name="tag_manager">タグ管理</string>

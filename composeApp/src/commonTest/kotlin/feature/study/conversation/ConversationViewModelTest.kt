@@ -276,6 +276,8 @@ class ConversationViewModelTest {
         val vm = startedViewModel()
 
         assertEquals(false, vm.currentState.canAffordBlock)
+        assertEquals(false, vm.currentState.copy(modelsReady = false).offersDownload)
+        assertEquals(true, vm.currentState.copy(modelsReady = false, download = 0.4f).offersDownload)
         assertEquals(ConversationPhase.Setup, vm.currentState.phase)
         assertEquals(emptyList(), conversations.starts)
     }

@@ -58,6 +58,7 @@ import lexicon.resources.generated.resources.level_5_description
 import lexicon.resources.generated.resources.level_5_strong
 import lexicon.resources.generated.resources.level_6_description
 import lexicon.resources.generated.resources.level_6_mastered
+import theme.legible
 
 private const val STAGE_DESCRIPTION_SEPARATOR = "•"
 
@@ -221,7 +222,7 @@ private fun StageRow(
             text = count.toString(),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = if (count > 0) style.color else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (count > 0) style.color.legible() else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (count > 0) {
             Icon(

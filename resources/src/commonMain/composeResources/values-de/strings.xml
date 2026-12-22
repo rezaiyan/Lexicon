@@ -62,8 +62,6 @@
     <string name="delete_account_long_press_hint">Langes Drücken des Profilbildes für Konto-Löschung</string>
     <string name="proceed_to_final_confirmation">Zur endgültigen Bestätigung fortfahren</string>
     <string name="ready_to_proceed_deletion">Bereit, das Konto zu löschen. Bitte bestätige unten.</string>
-    <string name="day_streak">Tage-Serie</string>
-    <string name="best_streak">Beste Serie</string>
     
     <!-- Notifications -->
     <string name="notification_enabled">Aktiviert</string>
@@ -635,7 +633,7 @@
     <string name="word_rush_prompt_recognize">Was bedeutet das?</string>
     <string name="word_rush_prompt_recall">Wie heißt das Wort auf %1$s?</string>
     <string name="word_rush_paused">Pausiert</string>
-    <string name="word_rush_paused_body">Der Timer wurde angehalten, während du weg warst.</string>
+    <string name="word_rush_paused_body">Der Timer ist angehalten. Mach weiter, wenn du bereit bist.</string>
     <string name="word_rush_resume">Fortsetzen</string>
     <string name="word_rush_out_of_lives">Keine Leben mehr</string>
     <string name="word_rush_points">Punkte</string>
@@ -913,6 +911,12 @@
     <string name="level_format">Lv.%1$d</string>
     <string name="stage_words_string">%1$s Wörter</string>
     <string name="next_review_in">Nächste Wiederholung in %1$s</string>
+    <string name="card_reveal_translation">Übersetzung aufdecken</string>
+    <string name="card_show_original">Ursprüngliches Wort zeigen</string>
+    <string name="countdown_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="countdown_hours">%1$d Std.</string>
+    <string name="countdown_minutes">%1$d Min.</string>
+    <string name="countdown_moment">Kürze</string>
     <string name="no_words_scheduled">Super – noch keine Wiederholungen geplant. Importiere mehr Wörter, um weiterzuwachsen.</string>
     <string name="stop_review">Wiederholung beenden</string>
     <string name="confirm_languages">Sprachen bestätigen</string>
@@ -982,7 +986,6 @@
     <string name="detail_languages">Sprachen</string>
     <string name="detail_added">Hinzugefügt</string>
     <string name="detail_next_review">Nächste Wiederholung</string>
-    <string name="detail_reviews">Wiederholungen</string>
     <string name="delete_word">Wort löschen</string>
     <string name="delete_word_title">Wort löschen?</string>
     <string name="delete_word_message">„%1$s“ wird dauerhaft entfernt. Das kann nicht rückgängig gemacht werden.</string>

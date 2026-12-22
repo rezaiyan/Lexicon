@@ -15,6 +15,7 @@ import lexicon.resources.generated.resources.insights_coach_change_points_up
 import lexicon.resources.generated.resources.insights_coach_change_same
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import theme.legible
 
 /** Change vs last week: arrow + amount + words, so meaning never depends on color alone. */
 @Composable
@@ -36,7 +37,7 @@ internal fun ChangeLabel(stat: StatUi, modifier: Modifier = Modifier) {
     }
     // Down is neutral, not red: encourage, don't scold.
     val color = when (trend) {
-        Trend.UP -> Theme.colors.success
+        Trend.UP -> Theme.colors.success.legible()
         Trend.DOWN, Trend.FLAT -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Text(text = text, style = MaterialTheme.typography.labelSmall, color = color, modifier = modifier)

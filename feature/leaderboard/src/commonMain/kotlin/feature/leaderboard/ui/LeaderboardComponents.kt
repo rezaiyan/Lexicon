@@ -278,7 +278,7 @@ internal fun LeaderboardAvatar(
             .size(size)
             .then(ringModifier)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = Theme.opacity.dimming)),
+            .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center
     ) {
         if (profileImageUrl != null) {

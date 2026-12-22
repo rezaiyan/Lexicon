@@ -94,8 +94,6 @@
     <string name="delete_account_long_press_hint">프로필 사진을 길게 눌러 계정 삭제에 접근</string>
     <string name="proceed_to_final_confirmation">최종 확인으로 진행</string>
     <string name="ready_to_proceed_deletion">계정 삭제를 진행할 준비가 되었습니다. 아래에서 확인해 주세요.</string>
-    <string name="day_streak">연속 일수</string>
-    <string name="best_streak">최고 기록</string>
     <string name="words">%1$d 단어</string>
     <string name="weekly_activity">주간 활동</string>
     <string name="total_reviews_format">%1$d 회 복습</string>
@@ -375,7 +373,6 @@
     <string name="detail_languages">언어</string>
     <string name="detail_added">추가일</string>
     <string name="detail_next_review">다음 복습</string>
-    <string name="detail_reviews">복습 횟수</string>
     <string name="delete_word">단어 삭제</string>
     <string name="delete_word_title">단어를 삭제할까요?</string>
     <string name="delete_word_message">"%1$s"이(가) 영구적으로 삭제됩니다. 되돌릴 수 없습니다.</string>
@@ -794,7 +791,7 @@
     <string name="word_rush_prompt_recognize">무슨 뜻일까요?</string>
     <string name="word_rush_prompt_recall">%1$s로 어떤 단어일까요?</string>
     <string name="word_rush_paused">일시 정지됨</string>
-    <string name="word_rush_paused_body">자리를 비운 동안 타이머가 멈췄어요.</string>
+    <string name="word_rush_paused_body">타이머가 멈췄어요. 준비되면 계속하세요.</string>
     <string name="word_rush_resume">계속하기</string>
     <string name="word_rush_out_of_lives">목숨을 모두 잃었어요</string>
     <string name="word_rush_points">포인트</string>
@@ -1006,6 +1003,12 @@
     <string name="back_to_study">학습으로 돌아가기</string>
     <string name="nothing_due_message">지금 준비된 단어가 없어요. 간격 반복은 쉬어 가며 할 때 가장 효과적이에요.</string>
     <string name="next_review_in">다음 복습까지 %1$s</string>
+    <string name="card_reveal_translation">번역 보기</string>
+    <string name="card_show_original">원래 단어 보기</string>
+    <string name="countdown_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="countdown_hours">%1$d시간</string>
+    <string name="countdown_minutes">%1$d분</string>
+    <string name="countdown_moment">잠시</string>
     <string name="no_words_scheduled">잘했어요 — 아직 예정된 복습이 없어요. 단어를 더 가져와서 계속 늘려 보세요.</string>
     <string name="stop_review">복습 그만하기</string>
     <string name="tag_manager">태그 관리</string>

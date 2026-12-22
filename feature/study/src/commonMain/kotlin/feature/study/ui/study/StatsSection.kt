@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -183,15 +182,7 @@ private fun HeroRing(evaluation: ProgressEvaluation, accentColor: Color) {
         progress = evaluation.progressFraction,
         progressColor = accentColor,
         trackColor = MaterialTheme.colorScheme.outlineVariant,
-        modifier = Modifier
-            .size(HeroRingSize)
-            .semantics {
-                stateDescription = if (isEmpty) {
-                    "No progress yet"
-                } else {
-                    "Overall progress: ${evaluation.progressPercent}%"
-                }
-            },
+        modifier = Modifier.size(HeroRingSize),
     ) {
         Text(
             text = if (isEmpty) stringResource(Res.string.lets_go) else "${evaluation.progressPercent}%",

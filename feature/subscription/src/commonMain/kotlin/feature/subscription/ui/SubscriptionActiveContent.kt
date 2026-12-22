@@ -94,6 +94,7 @@ import lexicon.resources.generated.resources.sub_your_features
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
+import theme.legible
 
 /**
  * Member view: a card that answers "what do I have, what happens next, and what will it cost",
@@ -291,7 +292,7 @@ private fun ColumnScope.CanceledDetails(
             },
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
-            color = accent,
+            color = accent.legible(),
         )
         status.remainingFraction?.let { remaining ->
             LinearProgressIndicator(

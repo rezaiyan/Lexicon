@@ -52,6 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
 import kotlin.time.Clock
+import theme.legible
 
 private val BadgeSize = 64.dp
 private val DaySize = 34.dp
@@ -89,7 +90,7 @@ fun DayDoneContent(plan: DailyPlan?, streak: Int?, onClose: () -> Unit) {
                     text = stringResource(Res.string.completion_streak_days, it),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppColors.tertiary,
+                    color = AppColors.tertiary.legible(),
                 )
             }
             WeekStrip(filledDays = streak ?: 1)

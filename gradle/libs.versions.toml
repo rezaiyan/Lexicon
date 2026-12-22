@@ -127,7 +127,6 @@ emoji-compose-m3 = { module = "org.kodein.emoji:emoji-compose-m3", version.ref =
 
 # Compottie (Lottie for Compose Multiplatform)
 compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
-compottie-network = { module = "io.github.alexzhirkevich:compottie-network", version.ref = "compottie" }
 
 # RevenueCat Purchases
 purchases-kmp-core = { module = "com.revenuecat.purchases:purchases-kmp-core", version.ref = "revenuecat-kmp" }

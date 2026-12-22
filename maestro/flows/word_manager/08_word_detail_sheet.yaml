@@ -32,7 +32,6 @@ tags:
 # Detail rows must be visible.
 - assertVisible: "Languages"
 - assertVisible: "Added"
-- assertVisible: "Reviews"
 
 # The Edit icon (content description) must be present.
 - assertVisible: "Edit"

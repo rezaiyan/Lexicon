@@ -94,8 +94,6 @@
     <string name="delete_account_long_press_hint">Przytrzymaj zdjęcie profilowe, aby uzyskać dostęp do usuwania konta</string>
     <string name="proceed_to_final_confirmation">Przejdź do ostatecznego potwierdzenia</string>
     <string name="ready_to_proceed_deletion">Gotowy do usunięcia konta. Potwierdź poniżej.</string>
-    <string name="day_streak">Seria dni</string>
-    <string name="best_streak">Najlepsza seria</string>
     <string name="words">%1$d słów</string>
     <string name="weekly_activity">Aktywność tygodniowa</string>
     <string name="total_reviews_format">%1$d powtórek</string>
@@ -375,7 +373,6 @@
     <string name="detail_languages">Języki</string>
     <string name="detail_added">Dodano</string>
     <string name="detail_next_review">Następna powtórka</string>
-    <string name="detail_reviews">Powtórki</string>
     <string name="delete_word">Usuń słowo</string>
     <string name="delete_word_title">Usunąć słowo?</string>
     <string name="delete_word_message">„%1$s" zostanie trwale usunięte. Tej operacji nie można cofnąć.</string>
@@ -794,7 +791,7 @@
     <string name="word_rush_prompt_recognize">Co to znaczy?</string>
     <string name="word_rush_prompt_recall">Jakie to słowo w języku: %1$s?</string>
     <string name="word_rush_paused">Pauza</string>
-    <string name="word_rush_paused_body">Licznik czasu zatrzymał się, gdy Cię nie było.</string>
+    <string name="word_rush_paused_body">Licznik czasu jest zatrzymany. Graj dalej, kiedy chcesz.</string>
     <string name="word_rush_resume">Wznów</string>
     <string name="word_rush_out_of_lives">Koniec żyć</string>
     <string name="word_rush_points">Punkty</string>
@@ -1033,6 +1030,12 @@
     <string name="back_to_study">Wróć do nauki</string>
     <string name="nothing_due_message">Nie ma teraz słów do powtórki. Powtórki w odstępach działają najlepiej z przerwami.</string>
     <string name="next_review_in">Następna powtórka za %1$s</string>
+    <string name="card_reveal_translation">Pokaż tłumaczenie</string>
+    <string name="card_show_original">Pokaż oryginalne słowo</string>
+    <string name="countdown_hours_minutes">%1$d godz. %2$d min</string>
+    <string name="countdown_hours">%1$d godz.</string>
+    <string name="countdown_minutes">%1$d min</string>
+    <string name="countdown_moment">chwilę</string>
     <string name="no_words_scheduled">Świetna robota — nie masz jeszcze zaplanowanych powtórek. Zaimportuj więcej słów, aby dalej się rozwijać.</string>
     <string name="stop_review">Zakończ powtórkę</string>
     <string name="tag_manager">Menedżer tagów</string>

@@ -80,7 +80,8 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
                 modifier = Modifier.fillMaxWidth(),
             )
             // First, not under the options: it is why Start is greyed out until the voices are on the phone.
-            if (!state.modelsReady) DownloadCard(state, actions.onDownload)
+            // Not offered to a learner who cannot afford a talk: 400 MB would buy them nothing.
+            if (state.offersDownload) DownloadCard(state, actions.onDownload)
             Section(stringResource(Res.string.conversation_setup_language)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
                     state.languages.forEach { language ->

@@ -116,6 +116,9 @@ data class ConversationState(
     /** False only when the balance is known to be short; the server has the final say. */
     val canAffordBlock: Boolean
         get() = firstConversationFree || (credits?.canAfford(CreditAction.CONVERSATION_BLOCK) ?: true)
+
+    /** A download that is already running stays visible even if the credits run out meanwhile. */
+    val offersDownload: Boolean get() = !modelsReady && (canAffordBlock || download != null)
 }
 
 /**

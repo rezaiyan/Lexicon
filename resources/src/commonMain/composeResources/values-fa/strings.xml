@@ -61,8 +61,6 @@
     <string name="delete_account_long_press_hint">برای دسترسی به حذف حساب، عکس پروفایل را نگه دارید</string>
     <string name="proceed_to_final_confirmation">ادامه به تایید نهایی</string>
     <string name="ready_to_proceed_deletion">آماده برای ادامه حذف حساب. لطفاً در زیر تایید کنید.</string>
-    <string name="day_streak">روزهای پیاپی</string>
-    <string name="best_streak">بهترین رکورد</string>
     
     <!-- Notifications -->
     <string name="notification_enabled">فعال</string>
@@ -634,7 +632,7 @@
     <string name="word_rush_prompt_recognize">معنی‌اش چیست؟</string>
     <string name="word_rush_prompt_recall">این واژه به %1$s چیست؟</string>
     <string name="word_rush_paused">متوقف شد</string>
-    <string name="word_rush_paused_body">وقتی بیرون بودید زمان‌سنج متوقف شد.</string>
+    <string name="word_rush_paused_body">زمان‌سنج متوقف است. هر وقت آماده بودید ادامه دهید.</string>
     <string name="word_rush_resume">ادامه</string>
     <string name="word_rush_out_of_lives">جانی نماند</string>
     <string name="word_rush_points">امتیاز</string>
@@ -913,6 +911,12 @@
     <string name="level_format">سطح %1$d</string>
     <string name="stage_words_string">واژه‌های %1$s</string>
     <string name="next_review_in">مرور بعدی تا %1$s دیگر</string>
+    <string name="card_reveal_translation">نمایش ترجمه</string>
+    <string name="card_show_original">نمایش واژهٔ اصلی</string>
+    <string name="countdown_hours_minutes">%1$d ساعت و %2$d دقیقه</string>
+    <string name="countdown_hours">%1$d ساعت</string>
+    <string name="countdown_minutes">%1$d دقیقه</string>
+    <string name="countdown_moment">لحظاتی</string>
     <string name="no_words_scheduled">آفرین — هنوز مروری برنامه‌ریزی نشده. واژه‌های بیشتری وارد کن تا پیشرفتت ادامه پیدا کند.</string>
     <string name="stop_review">توقف مرور</string>
     <string name="confirm_languages">تأیید زبان‌ها</string>
@@ -982,7 +986,6 @@
     <string name="detail_languages">زبان‌ها</string>
     <string name="detail_added">افزوده شده</string>
     <string name="detail_next_review">مرور بعدی</string>
-    <string name="detail_reviews">مرورها</string>
     <string name="delete_word">حذف واژه</string>
     <string name="delete_word_title">واژه حذف شود؟</string>
     <string name="delete_word_message">«%1$s» برای همیشه حذف می‌شود. این کار برگشت‌پذیر نیست.</string>

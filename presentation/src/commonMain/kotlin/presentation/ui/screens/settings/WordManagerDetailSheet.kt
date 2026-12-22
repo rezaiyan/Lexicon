@@ -11,7 +11,6 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -33,20 +32,23 @@ import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import domain.common.util.EpochDateFormatter
 import domain.tag.model.Tag
+import domain.word.model.DueIn
 import domain.word.model.LearningStage
 import domain.word.model.Word
+import kotlin.time.Clock
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.assign_tags
 import lexicon.resources.generated.resources.delete
 import lexicon.resources.generated.resources.detail_added
 import lexicon.resources.generated.resources.detail_languages
 import lexicon.resources.generated.resources.detail_next_review
-import lexicon.resources.generated.resources.detail_reviews
 import lexicon.resources.generated.resources.edit
 import lexicon.resources.generated.resources.filter_tag
 import lexicon.resources.generated.resources.learning_progress
+import lexicon.resources.generated.resources.word_due_now
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import theme.legible
 import utils.localizedName
 
 private const val MaxLevel = 6f
@@ -61,6 +63,9 @@ internal fun WordDetailSheetContent(
 ) {
     val stage = LearningStage.fromLevel(word.level)
     val color = levelColor(stage)
+    // A word not started yet has no review date of its own; the daily pace starts it.
+    val hasReviewDate = word.nextReviewDate > 0L && word.lastReviewDate > 0L
+    val isDue = DueIn.of(word.nextReviewDate, Clock.System.now().toEpochMilliseconds()) == DueIn.Now
     val assignedTags = tags.filter { it.id in word.tagIds }
 
     SheetPage(
@@ -70,7 +75,7 @@ internal fun WordDetailSheetContent(
             SheetBadge(
                 text = stageName(stage),
                 containerColor = color.copy(alpha = 0.15f),
-                contentColor = color,
+                contentColor = color.legible(),
             )
         },
         footer = {
@@ -122,7 +127,7 @@ internal fun WordDetailSheetContent(
                     text = "${word.level}/${MaxLevel.toInt()}",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = color,
+                    color = color.legible(),
                 )
             }
         }
@@ -138,23 +143,20 @@ internal fun WordDetailSheetContent(
                 icon = Icons.Default.CalendarToday,
                 label = stringResource(Res.string.detail_added),
                 value = EpochDateFormatter.toShortDate(word.dateAdded),
-                showDivider = true,
+                showDivider = hasReviewDate,
             )
-            // A word not started yet has no review date of its own; the daily pace starts it.
-            if (word.nextReviewDate > 0L && word.lastReviewDate > 0L) {
+            if (hasReviewDate) {
                 SheetInfoRow(
                     icon = Icons.Default.School,
                     label = stringResource(Res.string.detail_next_review),
-                    value = EpochDateFormatter.toShortDate(word.nextReviewDate),
-                    showDivider = true,
+                    value = if (isDue) {
+                        stringResource(Res.string.word_due_now)
+                    } else {
+                        EpochDateFormatter.toShortDate(word.nextReviewDate)
+                    },
+                    showDivider = false,
                 )
             }
-            SheetInfoRow(
-                icon = Icons.Default.Refresh,
-                label = stringResource(Res.string.detail_reviews),
-                value = "${word.repetitions}",
-                showDivider = false,
-            )
         }
 
         SheetGroup {

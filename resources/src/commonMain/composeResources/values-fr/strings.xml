@@ -62,8 +62,6 @@
     <string name="delete_account_long_press_hint">Appuie longuement sur la photo de profil pour accéder à la suppression de compte</string>
     <string name="proceed_to_final_confirmation">Procéder à la confirmation finale</string>
     <string name="ready_to_proceed_deletion">Prêt à procéder à la suppression de compte. Confirme ci-dessous.</string>
-    <string name="day_streak">Série de Jours</string>
-    <string name="best_streak">Meilleure Série</string>
     
     <!-- Notifications -->
     <string name="notification_enabled">Activé</string>
@@ -635,7 +633,7 @@
     <string name="word_rush_prompt_recognize">Qu'est-ce que ça veut dire ?</string>
     <string name="word_rush_prompt_recall">Quel est le mot en %1$s ?</string>
     <string name="word_rush_paused">En pause</string>
-    <string name="word_rush_paused_body">Le minuteur s'est arrêté pendant ton absence.</string>
+    <string name="word_rush_paused_body">Le minuteur est arrêté. Reprends quand tu veux.</string>
     <string name="word_rush_resume">Reprendre</string>
     <string name="word_rush_out_of_lives">Plus de vies</string>
     <string name="word_rush_points">Points</string>
@@ -913,6 +911,12 @@
     <string name="level_format">Niv. %1$d</string>
     <string name="stage_words_string">%1$s mots</string>
     <string name="next_review_in">Prochaine révision dans %1$s</string>
+    <string name="card_reveal_translation">Afficher la traduction</string>
+    <string name="card_show_original">Afficher le mot d'origine</string>
+    <string name="countdown_hours_minutes">%1$d h %2$d min</string>
+    <string name="countdown_hours">%1$d h</string>
+    <string name="countdown_minutes">%1$d min</string>
+    <string name="countdown_moment">un instant</string>
     <string name="no_words_scheduled">Bon travail ! Aucune révision prévue pour l'instant. Importe d'autres mots pour continuer à progresser.</string>
     <string name="stop_review">Arrêter la révision</string>
     <string name="confirm_languages">Confirmer les langues</string>
@@ -982,7 +986,6 @@
     <string name="detail_languages">Langues</string>
     <string name="detail_added">Ajouté</string>
     <string name="detail_next_review">Prochaine révision</string>
-    <string name="detail_reviews">Révisions</string>
     <string name="delete_word">Supprimer le mot</string>
     <string name="delete_word_title">Supprimer le mot ?</string>
     <string name="delete_word_message">« %1$s » sera définitivement supprimé. Impossible d'annuler.</string>

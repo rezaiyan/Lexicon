@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -81,7 +82,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import components.LottieMotionIcon
 import domain.wordrush.model.WordRushDirection
 import domain.wordrush.model.WordRushQuestion
 import feature.study.wordrush.WordRushPhase
@@ -122,10 +122,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
+import theme.legible
 import utils.Language
-
-private const val FIRE_LOTTIE_URL =
-    "https://assets-v2.lottiefiles.com/a/9d140e5e-1121-11ef-a147-0f8f2c5fd446/12M9FMZfjS.json"
 
 private val IceBlue = Color(0xFF64B5F6)
 
@@ -261,7 +259,7 @@ internal fun PlayingContent(
                         text = stringResource(Res.string.word_rush_combo, phase.multiplier),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = AppColors.accentAmber,
+                        color = AppColors.accentAmber.legible(),
                     )
                 }
             }
@@ -294,10 +292,12 @@ internal fun PlayingContent(
                         animationSpec = spring(dampingRatio = 0.6f),
                     ),
                     exit = fadeOut(tween(motion.durationXShort)),
-                    label = "fire-lottie",
+                    label = "streak-fire",
                 ) {
-                    LottieMotionIcon(
-                        url = FIRE_LOTTIE_URL,
+                    Icon(
+                        imageVector = Icons.Rounded.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = AppColors.tertiary,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -530,7 +530,7 @@ internal fun PointsFloater(
                 text = stringResource(Res.string.word_rush_points_earned, lastPointsEarned ?: 0),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = AppColors.secondary,
+                color = AppColors.secondary.legible(),
             )
         }
         if (earnedPowerUp != null) {
@@ -626,10 +626,10 @@ private fun OptionsColumn(
             )
             val textColor by animateColorAsState(
                 targetValue = when {
-                    isPeekTarget -> AppColors.secondary
+                    isPeekTarget -> AppColors.secondary.legible()
                     isHidden -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
-                    hasAnswered && isCorrectOption -> AppColors.secondary
-                    hasAnswered && isSelected && !isCorrectOption -> AppColors.error
+                    hasAnswered && isCorrectOption -> AppColors.secondary.legible()
+                    hasAnswered && isSelected && !isCorrectOption -> AppColors.error.legible()
                     else -> MaterialTheme.colorScheme.onSurface
                 },
                 label = "option-text-$index",
@@ -924,12 +924,12 @@ private fun StatChip(label: String, value: String, color: Color) {
             text = value,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = color,
+            color = color.legible(),
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = color.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

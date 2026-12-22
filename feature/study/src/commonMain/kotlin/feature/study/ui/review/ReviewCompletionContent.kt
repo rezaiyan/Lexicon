@@ -60,6 +60,7 @@ import lexicon.resources.generated.resources.done
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
+import theme.legible
 
 /**
  * Review session summary: score ring, tier title and message, streak, remembered/forgot split and the
@@ -266,7 +267,7 @@ private fun StreakBadge(
             text = stringResource(Res.string.completion_streak_days, streakDays),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = AppColors.tertiary,
+            color = AppColors.tertiary.legible(),
         )
     }
 }

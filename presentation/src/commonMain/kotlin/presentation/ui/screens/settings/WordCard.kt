@@ -57,6 +57,7 @@ import lexicon.resources.generated.resources.word_lined_up
 import lexicon.resources.generated.resources.word_row_status
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import theme.legible
 
 private val CheckSize = 22.dp
 private val MeterStepWidth = 6.dp
@@ -244,7 +245,11 @@ private fun WordStatus(
             Text(
                 text = statusLabel,
                 style = MaterialTheme.typography.labelMedium,
-                color = if (isKnown && started) Theme.colors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isKnown && started) {
+                    Theme.colors.success.legible()
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 maxLines = 1,
             )
         }

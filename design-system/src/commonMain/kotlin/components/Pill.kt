@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import theme.Theme
+import theme.legible
 
 /**
  * A small colored badge/pill for displaying short labels like language codes,
@@ -56,7 +57,7 @@ fun Pill(
                 text = text,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = fontWeight,
-                color = color
+                color = if (backgroundColor == null) color.legible() else color
             )
         }
     }

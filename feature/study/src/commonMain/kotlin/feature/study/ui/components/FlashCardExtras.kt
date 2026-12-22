@@ -34,6 +34,7 @@ import lexicon.resources.generated.resources.review_typed_wrong
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
+import theme.legible
 
 /** Typing the meaning before turning the card. [text] is null until the learner opens the field. */
 data class CardTyping(
@@ -96,7 +97,7 @@ internal fun TypedResult(typing: CardTyping) {
         ),
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold,
-        color = if (correct) Theme.colors.success else MaterialTheme.colorScheme.error,
+        color = (if (correct) Theme.colors.success else MaterialTheme.colorScheme.error).legible(),
         textAlign = TextAlign.Center,
     )
 }

@@ -32,7 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -52,13 +54,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import components.LottieMotionIcon
 import components.animation.ConfettiOverlay
 import domain.wordrush.model.WordRushGrade
 import domain.wordrush.model.WordRushMiss
 import feature.study.wordrush.WordRushPhase
 import feature.study.wordrush.WordRushViewModel
 import kotlinx.coroutines.launch
+import theme.legible
 import utils.LexiconFormatters
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.close
@@ -85,15 +87,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
-
-private const val CONFETTI_BEST_RESULT_LOTTIE_URL =
-    "https://assets-v2.lottiefiles.com/a/76caddfc-116a-11ee-aa25-6333db7b8d8c/GpI0uQYnKa.lottie"
-
-private const val THUMBS_UP_LOTTIE_URL =
-    "https://assets-v2.lottiefiles.com/a/7b075652-1183-11ee-a203-53906fc94c50/XDST3mJaJS.lottie"
-
-private const val REJECT_WORST_RESULT_LOTTIE_URL =
-    "https://assets-v2.lottiefiles.com/a/6c3d5f74-1177-11ee-9eab-379152912a9b/OA41748MGh.json"
 
 private enum class ResultTier { Excellent, Average, Poor }
 
@@ -128,7 +121,7 @@ internal fun ResultContent(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ResultGradeBadge(grade = phase.grade, style = style)
-                ResultReactionAnimation(tier = style.tier)
+                ResultReaction(tier = style.tier)
             }
             Spacer(Modifier.height(Theme.spacing.sm))
             Text(
@@ -142,7 +135,7 @@ internal fun ResultContent(
             Text(
                 text = stringResource(style.messageRes),
                 style = MaterialTheme.typography.titleMedium,
-                color = style.color,
+                color = style.color.legible(),
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
             )
@@ -194,7 +187,7 @@ private fun ResultGradeBadge(grade: WordRushGrade, style: GradeStyle) {
                 text = grade.code,
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = style.color,
+                color = style.color.legible(),
             )
         }
     }
@@ -357,7 +350,7 @@ private fun ResultNewBestBadge(isNewBest: Boolean) {
                     text = stringResource(Res.string.word_rush_new_best),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = AppColors.leaderboardGold,
+                    color = AppColors.leaderboardGold.legible(),
                 )
             }
         }
@@ -387,7 +380,10 @@ private fun ResultActions(onPlayAgain: () -> Unit, onDismiss: () -> Unit) {
         }
         Button(
             onClick = onPlayAgain,
-            colors = ButtonDefaults.buttonColors(containerColor = AppColors.tertiary),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+            ),
             shape = RoundedCornerShape(Theme.shapes.pill),
             modifier = Modifier.weight(1.5f),
         ) {
@@ -402,24 +398,30 @@ private fun ResultActions(onPlayAgain: () -> Unit, onDismiss: () -> Unit) {
 }
 
 /**
- * Reaction animation shown inline in the layout (takes space, never overlaps stats below).
- * Excellent tier is celebrated by confetti particles — no inline animation needed.
+ * Reaction shown inline in the layout (takes space, never overlaps stats below).
+ * Excellent tier is celebrated by confetti particles — no inline reaction needed.
  */
 @Composable
-private fun ResultReactionAnimation(tier: ResultTier) {
-    when (tier) {
-        ResultTier.Excellent -> Unit
-        ResultTier.Average -> LottieMotionIcon(
-            url = THUMBS_UP_LOTTIE_URL,
-            modifier = Modifier.size(64.dp),
-            iterations = 1,
-        )
-        ResultTier.Poor -> LottieMotionIcon(
-            url = REJECT_WORST_RESULT_LOTTIE_URL,
-            modifier = Modifier.size(64.dp),
-            iterations = 1,
-        )
+private fun ResultReaction(tier: ResultTier) {
+    val icon = when (tier) {
+        ResultTier.Excellent -> return
+        ResultTier.Average -> Icons.Rounded.ThumbUp
+        ResultTier.Poor -> Icons.Rounded.FitnessCenter
     }
+    val scale = remember { Animatable(0.4f) }
+    LaunchedEffect(Unit) { scale.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 300f)) }
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = AppColors.primary,
+        modifier = Modifier
+            .padding(start = Theme.spacing.md)
+            .size(40.dp)
+            .graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+            },
+    )
 }
 
 /**
@@ -428,15 +430,7 @@ private fun ResultReactionAnimation(tier: ResultTier) {
  */
 @Composable
 private fun ResultConfettiOverlay(isNewBest: Boolean, tier: ResultTier) {
-    when {
-        isNewBest -> LottieMotionIcon(
-            url = CONFETTI_BEST_RESULT_LOTTIE_URL,
-            modifier = Modifier.fillMaxSize(),
-            iterations = 1,
-        )
-        tier == ResultTier.Excellent -> ConfettiOverlay(modifier = Modifier.fillMaxSize())
-        else -> Unit
-    }
+    if (isNewBest || tier == ResultTier.Excellent) ConfettiOverlay(modifier = Modifier.fillMaxSize())
 }
 
 @Composable
@@ -446,7 +440,7 @@ private fun ResultMissedWords(misses: List<WordRushMiss>, showPerfect: Boolean) 
             Text(
                 text = stringResource(Res.string.word_rush_perfect_round),
                 style = MaterialTheme.typography.bodyLarge,
-                color = AppColors.secondary,
+                color = AppColors.secondary.legible(),
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -508,7 +502,7 @@ private fun MissedWordRow(miss: WordRushMiss) {
                 text = miss.correctAnswer,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = AppColors.secondary,
+                color = AppColors.secondary.legible(),
                 modifier = Modifier.weight(1f, fill = false),
             )
         }
@@ -529,7 +523,7 @@ private fun ResultStatColumn(value: String, label: String, color: Color) {
             text = value,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = color,
+            color = color.legible(),
         )
         Spacer(Modifier.height(Theme.spacing.xxs))
         Text(

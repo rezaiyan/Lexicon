@@ -36,11 +36,18 @@ import kotlin.time.Clock
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.back_to_study
 import lexicon.resources.generated.resources.close
+import lexicon.resources.generated.resources.countdown_hours
+import lexicon.resources.generated.resources.countdown_hours_minutes
+import lexicon.resources.generated.resources.countdown_minutes
+import lexicon.resources.generated.resources.countdown_moment
 import lexicon.resources.generated.resources.next_review_in
+import lexicon.resources.generated.resources.no_connection
 import lexicon.resources.generated.resources.no_words_scheduled
 import lexicon.resources.generated.resources.no_words_to_review
 import lexicon.resources.generated.resources.nothing_due_message
 import lexicon.resources.generated.resources.retry
+import lexicon.resources.generated.resources.words_load_failed
+import lexicon.resources.generated.resources.words_load_offline
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
@@ -56,14 +63,11 @@ fun ErrorState(
 ) {
     ErrorScreen(
         message = when (error) {
-            is ReviewError.Network ->
-                "You're offline -- your words are stored locally, " +
-                    "but we couldn't load them right now. Check your connection and try again."
-            is ReviewError.Unknown ->
-                error.message.ifEmpty { "Something went wrong loading your words." }
+            is ReviewError.Network -> stringResource(Res.string.words_load_offline)
+            is ReviewError.Unknown -> stringResource(Res.string.words_load_failed)
         },
         title = when (error) {
-            is ReviewError.Network -> "No Connection"
+            is ReviewError.Network -> stringResource(Res.string.no_connection)
             is ReviewError.Unknown -> null
         },
         retryLabel = stringResource(Res.string.retry),
@@ -172,15 +176,15 @@ fun EmptyState(nextDueAt: Long? = null, onDismiss: () -> Unit = {}) {
     }
 }
 
+@Composable
 private fun formatCountdown(remainingMs: Long): String {
-    if (remainingMs <= 0) return "a moment"
     val totalMinutes = remainingMs / 60_000
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
     return when {
-        hours > 0 && minutes > 0 -> "${hours}h ${minutes}m"
-        hours > 0 -> "${hours}h"
-        minutes > 0 -> "${minutes}m"
-        else -> "a moment"
+        hours > 0 && minutes > 0 -> stringResource(Res.string.countdown_hours_minutes, hours, minutes)
+        hours > 0 -> stringResource(Res.string.countdown_hours, hours)
+        minutes > 0 -> stringResource(Res.string.countdown_minutes, minutes)
+        else -> stringResource(Res.string.countdown_moment)
     }
 }

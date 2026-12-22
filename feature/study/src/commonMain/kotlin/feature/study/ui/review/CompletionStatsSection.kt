@@ -78,14 +78,15 @@ private fun SplitBar(knownCount: Int, unknownCount: Int) {
     val total = knownCount + unknownCount
     if (total == 0) return
     val knownFraction = knownCount.toFloat() / total
-    val knownPercent = (knownFraction * 100).toInt()
+    val results = "$knownCount ${stringResource(Res.string.completion_remembered)}, " +
+        "$unknownCount ${stringResource(Res.string.completion_forgot)}"
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .height(Theme.spacing.xs)
             .semantics {
-                contentDescription = "Results: $knownCount remembered ($knownPercent%), $unknownCount forgot"
+                contentDescription = results
             },
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {

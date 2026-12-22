@@ -35,8 +35,8 @@ val LocalGradients = staticCompositionLocalOf { LightGradients }
 private val LightColorScheme = lightColorScheme(
     primary = Color(0xFF7F5AF0),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF3DDC84),
-    onPrimaryContainer = Color(0xFF1E1E1E),
+    primaryContainer = Color(0xFFE9E1FD),
+    onPrimaryContainer = Color(0xFF2E1A6B),
 
     secondary = Color(0xFF2CB67D),
     onSecondary = Color(0xFF1E1E1E),
@@ -68,8 +68,8 @@ private val LightColorScheme = lightColorScheme(
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFFA78BFA),
     onPrimary = Color(0xFF16161A),
-    primaryContainer = Color(0xFF3DDC84),
-    onPrimaryContainer = Color(0xFF16161A),
+    primaryContainer = Color(0xFF352A5C),
+    onPrimaryContainer = Color(0xFFE9E1FD),
 
     secondary = Color(0xFF2CB67D),
     onSecondary = Color(0xFF16161A),

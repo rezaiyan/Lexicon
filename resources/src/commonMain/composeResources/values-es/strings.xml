@@ -62,8 +62,6 @@
     <string name="delete_account_long_press_hint">Mantén presionada la foto de perfil para acceder a la eliminación de cuenta</string>
     <string name="proceed_to_final_confirmation">Proceder a confirmación final</string>
     <string name="ready_to_proceed_deletion">Listo para proceder con la eliminación de cuenta. Por favor confirma abajo.</string>
-    <string name="day_streak">Racha de Días</string>
-    <string name="best_streak">Mejor Racha</string>
     
     <!-- Notifications -->
     <string name="notification_enabled">Activado</string>
@@ -635,7 +633,7 @@
     <string name="word_rush_prompt_recognize">¿Qué significa?</string>
     <string name="word_rush_prompt_recall">¿Cuál es la palabra en %1$s?</string>
     <string name="word_rush_paused">En pausa</string>
-    <string name="word_rush_paused_body">El temporizador se detuvo mientras no estabas.</string>
+    <string name="word_rush_paused_body">El temporizador está detenido. Sigue cuando quieras.</string>
     <string name="word_rush_resume">Reanudar</string>
     <string name="word_rush_out_of_lives">Sin vidas</string>
     <string name="word_rush_points">Puntos</string>
@@ -913,6 +911,12 @@
     <string name="level_format">Nv.%1$d</string>
     <string name="stage_words_string">Palabras %1$s</string>
     <string name="next_review_in">Próximo repaso en %1$s</string>
+    <string name="card_reveal_translation">Mostrar la traducción</string>
+    <string name="card_show_original">Mostrar la palabra original</string>
+    <string name="countdown_hours_minutes">%1$d h %2$d min</string>
+    <string name="countdown_hours">%1$d h</string>
+    <string name="countdown_minutes">%1$d min</string>
+    <string name="countdown_moment">un momento</string>
     <string name="no_words_scheduled">¡Buen trabajo! Aún no hay repasos programados. Importa más palabras para seguir creciendo.</string>
     <string name="stop_review">Detener repaso</string>
     <string name="confirm_languages">Confirmar idiomas</string>
@@ -982,7 +986,6 @@
     <string name="detail_languages">Idiomas</string>
     <string name="detail_added">Añadida</string>
     <string name="detail_next_review">Próximo repaso</string>
-    <string name="detail_reviews">Repasos</string>
     <string name="delete_word">Eliminar palabra</string>
     <string name="delete_word_title">¿Eliminar palabra?</string>
     <string name="delete_word_message">«%1$s» se eliminará para siempre. No se puede deshacer.</string>
