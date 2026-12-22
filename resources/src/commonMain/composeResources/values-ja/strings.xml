@@ -1373,17 +1373,4 @@
     <string name="word_not_started">まだ始めていません。もうすぐ毎日の単語に加わります。</string>
     <string name="word_languages_added">%1$s→%2$s、追加日 %3$s</string>
     <string name="word_hear">単語を聞く</string>
-    <string name="learning_progress">学習進捗</string>
-    <string name="detail_languages">言語</string>
-    <string name="detail_added">追加日</string>
-    <string name="detail_next_review">次の復習</string>
-    <string name="leaderboard_show_me">自分を表示</string>
-    <string name="tts_models_subtitle">単語を読み上げる音声（オフラインでも）</string>
-    <string name="word_rush_streak">連続</string>
-    <string name="word_rush_combo">%1$dx コンボ！</string>
-    <string name="support_settings_subtitle">質問・不具合・アイデアはチャットで</string>
-    <string name="connected_apps_subtitle">単語を使えるAIアシスタント</string>
-    <string name="passkeys_subtitle">顔、指紋、画面ロックでサインイン</string>
-    <string name="listening_source_due">今日の分</string>
-    <string name="listening_due_summary">今日の分 %1$d 語、必要なものから順に</string>
 </resources>

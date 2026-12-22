@@ -6,7 +6,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import components.scaffold.LexiconColumn
+import components.snackbar.showError
+import components.snackbar.showSuccess
 import core.common.UiState
+import core.error.DomainError
 import events.OnEvents
 import feature.subscription.SubscriptionViewModel
 import feature.subscription.model.SubscriptionContent
@@ -17,6 +20,7 @@ import lexicon.resources.generated.resources.no_purchases_to_restore
 import lexicon.resources.generated.resources.purchase_failed
 import lexicon.resources.generated.resources.purchases_restored_success
 import lexicon.resources.generated.resources.restore_purchases_failed
+import lexicon.resources.generated.resources.server_status_offline
 import lexicon.resources.generated.resources.subscription
 import lexicon.resources.generated.resources.subscription_info_unavailable
 import lexicon.resources.generated.resources.subscription_load_failed
@@ -26,8 +30,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import components.snackbar.showError
-import components.snackbar.showSuccess
 
 /** Stateful entry: wires the ViewModel, one-shot messages and store-return refresh. */
 @Composable
@@ -94,9 +96,18 @@ fun SubscriptionScreen(
     ) {
         when (content) {
             UiState.Loading -> SubscriptionLoadingContent()
-            is UiState.Error -> SubscriptionErrorContent(
-                errorMessage = localizedMessage(content.message),
-                onRetryClick = actions.onRetry,
+            // The store failed, not the offer: what premium does stays readable, with a retry where the plans go.
+            is UiState.Error -> SubscriptionNotSubscribedContent(
+                plans = PaywallPlans(
+                    error = if (content.throwable is DomainError.Network.NoConnection) {
+                        stringResource(Res.string.server_status_offline)
+                    } else {
+                        localizedMessage(content.message)
+                    },
+                ),
+                monthlyAiCredits = state.monthlyAiCredits,
+                uses = state.uses,
+                actions = actions,
             )
             is UiState.Loaded -> when (val value = content.value) {
                 is SubscriptionContent.Member -> SubscriptionActiveContent(
@@ -111,13 +122,10 @@ fun SubscriptionScreen(
                     onResume = actions.onManage,
                 )
                 is SubscriptionContent.Paywall -> SubscriptionNotSubscribedContent(
-                    plans = value.plans,
-                    selectedPlanId = state.selectedPlanId,
-                    isPurchasing = state.isPurchasing,
+                    plans = PaywallPlans(value.plans, state.selectedPlanId, state.isPurchasing),
                     monthlyAiCredits = state.monthlyAiCredits,
-                    onSelectPlan = actions.onSelectPlan,
-                    onPurchase = actions.onPurchase,
-                    onRestoreClick = actions.onRestore,
+                    uses = state.uses,
+                    actions = actions,
                 )
             }
         }

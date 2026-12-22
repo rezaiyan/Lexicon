@@ -1386,17 +1386,4 @@
     <string name="word_not_started">هنوز شروع نشده. به‌زودی به واژه‌های روزانهٔ شما اضافه می‌شود.</string>
     <string name="word_languages_added">%1$s به %2$s، افزوده شده در %3$s</string>
     <string name="word_hear">شنیدن واژه</string>
-    <string name="leaderboard_show_me">نمایش من</string>
-    <string name="word_rush_streak">زنجیره</string>
-    <string name="word_rush_combo">کامبوی %1$dx!</string>
-    <string name="support_settings_subtitle">سؤال، مشکل یا ایده؟ با ما گفتگو کنید</string>
-    <string name="connected_apps_subtitle">دستیارهای هوش مصنوعی که می‌توانند از واژه‌هایت استفاده کنند</string>
-    <string name="passkeys_subtitle">ورود با چهره، اثر انگشت یا قفل صفحه</string>
-    <string name="tts_models_subtitle">صداهایی که واژه‌ها را می‌خوانند، حتی آفلاین</string>
-    <string name="learning_progress">پیشرفت یادگیری</string>
-    <string name="detail_languages">زبان‌ها</string>
-    <string name="detail_added">افزوده شده</string>
-    <string name="detail_next_review">مرور بعدی</string>
-    <string name="listening_source_due">آماده</string>
-    <string name="listening_due_summary">%1$d واژهٔ آماده، اول آن‌هایی که بیشتر لازم داری</string>
 </resources>

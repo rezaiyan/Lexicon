@@ -18,7 +18,7 @@ fun ThemeSettingsCard(
     SettingsCard(
         icon = Icons.Rounded.DarkMode,
         title = stringResource(Res.string.theme),
-        subtitle = themeMode.label(),
+        value = themeMode.label(),
         onClick = onShowThemeDialog
     )
 }

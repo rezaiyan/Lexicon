@@ -1387,17 +1387,4 @@
     <string name="word_not_started">Pas encore commencé. Il rejoindra bientôt tes mots du jour.</string>
     <string name="word_languages_added">%1$s vers %2$s, ajouté le %3$s</string>
     <string name="word_hear">Écouter le mot</string>
-    <string name="leaderboard_show_me">Me montrer</string>
-    <string name="word_rush_streak">Série</string>
-    <string name="word_rush_combo">COMBO x%1$d !</string>
-    <string name="support_settings_subtitle">Questions, bugs ou idées ? Écris-nous</string>
-    <string name="connected_apps_subtitle">Assistants IA qui peuvent utiliser tes mots</string>
-    <string name="passkeys_subtitle">Connecte-toi avec ton visage, ton empreinte ou le verrouillage de l'écran</string>
-    <string name="tts_models_subtitle">Voix qui lisent les mots, même hors ligne</string>
-    <string name="learning_progress">Progression</string>
-    <string name="detail_languages">Langues</string>
-    <string name="detail_added">Ajouté</string>
-    <string name="detail_next_review">Prochaine révision</string>
-    <string name="listening_source_due">Prêts</string>
-    <string name="listening_due_summary">%1$d mots prêts, les plus utiles d'abord</string>
 </resources>

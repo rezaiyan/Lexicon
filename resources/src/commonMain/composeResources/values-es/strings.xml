@@ -1387,17 +1387,4 @@
     <string name="word_not_started">Aún sin empezar. Pronto se unirá a tus palabras del día.</string>
     <string name="word_languages_added">De %1$s a %2$s, añadida el %3$s</string>
     <string name="word_hear">Escuchar la palabra</string>
-    <string name="leaderboard_show_me">Ver mi puesto</string>
-    <string name="word_rush_streak">Racha</string>
-    <string name="word_rush_combo">¡COMBO %1$dx!</string>
-    <string name="support_settings_subtitle">¿Preguntas, errores o ideas? Escríbenos</string>
-    <string name="connected_apps_subtitle">Asistentes de IA que pueden usar tus palabras</string>
-    <string name="passkeys_subtitle">Inicia sesión con tu cara, huella o bloqueo de pantalla</string>
-    <string name="tts_models_subtitle">Voces que leen las palabras, incluso sin conexión</string>
-    <string name="learning_progress">Progreso de aprendizaje</string>
-    <string name="detail_languages">Idiomas</string>
-    <string name="detail_added">Añadida</string>
-    <string name="detail_next_review">Próximo repaso</string>
-    <string name="listening_source_due">Listas</string>
-    <string name="listening_due_summary">%1$d palabras listas, primero las que más necesitas</string>
 </resources>

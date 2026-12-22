@@ -10,16 +10,21 @@ import core.error.DomainError
 import core.error.toUserMessage
 import domain.auth.model.UserFeatureAccess
 import domain.auth.usecase.GetFeatureAccessUseCase
+import domain.credits.model.CreditAction
 import domain.credits.usecase.ObserveCreditsUseCase
 import domain.credits.usecase.RefreshCreditsUseCase
 import domain.subscription.ISubscriptionManager
 import domain.subscription.model.SubscriptionPackage
 import domain.subscription.usecase.SyncSubscriptionWithServerUseCase
+import domain.word.model.ExampleSentence
+import domain.word.model.Word
+import domain.word.usecase.GetAllWordsUseCase
 import feature.subscription.model.SubscriptionContent
 import feature.subscription.model.SubscriptionEffect
 import feature.subscription.model.SubscriptionScreenState
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -39,6 +44,7 @@ class SubscriptionViewModel(
     private val analyticsTracker: IAnalyticsTracker,
     private val observeCredits: ObserveCreditsUseCase,
     private val refreshCredits: RefreshCreditsUseCase,
+    private val getAllWords: GetAllWordsUseCase,
     private val contentFactory: SubscriptionContentFactory = SubscriptionContentFactory(),
 ) : BaseViewModel<SubscriptionScreenState, SubscriptionEffect>() {
 
@@ -50,20 +56,43 @@ class SubscriptionViewModel(
     init {
         analyticsTracker.logEvent("subscription_screen_viewed")
         observeSubscriptionStatus()
-        observeMonthlyCredits()
+        observePremiumUses()
         loadOfferings()
     }
 
-    /** What premium includes comes from the server's credit settings, so the paywall never lies. */
-    private fun observeMonthlyCredits() {
+    /** What premium includes comes from the server's credit settings, so the paywall never lies; samples are own words. */
+    private fun observePremiumUses() {
         viewModelScope.launch {
             observeCredits()
-                .map { it?.premiumMonthlyAllowance }
                 .distinctUntilChanged()
                 .catch { emit(null) }
-                .collect { updateState { copy(monthlyAiCredits = it) } }
+                .collect { credits ->
+                    updateState {
+                        copy(
+                            monthlyAiCredits = credits?.premiumMonthlyAllowance,
+                            uses = uses.copy(
+                                photos = credits?.premiumUsesOf(CreditAction.PHOTO_EXTRACTION),
+                                examples = credits?.premiumUsesOf(CreditAction.EXAMPLE_SENTENCE),
+                                talks = credits?.premiumUsesOf(CreditAction.CONVERSATION_BLOCK),
+                            ),
+                        )
+                    }
+                }
         }
         viewModelScope.launch { refreshCredits() }
+        viewModelScope.launch {
+            val words = getAllWords().catch { emit(emptyList()) }.first()
+            updateState {
+                copy(
+                    uses = uses.copy(
+                        words = words.map(Word::originalWord)
+                            .filter { it.length <= MAX_SAMPLE_LENGTH }
+                            .take(SAMPLE_WORDS),
+                        sentence = words.firstNotNullOfOrNull(ExampleSentence::of)?.run { before + match + after },
+                    ),
+                )
+            }
+        }
     }
 
     private fun observeSubscriptionStatus() {
@@ -219,4 +248,9 @@ class SubscriptionViewModel(
 
     private fun UiState<SubscriptionContent>.paywall(): SubscriptionContent.Paywall? =
         (this as? UiState.Loaded)?.value as? SubscriptionContent.Paywall
+
+    private companion object {
+        const val SAMPLE_WORDS = 3
+        const val MAX_SAMPLE_LENGTH = 14
+    }
 }

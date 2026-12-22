@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.support_settings_subtitle
 import lexicon.resources.generated.resources.support_title
 import lexicon.resources.generated.resources.support_unread_reply
 import org.jetbrains.compose.resources.stringResource
@@ -21,7 +20,6 @@ fun SupportSettingsCard(hasUnreadReply: Boolean, onClick: () -> Unit) {
     SettingsCard(
         icon = Icons.Rounded.SupportAgent,
         title = stringResource(Res.string.support_title),
-        subtitle = stringResource(Res.string.support_settings_subtitle),
         onClick = onClick,
         trailingContent = if (hasUnreadReply) {
             { Badge(modifier = Modifier.semantics { contentDescription = unreadDescription }) }

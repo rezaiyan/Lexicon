@@ -1,22 +1,22 @@
 package presentation.feature.leaderboard
 
 import core.common.Try
+import core.common.UiState
 import domain.leaderboard.model.Leaderboard
 import domain.leaderboard.model.LeaderboardEntry
-import domain.leaderboard.usecase.GetLeaderboardUseCase
 import domain.leaderboard.repository.ILeaderboardRepository
+import domain.leaderboard.usecase.GetLeaderboardUseCase
 import fakes.FakeAnalyticsTracker
 import feature.leaderboard.LeaderboardViewModel
 import feature.leaderboard.model.LeaderboardUiData
-import kotlinx.coroutines.test.runTest
-import presentation.ViewModelTestBase
-import core.common.UiState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import presentation.ViewModelTestBase
 
 class LeaderboardViewModelTest : ViewModelTestBase() {
 
@@ -232,5 +232,17 @@ class LeaderboardViewModelTest : ViewModelTestBase() {
 
         assertEquals(3, vm.loadedData().podium.size)
         assertFalse(vm.currentState.refreshFailed)
+    }
+
+    @Test
+    fun `around shows two learners each side and stops at the end of the board`() = runTest {
+        fun ranks(size: Int, userRank: Int?) =
+            createViewModel(SequenceRepository(Try.success(leaderboard(size, userRank)))).loadedData().around.map { it.rank }
+
+        assertEquals(listOf(8, 9, 10, 11, 12), ranks(size = 20, userRank = 10))
+        assertEquals(listOf(18, 19, 20), ranks(size = 20, userRank = 20))
+        assertEquals(emptyList(), ranks(size = 20, userRank = 2))
+        assertEquals(emptyList(), ranks(size = 20, userRank = null))
+        assertEquals(emptyList(), ranks(size = 5, userRank = 5))
     }
 }

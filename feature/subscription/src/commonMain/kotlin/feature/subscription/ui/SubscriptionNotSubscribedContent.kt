@@ -1,19 +1,21 @@
 package feature.subscription.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -21,20 +23,22 @@ import components.PrimaryButton
 import domain.subscription.model.PackagePeriod
 import expects.openUrl
 import feature.subscription.PlanOption
+import feature.subscription.model.PremiumUses
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.paywall_billing_title
 import lexicon.resources.generated.resources.paywall_choose_plan
 import lexicon.resources.generated.resources.paywall_cta_monthly
 import lexicon.resources.generated.resources.paywall_cta_trial
 import lexicon.resources.generated.resources.paywall_cta_yearly
-import lexicon.resources.generated.resources.paywall_premium_unlocks
 import lexicon.resources.generated.resources.paywall_reassurance
 import lexicon.resources.generated.resources.paywall_reassurance_trial
 import lexicon.resources.generated.resources.paywall_restore_hint
 import lexicon.resources.generated.resources.paywall_unavailable
 import lexicon.resources.generated.resources.privacy_policy
 import lexicon.resources.generated.resources.restore_purchases
+import lexicon.resources.generated.resources.retry
 import lexicon.resources.generated.resources.subscription_terms
+import lexicon.resources.generated.resources.subscription_unable_to_load
 import lexicon.resources.generated.resources.terms_of_use
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
@@ -46,15 +50,13 @@ import theme.Theme
  */
 @Composable
 fun SubscriptionNotSubscribedContent(
-    plans: List<PlanOption>,
-    selectedPlanId: String?,
-    isPurchasing: Boolean,
+    plans: PaywallPlans,
     monthlyAiCredits: Int?,
-    onSelectPlan: (String) -> Unit,
-    onPurchase: () -> Unit,
-    onRestoreClick: () -> Unit,
+    uses: PremiumUses,
+    actions: SubscriptionActions,
 ) {
-    val selected = plans.firstOrNull { it.identifier == selectedPlanId }
+    val isPurchasing = plans.isPurchasing
+    val selected = plans.options.firstOrNull { it.identifier == plans.selectedId }
 
     Column(
         modifier = Modifier
@@ -64,7 +66,9 @@ fun SubscriptionNotSubscribedContent(
     ) {
         PremiumHeroSection()
 
-        if (plans.isEmpty()) {
+        if (plans.error != null) {
+            PlansUnavailable(message = plans.error, onRetry = actions.onRetry)
+        } else if (plans.options.isEmpty()) {
             Text(
                 text = stringResource(Res.string.paywall_unavailable),
                 style = MaterialTheme.typography.bodyMedium,
@@ -81,15 +85,15 @@ fun SubscriptionNotSubscribedContent(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 PlanSelector(
-                    plans = plans,
-                    selectedPlanId = selectedPlanId,
+                    plans = plans.options,
+                    selectedPlanId = plans.selectedId,
                     enabled = !isPurchasing,
-                    onSelect = onSelectPlan,
+                    onSelect = actions.onSelectPlan,
                 )
             }
 
             selected?.let { plan ->
-                PurchaseCallToAction(plan = plan, isPurchasing = isPurchasing, onPurchase = onPurchase)
+                PurchaseCallToAction(plan = plan, isPurchasing = isPurchasing, onPurchase = actions.onPurchase)
             }
 
             // AnimatedContent keeps the outgoing plan's timeline while it animates away.
@@ -105,18 +109,50 @@ fun SubscriptionNotSubscribedContent(
             }
         }
 
-        PremiumFeatureList(
-            title = stringResource(Res.string.paywall_premium_unlocks),
-            monthlyAiCredits = monthlyAiCredits,
-        )
+        PremiumUsesSection(monthlyAiCredits = monthlyAiCredits, uses = uses)
 
         FreePlanNote()
 
         BillingFinePrint()
 
-        RestoreRow(enabled = !isPurchasing, onRestoreClick = onRestoreClick)
+        RestoreRow(enabled = !isPurchasing, onRestoreClick = actions.onRestore)
 
         SubscriptionLegalLinks()
+    }
+}
+
+/** The plans part of the paywall: what the store offers, or why it offers nothing right now. */
+@Immutable
+data class PaywallPlans(
+    val options: List<PlanOption> = emptyList(),
+    val selectedId: String? = null,
+    val isPurchasing: Boolean = false,
+    val error: String? = null,
+)
+
+@Composable
+private fun PlansUnavailable(message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(Theme.shapes.large))
+            .padding(Theme.spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+    ) {
+        Text(
+            text = stringResource(Res.string.subscription_unable_to_load),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        TextButton(onClick = onRetry) { Text(stringResource(Res.string.retry), fontWeight = FontWeight.SemiBold) }
     }
 }
 
@@ -143,8 +179,6 @@ private fun PurchaseCallToAction(plan: PlanOption, isPurchasing: Boolean, onPurc
             text = label,
             onClick = onPurchase,
             isLoading = isPurchasing,
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = Color.White,
         )
         Text(
             text = reassurance,

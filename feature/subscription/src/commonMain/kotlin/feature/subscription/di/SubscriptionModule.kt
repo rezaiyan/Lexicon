@@ -13,6 +13,7 @@ fun subscriptionModule() = module {
             analyticsTracker = get(),
             observeCredits = get(),
             refreshCredits = get(),
+            getAllWords = get(),
         )
     }
 }

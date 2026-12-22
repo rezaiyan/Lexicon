@@ -1,23 +1,11 @@
 package presentation.feature.study
 
-import domain.word.add.model.AddWordsOutcome
 import analytics.IAnalyticsTracker
 import app.cash.turbine.test
 import core.common.Try
-import fakes.FakePerformanceTracer
-import fakes.FakePushTokenRepository
-import feature.study.StudyProgressViewModel
-import feature.study.StudyProgressEffect
-import feature.study.StudyTagUseCases
-import feature.study.StudyFocusUseCases
-import feature.study.StudyTodayUseCases
-import fakes.FakeStreakRepository
-import domain.settings.usecase.GetDailyGoalWordsUseCase
-import domain.settings.usecase.SetDailyGoalWordsUseCase
-import domain.streak.model.StreakData
-import domain.streak.usecase.GetStreakUseCase
-import kotlinx.datetime.TimeZone
-import feature.study.util.NotificationText
+import core.common.UiState
+import domain.credits.model.CreditTier
+import domain.credits.usecase.ObserveCreditsUseCase
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
@@ -25,36 +13,52 @@ import domain.focus.usecase.MarkCelebratedUseCase
 import domain.focus.usecase.MarkMovedNoteSeenUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
-import fakes.FakeLearningFocusRepository
 import domain.notifications.repository.INotificationRepository
 import domain.notifications.usecase.ScheduleNotificationsUseCase
 import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
+import domain.settings.usecase.GetDailyGoalWordsUseCase
+import domain.settings.usecase.GetSkipTagSelectorUseCase
+import domain.settings.usecase.SetDailyGoalWordsUseCase
+import domain.settings.usecase.SetSkipTagSelectorUseCase
+import domain.streak.model.StreakData
+import domain.streak.usecase.GetStreakUseCase
+import domain.tag.model.Tag
+import domain.tag.repository.ITagRepository
+import domain.word.add.model.AddWordsOutcome
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
 import domain.word.repository.DeleteWordsProgress
 import domain.word.repository.IWordRepository
 import domain.word.repository.UpdateWordsLanguagesProgress
-import domain.settings.usecase.GetSkipTagSelectorUseCase
-import domain.settings.usecase.SetSkipTagSelectorUseCase
-import domain.tag.model.Tag
-import domain.tag.repository.ITagRepository
+import fakes.FakeCreditsRepository
+import fakes.FakeLearningFocusRepository
+import fakes.FakePerformanceTracer
+import fakes.FakePushTokenRepository
+import fakes.FakeStreakRepository
+import fakes.creditBalance
+import feature.study.StudyFocusUseCases
+import feature.study.StudyProgressEffect
+import feature.study.StudyProgressViewModel
+import feature.study.StudyTagUseCases
+import feature.study.StudyTodayUseCases
+import feature.study.util.NotificationText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZone
 import presentation.ViewModelTestBase
-import core.common.UiState
 import utils.Language
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class StudyProgressViewModelTest : ViewModelTestBase() {
 
@@ -152,6 +156,7 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
     private val now = 1_000_000_000L
     private lateinit var focusRepo: FakeLearningFocusRepository
     private val streakRepo = FakeStreakRepository()
+    private val credits = FakeCreditsRepository(creditBalance(tier = CreditTier.FREE))
 
     private fun word(id: Int, language: Language, tags: List<Long> = emptyList()) = Word(
         id = id,
@@ -200,6 +205,7 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
                 getDailyGoal = GetDailyGoalWordsUseCase(settingsRepo),
                 getStreak = GetStreakUseCase(streakRepo),
                 setDailyGoal = SetDailyGoalWordsUseCase(settingsRepo),
+                observeCredits = ObserveCreditsUseCase(credits),
             ),
             notificationTextResolver = { NotificationText(title = "title", message = "message") },
         )
@@ -303,6 +309,21 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
         }
         assertTrue(vm.currentState.celebratedToday)
         assertEquals(listOf(1), vm.currentState.todaysWords.map { it.id })
+    }
+
+    @Test
+    fun `premium is offered on streak milestones to free learners only`() = runTest {
+        fun offers(streak: Int): Boolean {
+            streakRepo.streakResult = Try.success(StreakData(currentStreak = streak))
+            return createViewModel().currentState.offerPremium
+        }
+
+        assertEquals(listOf(3, 7, 14), (0..15).filter(::offers))
+
+        credits.balance.value = creditBalance(tier = CreditTier.PREMIUM)
+        assertFalse(offers(streak = 7))
+        credits.balance.value = null
+        assertFalse(offers(streak = 7))
     }
 
     @Test

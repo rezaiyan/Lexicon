@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import core.base.BaseViewModel
 import core.common.UiState
 import core.common.getOrNull
+import domain.credits.model.CreditTier
+import domain.credits.usecase.ObserveCreditsUseCase
 import domain.focus.model.LanguageSummary
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
@@ -43,6 +45,7 @@ data class StudyTodayUseCases(
     val getDailyGoal: GetDailyGoalWordsUseCase,
     val getStreak: GetStreakUseCase,
     val setDailyGoal: SetDailyGoalWordsUseCase,
+    val observeCredits: ObserveCreditsUseCase,
 )
 
 data class StudyFocusUseCases(
@@ -79,11 +82,22 @@ data class StudyProgressState(
     val showMovedNote: Boolean = false,
     /** The day-done screen was already shown today. */
     val celebratedToday: Boolean = false,
+    /** Known to be on the free plan; false while unknown. */
+    val isFreePlan: Boolean = false,
 ) {
+    /**
+     * Premium is mentioned after a win only: on a finished day that reaches a streak milestone.
+     * A daily mention would be an ad.
+     */
+    val offerPremium: Boolean
+        get() = isFreePlan && streak != null && (streak == FIRST_MILESTONE || (streak > 0 && streak % WEEK == 0))
+
     val showFocusSwitcher: Boolean get() = languages.size >= 2
 
     private companion object {
         const val DEFAULT_DAILY_GOAL = 10
+        const val FIRST_MILESTONE = 3
+        const val WEEK = 7
     }
 }
 
@@ -112,6 +126,7 @@ class StudyProgressViewModel(
     init {
         startObservingProgress()
         observeSkipTagSelector()
+        observeFreePlan()
         loadToday()
     }
 
@@ -164,6 +179,14 @@ class StudyProgressViewModel(
         markCelebrated()
         emitEffect(StudyProgressEffect.DayDone)
         analyticsTracker.logEvent("today_day_done")
+    }
+
+    private fun observeFreePlan() {
+        viewModelScope.launch {
+            todayUseCases.observeCredits()
+                .catch { emit(null) }
+                .collect { credits -> updateState { copy(isFreePlan = credits?.tier == CreditTier.FREE) } }
+        }
     }
 
     private fun observeSkipTagSelector() {

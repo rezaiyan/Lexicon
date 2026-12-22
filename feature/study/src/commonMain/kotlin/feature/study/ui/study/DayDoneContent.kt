@@ -31,10 +31,12 @@ import androidx.compose.ui.unit.dp
 import components.PrimaryButton
 import components.animation.ConfettiOverlay
 import components.animation.rememberAnimatedCounter
+import components.sheet.SheetTextButton
 import domain.word.model.DailyPlan
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.completion_streak_days
 import lexicon.resources.generated.resources.done
+import lexicon.resources.generated.resources.paywall_after_win
 import lexicon.resources.generated.resources.today_done_title
 import lexicon.resources.generated.resources.today_tomorrow
 import lexicon.resources.generated.resources.today_words_known
@@ -49,9 +51,16 @@ private val BadgeIconSize = 36.dp
 /**
  * The moment a day's path is finished, shown once a day: what was done, the last seven days as a
  * strip (the streak's days filled), and what tomorrow holds, so stopping now feels like finishing.
+ * [onSeePremium] adds a quiet link to the paywall on milestone days.
  */
 @Composable
-fun DayDoneContent(plan: DailyPlan?, streak: Int?, knownWords: Int, onClose: () -> Unit) {
+fun DayDoneContent(
+    plan: DailyPlan?,
+    streak: Int?,
+    knownWords: Int,
+    onClose: () -> Unit,
+    onSeePremium: (() -> Unit)? = null,
+) {
     Box {
         Column(
             modifier = Modifier
@@ -101,6 +110,7 @@ fun DayDoneContent(plan: DailyPlan?, streak: Int?, knownWords: Int, onClose: () 
                 )
             }
             PrimaryButton(text = stringResource(Res.string.done), onClick = onClose)
+            onSeePremium?.let { SheetTextButton(text = stringResource(Res.string.paywall_after_win), onClick = it) }
         }
         ConfettiOverlay(modifier = Modifier.matchParentSize())
     }

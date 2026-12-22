@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import components.GroupedRow
 
 /**
- * Settings row: tinted leading icon, title/subtitle, optional trailing content.
+ * Settings row: tinted leading icon, title, its current [value] or a [subtitle], optional trailing content.
  * Meant to sit inside a design-system [components.GroupedSection];
  * pass `showDivider = false` on the last row of a section.
  */
@@ -16,6 +16,7 @@ fun SettingsCard(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
+    value: String? = null,
     onClick: () -> Unit,
     iconTint: Color? = null,
     iconBackgroundColor: Color? = null,
@@ -27,6 +28,7 @@ fun SettingsCard(
     GroupedRow(
         title = title,
         subtitle = subtitle,
+        value = value,
         onClick = onClick,
         icon = icon,
         iconColor = iconTint ?: iconBackgroundColor,

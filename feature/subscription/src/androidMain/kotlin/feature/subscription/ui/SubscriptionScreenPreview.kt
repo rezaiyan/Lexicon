@@ -20,6 +20,7 @@ import domain.subscription.model.SubscriptionProduct
 import feature.subscription.PlanPricing
 import feature.subscription.model.Membership
 import feature.subscription.model.MembershipStatus
+import feature.subscription.model.PremiumUses
 import feature.subscription.model.TrialSchedule
 import theme.LexiconTheme
 import theme.Theme
@@ -49,13 +50,22 @@ private fun PaywallPreview() {
             var selected by remember { mutableStateOf<String?>("annual") }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(Theme.spacing.md)) {
                 SubscriptionNotSubscribedContent(
-                    plans = previewPlans,
-                    selectedPlanId = selected,
-                    isPurchasing = false,
+                    plans = PaywallPlans(previewPlans, selected),
                     monthlyAiCredits = 300,
-                    onSelectPlan = { selected = it },
-                    onPurchase = {},
-                    onRestoreClick = {},
+                    uses = PremiumUses(
+                        photos = 100,
+                        examples = 300,
+                        talks = 60,
+                        words = listOf("Bahnhof", "langsam", "Brücke"),
+                        sentence = "Der Zug fährt sehr langsam.",
+                    ),
+                    actions = SubscriptionActions(
+                        onSelectPlan = { selected = it },
+                        onPurchase = {},
+                        onRestore = {},
+                        onRetry = {},
+                        onManage = {},
+                    ),
                 )
             }
         }

@@ -167,7 +167,8 @@ class BottomSheetOverlay(
             sheetGesturesEnabled = scopeImpl.properties.sheetGesturesEnabled,
             shape = if (isFullScreen) RectangleShape else BottomSheetDefaults.ExpandedShape,
             containerColor = if (isFullScreen) {
-                MaterialTheme.colorScheme.surface
+                // A page of its own: the same ground as every other page.
+                MaterialTheme.colorScheme.background
             } else {
                 BottomSheetDefaults.ContainerColor
             },

@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -97,21 +98,25 @@ fun ServerStatusNotice(
                     style = MaterialTheme.typography.bodySmall,
                     color = Theme.colors.onWarningContainer.copy(alpha = 0.8f),
                 )
-            }
-            if (retrying) {
-                Box(modifier = Modifier.size(Theme.dimensions.touchTargetSmall), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
-                        strokeWidth = 2.dp,
-                        color = Theme.colors.onWarningContainer,
-                    )
-                }
-            } else {
-                TextButton(onClick = onRetry) {
-                    Text(
-                        text = stringResource(Res.string.server_status_retry),
-                        color = Theme.colors.onWarningContainer,
-                    )
+                // Under the text: beside it, a long label or large text leaves the text no room.
+                if (retrying) {
+                    Box(
+                        modifier = Modifier.size(Theme.dimensions.touchTargetSmall),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
+                            strokeWidth = 2.dp,
+                            color = Theme.colors.onWarningContainer,
+                        )
+                    }
+                } else {
+                    TextButton(onClick = onRetry, contentPadding = PaddingValues()) {
+                        Text(
+                            text = stringResource(Res.string.server_status_retry),
+                            color = Theme.colors.onWarningContainer,
+                        )
+                    }
                 }
             }
         }

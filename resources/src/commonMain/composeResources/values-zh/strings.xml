@@ -1358,17 +1358,4 @@
     <string name="word_not_started">尚未开始。很快会加入你的每日单词。</string>
     <string name="word_languages_added">%1$s → %2$s，添加于 %3$s</string>
     <string name="word_hear">听单词</string>
-    <string name="leaderboard_show_me">显示我的位置</string>
-    <string name="word_rush_streak">连胜</string>
-    <string name="word_rush_combo">%1$dx 连击！</string>
-    <string name="support_settings_subtitle">有问题、错误或想法？和我们聊聊</string>
-    <string name="connected_apps_subtitle">可以使用你单词的 AI 助手</string>
-    <string name="passkeys_subtitle">使用面容、指纹或屏幕锁定登录</string>
-    <string name="tts_models_subtitle">朗读单词的语音，离线也能用</string>
-    <string name="learning_progress">学习进度</string>
-    <string name="detail_languages">语言</string>
-    <string name="detail_added">添加时间</string>
-    <string name="detail_next_review">下次复习</string>
-    <string name="listening_source_due">可复习</string>
-    <string name="listening_due_summary">%1$d 个单词可复习，最需要的排在前面</string>
 </resources>

@@ -1373,17 +1373,4 @@
     <string name="word_not_started">아직 시작하지 않았어요. 곧 오늘의 단어에 추가돼요.</string>
     <string name="word_languages_added">%1$s → %2$s, %3$s 추가</string>
     <string name="word_hear">단어 듣기</string>
-    <string name="learning_progress">학습 진행</string>
-    <string name="detail_languages">언어</string>
-    <string name="detail_added">추가일</string>
-    <string name="detail_next_review">다음 복습</string>
-    <string name="leaderboard_show_me">내 위치 보기</string>
-    <string name="tts_models_subtitle">단어를 읽어 주는 음성 (오프라인에서도)</string>
-    <string name="word_rush_streak">연속</string>
-    <string name="word_rush_combo">%1$dx 콤보!</string>
-    <string name="support_settings_subtitle">질문, 버그, 아이디어가 있나요? 채팅으로 알려주세요</string>
-    <string name="connected_apps_subtitle">내 단어를 사용할 수 있는 AI 어시스턴트</string>
-    <string name="passkeys_subtitle">얼굴, 지문 또는 화면 잠금으로 로그인</string>
-    <string name="listening_source_due">준비됨</string>
-    <string name="listening_due_summary">준비된 단어 %1$d개, 가장 필요한 단어부터</string>
 </resources>

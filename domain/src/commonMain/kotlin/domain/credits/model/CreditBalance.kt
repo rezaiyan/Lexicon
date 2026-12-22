@@ -48,4 +48,10 @@ data class CreditBalance(
 
     /** What premium includes per month, for upgrade prompts; null if the server didn't say. */
     val premiumMonthlyAllowance: Int? get() = monthlyAllowances[CreditTier.PREMIUM]
+
+    /** How often a premium month pays for [action] if nothing else is used; null when free or unknown. */
+    fun premiumUsesOf(action: CreditAction): Int? {
+        val cost = costOf(action)
+        return if (cost > 0) premiumMonthlyAllowance?.div(cost) else null
+    }
 }

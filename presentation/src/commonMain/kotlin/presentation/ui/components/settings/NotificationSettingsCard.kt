@@ -23,8 +23,9 @@ fun NotificationSettingsCard(
     SettingsCard(
         icon = Icons.Rounded.Notifications,
         title = stringResource(Res.string.notifications),
-        subtitle = when {
-            !systemNotificationsEnabled -> stringResource(Res.string.notification_permission_required)
+        subtitle = if (isError) stringResource(Res.string.notification_permission_required) else null,
+        value = when {
+            isError -> null
             notificationsEnabled -> stringResource(Res.string.notification_on)
             else -> stringResource(Res.string.notification_disabled)
         },

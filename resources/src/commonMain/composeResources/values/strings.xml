@@ -1434,17 +1434,4 @@
     <string name="word_not_started">Not started yet. It joins your daily words soon.</string>
     <string name="word_languages_added">%1$s to %2$s, added %3$s</string>
     <string name="word_hear">Hear the word</string>
-    <string name="learning_progress">Learning Progress</string>
-    <string name="detail_languages">Languages</string>
-    <string name="detail_added">Added</string>
-    <string name="detail_next_review">Next review</string>
-    <string name="tts_models_subtitle">Voices that read words aloud, even offline</string>
-    <string name="leaderboard_show_me">Show me</string>
-    <string name="word_rush_streak">Streak</string>
-    <string name="word_rush_combo">%1$dx COMBO!</string>
-    <string name="listening_source_due">Ready</string>
-    <string name="listening_due_summary">%1$d words ready, the ones you need most first</string>
-    <string name="support_settings_subtitle">Questions, bugs or ideas? Chat with us</string>
-    <string name="connected_apps_subtitle">AI assistants that can use your words</string>
-    <string name="passkeys_subtitle">Sign in with your face, fingerprint or screen lock</string>
 </resources>

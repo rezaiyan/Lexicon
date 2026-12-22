@@ -13,6 +13,20 @@ data class SubscriptionScreenState(
     val isPurchasing: Boolean = false,
     /** AI credits premium includes per month, from the server; null while unknown. */
     val monthlyAiCredits: Int? = null,
+    val uses: PremiumUses = PremiumUses(),
+)
+
+/** What a month of premium credits does, shown on the learner's own words. */
+@Immutable
+data class PremiumUses(
+    /** How often each fits in a month if all credits went there; null while the server's prices are unknown. */
+    val photos: Int? = null,
+    val examples: Int? = null,
+    val talks: Int? = null,
+    /** A few of the learner's words; empty for a new learner. */
+    val words: List<String> = emptyList(),
+    /** An example sentence they already have. */
+    val sentence: String? = null,
 )
 
 /** What the screen shows: the paywall for free users, the membership for premium users. */

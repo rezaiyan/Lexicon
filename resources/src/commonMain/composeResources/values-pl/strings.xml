@@ -1457,17 +1457,4 @@
     <string name="word_not_started">Jeszcze nie rozpoczęte. Wkrótce dołączy do codziennych słów.</string>
     <string name="word_languages_added">%1$s – %2$s, dodano %3$s</string>
     <string name="word_hear">Posłuchaj słowa</string>
-    <string name="learning_progress">Postęp w nauce</string>
-    <string name="detail_languages">Języki</string>
-    <string name="detail_added">Dodano</string>
-    <string name="detail_next_review">Następna powtórka</string>
-    <string name="leaderboard_show_me">Pokaż mnie</string>
-    <string name="tts_models_subtitle">Głosy czytające słowa, także offline</string>
-    <string name="word_rush_streak">Seria</string>
-    <string name="word_rush_combo">COMBO %1$dx!</string>
-    <string name="support_settings_subtitle">Pytania, błędy lub pomysły? Napisz do nas</string>
-    <string name="connected_apps_subtitle">Asystenci AI, którzy mogą korzystać z Twoich słówek</string>
-    <string name="passkeys_subtitle">Logowanie twarzą, odciskiem palca lub blokadą ekranu</string>
-    <string name="listening_source_due">Gotowe</string>
-    <string name="listening_due_summary">Gotowe słowa: %1$d, najpierw te najbardziej potrzebne</string>
 </resources>

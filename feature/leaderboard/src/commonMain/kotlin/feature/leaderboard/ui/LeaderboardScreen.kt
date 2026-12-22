@@ -5,7 +5,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -169,21 +171,18 @@ private fun LeaderboardContent(
                 }
             }
             item(key = "standing") {
-                Box(modifier = Modifier.padding(bottom = Theme.spacing.lg)) {
+                Column(
+                    modifier = Modifier.padding(bottom = Theme.spacing.lg),
+                    verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
+                ) {
                     val userEntry = data.userEntry
                     if (userEntry != null) {
-                        YourStandingCard(
-                            entry = userEntry,
-                            nextUp = data.nextUp,
-                            onShowMe = if (data.userRowIndex != null && userItemIndex != null) {
-                                { scope.launch { listState.animateScrollToItem(userItemIndex) } }
-                            } else {
-                                null
-                            },
-                        )
+                        YourStandingCard(entry = userEntry, nextUp = data.nextUp)
                     } else {
                         UnrankedStandingCard()
                     }
+                    if (data.around.isNotEmpty()) AroundYou(data.around)
+                    ScoreRule()
                 }
             }
             if (data.podium.isNotEmpty()) {

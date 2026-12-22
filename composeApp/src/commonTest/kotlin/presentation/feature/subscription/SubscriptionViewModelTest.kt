@@ -8,6 +8,8 @@ import domain.auth.model.FeatureAccessResponse
 import domain.auth.model.FeatureFlags
 import domain.auth.model.UserFeatureAccess
 import domain.auth.usecase.GetFeatureAccessUseCase
+import domain.credits.usecase.ObserveCreditsUseCase
+import domain.credits.usecase.RefreshCreditsUseCase
 import domain.subscription.ISubscriptionManager
 import domain.subscription.model.PackagePeriod
 import domain.subscription.model.SubscriptionCustomerInfo
@@ -16,26 +18,28 @@ import domain.subscription.model.SubscriptionOffering
 import domain.subscription.model.SubscriptionPackage
 import domain.subscription.model.SubscriptionProduct
 import domain.subscription.usecase.SyncSubscriptionWithServerUseCase
+import domain.word.model.Word
+import domain.word.usecase.GetAllWordsUseCase
 import fakes.FakeAnalyticsTracker
 import fakes.FakeAuthRepository
 import fakes.FakeCreditsRepository
-import fakes.creditBalance
-import domain.credits.usecase.ObserveCreditsUseCase
-import domain.credits.usecase.RefreshCreditsUseCase
 import fakes.FakeSubscriptionAccessRepository
+import fakes.FakeWordRepository
+import fakes.creditBalance
 import feature.subscription.SubscriptionViewModel
 import feature.subscription.model.MembershipStatus
 import feature.subscription.model.SubscriptionContent
 import feature.subscription.model.SubscriptionEffect
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import presentation.ViewModelTestBase
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
+import utils.Language
 
 class SubscriptionViewModelTest : ViewModelTestBase() {
 
@@ -73,6 +77,7 @@ class SubscriptionViewModelTest : ViewModelTestBase() {
     private val customerInfoFlow = MutableStateFlow<SubscriptionCustomerInfo?>(null)
     private val backendAccess = MutableStateFlow(UserFeatureAccess())
     private val subscriptionAccessRepository = FakeSubscriptionAccessRepository()
+    private val words = FakeWordRepository()
     private val credits = FakeCreditsRepository(creditBalance())
 
     private val subscriptionManager = object : ISubscriptionManager {
@@ -107,6 +112,7 @@ class SubscriptionViewModelTest : ViewModelTestBase() {
             analyticsTracker = FakeAnalyticsTracker(),
             observeCredits = ObserveCreditsUseCase(credits),
             refreshCredits = RefreshCreditsUseCase(credits),
+            getAllWords = GetAllWordsUseCase(words),
         )
     }
 
@@ -197,6 +203,29 @@ class SubscriptionViewModelTest : ViewModelTestBase() {
         val vm = createViewModel()
 
         assertEquals(300, vm.currentState.monthlyAiCredits)
+    }
+
+    @Test
+    fun `paywall shows features on the learner's own words and how often a month pays for them`() = runTest {
+        words.storedWords.add(
+            Word(
+                id = 1,
+                originalWord = "langsam",
+                translation = "slow",
+                description = "Der Zug ist langsam.",
+                sourceLanguage = Language.ENGLISH,
+                targetLanguage = Language.GERMAN,
+                nextReviewDate = 0,
+            ),
+        )
+
+        val uses = createViewModel().currentState.uses
+
+        assertEquals(listOf("langsam"), uses.words)
+        assertEquals("Der Zug ist langsam.", uses.sentence)
+        assertEquals(100, uses.photos)
+        // The server sent no price for a conversation: no number rather than a wrong one.
+        assertEquals(null, uses.talks)
     }
 
     @Test

@@ -35,7 +35,6 @@ import lexicon.resources.generated.resources.passkey_title
 import lexicon.resources.generated.resources.passkeys
 import lexicon.resources.generated.resources.passkeys_empty
 import lexicon.resources.generated.resources.passkeys_sheet_subtitle
-import lexicon.resources.generated.resources.passkeys_subtitle
 import org.jetbrains.compose.resources.stringResource
 import overlay.OverlayHost
 import overlay.bottomsheet.BottomSheetPages
@@ -49,7 +48,6 @@ fun PasskeysSettingsCard(onClick: () -> Unit) {
     SettingsCard(
         icon = Icons.Rounded.Key,
         title = stringResource(Res.string.passkeys),
-        subtitle = stringResource(Res.string.passkeys_subtitle),
         onClick = onClick,
     )
 }

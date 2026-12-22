@@ -29,7 +29,7 @@ fun AboutSettingsCard(appVersion: String, showDivider: Boolean = true) {
     SettingsCard(
         icon = Icons.Rounded.Info,
         title = stringResource(Res.string.about),
-        subtitle = stringResource(Res.string.version_format, appVersion),
+        value = stringResource(Res.string.version_format, appVersion),
         showTrailingArrow = false,
         showDivider = showDivider,
         onClick = {

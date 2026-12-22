@@ -229,7 +229,7 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
     }
     OnEvents(navigator.addWordsRequests) { openImportSheet() }
 
-    DayDoneMoment(progressViewModel, canShow = !isReviewing)
+    DayDoneMoment(progressViewModel, canShow = !isReviewing, onOpenSubscription = onOpenSubscription)
 
     return remember(owner) {
         StudySessions(
@@ -238,14 +238,19 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
             listen = openListening,
             talk = openConversation,
             addWords = openImportSheet,
+            quiet = listeningViewModel::pauseForOtherAudio,
         )
     }
 }
 
 /** Celebrates a finished day once. The last card finishes it, so this waits for the review to close. */
 @Composable
-            quiet = listeningViewModel::pauseForOtherAudio,
-private fun DayDoneMoment(progressViewModel: StudyProgressViewModel, canShow: Boolean) {
+private fun DayDoneMoment(
+    progressViewModel: StudyProgressViewModel,
+    canShow: Boolean,
+    onOpenSubscription: () -> Unit,
+) {
+    val currentOnOpenSubscription by rememberUpdatedState(onOpenSubscription)
     val overlayHost = LocalOverlayHost.current
     var isDue by remember { mutableStateOf(false) }
     OnEvents(progressViewModel.effects) { effect ->
@@ -264,6 +269,10 @@ private fun DayDoneMoment(progressViewModel: StudyProgressViewModel, canShow: Bo
                 streak = sheetState.streak,
                 knownWords = stats?.countFor(LearningStage.KNOWN) ?: 0,
                 onClose = { nav.dismiss() },
+                onSeePremium = {
+                    nav.dismiss()
+                    currentOnOpenSubscription()
+                }.takeIf { sheetState.offerPremium },
             )
         }
     }

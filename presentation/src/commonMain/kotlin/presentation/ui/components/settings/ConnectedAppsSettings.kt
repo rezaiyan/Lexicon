@@ -33,7 +33,6 @@ import lexicon.resources.generated.resources.connected_app_disconnecting
 import lexicon.resources.generated.resources.connected_apps
 import lexicon.resources.generated.resources.connected_apps_empty
 import lexicon.resources.generated.resources.connected_apps_sheet_subtitle
-import lexicon.resources.generated.resources.connected_apps_subtitle
 import org.jetbrains.compose.resources.stringResource
 import overlay.OverlayHost
 import overlay.bottomsheet.BottomSheetPages
@@ -47,7 +46,6 @@ fun ConnectedAppsSettingsCard(onClick: () -> Unit) {
     SettingsCard(
         icon = Icons.Rounded.SmartToy,
         title = stringResource(Res.string.connected_apps),
-        subtitle = stringResource(Res.string.connected_apps_subtitle),
         onClick = onClick,
     )
 }

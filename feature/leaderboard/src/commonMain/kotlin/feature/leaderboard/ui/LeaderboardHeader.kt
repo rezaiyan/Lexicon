@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,13 +43,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import components.AccentIconBadge
+import components.SectionHeader
 import feature.leaderboard.model.LeaderboardEntryUiModel
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.leaderboard_around_you
 import lexicon.resources.generated.resources.leaderboard_legend_best_streak
 import lexicon.resources.generated.resources.leaderboard_legend_mastered
 import lexicon.resources.generated.resources.leaderboard_legend_streak
 import lexicon.resources.generated.resources.leaderboard_next_up
-import lexicon.resources.generated.resources.leaderboard_show_me
+import lexicon.resources.generated.resources.leaderboard_score_rule
 import lexicon.resources.generated.resources.leaderboard_unranked_subtitle
 import lexicon.resources.generated.resources.leaderboard_unranked_title
 import lexicon.resources.generated.resources.leaderboard_you_lead
@@ -91,13 +93,12 @@ private fun StandingCard(content: @Composable () -> Unit) {
 
 /**
  * The user's own standing, first thing on the screen: rank, their three stats with labels,
- * and who to overtake next. [onShowMe] scrolls to the user's row when it is in the list.
+ * and who to overtake next.
  */
 @Composable
 internal fun YourStandingCard(
     entry: LeaderboardEntryUiModel,
     nextUp: LeaderboardEntryUiModel?,
-    onShowMe: (() -> Unit)?
 ) {
     StandingCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -165,7 +166,7 @@ internal fun YourStandingCard(
 
         Spacer(modifier = Modifier.height(Theme.spacing.sm))
 
-        StandingStatusRow(rank = entry.rank, nextUp = nextUp, onShowMe = onShowMe)
+        StandingStatusRow(rank = entry.rank, nextUp = nextUp)
     }
 }
 
@@ -173,48 +174,33 @@ internal fun YourStandingCard(
 private fun StandingStatusRow(
     rank: Int,
     nextUp: LeaderboardEntryUiModel?,
-    onShowMe: (() -> Unit)?
 ) {
     val message = when {
         rank == 1 -> stringResource(Res.string.leaderboard_you_lead)
         nextUp != null -> stringResource(Res.string.leaderboard_next_up, nextUp.displayName, nextUp.rank)
-        else -> null
+        else -> return
     }
-    if (message == null && onShowMe == null) return
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (message != null) {
-            Icon(
-                imageVector = if (rank == 1) Icons.Rounded.EmojiEvents else Icons.Rounded.TrendingUp,
-                contentDescription = null,
-                modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
-                tint = if (rank == 1) Gold else MaterialTheme.colorScheme.secondary
-            )
-            Spacer(modifier = Modifier.width(Theme.spacing.xs))
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-        } else {
-            Spacer(modifier = Modifier.weight(1f))
-        }
-        if (onShowMe != null) {
-            TextButton(onClick = onShowMe) {
-                Text(
-                    text = stringResource(Res.string.leaderboard_show_me),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
+        Icon(
+            imageVector = if (rank == 1) Icons.Rounded.EmojiEvents else Icons.Rounded.TrendingUp,
+            contentDescription = null,
+            modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
+            tint = if (rank == 1) Gold else MaterialTheme.colorScheme.secondary
+        )
+        Spacer(modifier = Modifier.width(Theme.spacing.xs))
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 
@@ -284,6 +270,28 @@ internal fun UnrankedStandingCard() {
             }
         }
     }
+}
+
+/** The learners right above and below the user: the part of the board they can move in. */
+@Composable
+internal fun AroundYou(entries: List<LeaderboardEntryUiModel>) {
+    Column {
+        SectionHeader(title = stringResource(Res.string.leaderboard_around_you))
+        Spacer(modifier = Modifier.height(Theme.spacing.xs))
+        entries.forEachIndexed { index, entry ->
+            RankingRow(entry = entry, isFirst = index == 0, isLast = index == entries.lastIndex)
+        }
+    }
+}
+
+/** How the server ranks (LeaderboardService.computeScore), so the order is no mystery. */
+@Composable
+internal fun ScoreRule() {
+    Text(
+        text = stringResource(Res.string.leaderboard_score_rule),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 // endregion
@@ -362,9 +370,11 @@ private fun PodiumSpot(
             YouPill()
         }
         Spacer(modifier = Modifier.height(Theme.spacing.xxs))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs)
+        // Wraps with large text: a third of the row is narrow.
+        FlowRow(
+            itemVerticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
         ) {
             MasteredWordsCount(count = entry.masteredWords)
             StreakChip(

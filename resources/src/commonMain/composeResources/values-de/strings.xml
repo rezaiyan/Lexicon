@@ -1386,17 +1386,4 @@
     <string name="word_not_started">Noch nicht begonnen. Es kommt bald zu deinen täglichen Wörtern.</string>
     <string name="word_languages_added">%1$s–%2$s, hinzugefügt am %3$s</string>
     <string name="word_hear">Wort anhören</string>
-    <string name="leaderboard_show_me">Zeig mich</string>
-    <string name="word_rush_streak">Serie</string>
-    <string name="word_rush_combo">%1$dx KOMBO!</string>
-    <string name="support_settings_subtitle">Fragen, Fehler oder Ideen? Schreib uns</string>
-    <string name="connected_apps_subtitle">KI-Assistenten, die deine Wörter nutzen können</string>
-    <string name="passkeys_subtitle">Mit Gesicht, Fingerabdruck oder Displaysperre anmelden</string>
-    <string name="tts_models_subtitle">Stimmen, die Wörter vorlesen, auch offline</string>
-    <string name="learning_progress">Lernfortschritt</string>
-    <string name="detail_languages">Sprachen</string>
-    <string name="detail_added">Hinzugefügt</string>
-    <string name="detail_next_review">Nächste Wiederholung</string>
-    <string name="listening_source_due">Bereit</string>
-    <string name="listening_due_summary">%1$d Wörter bereit, die wichtigsten zuerst</string>
 </resources>
