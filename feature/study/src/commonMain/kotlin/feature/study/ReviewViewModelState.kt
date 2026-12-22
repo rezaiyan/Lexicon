@@ -89,6 +89,9 @@ sealed class ReviewState {
     ) : ReviewState() {
         val missed: List<ReviewedWord> get() = results.filterNot { it.wasCorrect }
 
+        /** At most three in ten words were missed. */
+        val wentWell: Boolean get() = results.isNotEmpty() && missed.size * 10 <= results.size * 3
+
         /** Words that climbed to a stronger stage. */
         val movedUp: Int get() = results.count { it.stageAfter > it.stageBefore }
 
@@ -105,5 +108,5 @@ data class ReviewedWord(val word: Word, val previousLevel: Int, val wasCorrect: 
 }
 
 sealed class ReviewEffect {
-    data object SessionComplete : ReviewEffect()
+    data class SessionComplete(val wentWell: Boolean) : ReviewEffect()
 }

@@ -6,6 +6,7 @@ import core.base.BaseViewModel
 import core.common.getOrNull
 import domain.analytics.model.WeeklyReport
 import domain.celebration.model.CelebrationPrefs
+import domain.celebration.model.RatingMoment
 import domain.celebration.usecase.CountKnownWordsUseCase
 import domain.celebration.usecase.GetWeeklyRecapUseCase
 import domain.celebration.usecase.MarkRecapSeenUseCase
@@ -46,6 +47,10 @@ class CelebrationViewModel(
     /** Known words when the running review started; words synced from another device before it don't count. */
     private var knownBefore: Int? = null
 
+    /** Of the last review, until [takeRatingWin] used them. */
+    private var reviewWentWell = false
+    private var reachedMilestone: Int? = null
+
     init {
         viewModelScope.launch {
             useCases.observePrefs(Unit).catch { emit(CelebrationPrefs()) }.collect {
@@ -59,7 +64,10 @@ class CelebrationViewModel(
         viewModelScope.launch { knownBefore = useCases.countKnownWords(Unit).getOrNull() }
     }
 
-    fun onReviewClosed() {
+    /** @param wentWell false for a round that was left early. */
+    fun onReviewClosed(wentWell: Boolean = false) {
+        reviewWentWell = wentWell
+        reachedMilestone = null
         viewModelScope.launch {
             val before = knownBefore
             val now = useCases.countKnownWords(Unit).getOrNull()
@@ -68,12 +76,30 @@ class CelebrationViewModel(
             } else {
                 useCases.passMilestone(PassMilestoneUseCase.Params(before, now)).getOrNull()
             }
+            reachedMilestone = milestone
             milestone?.let { log("milestone_reached", "words" to it.toString()) }
             emitEffect(CelebrationEffect.ReviewSettled(milestone))
             // Best effort: the widget shows the next word of the plan
             refreshWidget(Unit)
             offerRecap()
         }
+    }
+
+    /**
+     * Whether the review that just closed, and its celebrations, are worth asking for a store rating.
+     * True once at most. [finishedStreak] is set when that review also finished the day.
+     */
+    fun takeRatingWin(finishedStreak: Int?): Boolean {
+        val isDue = RatingMoment.isDue(reviewWentWell, reachedMilestone, finishedStreak)
+        reviewWentWell = false
+        reachedMilestone = null
+        if (isDue) log("rating_requested", "streak" to finishedStreak.toString())
+        return isDue
+    }
+
+    /** The learner went on to something else, such as the premium page: no question on top of it. */
+    fun dropRatingWin() {
+        reviewWentWell = false
     }
 
     /** From the card on Today. */

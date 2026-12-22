@@ -67,7 +67,7 @@ internal fun FirstSession(isGuest: Boolean, onDone: () -> Unit) {
     }
     OnEvents(viewModel.effects) { effect ->
         when (effect) {
-            ReviewEffect.SessionComplete -> onDone()
+            is ReviewEffect.SessionComplete -> onDone()
         }
     }
     ReviewScreen(

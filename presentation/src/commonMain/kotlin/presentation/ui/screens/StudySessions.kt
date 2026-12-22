@@ -14,6 +14,7 @@ import core.getPlatformName
 import domain.word.model.LearningStage
 import domain.word.model.ReviewSource
 import events.OnEvents
+import expects.rememberStoreRatingRequest
 import feature.settings.ReminderViewModel
 import feature.study.ReviewEffect
 import feature.study.ReviewState
@@ -30,6 +31,7 @@ import feature.study.ui.study.DayDoneContent
 import feature.study.ui.wordrush.WordRushGameScreen
 import feature.study.wordrush.WordRushEffect
 import feature.study.wordrush.WordRushViewModel
+import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import overlay.LocalOverlayHost
@@ -103,17 +105,19 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
                 container = FullScreenContainer.Background,
             ),
         ) { navigator ->
+            var wentWell by remember { mutableStateOf(false) }
             DisposableEffect(Unit) {
                 isReviewing = true
                 onDispose {
                     isReviewing = false
                     isSettling = true
-                    celebrationViewModel.onReviewClosed()
+                    celebrationViewModel.onReviewClosed(wentWell)
                 }
             }
             OnEvents(reviewViewModel.effects) { effect ->
                 when (effect) {
-                    ReviewEffect.SessionComplete -> {
+                    is ReviewEffect.SessionComplete -> {
+                        wentWell = effect.wentWell
                         progressViewModel.refreshStats()
                         navigator.dismiss()
                     }
@@ -242,7 +246,27 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
     OnEvents(navigator.recapRequests) { celebrationViewModel.openRecapFromPush() }
 
     CelebrationMoments(celebrationViewModel, onSettled = { isSettling = false })
-    DayDoneMoment(progressViewModel, canShow = !isReviewing && !isSettling, onOpenSubscription = onOpenSubscription)
+    var isDayDoneOpen by remember { mutableStateOf(false) }
+    var finishedStreak by remember { mutableStateOf<Int?>(null) }
+    DayDoneMoment(
+        progressViewModel,
+        canShow = !isReviewing && !isSettling,
+        onOpenSubscription = onOpenSubscription,
+        onMoveOn = celebrationViewModel::dropRatingWin,
+        onOpenChange = { isOpen, streak ->
+            isDayDoneOpen = isOpen
+            finishedStreak = streak
+        },
+    )
+
+    // Last of all, when nothing else is on screen any more
+    val requestRating = rememberStoreRatingRequest()
+    LaunchedEffect(isReviewing, isSettling, isDayDoneOpen) {
+        if (isReviewing || isSettling || isDayDoneOpen) return@LaunchedEffect
+        delay(RATING_DELAY_MS)
+        if (celebrationViewModel.takeRatingWin(finishedStreak)) requestRating()
+        finishedStreak = null
+    }
 
     return remember(owner) {
         StudySessions(
@@ -262,8 +286,11 @@ private fun DayDoneMoment(
     progressViewModel: StudyProgressViewModel,
     canShow: Boolean,
     onOpenSubscription: () -> Unit,
+    onMoveOn: () -> Unit,
+    onOpenChange: (isOpen: Boolean, streak: Int?) -> Unit,
 ) {
     val currentOnOpenSubscription by rememberUpdatedState(onOpenSubscription)
+    val currentOnOpenChange by rememberUpdatedState(onOpenChange)
     val overlayHost = LocalOverlayHost.current
     var isDue by remember { mutableStateOf(false) }
     OnEvents(progressViewModel.effects) { effect ->
@@ -277,6 +304,10 @@ private fun DayDoneMoment(
         overlayHost.showSizeToFitBottomSheet(tag = "day-done", properties = DismissableSheetProperties) { nav ->
             val sheetState by progressViewModel.state()
             val reminder by koinViewModel<ReminderViewModel>().state()
+            DisposableEffect(Unit) {
+                currentOnOpenChange(true, null)
+                onDispose { currentOnOpenChange(false, progressViewModel.currentState.streak) }
+            }
             val stats = (sheetState.progress as? UiState.Loaded)?.value
             DayDoneContent(
                 plan = sheetState.plan,
@@ -285,10 +316,12 @@ private fun DayDoneMoment(
                 knownWords = stats?.countFor(LearningStage.KNOWN) ?: 0,
                 onClose = { nav.dismiss() },
                 onSeePremium = {
+                    onMoveOn()
                     nav.dismiss()
                     currentOnOpenSubscription()
                 }.takeIf { sheetState.offerPremium },
                 onPickReminderTime = {
+                    onMoveOn()
                     nav.dismiss()
                     overlayHost.showNotificationSettingsSheet()
                 }.takeIf { reminder.hour == null && getPlatformName() != "Web" },
@@ -296,6 +329,9 @@ private fun DayDoneMoment(
         }
     }
 }
+
+/** Lets the last sheet leave the screen, and a following one arrive. */
+private const val RATING_DELAY_MS = 1_200L
 
 /** WasmJs has no on-device speech, so listening and the conversation partner are mobile-only. */
 internal val isVoiceSupported = getPlatformName() != "Web"

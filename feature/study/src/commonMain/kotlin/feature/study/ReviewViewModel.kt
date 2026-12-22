@@ -436,7 +436,8 @@ class ReviewViewModel(
     }
 
     fun acknowledgeCompletion() {
-        emitEffect(ReviewEffect.SessionComplete)
+        val wentWell = (currentState.review as? ReviewState.Completed)?.wentWell == true
+        emitEffect(ReviewEffect.SessionComplete(wentWell))
         updateState { copy(review = ReviewState.Idle) }
     }
 

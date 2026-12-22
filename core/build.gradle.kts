@@ -119,6 +119,7 @@ kotlin {
             implementation(libs.androidx.core.ktx)
             implementation(libs.koin.core)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.play.review)
         }
 
         val wasmJsMain by getting {

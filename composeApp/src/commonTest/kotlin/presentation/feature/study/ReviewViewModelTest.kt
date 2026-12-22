@@ -925,7 +925,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
             vm.startSession(ReviewSource.DueCards)
             vm.reviewWord(quality = 1) // last card → Completed
             vm.acknowledgeCompletion()
-            assertEquals(ReviewEffect.SessionComplete, awaitItem())
+            assertIs<ReviewEffect.SessionComplete>(awaitItem())
         }
         assertIs<ReviewState.Idle>(vm.currentState.review)
     }

@@ -48,11 +48,13 @@ commonsCompress = "1.28.0"
 turbine = "1.2.1"
 workRuntime = "2.10.0"
 glance = "1.1.1"
+playReview = "2.0.2"
 detekt = "1.23.8"
 kover = "0.9.11"
 
 [libraries]
 androidx-media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
+play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-rules = { module = "androidx.test:rules", version.ref = "coreKtx" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "coreKtx" }

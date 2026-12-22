@@ -18,8 +18,10 @@ import fakes.FakeWordRepository
 import fakes.fakeGetDailyWidgetDataUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import presentation.ViewModelTestBase
@@ -94,6 +96,30 @@ class CelebrationViewModelTest : ViewModelTestBase() {
         vm.onReviewOpened()
 
         assertNull(milestoneAfter(vm, before = 320, after = 321))
+    }
+
+    @Test
+    fun `a rating is asked for once and only after a win that went well`() = runTest {
+        val vm = createViewModel()
+
+        known(1)
+        vm.onReviewOpened()
+        vm.onReviewClosed(wentWell = false)
+        assertFalse(vm.takeRatingWin(finishedStreak = 7), "a bad round")
+
+        vm.onReviewOpened()
+        vm.onReviewClosed(wentWell = true)
+        assertFalse(vm.takeRatingWin(finishedStreak = 6), "no win")
+
+        vm.onReviewOpened()
+        vm.onReviewClosed(wentWell = true)
+        assertTrue(vm.takeRatingWin(finishedStreak = 7))
+        assertFalse(vm.takeRatingWin(finishedStreak = 7), "already asked")
+
+        vm.onReviewOpened()
+        known(50)
+        vm.onReviewClosed(wentWell = true)
+        assertTrue(vm.takeRatingWin(finishedStreak = null), "50 known words")
     }
 
     @Test
