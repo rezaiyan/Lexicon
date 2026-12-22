@@ -420,8 +420,9 @@ Size: S is up to a day or two of work, M is several.
 - [ ] 0.1 Real push to a real Android phone and a real iPhone, app closed, in background and open. Tap each and check
       `opened_at`. **If taps are not recorded, fix that before anything else.**
 - [x] 0.2 B1, with a test for each error code.
-- [ ] 0.3 Check every active token once with Firebase's dry run and switch off the dead ones. The list of what would
+- [x] 0.3 Check every active token once with Firebase's dry run and switch off the dead ones. The list of what would
       change is reviewed first. This gives the real number of reachable people.
+      **Done 2026-12-22:** 148 of 239 tokens were dead and are switched off; 89 accounts are reachable, not 131.
 - [x] 0.4 Stop the milestone push (B5, B6), the insight fallback and the AI streak text.
 - [x] 0.5 Log review reminders (B4).
 - [x] 0.6 Expiry and replace key (B9).
