@@ -13,12 +13,7 @@ tags:
 - runFlow: ../utils/navigate_to_word_manager.yaml
 
 # Either the empty state or the word list must be shown.
-- assertVisible:
-    text: "Your word library is empty"
-    optional: true
-- assertVisible:
-    text: "Search words..."
-    optional: true
+- assertVisible: "Search words\\.\\.\\.|Your word library is empty"
 
 # --- Tab round-trip ---
 - tapOn: "(?-i)Today"

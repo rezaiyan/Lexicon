@@ -501,19 +501,23 @@ jobs:
           retention-days: 7
 
   maestro:
-    name: Maestro UI Tests
+    name: Maestro UI Tests (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    # Every Maestro run signs in as the same backend CI account; two suites at once edit the
-    # same words and tags. Shared with the on-demand Maestro workflow so runs queue instead of overlapping.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [tags, words, rest] # what each runs: scripts/ci-maestro.sh
+    # Every Maestro run signs in as the same backend CI account, and the same shard twice at once
+    # deletes its own test tags. Shared with the on-demand Maestro workflow so runs queue instead of overlapping.
     concurrency:
-      group: maestro-ci-account
+      group: maestro-ci-account-${{ matrix.shard }}
       cancel-in-progress: false
     needs: [test, build-android, check-version]
     if: |
       github.ref == 'refs/heads/main' && needs.check-version.outputs.should_deploy_android == 'true' &&
       (github.event.inputs.version_bump == null || github.event.inputs.version_bump == 'none') &&
       (github.event.inputs.platform == null || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android')
-    timeout-minutes: 75
+    timeout-minutes: 40
     permissions:
       checks: write
       contents: read
@@ -580,6 +584,7 @@ jobs:
       - name: Run Maestro tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
+          MAESTRO_SHARD: ${{ matrix.shard }}
           CI_ACCESS_TOKEN: ${{ steps.ci-auth.outputs.access_token }}
           CI_REFRESH_TOKEN: ${{ steps.ci-auth.outputs.refresh_token }}
           CI_EXPIRES_IN_MS: ${{ steps.ci-auth.outputs.expires_in }}
@@ -603,13 +608,13 @@ jobs:
         uses: mikepenz/action-junit-report@v5
         with:
           report_paths: ~/maestro-reports/*.xml
-          check_name: Maestro Test Results
+          check_name: Maestro Test Results - ${{ matrix.shard }}
 
       - name: Upload Maestro artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-artifacts
+          name: maestro-artifacts-${{ matrix.shard }}
           path: |
             ~/maestro-reports/
             ~/maestro-debug/

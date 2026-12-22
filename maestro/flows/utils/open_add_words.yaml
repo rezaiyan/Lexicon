@@ -10,20 +10,18 @@ appId: com.alirezaiyan.vokab
 
 # The first tap after launch can get lost while the screen is still settling (slow CI
 # emulator, big library), so try again, but only once the sheet had time to open: an early
-# second tap lands beside the opening sheet and closes it.
+# second tap lands beside the opening sheet and closes it. A tap that worked shows the sheet
+# at once and a lost one never does, so 4 s is plenty.
+# `retry`, not `repeat while notVisible`: that condition waits 7 s for the sheet to go away
+# again before the loop can end.
 - waitForAnimationToEnd
-- repeat:
-    times: 3
-    while:
-      notVisible: "Add words"
+- retry:
+    maxRetries: 3
     commands:
       - tapOn:
           text: "Import Words"
           retryTapIfNoChange: false
-          optional: true
       - extendedWaitUntil:
           visible: "Add words"
-          timeout: 10000
-          optional: true
-- assertVisible: "Add words"
+          timeout: 4000
 - waitForAnimationToEnd

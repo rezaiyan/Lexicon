@@ -20,14 +20,15 @@ appId: com.alirezaiyan.vokab
     timeout: 5000
 
 # eraseText before inputText makes Maestro establish the IME connection with
-# Compose TextFields; without it inputText intermittently types nothing.
+# Compose TextFields; without it inputText intermittently types nothing. The fields are
+# empty, so one character is enough (each costs 0.1 s).
 - tapOn: "Word"
 - waitForAnimationToEnd
-- eraseText: 50
+- eraseText: 1
 - inputText: "${output.word}"
 - tapOn: "Translation"
 - waitForAnimationToEnd
-- eraseText: 50
+- eraseText: 1
 - inputText: "TestTranslation"
 
 - tapOn: "Add Word"
