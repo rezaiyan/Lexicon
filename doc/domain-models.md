@@ -91,14 +91,11 @@ data class ProgressStats(
 
 ### LearningStage
 ```kotlin
-enum class LearningStage(val level: Int) {
-    LEVEL_0_FRESH(0),       // Brand new
-    LEVEL_1_LEARNING(1),    // 10 min interval
-    LEVEL_2_FAMILIAR(2),    // 1 day
-    LEVEL_3_BUILDING(3),    // 3 days
-    LEVEL_4_ALMOST(4),      // 7 days
-    LEVEL_5_STRONG(5),      // 14 days
-    LEVEL_6_MASTERED(6);    // 30+ days
+enum class LearningStage(val levels: IntRange) {
+    NEW(0..0),              // Never reviewed
+    LEARNING(1..2),         // Back within a day
+    STRONG(3..5),           // Back in 3 to 14 days
+    KNOWN(6..6);            // Back in a month
     companion object { fun fromLevel(level: Int): LearningStage }
 }
 ```
