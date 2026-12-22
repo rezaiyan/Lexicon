@@ -8,16 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Deselect
-import androidx.compose.material.icons.filled.SelectAll
-import components.scaffold.ActionIconConfig
-import lexicon.resources.generated.resources.cancel
-import lexicon.resources.generated.resources.deselect_all
-import lexicon.resources.generated.resources.select_all
-import lexicon.resources.generated.resources.selected_format
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Checklist
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Deselect
+import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,58 +22,63 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import events.OnEvents
-import expects.BackHandler
-import presentation.ui.components.LanguageSelectionContent
-import lexicon.resources.generated.resources.offline_changes_will_sync
-import lexicon.resources.generated.resources.translation_language_label
-import lexicon.resources.generated.resources.word_language
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import feature.words.model.WordManagerEffect
-import presentation.ui.LocalSnackbarHostState
-import components.scaffold.TopBarColor
+import components.scaffold.ActionIconConfig
 import components.scaffold.LexiconColumn
+import components.scaffold.TopBarColor
+import components.snackbar.showError
+import components.snackbar.showSuccess
 import domain.word.model.ImportErrorClassification
 import domain.word.model.Word
 import domain.word.usecase.ClassifyImportErrorUseCase
+import events.OnEvents
+import expects.BackHandler
+import feature.words.WordManagerViewModel
+import feature.words.WordTagAssignmentViewModel
+import feature.words.model.WordManagerEffect
+import feature.words.model.WordTagAssignmentEffect
+import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.assign_tags
+import lexicon.resources.generated.resources.cancel
+import lexicon.resources.generated.resources.create_tag
+import lexicon.resources.generated.resources.deleting_words_please_wait
+import lexicon.resources.generated.resources.deselect_all
+import lexicon.resources.generated.resources.failed_to_update_word
+import lexicon.resources.generated.resources.import_words
+import lexicon.resources.generated.resources.new_tag
+import lexicon.resources.generated.resources.no_words_to_share
+import lexicon.resources.generated.resources.offline_changes_will_sync
+import lexicon.resources.generated.resources.select
+import lexicon.resources.generated.resources.select_all
+import lexicon.resources.generated.resources.selected_format
+import lexicon.resources.generated.resources.share_title_format
+import lexicon.resources.generated.resources.tagging_words_please_wait
+import lexicon.resources.generated.resources.translation_language_label
+import lexicon.resources.generated.resources.updating_words_please_wait
+import lexicon.resources.generated.resources.word_deleted
+import lexicon.resources.generated.resources.word_language
+import lexicon.resources.generated.resources.word_updated
+import lexicon.resources.generated.resources.words_deleted
+import lexicon.resources.generated.resources.words_language_updated
+import lexicon.resources.generated.resources.words_tab
+import lexicon.resources.generated.resources.words_tagged
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import overlay.LocalOverlayHost
 import overlay.OverlayHost
 import overlay.bottomsheet.BottomSheetPages
 import overlay.bottomsheet.rememberBottomSheetPageNavigator
 import overlay.bottomsheet.showSizeToFitBottomSheet
-import presentation.util.shareContentAsFile
-import presentation.ui.components.imports.AddWordsSheet
-import presentation.ui.screens.LockedSheetProperties
-import feature.words.WordManagerViewModel
-import feature.words.WordTagAssignmentViewModel
-import feature.words.model.WordTagAssignmentEffect
+import presentation.ui.LocalSnackbarHostState
+import presentation.ui.components.LanguageSelectionContent
 import presentation.ui.components.ScopedViewModelStore
 import presentation.ui.components.TagFormContent
-import lexicon.resources.generated.resources.assign_tags
-import lexicon.resources.generated.resources.create_tag
-import lexicon.resources.generated.resources.new_tag
+import presentation.ui.components.imports.AddWordsSheet
+import presentation.ui.screens.LockedSheetProperties
+import presentation.util.shareContentAsFile
 import theme.Theme
 import utils.Language
-import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.deleting_words_please_wait
-import lexicon.resources.generated.resources.import_words
-import lexicon.resources.generated.resources.select
-import lexicon.resources.generated.resources.failed_to_update_word
-import lexicon.resources.generated.resources.no_words_to_share
-import lexicon.resources.generated.resources.share_title_format
-import lexicon.resources.generated.resources.tagging_words_please_wait
-import lexicon.resources.generated.resources.updating_words_please_wait
-import lexicon.resources.generated.resources.word_deleted
-import lexicon.resources.generated.resources.words_tab
-import lexicon.resources.generated.resources.word_updated
-import lexicon.resources.generated.resources.words_deleted
-import lexicon.resources.generated.resources.words_language_updated
-import lexicon.resources.generated.resources.words_tagged
-import components.snackbar.showError
-import components.snackbar.showSuccess
 
 private sealed interface WordDetailPage {
     data object Detail : WordDetailPage
@@ -194,12 +194,12 @@ fun WordManagerScreen(
             stringResource(Res.string.words_tab)
         },
         showNavigationIcon = state.isSelectionMode,
-        navigationIcon = Icons.Default.Close,
+        navigationIcon = Icons.Rounded.Close,
         navigationIconContentDescription = stringResource(Res.string.cancel),
         onNavigationClick = viewModel::exitSelectionMode,
         actionIcon1 = if (state.isSelectionMode) {
             ActionIconConfig(
-                icon = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
+                icon = if (allSelected) Icons.Rounded.Deselect else Icons.Rounded.SelectAll,
                 contentDescription = stringResource(
                     if (allSelected) Res.string.deselect_all else Res.string.select_all
                 ),
@@ -207,7 +207,7 @@ fun WordManagerScreen(
             )
         } else {
             ActionIconConfig(
-                icon = Icons.Default.Add,
+                icon = Icons.Rounded.Add,
                 contentDescription = stringResource(Res.string.import_words),
                 onClick = openAddWords,
                 size = Theme.dimensions.iconSize,
@@ -216,7 +216,7 @@ fun WordManagerScreen(
         // Long-press drag selects too; this makes multi-select findable without knowing that.
         actionIcon2 = if (!state.isSelectionMode && state.words.isNotEmpty()) {
             ActionIconConfig(
-                icon = Icons.Default.Checklist,
+                icon = Icons.Rounded.Checklist,
                 contentDescription = stringResource(Res.string.select),
                 onClick = viewModel::enterSelectionMode,
                 size = Theme.dimensions.iconSize,

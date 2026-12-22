@@ -7,11 +7,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -42,12 +39,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.outlined.AcUnit
-import androidx.compose.material.icons.outlined.ContentCut
-import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -71,8 +68,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -82,6 +77,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import components.animation.animateLoop
+import components.haptics.Haptic
+import components.haptics.rememberHaptics
 import domain.wordrush.model.WordRushDirection
 import domain.wordrush.model.WordRushQuestion
 import feature.study.wordrush.WordRushPhase
@@ -138,14 +136,15 @@ internal fun PlayingContent(
     val motion = Theme.motion
 
     // Re-evaluates every 50ms but only notifies observers when the color threshold flips
-    val timerColorTarget by remember {
+    val scheme = MaterialTheme.colorScheme
+    val timerColorTarget by remember(scheme) {
         derivedStateOf {
             val p = timerProgressProvider()
             when {
                 isTimerFrozenProvider() -> IceBlue
-                p > 0.5f -> AppColors.secondary
-                p > 0.25f -> AppColors.tertiary
-                else -> AppColors.error
+                p > 0.5f -> scheme.secondary
+                p > 0.25f -> scheme.tertiary
+                else -> scheme.error
             }
         }
     }
@@ -162,40 +161,15 @@ internal fun PlayingContent(
 
     // All infinite transition State<Float>s are kept as State (not `by`) so their values
     // are only read inside graphicsLayer/drawBehind (draw phase) — no 60fps recompositions
-    val infiniteTransition = rememberInfiniteTransition(label = "hud-anim")
-    val timerPulseScaleState = infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 500),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "timer-pulse-scale",
-    )
-    val shimmerOffsetState = infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 900, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "shimmer-offset",
-    )
-    val comboBorderAlphaState = infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "combo-glow",
-    )
+    val timerPulseScaleState = animateLoop(from = 1f, to = 1.08f, durationMillis = 500)
+    val shimmerOffsetState = animateLoop(0f, 1f, durationMillis = 900, LinearEasing, RepeatMode.Restart)
+    val comboBorderAlphaState = animateLoop(from = 0.4f, to = 1f, durationMillis = 800)
 
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     LaunchedEffect(phase.questionIndex, phase.isCorrect) {
         when (phase.isCorrect) {
-            true -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-            false -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
+            true -> haptics(Haptic.Success)
+            false -> haptics(Haptic.Reject)
             null -> Unit
         }
     }
@@ -241,7 +215,7 @@ internal fun PlayingContent(
                                 Brush.linearGradient(
                                     listOf(
                                         AppColors.accentAmber.copy(alpha = 0.3f),
-                                        AppColors.tertiary.copy(alpha = 0.3f),
+                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f),
                                     )
                                 )
                             else
@@ -281,7 +255,7 @@ internal fun PlayingContent(
             StatChip(
                 label = stringResource(Res.string.word_rush_score),
                 value = animatedScore.toString(),
-                color = AppColors.primary,
+                color = MaterialTheme.colorScheme.primary,
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -297,7 +271,7 @@ internal fun PlayingContent(
                     Icon(
                         imageVector = Icons.Rounded.LocalFireDepartment,
                         contentDescription = null,
-                        tint = AppColors.tertiary,
+                        tint = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier.size(24.dp),
                     )
                 }
@@ -305,7 +279,7 @@ internal fun PlayingContent(
                 StatChip(
                     label = stringResource(Res.string.word_rush_streak),
                     value = phase.streak.toString(),
-                    color = if (phase.streak >= 3) AppColors.tertiary else AppColors.primary,
+                    color = with(MaterialTheme.colorScheme) { if (phase.streak >= 3) tertiary else primary },
                 )
             }
         }
@@ -325,7 +299,7 @@ internal fun PlayingContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(12.dp)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(Theme.shapes.pill))
                 .graphicsLayer {
                     if (shouldPulse) {
                         val s = timerPulseScaleState.value
@@ -340,6 +314,7 @@ internal fun PlayingContent(
                 color = timerColor,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
+            val lowTimeColor = MaterialTheme.colorScheme.error
             // Shimmer reads shimmerOffsetState.value in draw phase only — no recomposition on timer ticks
             Box(
                 modifier = Modifier.fillMaxSize().drawBehind {
@@ -347,7 +322,7 @@ internal fun PlayingContent(
                     val frozen = isTimerFrozenProvider()
                     if (p <= 0.25f || frozen) {
                         val sweep = shimmerOffsetState.value
-                        val tint = if (frozen) IceBlue else AppColors.error
+                        val tint = if (frozen) IceBlue else lowTimeColor
                         drawRect(
                             brush = Brush.linearGradient(
                                 colors = listOf(
@@ -368,8 +343,8 @@ internal fun PlayingContent(
 
         val cardBorderColor by animateColorAsState(
             targetValue = when {
-                phase.selectedIndex != null && phase.isCorrect == true -> AppColors.secondary
-                phase.selectedIndex != null && phase.isCorrect == false -> AppColors.error
+                phase.selectedIndex != null && phase.isCorrect == true -> MaterialTheme.colorScheme.secondary
+                phase.selectedIndex != null && phase.isCorrect == false -> MaterialTheme.colorScheme.error
                 else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
             },
             animationSpec = tween(motion.durationShort2),
@@ -383,17 +358,22 @@ internal fun PlayingContent(
                 .weight(1f)
                 .fillMaxWidth(),
             transitionSpec = {
-                if (targetState > initialState) {
-                    (slideInHorizontally { it / 3 } + fadeIn(tween(250)))
-                        .togetherWith(slideOutHorizontally { -it / 3 } + fadeOut(tween(200)))
-                } else {
-                    (slideInHorizontally { -it / 3 } + fadeIn(tween(250)))
-                        .togetherWith(slideOutHorizontally { it / 3 } + fadeOut(tween(200)))
-                }
+                val direction = if (targetState > initialState) 1 else -1
+                val enter = slideInHorizontally(tween(motion.durationMedium)) { direction * it / 3 } +
+                    fadeIn(tween(motion.durationMedium))
+                val exit = slideOutHorizontally(tween(motion.durationMedium)) { -direction * it / 3 } +
+                    fadeOut(tween(motion.durationShort2))
+                enter togetherWith exit
             },
             label = "word-card",
         ) { _ ->
             val scheme = MaterialTheme.colorScheme
+            // The serif is for the word being learned, not for its meaning.
+            val promptStyle = when (phase.question.direction) {
+                WordRushDirection.Recognize -> Theme.word.hero
+                WordRushDirection.Recall ->
+                    MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+            }
             Card(
                 modifier = Modifier
                     .fillMaxSize()
@@ -426,14 +406,13 @@ internal fun PlayingContent(
                         )
                         Text(
                             text = phase.question.prompt,
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = promptStyle,
                             textAlign = TextAlign.Center,
                             color = scheme.onPrimaryContainer,
                             maxLines = 3,
                             autoSize = TextAutoSize.StepBased(
                                 minFontSize = 16.sp,
-                                maxFontSize = MaterialTheme.typography.headlineLarge.fontSize,
+                                maxFontSize = promptStyle.fontSize,
                                 stepSize = 2.sp,
                             ),
                             // Weighted so the word claims the card's remaining height and
@@ -493,6 +472,7 @@ internal fun PointsFloater(
     earnedPowerUp: WordRushPowerUp?,
     modifier: Modifier,
 ) {
+    val motion = Theme.motion
     val offsetY = remember { Animatable(0f) }
     val alpha = remember { Animatable(0f) }
 
@@ -502,7 +482,7 @@ internal fun PointsFloater(
             alpha.snapTo(1f)
             // An unlocked power-up needs time to be read; plain points can fly off quickly.
             val holdMs = if (earnedPowerUp != null) 900L else 600L
-            launch { delay(holdMs); alpha.animateTo(0f, tween(300)) }
+            launch { delay(holdMs); alpha.animateTo(0f, tween(motion.durationMedium)) }
             offsetY.animateTo(-120f, tween(holdMs.toInt() + 300, easing = FastOutLinearInEasing))
         } else {
             alpha.snapTo(0f)
@@ -520,7 +500,7 @@ internal fun PointsFloater(
         Box(
             modifier = Modifier
                 .background(
-                    color = AppColors.secondary.copy(alpha = 0.12f),
+                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
                     shape = RoundedCornerShape(Theme.shapes.pill),
                 )
                 .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xs),
@@ -530,7 +510,7 @@ internal fun PointsFloater(
                 text = stringResource(Res.string.word_rush_points_earned, lastPointsEarned ?: 0),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = AppColors.secondary.legible(),
+                color = MaterialTheme.colorScheme.secondary.legible(),
             )
         }
         if (earnedPowerUp != null) {
@@ -574,17 +554,18 @@ private data class PowerUpInfo(
     val descriptionRes: StringResource,
 )
 
+@Composable
 private fun powerUpInfo(powerUp: WordRushPowerUp): PowerUpInfo = when (powerUp) {
     WordRushPowerUp.Freeze -> PowerUpInfo(
-        Icons.Outlined.AcUnit, IceBlue,
+        Icons.Rounded.AcUnit, IceBlue,
         Res.string.word_rush_powerup_freeze, Res.string.word_rush_powerup_freeze_desc,
     )
     WordRushPowerUp.FiftyFifty -> PowerUpInfo(
-        Icons.Outlined.ContentCut, AppColors.accentAmber,
+        Icons.Rounded.ContentCut, AppColors.accentAmber,
         Res.string.word_rush_powerup_fifty, Res.string.word_rush_powerup_fifty_desc,
     )
     WordRushPowerUp.Peek -> PowerUpInfo(
-        Icons.Outlined.Visibility, AppColors.tertiary,
+        Icons.Rounded.Visibility, MaterialTheme.colorScheme.tertiary,
         Res.string.word_rush_powerup_peek, Res.string.word_rush_powerup_peek_desc,
     )
 }
@@ -594,6 +575,7 @@ private fun OptionsColumn(
     phase: WordRushPhase.Playing,
     onSelectAnswer: (Int) -> Unit,
 ) {
+    val motion = Theme.motion
     val letters = listOf("A", "B", "C", "D")
 
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
@@ -606,30 +588,30 @@ private fun OptionsColumn(
 
             val backgroundColor by animateColorAsState(
                 targetValue = when {
-                    isPeekTarget -> AppColors.secondary.copy(alpha = 0.25f)
+                    isPeekTarget -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f)
                     isHidden -> MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)
-                    hasAnswered && isCorrectOption -> AppColors.secondary.copy(alpha = 0.15f)
-                    hasAnswered && isSelected && !isCorrectOption -> AppColors.error.copy(alpha = 0.15f)
+                    hasAnswered && isCorrectOption -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
+                    hasAnswered && isSelected && !isCorrectOption -> MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
                     else -> MaterialTheme.colorScheme.surface
                 },
                 label = "option-bg-$index",
             )
             val borderColor by animateColorAsState(
                 targetValue = when {
-                    isPeekTarget -> AppColors.secondary
+                    isPeekTarget -> MaterialTheme.colorScheme.secondary
                     isHidden -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
-                    hasAnswered && isCorrectOption -> AppColors.secondary
-                    hasAnswered && isSelected && !isCorrectOption -> AppColors.error
+                    hasAnswered && isCorrectOption -> MaterialTheme.colorScheme.secondary
+                    hasAnswered && isSelected && !isCorrectOption -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.outlineVariant
                 },
                 label = "option-border-$index",
             )
             val textColor by animateColorAsState(
                 targetValue = when {
-                    isPeekTarget -> AppColors.secondary.legible()
+                    isPeekTarget -> MaterialTheme.colorScheme.secondary.legible()
                     isHidden -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
-                    hasAnswered && isCorrectOption -> AppColors.secondary.legible()
-                    hasAnswered && isSelected && !isCorrectOption -> AppColors.error.legible()
+                    hasAnswered && isCorrectOption -> MaterialTheme.colorScheme.secondary.legible()
+                    hasAnswered && isSelected && !isCorrectOption -> MaterialTheme.colorScheme.error.legible()
                     else -> MaterialTheme.colorScheme.onSurface
                 },
                 label = "option-text-$index",
@@ -640,13 +622,13 @@ private fun OptionsColumn(
             val entranceScale = remember { Animatable(0.88f) }
             LaunchedEffect(Unit) {
                 delay((index * 60).toLong())
-                launch { entranceAlpha.animateTo(1f, tween(180)) }
+                launch { entranceAlpha.animateTo(1f, tween(motion.durationShort2)) }
                 entranceScale.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = 400f))
             }
 
             val shakeOffsetX = remember { Animatable(0f) }
             LaunchedEffect(phase.selectedIndex) {
-                if (isSelected && !isCorrectOption) {
+                if (isSelected && !isCorrectOption && !motion.reduced) {
                     repeat(3) {
                         shakeOffsetX.animateTo(8f, tween(50))
                         shakeOffsetX.animateTo(-8f, tween(50))
@@ -657,7 +639,7 @@ private fun OptionsColumn(
 
             val popScale = remember { Animatable(1f) }
             LaunchedEffect(phase.selectedIndex) {
-                if (isSelected && isCorrectOption) {
+                if (isSelected && isCorrectOption && !motion.reduced) {
                     popScale.animateTo(1.05f, spring(dampingRatio = 0.4f, stiffness = 600f))
                     popScale.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 400f))
                 }
@@ -762,9 +744,9 @@ private fun LivesRow(lives: Int, totalLives: Int) {
                 label = "heart-scale-$index",
             )
             Icon(
-                imageVector = if (isAlive) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                imageVector = if (isAlive) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 contentDescription = null,
-                tint = if (isAlive) AppColors.error else MaterialTheme.colorScheme.outlineVariant,
+                tint = if (isAlive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
                 modifier = Modifier
                     .size(20.dp)
                     .graphicsLayer {
@@ -883,10 +865,10 @@ private fun ProgressDotsRow(
         repeat(totalCount) { index ->
             val dotColor by animateColorAsState(
                 targetValue = when {
-                    index < currentIndex -> AppColors.secondary
-                    index == currentIndex && hasAnswered && isCorrect == true -> AppColors.secondary
-                    index == currentIndex && hasAnswered && isCorrect == false -> AppColors.error
-                    index == currentIndex -> AppColors.primary
+                    index < currentIndex -> MaterialTheme.colorScheme.secondary
+                    index == currentIndex && hasAnswered && isCorrect == true -> MaterialTheme.colorScheme.secondary
+                    index == currentIndex && hasAnswered && isCorrect == false -> MaterialTheme.colorScheme.error
+                    index == currentIndex -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.outlineVariant
                 },
                 label = "dot-color-$index",

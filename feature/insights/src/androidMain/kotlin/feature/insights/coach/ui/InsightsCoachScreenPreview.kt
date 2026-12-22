@@ -51,7 +51,7 @@ private val previewState = InsightsCoachState(
             ForecastBarUi((i + 4) % 7 + 1, n, n / 41f, isToday = i == 0, isBusiest = n == 41)
         },
     ),
-    stages = StagesUi(new = 40, learning = 70, strong = 60, mastered = 30),
+    stages = StagesUi(new = 40, learning = 70, strong = 60, known = 30),
 )
 
 @Preview(showBackground = true, heightDp = 1400)

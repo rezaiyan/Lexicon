@@ -245,8 +245,8 @@ class WordManagerViewModelTest : ViewModelTestBase() {
     @Test
     fun `setFilterLearningStage updates state`() {
         val vm = createViewModel()
-        vm.setFilterLearningStage(LearningStage.LEVEL_0_FRESH)
-        assertEquals(LearningStage.LEVEL_0_FRESH, vm.currentState.filterLearningStage)
+        vm.setFilterLearningStage(LearningStage.NEW)
+        assertEquals(LearningStage.NEW, vm.currentState.filterLearningStage)
     }
 
     @Test
@@ -392,7 +392,7 @@ class WordManagerViewModelTest : ViewModelTestBase() {
         val vm = createViewModel()
         vm.updateSearchQuery("zzz")
         vm.setFilterLanguage(Language.GERMAN)
-        vm.setFilterLearningStage(LearningStage.LEVEL_6_MASTERED)
+        vm.setFilterLearningStage(LearningStage.KNOWN)
         vm.setFilterTagId(7L)
 
         vm.clearFilters()

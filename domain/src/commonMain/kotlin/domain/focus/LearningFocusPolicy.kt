@@ -4,6 +4,7 @@ import domain.focus.model.FocusedTagStats
 import domain.focus.model.LanguageSummary
 import domain.focus.model.LearningFocus
 import domain.tag.model.Tag
+import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
 import utils.Language
@@ -83,8 +84,8 @@ object LearningFocusPolicy {
     }
 
     /**
-     * Mirrors the SQL tag queries (getAllTagsWithWordCount / getDueTagWordCounts /
-     * getTagWordCountsByLevel) over an already-focused word list. Keeps [tags] input order.
+     * Mirrors the SQL tag queries (getAllTagsWithWordCount / getDueTagWordCounts)
+     * over an already-focused word list. Keeps [tags] input order.
      */
     fun tagStats(
         tags: List<Tag>,
@@ -105,14 +106,14 @@ object LearningFocusPolicy {
             .map { tag -> tag.copy(wordCount = wordsByTag[tag.id].orEmpty().size.toLong()) }
             .filter { focus == LearningFocus.All || it.wordCount > 0 }
 
-        val byLevel = focusedWords.map { it.level }.distinct().sorted()
-            .associateWith { level -> countedTags { it.level == level } }
+        val byStage = LearningStage.entries
+            .associateWith { stage -> countedTags { it.level in stage.levels } }
             .filterValues { it.isNotEmpty() }
 
         return FocusedTagStats(
             tags = allTags,
             dueTags = countedTags { it.isDue(nowMillis) },
-            tagsByLevel = byLevel,
+            tagsByStage = byStage,
         )
     }
 

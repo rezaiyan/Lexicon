@@ -1,6 +1,5 @@
 package presentation.ui.screens.settings
 
-import expects.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,9 +12,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Label
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -53,6 +52,7 @@ import components.sheet.SheetSearchField
 import components.snackbar.showError
 import domain.tag.model.Tag
 import events.OnEvents
+import expects.BackHandler
 import feature.words.TagManagerViewModel
 import feature.words.model.TagManagerEffect
 import lexicon.resources.generated.resources.Res
@@ -86,7 +86,6 @@ import overlay.fullscreen.FullScreenProperties
 import overlay.fullscreen.showFullScreen
 import presentation.ui.LocalSnackbarHostState
 import presentation.ui.components.TagFormContent
-import theme.AppColors
 import theme.Theme
 
 /** Room under the last row so the floating "New Tag" button never covers it. */
@@ -154,7 +153,7 @@ private fun TagManagerContent(onDismiss: () -> Unit) {
     LexiconColumn(
         title = stringResource(Res.string.tag_manager),
         showNavigationIcon = true,
-        navigationIcon = Icons.Default.Close,
+        navigationIcon = Icons.Rounded.Close,
         navigationIconContentDescription = stringResource(Res.string.content_description_close),
         onNavigationClick = onDismiss,
         scrollable = false,
@@ -175,7 +174,7 @@ private fun TagManagerContent(onDismiss: () -> Unit) {
                             imageVector = Icons.Rounded.Label,
                             contentDescription = null,
                             modifier = Modifier.size(Theme.dimensions.iconSizeMassive),
-                            tint = AppColors.settingsTagManagerIcon
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     actionLabel = stringResource(Res.string.new_tag),
@@ -306,7 +305,6 @@ private fun TagRow(
             title = tag.name,
             value = wordCountLabel(tag),
             icon = Icons.Rounded.Label,
-            iconColor = AppColors.settingsTagManagerIcon,
             onClick = onClick,
             showDivider = !isLast,
         )
@@ -343,7 +341,7 @@ private fun OverlayHost.showTagActionsSheet(tag: Tag, viewModel: TagManagerViewM
                             showDivider = true,
                         )
                         SheetOptionRow(
-                            icon = Icons.Default.DeleteOutline,
+                            icon = Icons.Rounded.DeleteOutline,
                             title = stringResource(Res.string.delete_tag),
                             titleColor = MaterialTheme.colorScheme.error,
                             onClick = { pages.navigateTo(TagSheetPage.Delete) },
@@ -364,7 +362,7 @@ private fun OverlayHost.showTagActionsSheet(tag: Tag, viewModel: TagManagerViewM
                 )
 
                 TagSheetPage.Delete -> ConfirmSheetContent(
-                    icon = Icons.Default.DeleteOutline,
+                    icon = Icons.Rounded.DeleteOutline,
                     title = stringResource(Res.string.delete_tag),
                     message = stringResource(Res.string.delete_tag_confirm),
                     confirmText = stringResource(Res.string.delete_tag),

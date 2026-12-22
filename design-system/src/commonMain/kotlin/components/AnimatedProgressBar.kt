@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import theme.Theme
 
 /**
  * Gradient variant of the animated progress bar (e.g. for review progress strips).
@@ -35,7 +36,7 @@ fun GradientProgressBar(
     modifier: Modifier = Modifier,
     trackColor: Color = Color.Unspecified,
     height: Dp = 3.dp,
-    animationDurationMs: Int = 350
+    animationDurationMs: Int = Theme.motion.durationMedium2
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),

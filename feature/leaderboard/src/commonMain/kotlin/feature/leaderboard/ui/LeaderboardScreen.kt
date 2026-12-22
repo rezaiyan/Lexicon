@@ -1,6 +1,5 @@
 package feature.leaderboard.ui
 
-import expects.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,9 +15,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -35,6 +34,7 @@ import components.LoadingScreen
 import components.scaffold.ActionIconConfig
 import components.scaffold.LexiconColumn
 import core.common.UiState
+import expects.BackHandler
 import feature.leaderboard.LeaderboardViewModel
 import feature.leaderboard.model.LeaderboardState
 import feature.leaderboard.model.LeaderboardUiData
@@ -65,7 +65,7 @@ fun LeaderboardScreen(
         navigationIconContentDescription = stringResource(Res.string.content_description_back),
         onNavigationClick = onDismiss,
         actionIcon1 = ActionIconConfig(
-            icon = Icons.Default.Refresh,
+            icon = Icons.Rounded.Refresh,
             contentDescription = stringResource(Res.string.refresh),
             onClick = viewModel::refresh,
             size = Theme.dimensions.iconSize

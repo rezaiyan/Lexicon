@@ -4,17 +4,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,12 +21,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.ThumbUp
@@ -54,20 +51,20 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import components.PrimaryButton
 import components.animation.ConfettiOverlay
+import components.animation.animateLoop
 import domain.wordrush.model.WordRushGrade
 import domain.wordrush.model.WordRushMiss
 import feature.study.wordrush.WordRushPhase
 import feature.study.wordrush.WordRushViewModel
 import kotlinx.coroutines.launch
-import theme.legible
-import utils.LexiconFormatters
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.close
 import lexicon.resources.generated.resources.word_rush_accuracy
 import lexicon.resources.generated.resources.word_rush_avg_speed
-import lexicon.resources.generated.resources.word_rush_correct_label
 import lexicon.resources.generated.resources.word_rush_best_streak_result
+import lexicon.resources.generated.resources.word_rush_correct_label
 import lexicon.resources.generated.resources.word_rush_game_over
 import lexicon.resources.generated.resources.word_rush_grade_a
 import lexicon.resources.generated.resources.word_rush_grade_b
@@ -87,6 +84,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
+import theme.legible
+import utils.LexiconFormatters
 
 private enum class ResultTier { Excellent, Average, Poor }
 
@@ -96,12 +95,16 @@ private data class GradeStyle(
     val tier: ResultTier,
 )
 
-private fun gradeStyleOf(grade: WordRushGrade): GradeStyle = when (grade) {
-    WordRushGrade.S -> GradeStyle(AppColors.accentAmber, Res.string.word_rush_grade_s, ResultTier.Excellent)
-    WordRushGrade.A -> GradeStyle(AppColors.secondary,   Res.string.word_rush_grade_a, ResultTier.Excellent)
-    WordRushGrade.B -> GradeStyle(AppColors.primary,     Res.string.word_rush_grade_b, ResultTier.Average)
-    WordRushGrade.C -> GradeStyle(AppColors.tertiary,    Res.string.word_rush_grade_c, ResultTier.Average)
-    WordRushGrade.D -> GradeStyle(AppColors.error,       Res.string.word_rush_grade_d, ResultTier.Poor)
+@Composable
+private fun gradeStyleOf(grade: WordRushGrade): GradeStyle {
+    val scheme = MaterialTheme.colorScheme
+    return when (grade) {
+        WordRushGrade.S -> GradeStyle(AppColors.accentAmber, Res.string.word_rush_grade_s, ResultTier.Excellent)
+        WordRushGrade.A -> GradeStyle(scheme.secondary, Res.string.word_rush_grade_a, ResultTier.Excellent)
+        WordRushGrade.B -> GradeStyle(scheme.primary, Res.string.word_rush_grade_b, ResultTier.Average)
+        WordRushGrade.C -> GradeStyle(scheme.tertiary, Res.string.word_rush_grade_c, ResultTier.Average)
+        WordRushGrade.D -> GradeStyle(scheme.error, Res.string.word_rush_grade_d, ResultTier.Poor)
+    }
 }
 
 @Composable
@@ -195,16 +198,7 @@ private fun ResultGradeBadge(grade: WordRushGrade, style: GradeStyle) {
 
 @Composable
 private fun ExcellentGlowRing(color: Color) {
-    val transition = rememberInfiniteTransition(label = "grade-ring")
-    val rotation = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2500, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "grade-ring-rotation",
-    )
+    val rotation = animateLoop(0f, 360f, durationMillis = 2500, LinearEasing, RepeatMode.Restart)
     Box(
         modifier = Modifier
             .size(96.dp)
@@ -237,9 +231,9 @@ private fun ResultLivesRow(livesRemaining: Int) {
         repeat(WordRushViewModel.INITIAL_LIVES) { index ->
             val isAlive = index < livesRemaining
             Icon(
-                imageVector = if (isAlive) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                imageVector = if (isAlive) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 contentDescription = null,
-                tint = if (isAlive) AppColors.error else MaterialTheme.colorScheme.outlineVariant,
+                tint = if (isAlive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
                 modifier = Modifier
                     .size(20.dp)
                     .graphicsLayer { alpha = if (isAlive) 1f else 0.35f },
@@ -251,15 +245,17 @@ private fun ResultLivesRow(livesRemaining: Int) {
 
 @Composable
 private fun ResultStatsRow(phase: WordRushPhase.Result) {
+    val motion = Theme.motion
     val scoreAnim = remember { Animatable(0f) }
     val accuracyAnim = remember { Animatable(0f) }
     val speedAnim = remember { Animatable(0f) }
     val correctAnim = remember { Animatable(0f) }
+    val countUp = tween<Float>(motion.durationXXLong, easing = LinearEasing)
     LaunchedEffect(Unit) {
-        launch { scoreAnim.animateTo(phase.score.toFloat(), tween(1200, easing = LinearEasing)) }
-        launch { correctAnim.animateTo(phase.correctCount.toFloat(), tween(1200, easing = LinearEasing)) }
-        launch { accuracyAnim.animateTo(phase.accuracy, tween(1200, easing = LinearEasing)) }
-        speedAnim.animateTo(phase.avgResponseTimeMs.toFloat(), tween(1200, easing = LinearEasing))
+        launch { scoreAnim.animateTo(phase.score.toFloat(), countUp) }
+        launch { correctAnim.animateTo(phase.correctCount.toFloat(), countUp) }
+        launch { accuracyAnim.animateTo(phase.accuracy, countUp) }
+        speedAnim.animateTo(phase.avgResponseTimeMs.toFloat(), countUp)
     }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -268,7 +264,7 @@ private fun ResultStatsRow(phase: WordRushPhase.Result) {
         ResultStatColumn(
             value = scoreAnim.value.toInt().toString(),
             label = stringResource(Res.string.word_rush_points),
-            color = AppColors.primary,
+            color = MaterialTheme.colorScheme.primary,
         )
         ResultStatColumn(
             value = stringResource(
@@ -282,12 +278,12 @@ private fun ResultStatsRow(phase: WordRushPhase.Result) {
         ResultStatColumn(
             value = "${(accuracyAnim.value * 100).toInt()}%",
             label = stringResource(Res.string.word_rush_accuracy),
-            color = AppColors.secondary,
+            color = MaterialTheme.colorScheme.secondary,
         )
         ResultStatColumn(
             value = LexiconFormatters.secondsOneDecimal(speedAnim.value.toLong()),
             label = stringResource(Res.string.word_rush_avg_speed),
-            color = AppColors.tertiary,
+            color = MaterialTheme.colorScheme.tertiary,
         )
     }
 }
@@ -304,7 +300,7 @@ private fun ResultStreakRow(bestStreak: Int) {
                 Icon(
                     imageVector = Icons.Rounded.LocalFireDepartment,
                     contentDescription = null,
-                    tint = AppColors.tertiary,
+                    tint = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -378,22 +374,11 @@ private fun ResultActions(onPlayAgain: () -> Unit, onDismiss: () -> Unit) {
                 modifier = Modifier.padding(vertical = Theme.spacing.xs),
             )
         }
-        Button(
+        PrimaryButton(
+            text = stringResource(Res.string.word_rush_play_again),
             onClick = onPlayAgain,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary,
-            ),
-            shape = RoundedCornerShape(Theme.shapes.pill),
             modifier = Modifier.weight(1.5f),
-        ) {
-            Text(
-                text = stringResource(Res.string.word_rush_play_again),
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                modifier = Modifier.padding(vertical = Theme.spacing.xs),
-            )
-        }
+        )
     }
 }
 
@@ -413,7 +398,7 @@ private fun ResultReaction(tier: ResultTier) {
     Icon(
         imageVector = icon,
         contentDescription = null,
-        tint = AppColors.primary,
+        tint = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .padding(start = Theme.spacing.md)
             .size(40.dp)
@@ -440,7 +425,7 @@ private fun ResultMissedWords(misses: List<WordRushMiss>, showPerfect: Boolean) 
             Text(
                 text = stringResource(Res.string.word_rush_perfect_round),
                 style = MaterialTheme.typography.bodyLarge,
-                color = AppColors.secondary.legible(),
+                color = MaterialTheme.colorScheme.secondary.legible(),
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -502,7 +487,7 @@ private fun MissedWordRow(miss: WordRushMiss) {
                 text = miss.correctAnswer,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                color = AppColors.secondary.legible(),
+                color = MaterialTheme.colorScheme.secondary.legible(),
                 modifier = Modifier.weight(1f, fill = false),
             )
         }

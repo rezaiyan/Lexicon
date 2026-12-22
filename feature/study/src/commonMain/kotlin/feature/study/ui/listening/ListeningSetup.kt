@@ -41,24 +41,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import components.BrandFilterChip
 import components.BrandSegmentedRow
+import components.PrimaryButton
+import components.WordStage
 import components.sheet.SheetGroup
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import domain.listening.model.ListeningOptions
 import domain.listening.model.ListeningOrder
 import domain.listening.model.ListeningSelection
 import domain.listening.model.ListeningSettings
 import domain.listening.model.ListeningSource
-import domain.word.model.LearningStage
 import feature.study.listening.ListeningState
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.level_0_fresh
-import lexicon.resources.generated.resources.level_1_learning
-import lexicon.resources.generated.resources.level_2_familiar
-import lexicon.resources.generated.resources.level_3_building
-import lexicon.resources.generated.resources.level_4_almost
-import lexicon.resources.generated.resources.level_5_strong
-import lexicon.resources.generated.resources.level_6_mastered
 import lexicon.resources.generated.resources.listening_all_summary
 import lexicon.resources.generated.resources.listening_due_summary
 import lexicon.resources.generated.resources.listening_estimate
@@ -181,7 +174,7 @@ private fun SourcePicker(
         is ListeningSource.Level -> ChipFlow {
             options.levels.forEach { level ->
                 CountChip(
-                    text = stringResource(level.stage.label),
+                    text = stringResource(WordStage.entries[level.stage.ordinal].label),
                     count = level.count,
                     selected = source.stage == level.stage,
                     onClick = { onSourceSelected(ListeningSource.Level(level.stage)) },
@@ -330,7 +323,7 @@ private fun SetupFooter(state: ListeningState, actions: ListeningActions) {
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        SheetPrimaryButton(
+        PrimaryButton(
             text = stringResource(Res.string.listening_start, size),
             onClick = actions.onStart,
             enabled = size > 0,
@@ -386,14 +379,3 @@ private fun ChipFlow(content: @Composable () -> Unit) {
         content()
     }
 }
-
-private val LearningStage.label: StringResource
-    get() = when (this) {
-        LearningStage.LEVEL_0_FRESH -> Res.string.level_0_fresh
-        LearningStage.LEVEL_1_LEARNING -> Res.string.level_1_learning
-        LearningStage.LEVEL_2_FAMILIAR -> Res.string.level_2_familiar
-        LearningStage.LEVEL_3_BUILDING -> Res.string.level_3_building
-        LearningStage.LEVEL_4_ALMOST -> Res.string.level_4_almost
-        LearningStage.LEVEL_5_STRONG -> Res.string.level_5_strong
-        LearningStage.LEVEL_6_MASTERED -> Res.string.level_6_mastered
-    }

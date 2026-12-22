@@ -29,7 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.SupportAgent
@@ -76,7 +76,7 @@ fun SupportScreen(onDismiss: () -> Unit) {
     LexiconColumn(
         title = stringResource(Res.string.support_title),
         showNavigationIcon = true,
-        navigationIcon = Icons.Default.Close,
+        navigationIcon = Icons.Rounded.Close,
         navigationIconContentDescription = stringResource(Res.string.content_description_close),
         onNavigationClick = onDismiss,
         scrollable = false,

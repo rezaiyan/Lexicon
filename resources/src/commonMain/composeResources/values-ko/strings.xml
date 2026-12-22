@@ -154,22 +154,6 @@
     <string name="completion_score_percent">%1$d%</string>
     <string name="completion_cards_reviewed">%1$d장 복습</string>
 
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">첫 만남</string>
-    <string name="level_0_description">레벨 1 • 방금 발견</string>
-    <string name="level_1_learning">익숙해지는 중</string>
-    <string name="level_1_description">레벨 2 • 10분마다</string>
-    <string name="level_2_familiar">기억에 남기 시작</string>
-    <string name="level_2_description">레벨 3 • 매일 연습</string>
-    <string name="level_3_building">자신감 형성 중</string>
-    <string name="level_3_description">레벨 4 • 3일마다</string>
-    <string name="level_4_almost">거의 마스터</string>
-    <string name="level_4_description">레벨 5 • 매주 복습</string>
-    <string name="level_5_strong">완전히 마스터</string>
-    <string name="level_5_description">레벨 6 • 격주 복습</string>
-    <string name="level_6_mastered">완벽히 마스터</string>
-    <string name="level_6_description">레벨 7 • 월간 복습</string>
-    <string name="level_format">Lv.%1$d</string>
 
     <!-- Review Screen -->
     <string name="review_due_cards">복습 카드 확인</string>
@@ -279,15 +263,7 @@
     <string name="fallback_all_caught_up">모두 끝냈어요! 새 단어를 추가하고 레벨 업하세요!</string>
     <string name="subscriptions_coming_soon_message">전체 접근을 위한 구독은 곧 출시 예정입니다. 기대해 주세요! 제한된 크레딧으로 기능을 일시적으로 사용할 수 있습니다.</string>
 
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">새로운</string>
     <string name="learning">학습 중</string>
-    <string name="familiar">익숙함</string>
-    <string name="consolidating">자신 있음</string>
-    <string name="young">거의 다 됨</string>
-    <string name="mature">잘 알고 있음</string>
-    <string name="mastered">마스터</string>
-    <string name="unknown">알 수 없음</string>
 
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">항상 라이트 테마 사용</string>
@@ -356,14 +332,14 @@
     <string name="sort_oldest_first">오래된 순</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">레벨 (낮음 → 높음)</string>
-    <string name="sort_level_high_low">레벨 (높음 → 낮음)</string>
-    <string name="sort_level_asc">레벨 ↑</string>
-    <string name="sort_level_desc">레벨 ↓</string>
+    <string name="sort_level_low_high">단계 (낮음 → 높음)</string>
+    <string name="sort_level_high_low">단계 (높음 → 낮음)</string>
+    <string name="sort_level_asc">단계 ↑</string>
+    <string name="sort_level_desc">단계 ↓</string>
     <string name="filter_language">언어</string>
     <string name="filter_all_languages">모든 언어</string>
-    <string name="filter_level">레벨</string>
-    <string name="filter_all_levels">모든 레벨</string>
+    <string name="filter_level">단계</string>
+    <string name="filter_all_levels">모든 단계</string>
     <string name="word_count_format">%1$d개 단어</string>
     <string name="word_count_filtered_format">%1$d / %2$d개 단어</string>
     <string name="selected_format">%1$d개 선택됨</string>
@@ -865,10 +841,6 @@
     <string name="insights_forecast_review_now">지금 복습</string>
     <string name="insights_hardest_right">정답률 %1$d%</string>
     <string name="insights_review_hardest">이 %1$d개 복습</string>
-    <string name="insights_stage_new">새 단어</string>
-    <string name="insights_stage_learning">학습 중</string>
-    <string name="insights_stage_strong">탄탄함</string>
-    <string name="insights_stage_mastered">마스터</string>
     <string name="insights_coach_this_week">이번 주</string>
     <string name="insights_coach_reviews">복습</string>
     <string name="insights_coach_accuracy">정확도</string>
@@ -985,7 +957,6 @@
         <item quantity="other">하루 새 단어 %1$d개</item>
     </plurals>
     <string name="word_lined_up">대기 중</string>
-    <string name="word_known">아는 단어</string>
     <string name="settings_section_app">앱</string>
     <string name="dashboard">대시보드</string>
     <string name="words_tab">단어</string>
@@ -1123,7 +1094,7 @@
     <string name="keep_editing">계속 수정</string>
     <string name="words_added_title">%1$d개 단어 추가됨</string>
     <string name="word_added_title">1개 단어 추가됨</string>
-    <string name="words_added_subtitle">첫 만남 단계에 들어갔어요. 첫 복습을 기다리고 있어요.</string>
+    <string name="words_added_subtitle">첫 복습을 기다리고 있어요.</string>
     <string name="add_more_words">단어 더 추가</string>
     <string name="focus_on">집중할 언어</string>
     <string name="focus_all_languages">모든 언어</string>
@@ -1143,7 +1114,7 @@
     <string name="paywall_feature_ai_credits_desc">카메라로 페이지를 스캔하고 어떤 주제든 단어 목록을 받아 보세요. 매달 충전돼요.</string>
     <string name="sub_plan_generic">프리미엄</string>
     <string name="listening_title">듣기 모드</string>
-    <string name="listening_card_subtitle">레벨이나 태그로 단어를 골라 손 없이 들어 보세요</string>
+    <string name="listening_card_subtitle">단계나 태그로 단어를 골라 손 없이 들어 보세요</string>
     <string name="listening_card_action">듣기</string>
     <string name="listening_card_add_words">듣기를 시작하려면 단어를 몇 개 추가하세요</string>
     <string name="listening_loading">단어를 준비하는 중…</string>
@@ -1198,7 +1169,7 @@
     <string name="listening_setup_words">재생할 단어</string>
     <string name="listening_source_due">준비됨</string>
     <string name="listening_source_all">전체</string>
-    <string name="listening_source_level">레벨</string>
+    <string name="listening_source_level">단계</string>
     <string name="listening_source_tag">태그</string>
     <string name="listening_due_summary">준비된 단어 %1$d개, 가장 필요한 단어부터</string>
     <string name="listening_all_summary">전체 %1$d개 단어, 최신순</string>
@@ -1256,8 +1227,6 @@
     <string name="study_practice">연습</string>
     <string name="review_all_due">준비된 단어 전체</string>
     <string name="review_all_in_stage">%1$s 전체</string>
-    <string name="show_empty_stages">빈 단계 %1$d개 보기</string>
-    <string name="hide_empty_stages">빈 단계 숨기기</string>
     <plurals name="words_unit">
         <item quantity="other">단어</item>
     </plurals>
@@ -1393,4 +1362,13 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">잊기</string>
     <string name="conversation_memory_forget_all">모두 잊기</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">새 단어</string>
+    <string name="stage_new_description">시작할 준비 완료</string>
+    <string name="stage_learning">학습 중</string>
+    <string name="stage_learning_description">하루 안에 다시 나와요</string>
+    <string name="stage_strong">탄탄함</string>
+    <string name="stage_strong_description">3~14일 뒤에 다시 나와요</string>
+    <string name="stage_known">아는 단어</string>
+    <string name="stage_known_description">한 달 뒤에 다시 나와요</string>
 </resources>

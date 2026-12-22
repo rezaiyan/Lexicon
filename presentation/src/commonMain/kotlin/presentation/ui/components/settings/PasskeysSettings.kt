@@ -12,12 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import components.PrimaryButton
 import components.sheet.ConfirmSheetContent
 import components.sheet.ConfirmTone
 import components.sheet.SheetGroup
 import components.sheet.SheetOptionRow
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import domain.common.util.EpochDateFormatter
 import domain.passkey.model.Passkey
 import feature.settings.PasskeysViewModel
@@ -42,7 +42,6 @@ import overlay.bottomsheet.BottomSheetPages
 import overlay.bottomsheet.rememberBottomSheetPageNavigator
 import overlay.bottomsheet.showSizeToFitBottomSheet
 import presentation.ui.components.SettingsCard
-import theme.AppColors
 
 /** Settings entry for passkeys. Only shown on devices that can create one. */
 @Composable
@@ -51,7 +50,6 @@ fun PasskeysSettingsCard(onClick: () -> Unit) {
         icon = Icons.Rounded.Key,
         title = stringResource(Res.string.passkeys),
         subtitle = stringResource(Res.string.passkeys_subtitle),
-        iconBackgroundColor = AppColors.settingsPasskeysIcon,
         onClick = onClick,
     )
 }
@@ -103,7 +101,7 @@ private fun PasskeysContent(
         title = stringResource(Res.string.passkeys),
         subtitle = stringResource(Res.string.passkeys_sheet_subtitle),
         footer = {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.passkey_create),
                 onClick = onCreate,
                 isLoading = creating,

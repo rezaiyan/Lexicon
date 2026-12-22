@@ -2,33 +2,23 @@ package presentation.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.font.FontWeight
-import components.sheet.SheetBadge
+import components.PrimaryButton
+import components.StageBadge
 import components.sheet.SheetDestructiveIconButton
 import components.sheet.SheetFooterRow
 import components.sheet.SheetGroup
 import components.sheet.SheetInfoRow
 import components.sheet.SheetOptionRow
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import domain.common.util.EpochDateFormatter
 import domain.tag.model.Tag
@@ -48,10 +38,7 @@ import lexicon.resources.generated.resources.learning_progress
 import lexicon.resources.generated.resources.word_due_now
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
-import theme.legible
 import utils.localizedName
-
-private const val MaxLevel = 6f
 
 @Composable
 internal fun WordDetailSheetContent(
@@ -61,8 +48,6 @@ internal fun WordDetailSheetContent(
     onDelete: (Word) -> Unit,
     onAssignTags: (Word) -> Unit,
 ) {
-    val stage = LearningStage.fromLevel(word.level)
-    val color = levelColor(stage)
     // A word not started yet has no review date of its own; the daily pace starts it.
     val hasReviewDate = word.nextReviewDate > 0L && word.lastReviewDate > 0L
     val isDue = DueIn.of(word.nextReviewDate, Clock.System.now().toEpochMilliseconds()) == DueIn.Now
@@ -70,26 +55,20 @@ internal fun WordDetailSheetContent(
 
     SheetPage(
         title = word.originalWord,
+        titleStyle = Theme.word.title,
         subtitle = word.translation,
-        headerAccessory = {
-            SheetBadge(
-                text = stageName(stage),
-                containerColor = color.copy(alpha = 0.15f),
-                contentColor = color.legible(),
-            )
-        },
         footer = {
             SheetFooterRow(
                 secondary = {
                     SheetDestructiveIconButton(
-                        icon = Icons.Default.DeleteOutline,
+                        icon = Icons.Rounded.DeleteOutline,
                         contentDescription = stringResource(Res.string.delete),
                         onClick = { onDelete(word) },
                         modifier = it,
                     )
                 },
                 primary = {
-                    SheetPrimaryButton(
+                    PrimaryButton(
                         text = stringResource(Res.string.edit),
                         onClick = { onEdit(word) },
                         modifier = it,
@@ -108,46 +87,25 @@ internal fun WordDetailSheetContent(
 
         Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
             SheetSectionLabel(stringResource(Res.string.learning_progress))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
-            ) {
-                LinearProgressIndicator(
-                    progress = { word.level / MaxLevel },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(Theme.spacing.xs)
-                        .clip(RoundedCornerShape(Theme.shapes.extraSmall)),
-                    color = color,
-                    trackColor = color.copy(alpha = 0.15f),
-                    strokeCap = StrokeCap.Round,
-                )
-                Text(
-                    text = "${word.level}/${MaxLevel.toInt()}",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = color.legible(),
-                )
-            }
+            StageBadge(level = word.level, stage = LearningStage.fromLevel(word.level).look)
         }
 
         SheetGroup {
             SheetInfoRow(
-                icon = Icons.Default.Language,
+                icon = Icons.Rounded.Language,
                 label = stringResource(Res.string.detail_languages),
                 value = "${word.targetLanguage.localizedName} → ${word.sourceLanguage.localizedName}",
                 showDivider = true,
             )
             SheetInfoRow(
-                icon = Icons.Default.CalendarToday,
+                icon = Icons.Rounded.CalendarToday,
                 label = stringResource(Res.string.detail_added),
                 value = EpochDateFormatter.toShortDate(word.dateAdded),
                 showDivider = hasReviewDate,
             )
             if (hasReviewDate) {
                 SheetInfoRow(
-                    icon = Icons.Default.School,
+                    icon = Icons.Rounded.School,
                     label = stringResource(Res.string.detail_next_review),
                     value = if (isDue) {
                         stringResource(Res.string.word_due_now)
@@ -161,7 +119,7 @@ internal fun WordDetailSheetContent(
 
         SheetGroup {
             SheetOptionRow(
-                icon = Icons.AutoMirrored.Filled.Label,
+                icon = Icons.AutoMirrored.Rounded.Label,
                 title = stringResource(if (assignedTags.isEmpty()) Res.string.assign_tags else Res.string.filter_tag),
                 subtitle = assignedTags.takeIf { it.isNotEmpty() }?.joinToString(", ") { it.name },
                 onClick = { onAssignTags(word) },

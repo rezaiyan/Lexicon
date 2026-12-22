@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -58,14 +58,14 @@ internal fun StatsSection(
             StatTile(
                 count = animatedKnown,
                 label = stringResource(Res.string.completion_remembered),
-                icon = Icons.Default.Check,
+                icon = Icons.Rounded.Check,
                 accentColor = Theme.colors.success,
                 modifier = Modifier.weight(1f),
             )
             StatTile(
                 count = animatedUnknown,
                 label = stringResource(Res.string.completion_forgot),
-                icon = Icons.Default.Close,
+                icon = Icons.Rounded.Close,
                 accentColor = MaterialTheme.colorScheme.error,
                 modifier = Modifier.weight(1f),
             )

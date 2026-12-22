@@ -1,8 +1,9 @@
 package presentation.viewmodel
 
-import domain.word.add.model.AddWordsOutcome
 import analytics.IAnalyticsTracker
 import core.common.Try
+import core.common.UiState
+import domain.word.add.model.AddWordsOutcome
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
@@ -14,20 +15,19 @@ import domain.word.usecase.GetDueWordsUseCase
 import domain.word.usecase.GetWordsByStageUseCase
 import domain.word.usecase.UpdateWordUseCase
 import events.VocabularyEffect
+import feature.words.VocabularyViewModel
+import feature.words.model.ReviewMode
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import presentation.ViewModelTestBase
-import feature.words.model.ReviewMode
-import feature.words.VocabularyViewModel
-import core.common.UiState
 import utils.Language
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 class VocabularyViewModelTest : ViewModelTestBase() {
 
@@ -119,7 +119,7 @@ class VocabularyViewModelTest : ViewModelTestBase() {
     @Test
     fun `loadWords with ByStage emits Loaded state`() = runTest {
         val vm = createViewModel()
-        vm.loadWords(ReviewMode.ByStage(LearningStage.LEVEL_0_FRESH))
+        vm.loadWords(ReviewMode.ByStage(LearningStage.NEW))
         val state = vm.currentState
         assertIs<UiState.Loaded<List<Word>>>(state)
         assertEquals(1, state.value.size)

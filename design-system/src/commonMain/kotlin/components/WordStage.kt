@@ -1,0 +1,92 @@
+package components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.stage_known
+import lexicon.resources.generated.resources.stage_learning
+import lexicon.resources.generated.resources.stage_new
+import lexicon.resources.generated.resources.stage_strong
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import theme.Theme
+import theme.legible
+
+/**
+ * How each of a word's four stages looks and reads, everywhere. Same order as the domain's
+ * `LearningStage`, so callers map with `WordStage.entries[stage.ordinal]`.
+ */
+enum class WordStage(val label: StringResource) {
+    New(Res.string.stage_new),
+    Learning(Res.string.stage_learning),
+    Strong(Res.string.stage_strong),
+    Known(Res.string.stage_known);
+
+    val color: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = when (this) {
+            New -> Theme.colors.stageNew
+            Learning -> Theme.colors.stageLearning
+            Strong -> Theme.colors.stageStrong
+            Known -> Theme.colors.stageKnown
+        }
+}
+
+private val MeterStepWidth = 9.dp
+private val MeterStepHeight = 5.dp
+private val MeterGap = 3.dp
+private const val METER_STEPS = 6
+
+/** A word's strength: six small steps, filled up to [level], in its stage's colour. Decorative. */
+@Composable
+fun StageMeter(level: Int, stage: WordStage, modifier: Modifier = Modifier) {
+    val empty = MaterialTheme.colorScheme.outlineVariant
+    val filled = stage.color
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(MeterGap)) {
+        repeat(METER_STEPS) { step ->
+            Box(
+                Modifier
+                    .size(width = MeterStepWidth, height = MeterStepHeight)
+                    .clip(RoundedCornerShape(Theme.shapes.pill))
+                    .background(if (step < level) filled else empty),
+            )
+        }
+    }
+}
+
+/** [StageMeter] with the stage's name: the one badge for where a word stands. */
+@Composable
+fun StageBadge(level: Int, stage: WordStage, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+    ) {
+        StageMeter(level, stage)
+        Text(
+            text = stringResource(stage.label),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = when (stage) {
+                WordStage.New, WordStage.Learning -> MaterialTheme.colorScheme.onSurfaceVariant
+                WordStage.Strong, WordStage.Known -> stage.color.legible()
+            },
+            maxLines = 1,
+        )
+    }
+}

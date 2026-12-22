@@ -18,12 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -104,17 +104,17 @@ internal fun RankingsHeader(count: Int) {
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs)
         ) {
             LegendItem(
-                icon = Icons.Default.LocalFireDepartment,
+                icon = Icons.Rounded.LocalFireDepartment,
                 tint = MaterialTheme.colorScheme.error,
                 label = stringResource(Res.string.leaderboard_legend_streak)
             )
             LegendItem(
-                icon = Icons.Default.Star,
+                icon = Icons.Rounded.Star,
                 tint = MaterialTheme.colorScheme.tertiary,
                 label = stringResource(Res.string.leaderboard_legend_best_streak)
             )
             LegendItem(
-                icon = Icons.Default.School,
+                icon = Icons.Rounded.School,
                 tint = MaterialTheme.colorScheme.primary,
                 label = stringResource(Res.string.leaderboard_legend_mastered)
             )
@@ -303,7 +303,7 @@ internal fun LeaderboardAvatar(
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Default.Person,
+                    imageVector = Icons.Rounded.Person,
                     contentDescription = null,
                     modifier = Modifier.size(size / 2),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
@@ -334,7 +334,7 @@ private fun StreakInfo(entry: LeaderboardEntryUiModel) {
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs)
     ) {
         StreakChip(
-            icon = Icons.Default.LocalFireDepartment,
+            icon = Icons.Rounded.LocalFireDepartment,
             value = "${entry.currentStreak}",
             tintColor = MaterialTheme.colorScheme.error
         )
@@ -342,7 +342,7 @@ private fun StreakInfo(entry: LeaderboardEntryUiModel) {
         // Best streak only adds information when it differs from the current one.
         if (entry.longestStreak > entry.currentStreak) {
             StreakChip(
-                icon = Icons.Default.Star,
+                icon = Icons.Rounded.Star,
                 value = "${entry.longestStreak}",
                 tintColor = MaterialTheme.colorScheme.tertiary
             )
@@ -386,7 +386,7 @@ internal fun MasteredWordsCount(count: Int) {
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs)
     ) {
         Icon(
-            imageVector = Icons.Default.School,
+            imageVector = Icons.Rounded.School,
             contentDescription = null,
             modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
             tint = MaterialTheme.colorScheme.primary
@@ -478,7 +478,7 @@ internal fun FloatingYouPill(
                 color = MaterialTheme.colorScheme.onPrimary
             )
             Icon(
-                imageVector = if (pointsDown) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
+                imageVector = if (pointsDown) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
                 contentDescription = null,
                 modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
                 tint = MaterialTheme.colorScheme.onPrimary

@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -76,7 +76,7 @@ fun GeneratingProgress(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Default.AutoAwesome,
+                    Icons.Rounded.AutoAwesome,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(Theme.dimensions.iconSizeXLarge),
@@ -144,7 +144,7 @@ private fun ChecklistRow(text: String, done: Boolean, active: Boolean) {
         ) {
             when {
                 done -> Icon(
-                    Icons.Default.Check,
+                    Icons.Rounded.Check,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(Theme.dimensions.iconSizeSmall - Theme.spacing.xxxs),

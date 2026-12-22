@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,25 +40,25 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.withStyle
+import components.PrimaryButton
 import components.sheet.SheetBadge
 import components.sheet.SheetField
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import components.sheet.SheetTextButton
 import components.sheet.SheetTonalButton
 import domain.tag.model.Tag
-import lexicon.resources.generated.resources.Res
 import feature.addwords.source.ManualEntryState
+import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.add_word
 import lexicon.resources.generated.resources.add_words_already_added
 import lexicon.resources.generated.resources.add_words_suggest_translation
-import lexicon.resources.generated.resources.credits_count
 import lexicon.resources.generated.resources.add_words_suggest_translation_cost
 import lexicon.resources.generated.resources.add_words_translating
 import lexicon.resources.generated.resources.add_words_type_title
 import lexicon.resources.generated.resources.added_count
 import lexicon.resources.generated.resources.added_this_session
+import lexicon.resources.generated.resources.credits_count
 import lexicon.resources.generated.resources.done
 import lexicon.resources.generated.resources.field_note
 import lexicon.resources.generated.resources.field_optional
@@ -67,7 +67,6 @@ import lexicon.resources.generated.resources.note_placeholder
 import lexicon.resources.generated.resources.translation_label
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 import utils.Language
 
@@ -114,12 +113,12 @@ internal fun TextImportContent(
                     onClick = onDone,
                     modifier = Modifier.width(IntrinsicSize.Max),
                 )
-                SheetPrimaryButton(
+                PrimaryButton(
                     text = stringResource(Res.string.add_word),
                     onClick = onAddWord,
                     enabled = state.canAdd,
                     isLoading = state.isSaving,
-                    icon = Icons.Default.Add,
+                    icon = Icons.Rounded.Add,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -206,7 +205,7 @@ private fun RecentWords(state: ManualEntryState) {
                 SheetSectionLabel(stringResource(Res.string.added_this_session), Modifier.weight(1f))
                 SheetBadge(
                     text = stringResource(Res.string.added_count, state.addedCount),
-                    containerColor = AppColors.secondary.copy(alpha = Theme.opacity.focus),
+                    containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = Theme.opacity.focus),
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 )
             }

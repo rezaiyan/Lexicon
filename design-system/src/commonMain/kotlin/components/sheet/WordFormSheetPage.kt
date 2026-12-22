@@ -12,6 +12,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import components.PrimaryButton
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.cancel
 import lexicon.resources.generated.resources.delete_word
@@ -60,7 +61,7 @@ fun WordFormSheetPage(
                     SheetTonalButton(text = stringResource(Res.string.cancel), onClick = onCancel, modifier = it)
                 },
                 primary = {
-                    SheetPrimaryButton(
+                    PrimaryButton(
                         text = stringResource(Res.string.save),
                         onClick = onSave,
                         enabled = saveEnabled,

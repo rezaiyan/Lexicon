@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +30,7 @@ import components.ErrorScreen
 import components.LoadingScreen
 import domain.conversation.model.ConversationLevel
 import domain.conversation.model.ConversationScenario
+import expects.BackHandler
 import feature.study.conversation.ConversationError
 import feature.study.conversation.ConversationPhase
 import feature.study.conversation.ConversationState
@@ -39,16 +40,15 @@ import lexicon.resources.generated.resources.close
 import lexicon.resources.generated.resources.conversation_ending
 import lexicon.resources.generated.resources.conversation_error_download
 import lexicon.resources.generated.resources.conversation_error_expired
-import lexicon.resources.generated.resources.conversation_error_no_credits
 import lexicon.resources.generated.resources.conversation_error_generic
 import lexicon.resources.generated.resources.conversation_error_microphone
 import lexicon.resources.generated.resources.conversation_error_network
+import lexicon.resources.generated.resources.conversation_error_no_credits
 import lexicon.resources.generated.resources.conversation_retry
 import lexicon.resources.generated.resources.conversation_starting
 import lexicon.resources.generated.resources.conversation_title
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
-import expects.BackHandler
 import utils.Language
 import utils.rememberMicrophonePermission
 
@@ -173,7 +173,7 @@ private fun ConversationError.message() = when (this) {
 private fun TopBar(onDismiss: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onDismiss) {
-            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.close))
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.close))
         }
         Text(
             text = stringResource(Res.string.conversation_title),

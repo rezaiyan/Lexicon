@@ -5,6 +5,7 @@ import domain.insights.model.CoachCard
 import domain.insights.model.InsightsScreen
 import domain.insights.model.Metric
 import domain.insights.model.WeeklyHero
+import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.ReviewForecast
 import feature.insights.coach.model.ChangeUnit
@@ -17,8 +18,8 @@ import feature.insights.coach.model.InsightsUiModel
 import feature.insights.coach.model.StagesUi
 import feature.insights.coach.model.StatUi
 import feature.insights.coach.model.Trend
-import kotlinx.datetime.LocalDate
 import kotlin.math.abs
+import kotlinx.datetime.LocalDate
 
 /** Domain → UI. Every spec §6 display rule that is not wording lives here. */
 object InsightsUiMapper {
@@ -55,12 +56,12 @@ object InsightsUiMapper {
         )
     }
 
-    /** Level 0 new, 1–2 learning, 3–5 strong, 6 mastered. Null for an empty library. */
+    /** Null for an empty library. */
     fun stages(stats: ProgressStats): StagesUi? = StagesUi(
-        new = stats.level0Count,
-        learning = stats.level1Count + stats.level2Count,
-        strong = stats.level3Count + stats.level4Count + stats.level5Count,
-        mastered = stats.level6Count,
+        new = stats.countFor(LearningStage.NEW),
+        learning = stats.countFor(LearningStage.LEARNING),
+        strong = stats.countFor(LearningStage.STRONG),
+        known = stats.countFor(LearningStage.KNOWN),
     ).takeIf { it.total > 0 }
 
     private fun WeeklyHero.toUi(today: LocalDate) = HeroUi(

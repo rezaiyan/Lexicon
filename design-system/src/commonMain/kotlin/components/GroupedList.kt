@@ -99,7 +99,7 @@ fun GroupedRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
-                val tint = iconColor ?: MaterialTheme.colorScheme.primary
+                val tint = iconColor ?: MaterialTheme.colorScheme.onSurfaceVariant
                 Box(
                     modifier = Modifier
                         .size(Theme.dimensions.touchTargetSmall - Theme.spacing.xxs)

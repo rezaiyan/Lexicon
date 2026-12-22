@@ -3,11 +3,7 @@ package feature.study.ui.listening
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -56,13 +52,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import components.BrandFilterChip
 import components.GradientProgressBar
+import components.animation.animateLoop
 import components.sheet.SheetGroup
 import domain.listening.model.ListeningOrder
 import domain.listening.model.ListeningSettings
@@ -89,7 +85,6 @@ import lexicon.resources.generated.resources.listening_setting_repeat
 import lexicon.resources.generated.resources.listening_setting_speed
 import lexicon.resources.generated.resources.listening_times
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 import utils.Language
 import utils.localizedName
@@ -125,7 +120,7 @@ internal fun PlayerContent(
     Column(modifier = Modifier.fillMaxSize()) {
         GradientProgressBar(
             progress = (session.index + 1f) / session.words.size,
-            gradientColors = listOf(MaterialTheme.colorScheme.primary, AppColors.tertiary),
+            gradientColors = listOf(Theme.colors.stageLearning, MaterialTheme.colorScheme.primary),
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             height = PROGRESS_HEIGHT,
             modifier = Modifier.padding(top = Theme.spacing.xs),
@@ -212,6 +207,7 @@ private fun WordCard(
                     prompt = shown.prompt(settings.order),
                     answer = shown.answer(settings.order),
                     // Only the current word can be mid-reveal; the outgoing one fades as it was.
+                    promptIsWord = settings.order == ListeningOrder.WORD_FIRST,
                     revealed = index == session.index && session.isAnswerRevealed,
                     example = shown.example()?.text,
                     exampleRevealed = index == session.index &&
@@ -234,6 +230,7 @@ private fun WordCard(
 private fun WordFaces(
     prompt: Utterance,
     answer: Utterance,
+    promptIsWord: Boolean,
     revealed: Boolean,
     example: String?,
     exampleRevealed: Boolean,
@@ -248,6 +245,10 @@ private fun WordFaces(
         animationSpec = tween(Theme.motion.durationMedium2, easing = Theme.motion.easingEmphasized),
         label = "listening-example",
     )
+    // The serif is for the word being learned, whichever side it is on.
+    val word = Theme.word.title
+    val promptStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
+    val answerStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
     val riseDistance = with(LocalDensity.current) { ANSWER_RISE.toPx() }
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -258,8 +259,7 @@ private fun WordFaces(
         Spacer(Modifier.height(Theme.spacing.xs))
         Text(
             text = prompt.text,
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
+            style = if (promptIsWord) Theme.word.hero else promptStyle,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
@@ -284,8 +284,7 @@ private fun WordFaces(
             )
             Text(
                 text = answer.text,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = if (promptIsWord) answerStyle else word,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.graphicsLayer {
@@ -300,8 +299,7 @@ private fun WordFaces(
             // Keeps its space from the start so the card never jumps when the example appears.
             Text(
                 text = example,
-                style = MaterialTheme.typography.bodyLarge,
-                fontStyle = FontStyle.Italic,
+                style = Theme.word.example,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -369,7 +367,6 @@ private fun PhaseIndicator(step: ListeningStep, isPlaying: Boolean) {
 
 @Composable
 private fun Equalizer(active: Boolean) {
-    val transition = rememberInfiniteTransition(label = "listening-eq")
     // Bars ease down to rest instead of snapping when speech stops.
     val activity by animateFloatAsState(
         targetValue = if (active) 1f else 0f,
@@ -382,12 +379,7 @@ private fun Equalizer(active: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EQ_BAR_PERIODS_MS.forEach { period ->
-            val fraction by transition.animateFloat(
-                initialValue = 0f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(period), RepeatMode.Reverse),
-                label = "listening-eq-bar",
-            )
+            val fraction by animateLoop(from = 0f, to = 1f, durationMillis = period)
             Box(
                 modifier = Modifier
                     .width(EQ_BAR_WIDTH)
@@ -466,15 +458,7 @@ private fun PlayButton(isPlaying: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun PlayHalo(strength: () -> Float) {
-    val pulse by rememberInfiniteTransition(label = "listening-halo").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            tween(HALO_PERIOD_MS, easing = Theme.motion.easingStandard),
-            RepeatMode.Reverse,
-        ),
-        label = "listening-halo-pulse",
-    )
+    val pulse by animateLoop(from = 0f, to = 1f, durationMillis = HALO_PERIOD_MS)
     val primary = MaterialTheme.colorScheme.primary
     Box(
         modifier = Modifier

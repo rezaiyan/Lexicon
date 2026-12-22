@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -42,6 +43,7 @@ import theme.Theme
 fun SheetPage(
     title: String,
     modifier: Modifier = Modifier,
+    titleStyle: TextStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
     eyebrow: String? = null,
     highlight: String? = null,
     subtitle: String? = null,
@@ -76,7 +78,7 @@ fun SheetPage(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                SheetTitle(title = title, highlight = highlight)
+                SheetTitle(title = title, highlight = highlight, style = titleStyle)
                 subtitle?.let {
                     Text(
                         text = it,
@@ -112,7 +114,12 @@ fun SheetFooter(modifier: Modifier = Modifier, content: @Composable ColumnScope.
 
 /** headlineSmall title; [highlight] is appended in the accent color ("What topics *interest you?*"). */
 @Composable
-fun SheetTitle(title: String, modifier: Modifier = Modifier, highlight: String? = null) {
+fun SheetTitle(
+    title: String,
+    modifier: Modifier = Modifier,
+    highlight: String? = null,
+    style: TextStyle = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+) {
     val accent = MaterialTheme.colorScheme.primary
     Text(
         text = buildAnnotatedString {
@@ -122,8 +129,7 @@ fun SheetTitle(title: String, modifier: Modifier = Modifier, highlight: String? 
                 withStyle(SpanStyle(color = accent)) { append(highlight) }
             }
         },
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
+        style = style,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.semantics { heading() },
     )

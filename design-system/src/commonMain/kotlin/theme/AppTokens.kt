@@ -4,8 +4,13 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -56,9 +61,6 @@ data class AppDimensions(
     val iconSizeHuge: Dp = 48.dp,
     val iconSizeMassive: Dp = 60.dp,
 
-    // Corner radii
-    val cardCornerRadius: Dp = 12.dp,
-
     // Component heights
     val buttonHeight: Dp = 56.dp,
     val buttonHeightSmall: Dp = 40.dp,
@@ -97,6 +99,8 @@ data class AppShapes(
     val medium: Dp = 12.dp,
     val large: Dp = 16.dp,
     val extraLarge: Dp = 24.dp,
+    /** The physical word card. */
+    val wordCard: Dp = 28.dp,
     val pill: Dp = 100.dp,
 )
 
@@ -137,7 +141,39 @@ data class AppMotion(
     val easingAccelerate: Easing = FastOutLinearInEasing,
     val easingLinear: Easing = LinearEasing,
     val easingEmphasized: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f),
-)
+
+    /**
+     * The device asks for less motion: things jump to their end state. Check it before starting a
+     * loop or a purely decorative animation.
+     */
+    val reduced: Boolean = false,
+) {
+    /** For things that land, like a flipped card or an opened tile: a small overshoot. */
+    fun <T> settle(): FiniteAnimationSpec<T> =
+        if (reduced) snap() else spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow)
+
+    /** For feedback under the finger: quick, no overshoot. */
+    fun <T> press(): FiniteAnimationSpec<T> =
+        if (reduced) snap() else spring(stiffness = Spring.StiffnessMedium)
+
+    companion object {
+        val Reduced = AppMotion(
+            durationXShort = 0,
+            durationShort = 0,
+            durationShort2 = 0,
+            durationMedium = 0,
+            durationMedium2 = 0,
+            durationLong = 0,
+            durationXLong = 0,
+            durationXXLong = 0,
+            reduced = true,
+        )
+    }
+}
+
+/** Whether the device's "reduce motion" (or "remove animations") setting is on. */
+@Composable
+internal expect fun rememberReducedMotion(): Boolean
 
 // endregion
 
@@ -178,10 +214,10 @@ data class AppBreakpoints(
 // region Gradients
 
 // Color constants shared between color schemes and gradients
-internal val LightBackground = Color(0xFFF8F6F7)
+internal val LightBackground = Color(0xFFF6F3FB)
 internal val LightSurface = Color(0xFFFFFFFF)
-internal val DarkBackground = Color(0xFF16161A)
-internal val DarkSurface = Color(0xFF1E1E1E)
+internal val DarkBackground = Color(0xFF141020)
+internal val DarkSurface = Color(0xFF201A30)
 
 @Immutable
 data class AppGradients(

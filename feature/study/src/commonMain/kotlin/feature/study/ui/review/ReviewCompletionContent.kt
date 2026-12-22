@@ -17,13 +17,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,17 +35,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import components.PrimaryButton
 import components.animation.ConfettiOverlay
 import components.animation.staggeredFadeSlide
 import components.sheet.SheetGroup
 import components.sheet.SheetSectionLabel
 import domain.word.model.Word
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.completion_done_for_now
 import lexicon.resources.generated.resources.completion_good_message
 import lexicon.resources.generated.resources.completion_good_title
 import lexicon.resources.generated.resources.completion_great_message
 import lexicon.resources.generated.resources.completion_great_title
-import lexicon.resources.generated.resources.completion_done_for_now
 import lexicon.resources.generated.resources.completion_keep_going
 import lexicon.resources.generated.resources.completion_missed_title
 import lexicon.resources.generated.resources.completion_okay_message
@@ -173,21 +173,14 @@ fun ReviewCompletionContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // More cards waiting: keeping the momentum is the main action, stopping the second.
-                Button(
+                PrimaryButton(
+                    text = if (moreDue > 0) {
+                        stringResource(Res.string.completion_keep_going, moreDue)
+                    } else {
+                        stringResource(Res.string.done)
+                    },
                     onClick = if (moreDue > 0) onKeepGoing else onDismiss,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    shape = RoundedCornerShape(Theme.shapes.pill),
-                ) {
-                    Text(
-                        text = if (moreDue > 0) {
-                            stringResource(Res.string.completion_keep_going, moreDue)
-                        } else {
-                            stringResource(Res.string.done)
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                )
                 if (moreDue > 0) {
                     TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(text = stringResource(Res.string.completion_done_for_now))
@@ -258,7 +251,7 @@ private fun StreakBadge(
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
     ) {
         Icon(
-            imageVector = Icons.Default.LocalFireDepartment,
+            imageVector = Icons.Rounded.LocalFireDepartment,
             contentDescription = null,
             tint = AppColors.tertiary,
             modifier = Modifier.size(18.dp),
@@ -295,8 +288,7 @@ private fun MissedWordsSection(
                 ) {
                     Text(
                         text = word.originalWord,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = Theme.word.row,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

@@ -1,7 +1,7 @@
 package feature.profile.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.runtime.Composable
 import components.sheet.ConfirmSheetContent
 import lexicon.resources.generated.resources.Res
@@ -17,7 +17,7 @@ fun LogoutDialogContent(
     onDismiss: () -> Unit
 ) {
     ConfirmSheetContent(
-        icon = Icons.AutoMirrored.Filled.Logout,
+        icon = Icons.AutoMirrored.Rounded.Logout,
         title = stringResource(Res.string.logout_title),
         message = stringResource(Res.string.logout_message),
         confirmText = stringResource(Res.string.logout),

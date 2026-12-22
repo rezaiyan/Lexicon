@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -25,38 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import theme.Theme
-
-/** Filled pill (buttonHeight min). Pass error colors for destructive actions. */
-@Composable
-fun SheetPrimaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    isLoading: Boolean = false,
-    icon: ImageVector? = null,
-    containerColor: Color = MaterialTheme.colorScheme.primary,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled && !isLoading,
-        modifier = modifier.fillMaxWidth().heightIn(min = Theme.dimensions.buttonHeight),
-        shape = RoundedCornerShape(Theme.shapes.pill),
-        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
-    ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
-                color = contentColor,
-                strokeWidth = Theme.spacing.xxxs,
-            )
-        } else {
-            ButtonLabel(text, icon)
-        }
-    }
-}
 
 @Composable
 fun SheetTonalButton(
@@ -137,11 +107,20 @@ fun SheetDestructiveIconButton(
     }
 }
 
+/** Shrinks a long label before it would cut off or wrap. */
 @Composable
-private fun ButtonLabel(text: String, icon: ImageVector?) {
+internal fun ButtonLabel(text: String, icon: ImageVector?, modifier: Modifier = Modifier) {
     if (icon != null) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(Theme.dimensions.iconSizeMedium))
         Spacer(Modifier.size(Theme.spacing.xs))
     }
-    Text(text = text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+    val style = MaterialTheme.typography.titleMedium
+    Text(
+        text = text,
+        style = style,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize, stepSize = 1.sp),
+        modifier = modifier,
+    )
 }

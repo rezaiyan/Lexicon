@@ -40,7 +40,6 @@ import overlay.bottomsheet.BottomSheetPages
 import overlay.bottomsheet.rememberBottomSheetPageNavigator
 import overlay.bottomsheet.showSizeToFitBottomSheet
 import presentation.ui.components.SettingsCard
-import theme.AppColors
 
 /** Settings entry for AI apps connected over MCP. Only shown while at least one is connected. */
 @Composable
@@ -49,7 +48,6 @@ fun ConnectedAppsSettingsCard(onClick: () -> Unit) {
         icon = Icons.Rounded.SmartToy,
         title = stringResource(Res.string.connected_apps),
         subtitle = stringResource(Res.string.connected_apps_subtitle),
-        iconBackgroundColor = AppColors.settingsConnectedAppsIcon,
         onClick = onClick,
     )
 }

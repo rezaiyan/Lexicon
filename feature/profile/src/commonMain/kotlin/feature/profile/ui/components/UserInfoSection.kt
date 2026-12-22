@@ -1,19 +1,22 @@
 package feature.profile.ui.components
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,33 +32,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import components.Pill
+import components.animation.animateLoop
+import domain.common.util.EpochDateFormatter
 import feature.profile.model.ProfileSubscriptionStatus
 import feature.profile.model.ProfileUserUiModel
-import components.Pill
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.credits_balance_refills
+import lexicon.resources.generated.resources.credits_balance_title
 import lexicon.resources.generated.resources.free_plan
 import lexicon.resources.generated.resources.member_since
+import lexicon.resources.generated.resources.premium_member
 import lexicon.resources.generated.resources.profile_add_your_name
 import lexicon.resources.generated.resources.profile_email_hidden_by_apple
-import lexicon.resources.generated.resources.premium_member
 import lexicon.resources.generated.resources.profile_payment_issue
 import lexicon.resources.generated.resources.profile_premium_paused
 import lexicon.resources.generated.resources.profile_premium_until
 import lexicon.resources.generated.resources.trial_active
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material3.HorizontalDivider
-import domain.common.util.EpochDateFormatter
-import lexicon.resources.generated.resources.credits_balance_refills
-import lexicon.resources.generated.resources.credits_balance_title
-import org.jetbrains.compose.resources.pluralStringResource
 
 /**
  * Profile header card: compact avatar, display name, email, subscription status pill and
@@ -151,7 +147,7 @@ private fun CreditsRow(balance: Int, refillsAtMillis: Long?) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
     ) {
-        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(
             text = pluralStringResource(Res.plurals.credits_balance_title, balance, balance),
             style = MaterialTheme.typography.titleSmall,
@@ -206,7 +202,7 @@ private fun CompactAvatar(
                 color = MaterialTheme.colorScheme.primary,
             )
             else -> Icon(
-                imageVector = Icons.Default.Person,
+                imageVector = Icons.Rounded.Person,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(Theme.dimensions.iconSizeXLarge),
@@ -226,16 +222,7 @@ internal fun ProfileAvatar(
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
 
     // Breathing scale animation on the glow
-    val infiniteTransition = rememberInfiniteTransition(label = "avatarGlow")
-    val glowScale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.06f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(3000),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "glowScale"
-    )
+    val glowScale by animateLoop(from = 1f, to = 1.06f, durationMillis = 3000)
 
     Box(
         modifier = modifier,
@@ -297,7 +284,7 @@ internal fun ProfileAvatar(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.Person,
+                        imageVector = Icons.Rounded.Person,
                         contentDescription = null,
                         modifier = Modifier.size(Theme.dimensions.iconSizeMassive),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer

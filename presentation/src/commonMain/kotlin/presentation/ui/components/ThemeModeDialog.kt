@@ -1,9 +1,9 @@
 package presentation.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Brightness4
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.rounded.Brightness4
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.runtime.Composable
 import components.sheet.SheetGroup
 import components.sheet.SheetPage
@@ -58,9 +58,9 @@ internal fun ThemeMode.label() = stringResource(
 )
 
 private fun ThemeMode.icon() = when (this) {
-    ThemeMode.LIGHT -> Icons.Default.LightMode
-    ThemeMode.DARK -> Icons.Default.DarkMode
-    ThemeMode.AUTO -> Icons.Default.Brightness4
+    ThemeMode.LIGHT -> Icons.Rounded.LightMode
+    ThemeMode.DARK -> Icons.Rounded.DarkMode
+    ThemeMode.AUTO -> Icons.Rounded.Brightness4
 }
 
 @Composable

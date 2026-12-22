@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CreditCard
-import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.NotificationsNone
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,7 +41,6 @@ import lexicon.resources.generated.resources.paywall_timeline_title
 import lexicon.resources.generated.resources.paywall_timeline_today
 import lexicon.resources.generated.resources.paywall_timeline_today_desc
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 /**
@@ -75,21 +74,21 @@ fun TrialTimeline(
             color = MaterialTheme.colorScheme.onSurface,
         )
         TimelineStep(
-            icon = Icons.Outlined.LockOpen,
-            color = AppColors.subscriptionPremiumAccent,
+            icon = Icons.Rounded.LockOpen,
+            color = MaterialTheme.colorScheme.primary,
             title = stringResource(Res.string.paywall_timeline_today),
             description = stringResource(Res.string.paywall_timeline_today_desc),
             showConnector = true,
         )
         TimelineStep(
-            icon = Icons.Outlined.NotificationsNone,
-            color = AppColors.subscriptionRecommended,
+            icon = Icons.Rounded.NotificationsNone,
+            color = MaterialTheme.colorScheme.primary,
             title = stringResource(Res.string.paywall_timeline_cancel, lastFreeDate),
             description = stringResource(Res.string.paywall_timeline_cancel_desc, store),
             showConnector = true,
         )
         TimelineStep(
-            icon = Icons.Outlined.CreditCard,
+            icon = Icons.Rounded.CreditCard,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             title = stringResource(Res.string.paywall_timeline_charge, chargeDate),
             description = stringResource(Res.string.paywall_timeline_charge_desc, price),

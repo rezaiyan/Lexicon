@@ -11,17 +11,18 @@ import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
 import domain.focus.usecase.MarkTodayUseCase
-import domain.focus.usecase.TodayMark
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
+import domain.focus.usecase.TodayMark
 import domain.notifications.usecase.ScheduleNotificationsUseCase
 import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.settings.usecase.GetSkipTagSelectorUseCase
 import domain.settings.usecase.SetDailyGoalWordsUseCase
-import domain.streak.usecase.GetStreakUseCase
 import domain.settings.usecase.SetSkipTagSelectorUseCase
+import domain.streak.usecase.GetStreakUseCase
 import domain.tag.model.Tag
 import domain.word.model.DailyPlan
+import domain.word.model.LearningStage
 import domain.word.model.TodayPath
 import domain.word.usecase.EvaluateProgressUseCase
 import feature.study.model.ProgressScreenState
@@ -57,7 +58,7 @@ data class StudyProgressState(
     val dueTags: List<Tag> = emptyList(),
     val tags: List<Tag> = emptyList(),
     val skipTagSelector: Boolean = false,
-    val stageTagsMap: Map<Int, List<Tag>> = emptyMap(),
+    val stageTagsMap: Map<LearningStage, List<Tag>> = emptyMap(),
     val focus: LearningFocus = LearningFocus.All,
     val languages: List<LanguageSummary> = emptyList(),
     val nudge: LanguageSummary? = null,
@@ -206,7 +207,7 @@ class StudyProgressViewModel(
                             showIntro = overview.showIntro,
                             tags = overview.tagStats.tags,
                             dueTags = overview.tagStats.dueTags,
-                            stageTagsMap = overview.tagStats.tagsByLevel,
+                            stageTagsMap = overview.tagStats.tagsByStage,
                             reviewedToday = overview.reviewedToday,
                             plan = overview.plan,
                             path = overview.path,

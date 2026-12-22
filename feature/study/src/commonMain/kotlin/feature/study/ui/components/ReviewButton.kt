@@ -50,7 +50,7 @@ fun ReviewButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(Theme.shapes.large),
             colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
             contentPadding = PaddingValues(horizontal = Theme.spacing.sm, vertical = Theme.spacing.xs),
         ) {

@@ -25,35 +25,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import components.WordStage
 import domain.insights.model.InsightWord
 import feature.insights.coach.model.StagesUi
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.insights_coach_hardest
 import lexicon.resources.generated.resources.insights_hardest_right
 import lexicon.resources.generated.resources.insights_review_hardest
-import lexicon.resources.generated.resources.insights_stage_learning
-import lexicon.resources.generated.resources.insights_stage_mastered
-import lexicon.resources.generated.resources.insights_stage_new
-import lexicon.resources.generated.resources.insights_stage_strong
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
 private val StageBarHeight = 10.dp
 private val LegendDotSize = 8.dp
 
-/** Where the library stands (new → mastered) and the words that need work most, with a way to review them. */
+/** Where the library stands (new → known) and the words that need work most, with a way to review them. */
 @Composable
 internal fun LibrarySection(stages: StagesUi, hardest: List<InsightWord>, onReviewHardest: () -> Unit) {
-    val buckets = listOf(
-        Bucket(stringResource(Res.string.insights_stage_new), stages.new, MaterialTheme.colorScheme.outlineVariant),
-        Bucket(
-            stringResource(Res.string.insights_stage_learning),
-            stages.learning,
-            MaterialTheme.colorScheme.primary.copy(alpha = Theme.opacity.dimming),
-        ),
-        Bucket(stringResource(Res.string.insights_stage_strong), stages.strong, MaterialTheme.colorScheme.primary),
-        Bucket(stringResource(Res.string.insights_stage_mastered), stages.mastered, Theme.colors.success),
-    )
+    val counts = listOf(stages.new, stages.learning, stages.strong, stages.known)
+    val buckets = WordStage.entries.map { Bucket(stringResource(it.label), counts[it.ordinal], it.color) }
     InsightsPanel {
         StageBar(buckets, stages.total)
         Row(Modifier.fillMaxWidth()) {

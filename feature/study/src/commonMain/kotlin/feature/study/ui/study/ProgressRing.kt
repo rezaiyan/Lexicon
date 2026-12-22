@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import theme.Theme
 
 /**
  * Reusable animated progress ring.
@@ -71,9 +72,10 @@ fun ProgressRing(
     sweepAngle: Float = 360f,
     content: @Composable BoxScope.() -> Unit = {}
 ) {
+    val motion = Theme.motion
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+        animationSpec = tween(motion.durationXXLong, easing = FastOutSlowInEasing),
         label = "progressRing"
     )
 

@@ -15,7 +15,6 @@ import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
-import androidx.glance.unit.ColorProvider as GlanceColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -28,14 +27,15 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider as GlanceColorProvider
 import com.alirezaiyan.vokab.MainActivity
 import domain.widget.model.DailyWidgetData
 
 // Brand colors from the app's design system (AppColors + AppTheme)
-private val Primary = ColorProvider(Color(0xFF7F5AF0), Color(0xFFA78BFA))
+private val Primary = ColorProvider(Color(0xFF6A45E0), Color(0xFFA78BFA))
 private val OnSurface = ColorProvider(Color(0xFF1E1E1E), Color(0xFFFFFFFE))
 private val OnSurfaceVariant = ColorProvider(Color(0xFF6B7280), Color(0xFFCCCCCC))
-private val Surface = ColorProvider(Color(0xFFFFFFFF), Color(0xFF1E1E1E))
+private val Surface = ColorProvider(Color(0xFFFFFFFF), Color(0xFF201A30))
 private val SurfaceContainer = ColorProvider(Color(0xFFF5F4F1), Color(0xFF2C2C2C))
 private val Success = ColorProvider(Color(0xFF2CB67D), Color(0xFF4ADE80))
 

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import components.PrimaryButton
 import domain.word.model.ReviewSource
 import domain.word.model.TodayPath
 import domain.word.model.TodayPath.Step
@@ -63,7 +64,6 @@ import lexicon.resources.generated.resources.today_title
 import lexicon.resources.generated.resources.today_tomorrow
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 import theme.legible
 
@@ -90,7 +90,7 @@ fun TodaySection(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Theme.shapes.large))
-            .background(AppColors.primary.copy(alpha = Theme.opacity.hover))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = Theme.opacity.hover))
             .padding(Theme.spacing.heroPadding),
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
     ) {
@@ -127,17 +127,22 @@ private fun StreakPill(days: Int) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(Theme.shapes.pill))
-            .background(AppColors.tertiary.copy(alpha = Theme.opacity.focus))
+            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = Theme.opacity.focus))
             .padding(horizontal = Theme.spacing.sm, vertical = Theme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
     ) {
-        Icon(Icons.Rounded.LocalFireDepartment, null, tint = AppColors.tertiary, modifier = Modifier.size(16.dp))
+        Icon(
+            imageVector = Icons.Rounded.LocalFireDepartment,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
+        )
         Text(
             text = stringResource(Res.string.completion_streak_days, days),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = AppColors.tertiary.legible(),
+            color = MaterialTheme.colorScheme.tertiary.legible(),
         )
     }
 }
@@ -158,7 +163,7 @@ private fun FirstDay(path: TodayPath, onStart: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    HeroButton(label = stringResource(Res.string.today_start), onClick = onStart)
+    PrimaryButton(text = stringResource(Res.string.today_start), onClick = onStart)
 }
 
 @Composable
@@ -194,7 +199,7 @@ private fun CatchUpDays(schedule: List<Int>) {
                         .weight(1f)
                         .clip(RoundedCornerShape(Theme.shapes.medium))
                         .background(
-                            if (index == 0) AppColors.primary.copy(alpha = Theme.opacity.focus)
+                            if (index == 0) MaterialTheme.colorScheme.primary.copy(alpha = Theme.opacity.focus)
                             else MaterialTheme.colorScheme.surface,
                         )
                         .padding(Theme.spacing.sm),
@@ -284,7 +289,7 @@ private fun StepRow(
                         .width(Connector)
                         .weight(1f)
                         .background(
-                            if (status == Step.Done) AppColors.secondary else MaterialTheme.colorScheme.outlineVariant,
+                            with(MaterialTheme.colorScheme) { if (status == Step.Done) secondary else outlineVariant },
                         ),
                 )
             }
@@ -321,8 +326,8 @@ private fun StepRow(
 @Composable
 private fun StepDot(status: Step, icon: ImageVector) {
     val (background, tint) = when (status) {
-        Step.Done -> AppColors.secondary to Color.White
-        Step.Next -> AppColors.primary to Color.White
+        Step.Done -> MaterialTheme.colorScheme.secondary to Color.White
+        Step.Next -> MaterialTheme.colorScheme.primary to Color.White
         Step.Later, Step.Paused -> Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
     }
     Box(
@@ -357,11 +362,11 @@ private fun StepDot(status: Step, icon: ImageVector) {
 private fun NextButton(path: TodayPath, onStudy: () -> Unit, onUse: () -> Unit) {
     val left = path.plan.words.size
     when {
-        left > 0 -> HeroButton(
-            label = stringResource(Res.string.today_continue),
+        left > 0 -> PrimaryButton(
+            text = stringResource(Res.string.today_continue),
             badge = stringResource(Res.string.study_today_count, left.toString()),
             onClick = onStudy,
         )
-        path.use == Step.Next -> HeroButton(label = stringResource(Res.string.today_play), onClick = onUse)
+        path.use == Step.Next -> PrimaryButton(text = stringResource(Res.string.today_play), onClick = onUse)
     }
 }

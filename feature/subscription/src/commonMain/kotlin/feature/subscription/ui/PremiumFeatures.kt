@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,7 +28,6 @@ import lexicon.resources.generated.resources.paywall_feature_ai_credits_generic
 import lexicon.resources.generated.resources.paywall_free_forever
 import lexicon.resources.generated.resources.paywall_free_forever_desc
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 /**
@@ -59,7 +58,7 @@ fun PremiumFeatureList(
                 .padding(vertical = Theme.spacing.xs),
         ) {
             PremiumFeatureRow(
-                icon = Icons.Outlined.AutoAwesome,
+                icon = Icons.Rounded.AutoAwesome,
                 title = monthlyAiCredits
                     ?.let { stringResource(Res.string.paywall_feature_ai_credits, it) }
                     ?: stringResource(Res.string.paywall_feature_ai_credits_generic),
@@ -77,7 +76,7 @@ private fun PremiumFeatureRow(
     description: String,
     unlocked: Boolean,
 ) {
-    val accent = AppColors.subscriptionPremiumAccent
+    val accent = MaterialTheme.colorScheme.primary
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -117,7 +116,7 @@ private fun PremiumFeatureRow(
         }
         if (unlocked) {
             Icon(
-                Icons.Outlined.CheckCircle,
+                Icons.Rounded.CheckCircle,
                 contentDescription = null,
                 tint = Theme.colors.success,
                 modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
@@ -140,7 +139,7 @@ fun FreePlanNote(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
     ) {
         Icon(
-            Icons.Outlined.CheckCircle,
+            Icons.Rounded.CheckCircle,
             contentDescription = null,
             tint = Theme.colors.success,
             modifier = Modifier.size(Theme.dimensions.iconSizeMedium),

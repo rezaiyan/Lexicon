@@ -13,11 +13,11 @@ import feature.insights.coach.model.ChangeUnit
 import feature.insights.coach.model.StagesUi
 import feature.insights.coach.model.StatUi
 import feature.insights.coach.model.Trend
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 
 class InsightsUiMapperTest {
 
@@ -129,7 +129,7 @@ class InsightsUiMapperTest {
             level0Count = 4, level1Count = 3, level2Count = 2, level3Count = 1,
             level4Count = 1, level5Count = 1, level6Count = 5, totalWords = 17,
         )
-        assertEquals(StagesUi(new = 4, learning = 5, strong = 3, mastered = 5), InsightsUiMapper.stages(stats))
+        assertEquals(StagesUi(new = 4, learning = 5, strong = 3, known = 5), InsightsUiMapper.stages(stats))
     }
 
     @Test

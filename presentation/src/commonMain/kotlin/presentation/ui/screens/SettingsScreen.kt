@@ -12,6 +12,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import components.GroupedSection
+import components.sheet.SheetTextButton
+import core.isDebugMode
 import feature.profile.navigation.showDeleteAccountSheet
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -56,6 +58,7 @@ import lexicon.resources.generated.resources.settings
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
+    onOpenCatalogue: () -> Unit,
 ) {
     LexiconColumn(
         title = stringResource(Res.string.settings),
@@ -66,6 +69,7 @@ fun SettingsScreen(
     ) {
         Column(modifier = Modifier.padding(top = Theme.spacing.xs, bottom = Theme.spacing.xl)) {
             SettingsSections()
+            if (isDebugMode()) SheetTextButton(text = "Design catalogue", onClick = onOpenCatalogue)
         }
     }
 }

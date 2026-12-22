@@ -1,6 +1,5 @@
 package feature.study.ui.wordrush
 
-import expects.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -21,7 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -42,6 +41,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import components.ErrorScreen
 import components.LoadingScreen
+import expects.BackHandler
 import feature.study.wordrush.WordRushPhase
 import feature.study.wordrush.WordRushPowerUp
 import feature.study.wordrush.WordRushState
@@ -194,7 +194,7 @@ private fun WordRushTopBar(onDismiss: () -> Unit) {
         )
         IconButton(onClick = onDismiss) {
             Icon(
-                imageVector = Icons.Default.Close,
+                imageVector = Icons.Rounded.Close,
                 contentDescription = stringResource(Res.string.close),
             )
         }
@@ -211,6 +211,7 @@ private fun WordRushPhaseContent(
     onPlayAgain: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val motion = Theme.motion
     val phaseKey by remember {
         derivedStateOf {
             when (stateHolder.value.phase) {
@@ -226,8 +227,8 @@ private fun WordRushPhaseContent(
     AnimatedContent(
         targetState = phaseKey,
         transitionSpec = {
-            (fadeIn(tween(200)) + scaleIn(tween(200), initialScale = 0.95f))
-                .togetherWith(fadeOut(tween(150)))
+            (fadeIn(tween(motion.durationShort2)) + scaleIn(tween(motion.durationShort2), initialScale = 0.95f))
+                .togetherWith(fadeOut(tween(motion.durationShort)))
         },
         label = "phase-transition",
     ) { key ->

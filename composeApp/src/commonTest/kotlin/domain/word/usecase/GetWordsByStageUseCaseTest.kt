@@ -1,22 +1,22 @@
 package domain.word.usecase
 
-import domain.word.add.model.AddWordsOutcome
 import core.common.Try
+import domain.word.add.model.AddWordsOutcome
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
 import domain.word.repository.DeleteWordsProgress
 import domain.word.repository.IWordRepository
 import domain.word.repository.UpdateWordsLanguagesProgress
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import utils.Language
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class GetWordsByStageUseCaseTest {
 
@@ -25,10 +25,10 @@ class GetWordsByStageUseCaseTest {
 
     @Test
     fun `returns words for specified learning stage`() = runTest {
-        val stage = LearningStage.LEVEL_2_FAMILIAR
+        val stage = LearningStage.LEARNING
         val words = listOf(
-            createWord(id = 1, level = stage.level, original = "alpha"),
-            createWord(id = 2, level = stage.level, original = "beta")
+            createWord(id = 1, level = stage.levels.first, original = "alpha"),
+            createWord(id = 2, level = stage.levels.first, original = "beta")
         )
         repository.setWordsForStage(stage, words)
 

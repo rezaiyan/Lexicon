@@ -13,7 +13,6 @@ import lexicon.resources.generated.resources.support_title
 import lexicon.resources.generated.resources.support_unread_reply
 import org.jetbrains.compose.resources.stringResource
 import presentation.ui.components.SettingsCard
-import theme.AppColors
 
 /** @param hasUnreadReply Shows a red dot until the user reads support's reply in the chat. */
 @Composable
@@ -23,7 +22,6 @@ fun SupportSettingsCard(hasUnreadReply: Boolean, onClick: () -> Unit) {
         icon = Icons.Rounded.SupportAgent,
         title = stringResource(Res.string.support_title),
         subtitle = stringResource(Res.string.support_settings_subtitle),
-        iconBackgroundColor = AppColors.settingsSupportIcon,
         onClick = onClick,
         trailingContent = if (hasUnreadReply) {
             { Badge(modifier = Modifier.semantics { contentDescription = unreadDescription }) }

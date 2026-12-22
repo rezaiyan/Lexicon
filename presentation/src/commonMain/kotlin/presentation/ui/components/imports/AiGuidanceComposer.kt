@@ -14,9 +14,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,11 +28,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,11 +67,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import components.BrandFilterChip
-import components.SnapStepPicker
 import components.CounterPill
+import components.LabeledSwitch
+import components.SnapStepPicker
 import components.sheet.IconTile
 import components.sheet.SheetSectionLabel
-import components.LabeledSwitch
 import domain.ai.model.AiInstruction
 import feature.addwords.model.GuidanceDraft
 import feature.addwords.model.InstructionProblem
@@ -222,7 +222,7 @@ private fun CollapsibleHeader(header: GuidanceHeader, activeCount: Int, expanded
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
     ) {
-        IconTile(icon = Icons.Default.AutoAwesome, tinted = true)
+        IconTile(icon = Icons.Rounded.AutoAwesome, tinted = true)
         Column(modifier = Modifier.weight(1f)) {
             Text(header.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Text(
@@ -235,7 +235,7 @@ private fun CollapsibleHeader(header: GuidanceHeader, activeCount: Int, expanded
             CounterPill(text = stringResource(Res.string.ai_guidance_active, activeCount))
         }
         Icon(
-            Icons.Default.ExpandMore,
+            Icons.Rounded.ExpandMore,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.rotate(chevron),
@@ -254,7 +254,7 @@ private fun SparkleBadge(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            Icons.Default.AutoAwesome,
+            Icons.Rounded.AutoAwesome,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
@@ -350,7 +350,7 @@ private fun PromptHeader(text: String, canClear: Boolean, onClear: () -> Unit) {
             if (canClear) {
                 IconButton(onClick = onClear, modifier = Modifier.size(Theme.dimensions.touchTarget)) {
                     Icon(
-                        Icons.Default.Close,
+                        Icons.Rounded.Close,
                         contentDescription = stringResource(Res.string.ai_guidance_clear),
                         modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
                     )
@@ -380,7 +380,7 @@ private fun StarterRow(starters: List<String>, onStarter: (String) -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
                 ) {
                     Icon(
-                        Icons.Default.Add,
+                        Icons.Rounded.Add,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
@@ -558,7 +558,7 @@ private fun InstructionProblemNote(problem: InstructionProblem, onContinueWithou
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
             Icon(
-                Icons.Default.Info,
+                Icons.Rounded.Info,
                 contentDescription = null,
                 tint = content,
                 modifier = Modifier.size(Theme.dimensions.iconSizeSmall),

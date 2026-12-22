@@ -23,7 +23,7 @@ tags:
     direction: DOWN
     timeout: 8000
 - scrollUntilVisible:
-    element: "Mastered"
+    element: "Known"
     direction: DOWN
     timeout: 8000
 

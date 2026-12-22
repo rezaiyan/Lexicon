@@ -1,15 +1,15 @@
 package presentation.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import components.PrimaryButton
 import components.sheet.ConfirmSheetContent
 import components.sheet.SheetGroup
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSwitchRow
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.done
@@ -33,7 +33,7 @@ fun NotificationPermissionContent(
     onEnableNotifications: () -> Unit
 ) {
     ConfirmSheetContent(
-        icon = Icons.Default.Notifications,
+        icon = Icons.Rounded.Notifications,
         title = stringResource(Res.string.notification_permission_title),
         message = stringResource(Res.string.notification_permission_message),
         confirmText = stringResource(Res.string.notification_open_settings),
@@ -58,7 +58,7 @@ fun NotificationSettingsContent(
         subtitle = stringResource(Res.string.notification_settings_subtitle),
         onClose = onDismiss,
         footer = {
-            SheetPrimaryButton(text = stringResource(Res.string.done), onClick = onDismiss)
+            PrimaryButton(text = stringResource(Res.string.done), onClick = onDismiss)
         },
     ) {
         SheetGroup {
@@ -69,7 +69,7 @@ fun NotificationSettingsContent(
                 } else {
                     stringResource(Res.string.notification_missing_nudges)
                 },
-                icon = Icons.Default.Notifications,
+                icon = Icons.Rounded.Notifications,
                 checked = notificationsEnabled,
                 onCheckedChange = onNotificationsToggle,
                 enabled = systemNotificationsEnabled,
@@ -78,7 +78,7 @@ fun NotificationSettingsContent(
             SheetSwitchRow(
                 title = stringResource(Res.string.notification_study_reminders),
                 subtitle = stringResource(Res.string.notification_study_reminders_subtitle),
-                icon = Icons.Default.Schedule,
+                icon = Icons.Rounded.Schedule,
                 checked = reviewRemindersEnabled,
                 onCheckedChange = onReviewRemindersToggle,
                 enabled = notificationsEnabled,

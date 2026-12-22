@@ -3,11 +3,12 @@ package domain.focus
 import domain.focus.model.LanguageSummary
 import domain.focus.model.LearningFocus
 import domain.tag.model.Tag
+import domain.word.model.LearningStage
 import domain.word.model.Word
-import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import utils.Language
 
 class LearningFocusPolicyTest {
 
@@ -199,12 +200,19 @@ class LearningFocusPolicyTest {
     @Test
     fun `tagStats in Single focus drops tags without focused words`() {
         val tags = listOf(tag(1, "Food"), tag(2, "Travel"))
-        val focused = listOf(word(1, Language.GERMAN, level = 2, tags = listOf(1L)))
+        val focused = listOf(
+            word(1, Language.GERMAN, level = 1, tags = listOf(1L)),
+            word(2, Language.GERMAN, level = 2, tags = listOf(1L)),
+        )
         val stats = LearningFocusPolicy.tagStats(tags, focused, LearningFocus.Single(Language.GERMAN), now)
         assertEquals(listOf(1L), stats.tags.map { it.id })
-        assertEquals(1L, stats.tags.single().wordCount)
+        assertEquals(2L, stats.tags.single().wordCount)
         assertEquals(listOf(1L), stats.dueTags.map { it.id })
-        assertEquals(mapOf(2 to listOf(1L)), stats.tagsByLevel.mapValues { (_, v) -> v.map { it.id } })
+        // Both levels belong to one stage, so the tag appears once with both words counted.
+        assertEquals(
+            mapOf(LearningStage.LEARNING to listOf(1L to 2L)),
+            stats.tagsByStage.mapValues { (_, v) -> v.map { it.id to it.wordCount } },
+        )
     }
 
     @Test
@@ -214,6 +222,6 @@ class LearningFocusPolicyTest {
         val stats = LearningFocusPolicy.tagStats(tags, words, LearningFocus.All, now)
         assertEquals(listOf(1L to 1L, 2L to 0L), stats.tags.map { it.id to it.wordCount })
         assertEquals(emptyList(), stats.dueTags)
-        assertEquals(listOf(0), stats.tagsByLevel.keys.toList())
+        assertEquals(listOf(LearningStage.NEW), stats.tagsByStage.keys.toList())
     }
 }

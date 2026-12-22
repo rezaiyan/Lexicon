@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import components.sheet.SheetPrimaryButton
+import components.PrimaryButton
 import domain.subscription.model.PackagePeriod
 import expects.openUrl
 import feature.subscription.PlanOption
@@ -37,7 +37,6 @@ import lexicon.resources.generated.resources.restore_purchases
 import lexicon.resources.generated.resources.subscription_terms
 import lexicon.resources.generated.resources.terms_of_use
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 /**
@@ -140,11 +139,11 @@ private fun PurchaseCallToAction(plan: PlanOption, isPurchasing: Boolean, onPurc
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
     ) {
-        SheetPrimaryButton(
+        PrimaryButton(
             text = label,
             onClick = onPurchase,
             isLoading = isPurchasing,
-            containerColor = AppColors.subscriptionPremiumAccent,
+            containerColor = MaterialTheme.colorScheme.primary,
             contentColor = Color.White,
         )
         Text(

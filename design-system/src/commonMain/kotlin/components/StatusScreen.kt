@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
 import theme.Theme
 
 /**
@@ -67,7 +64,7 @@ fun LoadingScreen(
  * @param modifier Optional modifier.
  * @param title Optional bold title above the message.
  * @param icon Optional error icon. Defaults to none.
- * @param iconTint Icon tint color. Defaults to error color.
+ * @param iconTint Icon tint color. Neutral by default: a lost connection is not an alarm.
  * @param retryLabel Label for the retry button. When null, no button is shown.
  * @param onRetry Callback for the retry button.
  */
@@ -77,7 +74,7 @@ fun ErrorScreen(
     modifier: Modifier = Modifier,
     title: String? = null,
     icon: ImageVector? = null,
-    iconTint: Color = MaterialTheme.colorScheme.error,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     retryLabel: String? = null,
     onRetry: (() -> Unit)? = null
 ) {
@@ -108,7 +105,7 @@ fun ErrorScreen(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = iconTint,
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
             }
@@ -120,23 +117,7 @@ fun ErrorScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             if (retryLabel != null && onRetry != null) {
-                Button(
-                    onClick = onRetry,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = retryLabel,
-                        maxLines = 1,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        autoSize = TextAutoSize.StepBased(
-                            minFontSize = 10.sp,
-                            maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
-                            stepSize = 1.sp
-                        )
-                    )
-                }
+                PrimaryButton(text = retryLabel, onClick = onRetry)
             }
         }
     }
@@ -193,17 +174,7 @@ fun EmptyScreen(
                 )
             }
             if (actionLabel != null && onAction != null) {
-                Button(
-                    onClick = onAction,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = actionLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                PrimaryButton(text = actionLabel, onClick = onAction)
             }
         }
     }

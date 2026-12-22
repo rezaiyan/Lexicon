@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Rotate90DegreesCw
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Rotate90DegreesCw
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,9 +38,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import components.PrimaryButton
 import components.animation.AiScanOverlay
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetTonalButton
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.extract_words
@@ -106,12 +106,12 @@ internal fun PhotoPreviewPage(
                     enabled = isEnabled,
                     modifier = Modifier.width(IntrinsicSize.Max),
                 )
-                SheetPrimaryButton(
+                PrimaryButton(
                     text = actionWithCost(stringResource(Res.string.extract_words), cost),
                     onClick = onConfirm,
                     enabled = isEnabled && imageBitmap != null,
                     isLoading = isLoading,
-                    icon = Icons.Default.AutoAwesome,
+                    icon = Icons.Rounded.AutoAwesome,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -148,7 +148,7 @@ internal fun PhotoPreviewPage(
                         modifier = Modifier.align(Alignment.TopEnd).padding(Theme.spacing.sm),
                     ) {
                         Icon(
-                            Icons.Default.Rotate90DegreesCw,
+                            Icons.Rounded.Rotate90DegreesCw,
                             contentDescription = stringResource(Res.string.rotate_photo),
                         )
                     }
@@ -190,7 +190,7 @@ private fun ImageLoadError() {
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs, Alignment.CenterVertically),
     ) {
         Icon(
-            Icons.Default.Info,
+            Icons.Rounded.Info,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.error,
             modifier = Modifier.size(Theme.dimensions.iconSize),

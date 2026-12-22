@@ -2,8 +2,8 @@ package domain.word.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
  * Comprehensive tests for ProgressStats data class
@@ -354,7 +354,7 @@ class ProgressStatsTest {
         )
 
         assertEquals(
-            listOf(1, 2, 3, 4, 5, 6, 7),
+            listOf(1, 5, 15, 7),
             LearningStage.entries.map(stats::countFor)
         )
     }

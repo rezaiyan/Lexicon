@@ -24,15 +24,15 @@ import fakes.FakeListeningSettingsRepository
 import fakes.FakeTagRepository
 import fakes.FakeTtsRepository
 import fakes.FakeWordRepository
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
-import utils.Language
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import utils.Language
 
 class ListeningUseCasesTest {
 
@@ -99,8 +99,8 @@ class ListeningUseCasesTest {
         assertEquals(3, options.allCount)
         assertEquals(
             listOf(
-                ListeningLevelOption(LearningStage.LEVEL_0_FRESH, 2),
-                ListeningLevelOption(LearningStage.LEVEL_3_BUILDING, 1),
+                ListeningLevelOption(LearningStage.NEW, 2),
+                ListeningLevelOption(LearningStage.STRONG, 1),
             ),
             options.levels,
         )
@@ -160,7 +160,7 @@ class ListeningUseCasesTest {
             storedWords = mutableListOf(word(1, level = 2), word(2, level = 5), word(3, level = 2))
         }
 
-        val words = buildQueue(repo)(ListeningSelection(ListeningSource.Level(LearningStage.LEVEL_2_FAMILIAR)))
+        val words = buildQueue(repo)(ListeningSelection(ListeningSource.Level(LearningStage.LEARNING)))
             .getOrThrow()
 
         assertEquals(setOf(1, 3), words.map { it.id }.toSet())

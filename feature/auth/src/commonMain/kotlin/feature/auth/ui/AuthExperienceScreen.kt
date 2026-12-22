@@ -9,23 +9,26 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,47 +37,43 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.stringResource
-import feature.auth.AuthEffect
-import feature.auth.AuthPhase
+import components.LexiconLogo
 import components.toast.ToastHost
 import components.toast.rememberToastState
 import events.OnEvents
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
-import lexicon.resources.generated.resources.passkey_none_on_device
-import lexicon.resources.generated.resources.passkey_removed
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.dp
 import expects.OverrideSystemBars
 import expects.openUrl
-import lexicon.resources.generated.resources.privacy_policy
-import lexicon.resources.generated.resources.terms_of_use
-import theme.AppColors
-import theme.Theme
+import feature.auth.AuthEffect
+import feature.auth.AuthPhase
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.app_name
+import lexicon.resources.generated.resources.passkey_none_on_device
+import lexicon.resources.generated.resources.passkey_removed
+import lexicon.resources.generated.resources.privacy_policy
 import lexicon.resources.generated.resources.sign_in_failed
 import lexicon.resources.generated.resources.sign_in_with_passkey
 import lexicon.resources.generated.resources.sign_in_with_passkey_hint
+import lexicon.resources.generated.resources.terms_of_use
+import org.jetbrains.compose.resources.stringResource
+import theme.AppColors
+import theme.Theme
 
 private enum class SignInProvider { GOOGLE, APPLE, PASSKEY }
 
@@ -91,6 +90,7 @@ fun AuthExperienceScreen(
     onLoginWithPasskey: (() -> Unit)? = null,
     effects: Flow<AuthEffect> = emptyFlow(),
 ) {
+    val motion = Theme.motion
     val toastState = rememberToastState()
     val noPasskeyText = stringResource(Res.string.passkey_none_on_device)
     val passkeyRemovedText = stringResource(Res.string.passkey_removed)
@@ -153,8 +153,8 @@ fun AuthExperienceScreen(
                             stiffness = Spring.StiffnessMediumLow,
                         ),
                         initialOffsetY = { it / 2 },
-                    ) + fadeIn(tween(450)),
-                    exit = fadeOut(tween(200)),
+                    ) + fadeIn(tween(motion.durationMedium2)),
+                    exit = fadeOut(tween(motion.durationShort2)),
                 ) {
                     SignInCard(
                         errorMessage = errorMessage,
@@ -190,6 +190,7 @@ fun AuthExperienceScreen(
 
 @Composable
 private fun LogoSection(visible: Boolean) {
+    val motion = Theme.motion
     val scale by animateFloatAsState(
         targetValue = if (visible) 1f else 0.88f,
         animationSpec = spring(
@@ -199,7 +200,7 @@ private fun LogoSection(visible: Boolean) {
     )
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(500)
+        animationSpec = tween(motion.durationLong)
     )
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -211,24 +212,7 @@ private fun LogoSection(visible: Boolean) {
         }
     ) {
         val appName = stringResource(Res.string.app_name)
-        Box(
-            modifier = Modifier
-                .size(LogoTileSize)
-                .shadow(
-                    elevation = Theme.elevation.modal,
-                    shape = RoundedCornerShape(LogoTileCorner),
-                    spotColor = AppColors.primary,
-                )
-                .background(AppColors.primary, RoundedCornerShape(LogoTileCorner)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = appName.take(1).uppercase(),
-                fontSize = 56.sp,
-                fontWeight = FontWeight.Black,
-                color = Color.White,
-            )
-        }
+        LexiconLogo(size = LogoTileSize)
         Text(
             text = appName.uppercase(),
             style = TextStyle(
@@ -289,7 +273,6 @@ private fun LoginBackdrop() {
 }
 
 private val LogoTileSize = 96.dp
-private val LogoTileCorner = 28.dp
 
 @Composable
 private fun SignInCard(

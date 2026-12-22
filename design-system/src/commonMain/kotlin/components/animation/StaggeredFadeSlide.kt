@@ -13,14 +13,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.roundToInt
+import theme.Theme
+
+private const val PULSE_MS = 900
 
 /** Animates an integer from its current value to [target] with ease-out. */
 @Composable
-fun rememberAnimatedCounter(target: Int, durationMillis: Int = 700): Int {
+fun rememberAnimatedCounter(target: Int, durationMillis: Int = Theme.motion.durationXLong): Int {
     val animated by animateIntAsState(
         targetValue = target,
         animationSpec = tween(durationMillis, easing = FastOutSlowInEasing),
@@ -36,19 +39,22 @@ fun rememberAnimatedCounter(target: Int, durationMillis: Int = 700): Int {
 @Composable
 fun rememberPulseScale(stopAfterMs: Long = 0): Float {
     val scale = remember { Animatable(1f) }
-    LaunchedEffect(Unit) {
-        if (stopAfterMs > 0) {
+    val motion = Theme.motion
+    LaunchedEffect(motion.reduced) {
+        if (motion.reduced) {
+            scale.snapTo(1f)
+        } else if (stopAfterMs > 0) {
             withTimeoutOrNull(stopAfterMs) {
                 while (true) {
-                    scale.animateTo(1.04f, tween(900, easing = FastOutSlowInEasing))
-                    scale.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+                    scale.animateTo(1.04f, tween(PULSE_MS, easing = FastOutSlowInEasing))
+                    scale.animateTo(1f, tween(PULSE_MS, easing = FastOutSlowInEasing))
                 }
             }
-            scale.animateTo(1f, tween(300, easing = FastOutSlowInEasing))
+            scale.animateTo(1f, tween(motion.durationMedium, easing = FastOutSlowInEasing))
         } else {
             while (isActive) {
-                scale.animateTo(1.04f, tween(900, easing = FastOutSlowInEasing))
-                scale.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+                scale.animateTo(1.04f, tween(PULSE_MS, easing = FastOutSlowInEasing))
+                scale.animateTo(1f, tween(PULSE_MS, easing = FastOutSlowInEasing))
             }
         }
     }
@@ -60,13 +66,15 @@ fun rememberPulseScale(stopAfterMs: Long = 0): Float {
  * Each item delays by [index] × [baseDelayMs] before animating in.
  */
 fun Modifier.staggeredFadeSlide(index: Int, baseDelayMs: Int = 55): Modifier = composed {
+    val motion = Theme.motion
+    if (motion.reduced) return@composed this
     val alpha = remember { Animatable(0f) }
     val offsetY = remember { Animatable(24f) }
 
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay((index * baseDelayMs).toLong())
-        launch { alpha.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
-        launch { offsetY.animateTo(0f, tween(320, easing = FastOutSlowInEasing)) }
+        launch { alpha.animateTo(1f, tween(motion.durationMedium, easing = FastOutSlowInEasing)) }
+        launch { offsetY.animateTo(0f, tween(motion.durationMedium, easing = FastOutSlowInEasing)) }
     }
 
     this

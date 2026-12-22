@@ -12,14 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.CreditCard
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.MoneyOff
-import androidx.compose.material.icons.outlined.PauseCircle
-import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.MoneyOff
+import androidx.compose.material.icons.rounded.PauseCircle
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,7 +35,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import components.Pill
-import components.sheet.SheetPrimaryButton
+import components.PrimaryButton
 import domain.subscription.model.PackagePeriod
 import domain.subscription.model.SubscriptionStore
 import feature.subscription.model.Membership
@@ -86,13 +86,12 @@ import lexicon.resources.generated.resources.sub_price_renewal
 import lexicon.resources.generated.resources.sub_status_active
 import lexicon.resources.generated.resources.sub_status_canceled
 import lexicon.resources.generated.resources.sub_status_granted
-import lexicon.resources.generated.resources.sub_status_payment_issue
 import lexicon.resources.generated.resources.sub_status_pausing
+import lexicon.resources.generated.resources.sub_status_payment_issue
 import lexicon.resources.generated.resources.sub_status_trial
 import lexicon.resources.generated.resources.sub_trial_note
 import lexicon.resources.generated.resources.sub_your_features
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 import theme.legible
 
@@ -310,13 +309,13 @@ private fun ColumnScope.CanceledDetails(
 
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         FactRow(
-            Icons.Outlined.CheckCircle,
+            Icons.Rounded.CheckCircle,
             Theme.colors.success,
             stringResource(Res.string.sub_canceled_fact_access, status.accessEndsOn),
         )
-        FactRow(Icons.Outlined.MoneyOff, Theme.colors.success, stringResource(Res.string.sub_canceled_fact_no_charge))
+        FactRow(Icons.Rounded.MoneyOff, Theme.colors.success, stringResource(Res.string.sub_canceled_fact_no_charge))
         FactRow(
-            Icons.Outlined.Restore,
+            Icons.Rounded.Restore,
             MaterialTheme.colorScheme.onSurfaceVariant,
             stringResource(Res.string.sub_canceled_fact_after),
         )
@@ -328,10 +327,10 @@ private fun ColumnScope.CanceledDetails(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
         ) {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.sub_keep_premium),
                 onClick = onKeepPremium,
-                containerColor = AppColors.subscriptionPremiumAccent,
+                containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = Color.White,
             )
             Text(
@@ -381,20 +380,20 @@ private fun BillingIssueDetails(
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         status.accessEndsOn?.let { date ->
             FactRow(
-                Icons.Outlined.CheckCircle,
+                Icons.Rounded.CheckCircle,
                 Theme.colors.success,
                 stringResource(Res.string.sub_billing_fact_access, date),
             )
         }
         FactRow(
-            Icons.Outlined.CreditCard,
+            Icons.Rounded.CreditCard,
             MaterialTheme.colorScheme.error,
             stringResource(Res.string.sub_billing_fact_fix),
         )
     }
 
     if (membership.isManageable) {
-        SheetPrimaryButton(
+        PrimaryButton(
             text = stringResource(Res.string.sub_billing_fix, storeName()),
             onClick = onFixPayment,
             containerColor = MaterialTheme.colorScheme.error,
@@ -436,9 +435,9 @@ fun SubscriptionPausedContent(
                 horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
             ) {
                 Icon(
-                    Icons.Outlined.PauseCircle,
+                    Icons.Rounded.PauseCircle,
                     contentDescription = null,
-                    tint = AppColors.subscriptionPremiumAccent,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(Theme.dimensions.touchTargetSmall),
                 )
                 Column(
@@ -472,22 +471,22 @@ fun SubscriptionPausedContent(
 
             Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                 FactRow(
-                    Icons.Outlined.MoneyOff,
+                    Icons.Rounded.MoneyOff,
                     Theme.colors.success,
                     stringResource(Res.string.sub_paused_fact_no_charge),
                 )
                 FactRow(
-                    Icons.Outlined.CheckCircle,
+                    Icons.Rounded.CheckCircle,
                     Theme.colors.success,
                     stringResource(Res.string.sub_paused_fact_progress),
                 )
-                FactRow(Icons.Outlined.Info, accent, stringResource(Res.string.sub_paused_fact_free))
+                FactRow(Icons.Rounded.Info, accent, stringResource(Res.string.sub_paused_fact_free))
             }
 
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.sub_paused_resume_now, storeName()),
                 onClick = onResume,
-                containerColor = AppColors.subscriptionPremiumAccent,
+                containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = Color.White,
             )
         }
@@ -527,7 +526,7 @@ private fun NextEventRow(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Outlined.Event,
+                Icons.Rounded.Event,
                 contentDescription = null,
                 tint = accent,
                 modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
@@ -561,7 +560,7 @@ private fun NextEventRow(
 private fun CardNote(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
         Icon(
-            Icons.Outlined.Info,
+            Icons.Rounded.Info,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
@@ -580,7 +579,7 @@ private fun ManageButton(membership: Membership, onManage: () -> Unit) {
         OtherStoreNote(membership.managedOn)
         return
     }
-    SheetPrimaryButton(
+    PrimaryButton(
         text = stringResource(Res.string.sub_manage_in_store, storeName()),
         onClick = onManage,
         containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -609,7 +608,7 @@ private fun daysLeftLabel(daysLeft: Int): String = when (daysLeft) {
 @Composable
 private fun MembershipStatus.accentColor(): Color = when (this) {
     is MembershipStatus.Renewing, is MembershipStatus.Granted, MembershipStatus.Lifetime -> Theme.colors.success
-    is MembershipStatus.Trial, is MembershipStatus.PauseScheduled -> AppColors.subscriptionPremiumAccent
+    is MembershipStatus.Trial, is MembershipStatus.PauseScheduled -> MaterialTheme.colorScheme.primary
     is MembershipStatus.Canceled -> Theme.colors.warning
     is MembershipStatus.BillingIssue -> MaterialTheme.colorScheme.error
 }

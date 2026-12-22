@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.window.Dialog
+import components.PrimaryButton
 import components.dialog.ContentToolbar
 import theme.Theme
 
@@ -167,7 +168,7 @@ private fun ConfirmBody(
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
         ) {
             if (tone == ConfirmTone.Danger) {
-                SheetPrimaryButton(
+                PrimaryButton(
                     text = confirmText,
                     onClick = onConfirm,
                     enabled = confirmEnabled,
@@ -176,7 +177,7 @@ private fun ConfirmBody(
                     contentColor = colors.onError,
                 )
             } else {
-                SheetPrimaryButton(
+                PrimaryButton(
                     text = confirmText,
                     onClick = onConfirm,
                     enabled = confirmEnabled,

@@ -22,18 +22,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import components.sheet.SheetPrimaryButton
+import components.LexiconLogo
+import components.PrimaryButton
 import components.sheet.SheetTextButton
 import components.sheet.SheetTitle
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.app_name
 import lexicon.resources.generated.resources.onboarding_get_started
 import lexicon.resources.generated.resources.onboarding_skip_to_empty
 import lexicon.resources.generated.resources.onboarding_welcome_highlight
@@ -51,8 +49,6 @@ import theme.AppColors
 import theme.Theme
 
 private val LogoTileSize = 64.dp
-private val LogoTileCorner = 20.dp
-private val LogoLetterSize = 38.sp
 private const val GradientDarkAlpha = 0.18f
 
 private data class WelcomeItem(val title: StringResource, val description: StringResource)
@@ -86,7 +82,7 @@ internal fun OnboardingWelcome(
                 verticalArrangement = Arrangement.spacedBy(Theme.spacing.xl),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.md)) {
-                    LogoTile()
+                    LexiconLogo(size = LogoTileSize)
                     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
                         SheetTitle(
                             title = stringResource(Res.string.onboarding_welcome_title),
@@ -104,28 +100,9 @@ internal fun OnboardingWelcome(
         }
 
         OnboardingFooter(showDivider = false) {
-            SheetPrimaryButton(text = stringResource(Res.string.onboarding_get_started), onClick = onGetStarted)
+            PrimaryButton(text = stringResource(Res.string.onboarding_get_started), onClick = onGetStarted)
             SheetTextButton(text = stringResource(Res.string.onboarding_skip_to_empty), onClick = onSkip)
         }
-    }
-}
-
-@Composable
-private fun LogoTile() {
-    val shape = RoundedCornerShape(LogoTileCorner)
-    Box(
-        modifier = Modifier
-            .size(LogoTileSize)
-            .shadow(elevation = Theme.elevation.modal, shape = shape, spotColor = MaterialTheme.colorScheme.primary)
-            .background(MaterialTheme.colorScheme.primary, shape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(Res.string.app_name).take(1).uppercase(),
-            fontSize = LogoLetterSize,
-            fontWeight = FontWeight.Black,
-            color = MaterialTheme.colorScheme.onPrimary,
-        )
     }
 }
 

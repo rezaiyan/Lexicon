@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Sell
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -25,9 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.unit.dp
 import components.ErrorScreen
-import components.LoadingScreen
 import components.SectionHeader
+import components.Skeleton
 import components.scaffold.ActionIconConfig
 import components.scaffold.LexiconColumn
 import components.sheet.SheetBadge
@@ -45,6 +46,7 @@ import events.OnEvents
 import feature.study.ReviewEffect
 import feature.study.ReviewState
 import feature.study.ReviewViewModel
+import feature.study.StudyProgressEffect
 import feature.study.StudyProgressViewModel
 import feature.study.conversation.ConversationViewModel
 import feature.study.listening.ListeningViewModel
@@ -58,16 +60,16 @@ import feature.study.ui.listening.ListeningCard
 import feature.study.ui.listening.ListeningScreen
 import feature.study.ui.review.ReviewScreen
 import feature.study.ui.study.CollapsedStatsBar
+import feature.study.ui.study.DayDoneContent
 import feature.study.ui.study.LearningStagesSection
 import feature.study.ui.study.StatsSection
-import feature.study.ui.study.TodaySection
-import feature.study.ui.study.DayDoneContent
-import feature.study.StudyProgressEffect
 import feature.study.ui.study.TagsSection
+import feature.study.ui.study.TodaySection
 import feature.study.ui.wordrush.WordRushCard
 import feature.study.ui.wordrush.WordRushGameScreen
 import feature.study.wordrush.WordRushEffect
 import feature.study.wordrush.WordRushViewModel
+import feature.support.SupportBadgeViewModel
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.filter_tag
 import lexicon.resources.generated.resources.focus_all_languages
@@ -90,7 +92,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import feature.support.SupportBadgeViewModel
 import overlay.LocalOverlayHost
 import overlay.bottomsheet.BottomSheetProperties
 import overlay.bottomsheet.showSizeToFitBottomSheet
@@ -388,13 +389,13 @@ fun StudyScreen(
             )
         },
         actionIcon1 = ActionIconConfig(
-            icon = Icons.Default.Add,
+            icon = Icons.Rounded.Add,
             contentDescription = stringResource(Res.string.import_words),
             onClick = openImportSheet,
             size = Theme.dimensions.iconSize,
         ),
         actionIcon2 = ActionIconConfig(
-            icon = Icons.Default.Settings,
+            icon = Icons.Rounded.Settings,
             contentDescription = stringResource(Res.string.settings),
             onClick = onNavigateToSettings,
             size = Theme.dimensions.iconSize,
@@ -421,7 +422,10 @@ fun StudyScreen(
     ) {
         Column(Modifier.padding(bottom = Theme.spacing.sectionGap)) {
             when (uiState) {
-                is UiState.Loading -> LoadingScreen(message = stringResource(Res.string.study_loading))
+                is UiState.Loading -> Skeleton(
+                    label = stringResource(Res.string.study_loading),
+                    blocks = StudySkeleton,
+                )
 
                 is UiState.Error -> {
                     val isNetworkError = NetworkErrorHints.any { uiState.message.contains(it, ignoreCase = true) }
@@ -434,7 +438,7 @@ fun StudyScreen(
                         title = stringResource(
                             if (isNetworkError) Res.string.no_connection else Res.string.study_error_title
                         ),
-                        icon = if (isNetworkError) Icons.Default.WifiOff else null,
+                        icon = if (isNetworkError) Icons.Rounded.WifiOff else null,
                         retryLabel = stringResource(Res.string.retry),
                         onRetry = progressViewModel::refreshStats,
                     )
@@ -506,7 +510,7 @@ fun StudyScreen(
                                         title = { stageName },
                                         allLabel = { stringResource(Res.string.review_all_in_stage, stageName) },
                                         allCount = stats.countFor(stage),
-                                        tags = progressState.stageTagsMap[stage.ordinal].orEmpty(),
+                                        tags = progressState.stageTagsMap[stage].orEmpty(),
                                         allSource = ReviewSource.ByStage(stage),
                                         tagSource = { tag -> ReviewSource.ByStageAndTag(stage, tag.id) },
                                     )
@@ -524,6 +528,9 @@ fun StudyScreen(
         }
     }
 }
+
+/** The Today card, two practice tiles' height, the stage list. */
+private val StudySkeleton = listOf(220.dp, 120.dp, 240.dp)
 
 /** What a tap on "Start Review" or a stage card can review: everything, or one of [tags]. */
 private class ReviewChoice(

@@ -5,8 +5,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteForever
-import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,7 +44,7 @@ fun DeleteAccountHiddenContent(
     onDismiss: () -> Unit
 ) {
     ConfirmSheetContent(
-        icon = Icons.Default.DeleteForever,
+        icon = Icons.Rounded.DeleteForever,
         title = stringResource(Res.string.delete_account_hidden_title),
         message = stringResource(Res.string.delete_account_hidden_message),
         confirmText = stringResource(Res.string.delete_account_hidden_continue),
@@ -76,7 +76,7 @@ fun DeleteAccountCoolingContent(
     }
 
     ConfirmSheetContent(
-        icon = Icons.Default.Timer,
+        icon = Icons.Rounded.Timer,
         title = stringResource(Res.string.delete_account_cooling_period_title),
         message = coolingPeriodMessage,
         confirmText = stringResource(Res.string.proceed_to_final_confirmation),

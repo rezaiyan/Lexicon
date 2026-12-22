@@ -13,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import components.PrimaryButton
 import components.sheet.SheetGroup
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import components.sheet.SheetTextButton
 import feature.study.conversation.ConversationPhase
@@ -81,7 +81,7 @@ internal fun ConversationRecapContent(phase: ConversationPhase.Recap, actions: C
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(vertical = Theme.spacing.sm),
             )
-            words.isNotEmpty() -> SheetPrimaryButton(
+            words.isNotEmpty() -> PrimaryButton(
                 text = stringResource(Res.string.conversation_recap_save, words.size),
                 onClick = actions.onSaveWords,
                 modifier = Modifier.fillMaxWidth().padding(top = Theme.spacing.sm),

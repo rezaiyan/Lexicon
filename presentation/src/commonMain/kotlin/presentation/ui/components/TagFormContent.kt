@@ -6,10 +6,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.ImeAction
+import components.PrimaryButton
 import components.sheet.SheetField
 import components.sheet.SheetFooterRow
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetTonalButton
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.cancel
@@ -42,7 +42,7 @@ fun TagFormContent(
                     SheetTonalButton(text = stringResource(Res.string.cancel), onClick = onDismiss, modifier = it)
                 },
                 primary = {
-                    SheetPrimaryButton(
+                    PrimaryButton(
                         text = confirmText,
                         onClick = { onConfirm(trimmed) },
                         enabled = canConfirm,

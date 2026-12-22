@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import components.GeneratingProgress
-import components.sheet.SheetPrimaryButton
+import components.PrimaryButton
 import components.sheet.SheetTextButton
 import components.sheet.StepProgressBar
 import feature.onboarding.model.OnboardingStep
@@ -87,7 +87,7 @@ internal fun OnboardingBuildFailed(
                 verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
             ) {
                 Icon(
-                    Icons.Default.CloudOff,
+                    Icons.Rounded.CloudOff,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(Theme.dimensions.iconSizeMassive),
@@ -108,7 +108,7 @@ internal fun OnboardingBuildFailed(
             }
         }
         OnboardingFooter(showDivider = false) {
-            SheetPrimaryButton(text = stringResource(Res.string.retry), onClick = onRetry)
+            PrimaryButton(text = stringResource(Res.string.retry), onClick = onRetry)
             SheetTextButton(text = stringResource(Res.string.onboarding_start_empty), onClick = onStartEmpty)
         }
     }

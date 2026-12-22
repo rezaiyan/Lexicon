@@ -1,14 +1,13 @@
 package domain.word.usecase
 
-import domain.word.add.model.AddWordsOutcome
 import core.common.Try
 import core.common.getOrNull
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.ObserveLearningFocusUseCase
-import fakes.FakeLearningFocusRepository
+import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.settings.usecase.GetDailyGoalWordsUseCase
-import domain.settings.model.ThemeMode
+import domain.word.add.model.AddWordsOutcome
 import domain.word.model.DailyPlan
 import domain.word.model.LearningStage
 import domain.word.model.ReviewSource
@@ -16,14 +15,15 @@ import domain.word.model.Word
 import domain.word.repository.DeleteWordsProgress
 import domain.word.repository.IWordRepository
 import domain.word.repository.UpdateWordsLanguagesProgress
+import fakes.FakeLearningFocusRepository
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import utils.Language
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class LoadReviewQueueUseCaseTest {
 
@@ -34,7 +34,7 @@ class LoadReviewQueueUseCaseTest {
     private fun testWord(
         id: Int,
         original: String = "word$id",
-        stage: LearningStage = LearningStage.LEVEL_0_FRESH,
+        stage: LearningStage = LearningStage.NEW,
         tagIds: List<Long> = emptyList(),
         language: Language = Language.ENGLISH,
     ) = Word(
@@ -44,7 +44,7 @@ class LoadReviewQueueUseCaseTest {
         description = "",
         sourceLanguage = Language.ENGLISH,
         targetLanguage = language,
-        level = stage.level,
+        level = stage.levels.first,
         nextReviewDate = 0L,
         tagIds = tagIds,
     )
@@ -160,7 +160,7 @@ class LoadReviewQueueUseCaseTest {
 
     @Test
     fun `ByStageAndTag with Single focus drops other languages`() = runTest {
-        val stage = LearningStage.LEVEL_2_FAMILIAR
+        val stage = LearningStage.LEARNING
         val words = listOf(
             testWord(1, stage = stage, tagIds = listOf(5L), language = Language.GERMAN),
             testWord(2, stage = stage, tagIds = listOf(5L), language = Language.SPANISH),
@@ -188,7 +188,7 @@ class LoadReviewQueueUseCaseTest {
 
     @Test
     fun `ByStage source returns words for that stage`() = runTest {
-        val stage = LearningStage.LEVEL_2_FAMILIAR
+        val stage = LearningStage.LEARNING
         val stageWords = listOf(testWord(10, stage = stage), testWord(11, stage = stage))
         val repo = ConfigurableWordRepository(wordsByStage = mapOf(stage to stageWords))
         val useCase = buildUseCase(repo)
@@ -214,7 +214,7 @@ class LoadReviewQueueUseCaseTest {
 
     @Test
     fun `ByStageAndTag source returns words matching both stage and tagId`() = runTest {
-        val stage = LearningStage.LEVEL_3_BUILDING
+        val stage = LearningStage.STRONG
         val tagId = 7L
         // Some words with the stage, only some also have the tag
         val matchingWord = testWord(30, stage = stage, tagIds = listOf(tagId))

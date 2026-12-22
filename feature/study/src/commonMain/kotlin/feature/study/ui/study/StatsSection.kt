@@ -2,9 +2,7 @@ package feature.study.ui.study
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import components.PrimaryButton
 import domain.word.model.ProgressEvaluation
 import domain.word.model.ProgressTier
 import lexicon.resources.generated.resources.Res
@@ -61,7 +60,6 @@ import lexicon.resources.generated.resources.study_reserve
 import lexicon.resources.generated.resources.study_today_count
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 private val HeroRingSize = 88.dp
@@ -87,7 +85,7 @@ fun StatsSection(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Theme.shapes.large))
-            .background(AppColors.primary.copy(alpha = Theme.opacity.hover))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = Theme.opacity.hover))
             .padding(Theme.spacing.heroPadding),
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
     ) {
@@ -118,9 +116,9 @@ fun StatsSection(
         }
 
         when {
-            isEmpty -> HeroButton(label = stringResource(Res.string.import_words), onClick = onImportWords)
-            dueCards > 0 -> HeroButton(
-                label = stringResource(Res.string.start_review),
+            isEmpty -> PrimaryButton(text = stringResource(Res.string.import_words), onClick = onImportWords)
+            dueCards > 0 -> PrimaryButton(
+                text = stringResource(Res.string.start_review),
                 badge = stringResource(
                     Res.string.study_today_count,
                     if (dueCards > MaxDisplayedDue) "$MaxDisplayedDue+" else dueCards.toString(),
@@ -166,12 +164,13 @@ internal fun PaceNote(catchUpDays: Int, waiting: Int, pace: Int, onChangePace: (
 }
 
 /** Accent shared by the hero and the collapsed top-bar ring so both read the same tier color. */
+@Composable
 internal fun progressAccent(tier: ProgressTier): Color = when (tier) {
     ProgressTier.EMPTY,
     ProgressTier.ALMOST_MASTER,
-    ProgressTier.MASTERED -> AppColors.master
+    ProgressTier.MASTERED -> MaterialTheme.colorScheme.primary
 
-    else -> AppColors.secondary
+    else -> MaterialTheme.colorScheme.secondary
 }
 
 @Composable
@@ -202,65 +201,13 @@ private fun HeroRing(evaluation: ProgressEvaluation, accentColor: Color) {
 }
 
 @Composable
-internal fun HeroButton(
-    label: String,
-    onClick: () -> Unit,
-    badge: String? = null,
-    onLongClick: (() -> Unit)? = null,
-) {
-    val contentColor = Color.White
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Theme.dimensions.touchTarget)
-            .clip(RoundedCornerShape(Theme.shapes.pill))
-            .background(AppColors.primary)
-            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = Theme.spacing.buttonPaddingHorizontal, vertical = Theme.spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = label,
-            maxLines = 1,
-            color = contentColor,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 10.sp,
-                maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
-                stepSize = 1.sp,
-            ),
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        if (badge != null) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Theme.shapes.pill))
-                    .background(contentColor.copy(alpha = Theme.opacity.dragged))
-                    .padding(horizontal = Theme.spacing.xs, vertical = Theme.spacing.xxxs),
-            ) {
-                Text(
-                    text = badge,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = contentColor,
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun CaughtUpRow() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Theme.dimensions.touchTarget)
             .clip(RoundedCornerShape(Theme.shapes.pill))
-            .background(AppColors.secondary.copy(alpha = Theme.opacity.focus))
+            .background(MaterialTheme.colorScheme.secondary.copy(alpha = Theme.opacity.focus))
             .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -268,7 +215,7 @@ private fun CaughtUpRow() {
         Icon(
             imageVector = Icons.Rounded.CheckCircle,
             contentDescription = null,
-            tint = AppColors.secondary,
+            tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
         )
         Text(

@@ -98,21 +98,6 @@
     <string name="choose_import_method">Comment veux-tu ajouter des mots ?</string>
     <string name="generating_daily_insight">Génération de ton aperçu quotidien...</string>
     
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">Première Découverte</string>
-    <string name="level_0_description">Niveau 1 • Tout juste découvert</string>
-    <string name="level_1_learning">Se Familiariser</string>
-    <string name="level_1_description">Niveau 2 • Toutes les 10 minutes</string>
-    <string name="level_2_familiar">Commence à Coller</string>
-    <string name="level_2_description">Niveau 3 • Pratique quotidienne</string>
-    <string name="level_3_building">Gagner en Confiance</string>
-    <string name="level_3_description">Niveau 4 • Tous les 3 jours</string>
-    <string name="level_4_almost">Presque Maîtrisé</string>
-    <string name="level_4_description">Niveau 5 • Révisions hebdomadaires</string>
-    <string name="level_5_strong">Bien Maîtrisé</string>
-    <string name="level_5_description">Niveau 6 • Révisions bimensuelles</string>
-    <string name="level_6_mastered">Totalement Maîtrisé</string>
-    <string name="level_6_description">Niveau 7 • Révisions mensuelles</string>
     
     <!-- Review Screen -->
     <string name="review_due_cards">Réviser les cartes dues</string>
@@ -219,15 +204,7 @@
     <string name="fallback_all_caught_up">Tu es à jour ! Il est temps d'ajouter plus de mots et de monter de niveau !</string>
     <string name="subscriptions_coming_soon_message">Les abonnements seront bientôt disponibles pour débloquer l'accès complet. Reste à l'écoute ! Tu peux temporairement utiliser les fonctionnalités avec des crédits limités.</string>
     
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">Nouveau</string>
     <string name="learning">Apprentissage</string>
-    <string name="familiar">Familier</string>
-    <string name="consolidating">Confiant</string>
-    <string name="young">Presque là</string>
-    <string name="mature">Bien connu</string>
-    <string name="mastered">Maîtrisé</string>
-    <string name="unknown">Inconnu</string>
     
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">Toujours utiliser le thème clair</string>
@@ -708,10 +685,6 @@
     <string name="insights_forecast_review_now">Réviser</string>
     <string name="insights_hardest_right">%1$d% justes</string>
     <string name="insights_review_hardest">Réviser ces %1$d</string>
-    <string name="insights_stage_new">Nouveaux</string>
-    <string name="insights_stage_learning">En cours</string>
-    <string name="insights_stage_strong">Solides</string>
-    <string name="insights_stage_mastered">Maîtrisés</string>
     <string name="insights_coach_this_week">Cette semaine</string>
     <string name="insights_coach_reviews">Révisions</string>
     <string name="insights_coach_accuracy">Précision</string>
@@ -836,7 +809,6 @@
         <item quantity="other">%1$d nouveaux mots par jour</item>
     </plurals>
     <string name="word_lined_up">En attente</string>
-    <string name="word_known">Acquis</string>
     <string name="tts_models">Voix</string>
     <string name="tts_models_subtitle">Voix qui lisent les mots, même hors ligne</string>
     <string name="settings_section_app">App</string>
@@ -908,7 +880,6 @@
     <string name="completion_recalled">retrouvés</string>
     <string name="back_to_study">Retour à l'étude</string>
     <string name="nothing_due_message">Aucun mot n'est prêt pour l'instant. La répétition espacée marche mieux avec des pauses.</string>
-    <string name="level_format">Niv. %1$d</string>
     <string name="stage_words_string">%1$s mots</string>
     <string name="next_review_in">Prochaine révision dans %1$s</string>
     <string name="card_reveal_translation">Afficher la traduction</string>
@@ -971,14 +942,14 @@
     <string name="sort_oldest_first">Plus anciens d'abord</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">Niveau (bas → haut)</string>
-    <string name="sort_level_high_low">Niveau (haut → bas)</string>
-    <string name="sort_level_asc">Niveau ↑</string>
-    <string name="sort_level_desc">Niveau ↓</string>
+    <string name="sort_level_low_high">Étape (basse → haute)</string>
+    <string name="sort_level_high_low">Étape (haute → basse)</string>
+    <string name="sort_level_asc">Étape ↑</string>
+    <string name="sort_level_desc">Étape ↓</string>
     <string name="filter_language">Langue</string>
     <string name="filter_all_languages">Toutes les langues</string>
-    <string name="filter_level">Niveau</string>
-    <string name="filter_all_levels">Tous les niveaux</string>
+    <string name="filter_level">Étape</string>
+    <string name="filter_all_levels">Toutes les étapes</string>
     <string name="word_count_format">%1$d mots</string>
     <string name="word_count_filtered_format">%1$d mots sur %2$d</string>
     <string name="selected_format">%1$d sélectionnés</string>
@@ -1117,7 +1088,7 @@
     <string name="keep_editing">Continuer à modifier</string>
     <string name="words_added_title">%1$d mots ajoutés</string>
     <string name="word_added_title">1 mot ajouté</string>
-    <string name="words_added_subtitle">Ils sont dans Première Découverte, prêts pour ta première révision.</string>
+    <string name="words_added_subtitle">Ils sont prêts pour ta première révision.</string>
     <string name="add_more_words">Ajouter d'autres mots</string>
     <string name="focus_on">Se concentrer sur</string>
     <string name="focus_all_languages">Toutes les langues</string>
@@ -1137,7 +1108,7 @@
     <string name="paywall_feature_ai_credits_desc">Scanne des pages avec ton appareil photo et obtiens des listes de mots sur n'importe quel sujet. Rechargés chaque mois.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Mode écoute</string>
-    <string name="listening_card_subtitle">Écoute mains libres, par niveau ou étiquette</string>
+    <string name="listening_card_subtitle">Écoute mains libres, par étape ou étiquette</string>
     <string name="listening_card_action">Écouter</string>
     <string name="listening_card_add_words">Ajoute quelques mots pour commencer à écouter</string>
     <string name="listening_loading">Préparation de tes mots…</string>
@@ -1192,7 +1163,7 @@
     <string name="listening_setup_words">Mots à écouter</string>
     <string name="listening_source_due">Prêts</string>
     <string name="listening_source_all">Tous</string>
-    <string name="listening_source_level">Niveau</string>
+    <string name="listening_source_level">Étape</string>
     <string name="listening_source_tag">Étiquette</string>
     <string name="listening_due_summary">%1$d mots prêts, les plus utiles d'abord</string>
     <string name="listening_all_summary">Les %1$d mots, les plus récents d'abord</string>
@@ -1254,8 +1225,6 @@
     <string name="study_practice">Pratique</string>
     <string name="review_all_due">Tous les mots prêts</string>
     <string name="review_all_in_stage">Tous : %1$s</string>
-    <string name="show_empty_stages">Afficher %1$d étapes vides</string>
-    <string name="hide_empty_stages">Masquer les étapes vides</string>
     <plurals name="words_unit">
         <item quantity="one">mot</item>
         <item quantity="other">mots</item>
@@ -1392,4 +1361,13 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">Oublier</string>
     <string name="conversation_memory_forget_all">Tout oublier</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">Nouveau</string>
+    <string name="stage_new_description">Prêt à commencer</string>
+    <string name="stage_learning">En cours</string>
+    <string name="stage_learning_description">Revient sous un jour</string>
+    <string name="stage_strong">Solide</string>
+    <string name="stage_strong_description">Revient dans 3 à 14 jours</string>
+    <string name="stage_known">Acquis</string>
+    <string name="stage_known_description">Revient dans un mois</string>
 </resources>

@@ -154,22 +154,6 @@
     <string name="completion_score_percent">%1$d%</string>
     <string name="completion_cards_reviewed">%1$d 枚復習</string>
 
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">初めての出会い</string>
-    <string name="level_0_description">レベル1 • 出会ったばかり</string>
-    <string name="level_1_learning">慣れ始め</string>
-    <string name="level_1_description">レベル2 • 10分ごと</string>
-    <string name="level_2_familiar">定着し始め</string>
-    <string name="level_2_description">レベル3 • 毎日の練習</string>
-    <string name="level_3_building">自信がついてきた</string>
-    <string name="level_3_description">レベル4 • 3日ごと</string>
-    <string name="level_4_almost">もうすぐマスター</string>
-    <string name="level_4_description">レベル5 • 毎週の復習</string>
-    <string name="level_5_strong">しっかりマスター</string>
-    <string name="level_5_description">レベル6 • 隔週の復習</string>
-    <string name="level_6_mastered">完全マスター</string>
-    <string name="level_6_description">レベル7 • 月1回の復習</string>
-    <string name="level_format">Lv.%1$d</string>
 
     <!-- Review Screen -->
     <string name="review_due_cards">復習カードの確認</string>
@@ -279,15 +263,7 @@
     <string name="fallback_all_caught_up">全部完了！新しい単語を追加してレベルアップしましょう！</string>
     <string name="subscriptions_coming_soon_message">フルアクセスのサブスクリプションはまもなく提供開始予定です。お楽しみに！一時的に限定クレジットで機能をお試しいただけます。</string>
 
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">新規</string>
     <string name="learning">学習中</string>
-    <string name="familiar">馴染み</string>
-    <string name="consolidating">自信あり</string>
-    <string name="young">もう少し</string>
-    <string name="mature">よく知っている</string>
-    <string name="mastered">マスター</string>
-    <string name="unknown">不明</string>
 
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">常にライトテーマを使用</string>
@@ -356,14 +332,14 @@
     <string name="sort_oldest_first">古い順</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">レベル（低→高）</string>
-    <string name="sort_level_high_low">レベル（高→低）</string>
-    <string name="sort_level_asc">レベル ↑</string>
-    <string name="sort_level_desc">レベル ↓</string>
+    <string name="sort_level_low_high">ステージ（低→高）</string>
+    <string name="sort_level_high_low">ステージ（高→低）</string>
+    <string name="sort_level_asc">ステージ ↑</string>
+    <string name="sort_level_desc">ステージ ↓</string>
     <string name="filter_language">言語</string>
     <string name="filter_all_languages">すべての言語</string>
-    <string name="filter_level">レベル</string>
-    <string name="filter_all_levels">すべてのレベル</string>
+    <string name="filter_level">ステージ</string>
+    <string name="filter_all_levels">すべてのステージ</string>
     <string name="word_count_format">%1$d 語</string>
     <string name="word_count_filtered_format">%1$d / %2$d 語</string>
     <string name="selected_format">%1$d 件選択中</string>
@@ -865,10 +841,6 @@
     <string name="insights_forecast_review_now">今すぐ復習</string>
     <string name="insights_hardest_right">正答率 %1$d%</string>
     <string name="insights_review_hardest">この %1$d 語を復習</string>
-    <string name="insights_stage_new">新規</string>
-    <string name="insights_stage_learning">学習中</string>
-    <string name="insights_stage_strong">定着</string>
-    <string name="insights_stage_mastered">習得</string>
     <string name="insights_coach_this_week">今週</string>
     <string name="insights_coach_reviews">復習</string>
     <string name="insights_coach_accuracy">正答率</string>
@@ -985,7 +957,6 @@
         <item quantity="other">1日 %1$d 語の新しい単語</item>
     </plurals>
     <string name="word_lined_up">順番待ち</string>
-    <string name="word_known">習得済み</string>
     <string name="settings_section_app">アプリ</string>
     <string name="dashboard">ダッシュボード</string>
     <string name="words_tab">単語</string>
@@ -1123,7 +1094,7 @@
     <string name="keep_editing">編集を続ける</string>
     <string name="words_added_title">%1$d 語を追加しました</string>
     <string name="word_added_title">1語を追加しました</string>
-    <string name="words_added_subtitle">「初めての出会い」に入りました。最初の復習の準備ができています。</string>
+    <string name="words_added_subtitle">最初の復習の準備ができています。</string>
     <string name="add_more_words">さらに単語を追加</string>
     <string name="focus_on">フォーカス</string>
     <string name="focus_all_languages">すべての言語</string>
@@ -1143,7 +1114,7 @@
     <string name="paywall_feature_ai_credits_desc">カメラでページをスキャンしたり、好きなトピックの単語リストを作れます。毎月補充されます。</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">リスニングモード</string>
-    <string name="listening_card_subtitle">レベルやタグで単語を選び、ハンズフリーで聞く</string>
+    <string name="listening_card_subtitle">ステージやタグで単語を選び、ハンズフリーで聞く</string>
     <string name="listening_card_action">聞く</string>
     <string name="listening_card_add_words">単語をいくつか追加すると聞けます</string>
     <string name="listening_loading">単語を準備中…</string>
@@ -1198,7 +1169,7 @@
     <string name="listening_setup_words">再生する単語</string>
     <string name="listening_source_due">今日の分</string>
     <string name="listening_source_all">すべて</string>
-    <string name="listening_source_level">レベル</string>
+    <string name="listening_source_level">ステージ</string>
     <string name="listening_source_tag">タグ</string>
     <string name="listening_due_summary">今日の分 %1$d 語、必要なものから順に</string>
     <string name="listening_all_summary">全 %1$d 語、新しい順</string>
@@ -1256,8 +1227,6 @@
     <string name="study_practice">練習</string>
     <string name="review_all_due">今日の単語すべて</string>
     <string name="review_all_in_stage">%1$sすべて</string>
-    <string name="show_empty_stages">空のステージ %1$d 件を表示</string>
-    <string name="hide_empty_stages">空のステージを隠す</string>
     <plurals name="words_unit">
         <item quantity="other">語</item>
     </plurals>
@@ -1393,4 +1362,13 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">忘れる</string>
     <string name="conversation_memory_forget_all">すべて忘れる</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">新規</string>
+    <string name="stage_new_description">いつでも始められます</string>
+    <string name="stage_learning">学習中</string>
+    <string name="stage_learning_description">1日以内に再登場</string>
+    <string name="stage_strong">定着</string>
+    <string name="stage_strong_description">3〜14日後に再登場</string>
+    <string name="stage_known">習得済み</string>
+    <string name="stage_known_description">1か月後に再登場</string>
 </resources>

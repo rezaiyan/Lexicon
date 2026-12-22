@@ -26,14 +26,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import components.haptics.Haptic
+import components.haptics.rememberHaptics
 import domain.word.model.LearningStage
 import domain.word.model.Word
-import kotlinx.coroutines.isActive
-import kotlin.time.Clock
-import feature.words.model.WordManagerScreenState
 import domain.word.model.WordSortOption
+import feature.words.model.WordManagerScreenState
+import kotlin.time.Clock
+import kotlinx.coroutines.isActive
 import theme.Theme
 import utils.Language
 
@@ -60,14 +60,14 @@ internal fun WordListContent(
     DragSelectScrollViewSetup()
     val lazyListState = rememberLazyListState()
     val dragSelectState = remember { DragSelectState() }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
     // pointerInput keeps one coroutine alive across recompositions; read the latest callbacks.
     val onDragStart by rememberUpdatedState<(Int) -> Unit>({ index ->
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        haptics(Haptic.Medium)
         onDragSelectStart(index)
     })
     val onDragTo by rememberUpdatedState<(Int) -> Unit>({ index ->
-        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        haptics(Haptic.Soft)
         onDragSelectTo(index)
     })
     val onDragEnd by rememberUpdatedState(onDragSelectEnd)

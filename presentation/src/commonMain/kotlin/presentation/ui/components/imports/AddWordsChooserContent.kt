@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -84,21 +84,21 @@ internal fun AddWordsChooserContent(
             SheetSectionLabel(stringResource(Res.string.add_words_own_section))
             SheetGroup {
                 SheetOptionRow(
-                    icon = Icons.Default.Edit,
+                    icon = Icons.Rounded.Edit,
                     title = stringResource(Res.string.add_words_type_title),
                     subtitle = stringResource(Res.string.add_words_type_subtitle),
                     onClick = onTypeWord,
                     showDivider = true,
                 )
                 SheetOptionRow(
-                    icon = Icons.Default.Description,
+                    icon = Icons.Rounded.Description,
                     title = stringResource(Res.string.add_words_file_title),
                     subtitle = stringResource(Res.string.add_words_file_subtitle),
                     onClick = onImportFile,
                     showDivider = true,
                 )
                 SheetOptionRow(
-                    icon = Icons.Default.CameraAlt,
+                    icon = Icons.Rounded.CameraAlt,
                     title = stringResource(Res.string.add_words_photo_title),
                     subtitle = stringResource(Res.string.add_words_photo_subtitle),
                     onClick = onScanPhoto,
@@ -137,7 +137,7 @@ private fun AiAssistantCard(
                 Surface(shape = RoundedCornerShape(Theme.shapes.large), color = accent) {
                     Box(Modifier.size(Theme.dimensions.touchTarget), contentAlignment = Alignment.Center) {
                         Icon(
-                            Icons.Default.AutoAwesome,
+                            Icons.Rounded.AutoAwesome,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(Theme.dimensions.iconSize),
@@ -176,7 +176,7 @@ private fun AiAssistantCard(
                 )
             }
             Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
                 tint = accent,
                 modifier = Modifier.size(Theme.dimensions.iconSizeMedium),

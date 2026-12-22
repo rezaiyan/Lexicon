@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,14 +28,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import components.BrandSegmentedRow
+import components.PrimaryButton
 import components.sheet.ConfirmDialog
 import components.sheet.ConfirmTone
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetTonalButton
 import domain.word.model.DailyPlan
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.add_words_duplicates_skipped
 import lexicon.resources.generated.resources.add_more_words
+import lexicon.resources.generated.resources.add_words_duplicates_skipped
 import lexicon.resources.generated.resources.ai_wizard_discard
 import lexicon.resources.generated.resources.ai_wizard_discard_message
 import lexicon.resources.generated.resources.ai_wizard_discard_title
@@ -50,7 +50,6 @@ import lexicon.resources.generated.resources.words_added_subtitle
 import lexicon.resources.generated.resources.words_added_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 private const val MaxPreviewWords = 3
@@ -65,7 +64,7 @@ internal fun DiscardConfirmationDialog(
     onKeep: () -> Unit,
 ) {
     ConfirmDialog(
-        icon = Icons.Default.DeleteOutline,
+        icon = Icons.Rounded.DeleteOutline,
         title = stringResource(Res.string.ai_wizard_discard_title),
         message = stringResource(Res.string.ai_wizard_discard_message),
         confirmText = stringResource(Res.string.ai_wizard_discard),
@@ -101,13 +100,15 @@ internal fun ImportSuccessContent(
             modifier = Modifier
                 .size(Theme.dimensions.iconSizeMassive + Theme.spacing.lg - Theme.spacing.xxs)
                 .clip(CircleShape)
-                .background(AppColors.secondary.copy(alpha = Theme.opacity.focus + Theme.opacity.hover)),
+                .background(
+                    MaterialTheme.colorScheme.secondary.copy(alpha = Theme.opacity.focus + Theme.opacity.hover),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Default.Check,
+                Icons.Rounded.Check,
                 contentDescription = null,
-                tint = AppColors.secondary,
+                tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(Theme.dimensions.iconSizeHuge - Theme.spacing.xs),
             )
         }
@@ -161,10 +162,10 @@ internal fun ImportSuccessContent(
 
         Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
             if (onStartReview != null) {
-                SheetPrimaryButton(text = stringResource(Res.string.start_review), onClick = onStartReview)
+                PrimaryButton(text = stringResource(Res.string.start_review), onClick = onStartReview)
                 SheetTonalButton(text = stringResource(Res.string.add_more_words), onClick = onAddMore)
             } else {
-                SheetPrimaryButton(text = stringResource(Res.string.done), onClick = onDone)
+                PrimaryButton(text = stringResource(Res.string.done), onClick = onDone)
                 SheetTonalButton(text = stringResource(Res.string.add_more_words), onClick = onAddMore)
             }
         }

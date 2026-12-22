@@ -23,16 +23,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import domain.word.model.ProgressEvaluation
@@ -41,7 +41,6 @@ import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.study_today_count
 import lexicon.resources.generated.resources.words_label
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 @Composable
@@ -51,15 +50,16 @@ fun CollapsedStatsBar(
     evaluation: ProgressEvaluation,
     modifier: Modifier = Modifier,
 ) {
+    val motion = Theme.motion
     val enterTransition = slideInVertically(
-        animationSpec = tween(300, easing = FastOutSlowInEasing),
+        animationSpec = tween(motion.durationMedium, easing = FastOutSlowInEasing),
         initialOffsetY = { -it }
-    ) + fadeIn(animationSpec = tween(300, easing = FastOutSlowInEasing))
+    ) + fadeIn(animationSpec = tween(motion.durationMedium, easing = FastOutSlowInEasing))
 
     val exitTransition = slideOutVertically(
-        animationSpec = tween(250, easing = FastOutSlowInEasing),
+        animationSpec = tween(motion.durationMedium, easing = FastOutSlowInEasing),
         targetOffsetY = { -it }
-    ) + fadeOut(animationSpec = tween(250, easing = FastOutSlowInEasing))
+    ) + fadeOut(animationSpec = tween(motion.durationMedium, easing = FastOutSlowInEasing))
 
     AnimatedVisibility(
         visible = visible,
@@ -118,7 +118,7 @@ private fun TodayPill(
     count: Int,
     modifier: Modifier = Modifier,
 ) {
-    val accent = AppColors.primary
+    val accent = MaterialTheme.colorScheme.primary
     val label = if (count > MaxDisplayedDue) "$MaxDisplayedDue+" else count.toString()
     Row(
         modifier = modifier

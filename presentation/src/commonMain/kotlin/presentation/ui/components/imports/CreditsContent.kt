@@ -1,14 +1,14 @@
 package presentation.ui.components.imports
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import components.PrimaryButton
 import components.sheet.SheetBadge
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetTextButton
 import domain.common.util.EpochDateFormatter
 import lexicon.resources.generated.resources.Res
@@ -62,11 +62,11 @@ internal fun OutOfCreditsContent(
         },
         footer = {
             if (onUpgrade != null) {
-                SheetPrimaryButton(
+                PrimaryButton(
                     text = premiumMonthlyAllowance
                         ?.let { stringResource(Res.string.out_of_credits_upgrade_amount, it) }
                         ?: stringResource(Res.string.out_of_credits_upgrade),
-                    icon = Icons.Default.AutoAwesome,
+                    icon = Icons.Rounded.AutoAwesome,
                     onClick = onUpgrade,
                 )
             }

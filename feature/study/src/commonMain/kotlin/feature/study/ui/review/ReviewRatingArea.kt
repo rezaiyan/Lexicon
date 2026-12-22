@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import components.PrimaryButton
 import feature.study.ui.components.ReviewButton
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.advance
@@ -50,12 +48,13 @@ internal fun ReviewRatingArea(
     onFlip: () -> Unit,
     onReview: (Int) -> Unit,
 ) {
+    val motion = Theme.motion
     AnimatedContent(
         targetState = isFlipped,
         transitionSpec = {
-            val enter = fadeIn(tween(220, delayMillis = 80)) +
-                slideInVertically(tween(280, easing = FastOutSlowInEasing)) { it / 4 }
-            enter.togetherWith(fadeOut(tween(120)))
+            val enter = fadeIn(tween(motion.durationShort2, delayMillis = 80)) +
+                slideInVertically(tween(motion.durationMedium, easing = FastOutSlowInEasing)) { it / 4 }
+            enter.togetherWith(fadeOut(tween(motion.durationXShort)))
         },
         contentAlignment = Alignment.BottomCenter,
         label = "reviewFooter",
@@ -64,29 +63,8 @@ internal fun ReviewRatingArea(
             .heightIn(min = FooterMinHeight),
     ) { flipped ->
         Box(Modifier.fillMaxWidth().heightIn(min = FooterMinHeight), contentAlignment = Alignment.BottomCenter) {
-            if (flipped) RatingButtons(onReview) else FooterButton(stringResource(Res.string.show_answer), onFlip)
+            if (flipped) RatingButtons(onReview) else PrimaryButton(stringResource(Res.string.show_answer), onFlip)
         }
-    }
-}
-
-@Composable
-internal fun FooterButton(label: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp),
-        shape = RoundedCornerShape(Theme.shapes.pill),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.inverseSurface,
-            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-        ),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
     }
 }
 
@@ -110,7 +88,7 @@ private fun RatingButtons(onReview: (Int) -> Unit) {
             ReviewButton(
                 text = stringResource(Res.string.forgot),
                 subText = stringResource(Res.string.restart),
-                icon = Icons.Default.Close,
+                icon = Icons.Rounded.Close,
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 onClick = { onReview(RatingForgot) },
@@ -119,7 +97,7 @@ private fun RatingButtons(onReview: (Int) -> Unit) {
             ReviewButton(
                 text = stringResource(Res.string.remembered),
                 subText = stringResource(Res.string.advance),
-                icon = Icons.Default.Check,
+                icon = Icons.Rounded.Check,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 onClick = { onReview(RatingRemembered) },

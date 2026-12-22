@@ -1,25 +1,25 @@
 package feature.study.ui.review
 
-import feature.study.CardExample
-import feature.study.ui.components.CardExampleAction
-import feature.study.ui.components.CardTyping
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import components.sheet.ConfirmSheetContent
 import expects.BackHandler
+import feature.study.CardExample
 import feature.study.ReviewState
 import feature.study.ReviewViewModel
 import feature.study.model.ReviewType
+import feature.study.ui.components.CardExampleAction
+import feature.study.ui.components.CardTyping
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.continue_reviewing
 import lexicon.resources.generated.resources.exit_review
@@ -54,7 +54,7 @@ fun ReviewScreen(
     val showExitConfirmation: () -> Unit = {
         overlayHost.showSizeToFitBottomSheet(tag = "exit-confirmation") { nav ->
             ConfirmSheetContent(
-                icon = Icons.Default.Pause,
+                icon = Icons.Rounded.Pause,
                 title = exitReviewTitle,
                 message = exitReviewMessage,
                 confirmText = continueText,

@@ -3,19 +3,19 @@ package presentation.ui.screens.settings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import components.PrimaryButton
 import components.sheet.SheetCheckboxRow
 import components.sheet.SheetGroup
 import components.sheet.SheetOptionRow
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import domain.tag.model.Tag
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.assign_tags
@@ -47,7 +47,7 @@ internal fun TagChecklistContent(
         subtitle = subtitle,
         onClose = onClose,
         footer = {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.assign_tags),
                 onClick = onApply,
                 enabled = !isLoading && tags.isNotEmpty(),
@@ -72,7 +72,7 @@ internal fun TagChecklistContent(
                     SheetCheckboxRow(
                         title = tag.name,
                         subtitle = pluralStringResource(Res.plurals.word_count_label, wordCount, wordCount),
-                        icon = Icons.AutoMirrored.Filled.Label,
+                        icon = Icons.AutoMirrored.Rounded.Label,
                         checked = tag.id in selectedTagIds,
                         onCheckedChange = { onToggle(tag.id) },
                         showDivider = index < tags.lastIndex,
@@ -84,7 +84,7 @@ internal fun TagChecklistContent(
         if (onCreateTag != null && !isLoading) {
             SheetGroup {
                 SheetOptionRow(
-                    icon = Icons.Default.Add,
+                    icon = Icons.Rounded.Add,
                     title = stringResource(Res.string.new_tag),
                     onClick = onCreateTag,
                     showDivider = false,

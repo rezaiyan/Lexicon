@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,16 +14,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import components.BrandFilterChip
 import components.sheet.ConfirmSheetContent
 import components.sheet.ConfirmTone
 import components.sheet.IconTile
@@ -80,7 +81,6 @@ import lexicon.resources.generated.resources.tts_voice_selection
 import lexicon.resources.generated.resources.tts_voice_speaker
 import lexicon.resources.generated.resources.tts_voice_switch_hint
 import org.jetbrains.compose.resources.stringResource
-import components.BrandFilterChip
 import theme.Theme
 import utils.LexiconFormatters
 
@@ -206,7 +206,7 @@ private fun SpeedCard(currentRate: Float, onRateChanged: (Float) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
             ) {
-                IconTile(icon = Icons.Default.Speed, tinted = true)
+                IconTile(icon = Icons.Rounded.Speed, tinted = true)
                 Text(
                     text = stringResource(Res.string.tts_playback_speed),
                     style = MaterialTheme.typography.titleMedium,
@@ -248,7 +248,7 @@ private fun ExpressivenessCard(current: Float, onChanged: (Float) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
             ) {
-                IconTile(icon = Icons.Default.GraphicEq, tinted = true)
+                IconTile(icon = Icons.Rounded.GraphicEq, tinted = true)
                 Text(
                     text = stringResource(Res.string.tts_expressiveness),
                     style = MaterialTheme.typography.titleMedium,
@@ -337,7 +337,7 @@ private fun VoiceRow(
                     PreviewButton(isPreviewing = isPreviewing, onPreview = onPreview, onStop = onStopPreview)
                     IconButton(onClick = onDelete) {
                         Icon(
-                            imageVector = Icons.Default.DeleteOutline,
+                            imageVector = Icons.Rounded.DeleteOutline,
                             contentDescription = stringResource(Res.string.tts_model_delete),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -403,7 +403,7 @@ private fun GetButton(onClick: () -> Unit) {
         modifier = Modifier.heightIn(min = Theme.dimensions.touchTargetSmall),
     ) {
         Icon(
-            imageVector = Icons.Default.CloudDownload,
+            imageVector = Icons.Rounded.CloudDownload,
             contentDescription = null,
             modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
         )
@@ -420,7 +420,7 @@ private fun GetButton(onClick: () -> Unit) {
 private fun PreviewButton(isPreviewing: Boolean, onPreview: () -> Unit, onStop: () -> Unit) {
     IconButton(onClick = if (isPreviewing) onStop else onPreview) {
         Icon(
-            imageVector = if (isPreviewing) Icons.Default.Stop else Icons.Default.PlayArrow,
+            imageVector = if (isPreviewing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
             contentDescription = stringResource(
                 if (isPreviewing) Res.string.tts_voice_preview_stop else Res.string.tts_voice_preview
             ),
@@ -503,7 +503,7 @@ fun TtsDeleteConfirmationContent(
     onDismiss: () -> Unit,
 ) {
     ConfirmSheetContent(
-        icon = Icons.Default.DeleteOutline,
+        icon = Icons.Rounded.DeleteOutline,
         title = stringResource(Res.string.tts_model_delete_title),
         message = stringResource(Res.string.tts_model_delete_message, languageDisplayName),
         confirmText = stringResource(Res.string.tts_model_delete),

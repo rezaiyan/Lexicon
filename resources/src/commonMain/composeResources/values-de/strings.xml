@@ -98,21 +98,6 @@
     <string name="choose_import_method">Wie möchtest du Wörter hinzufügen?</string>
     <string name="generating_daily_insight">Deine tägliche Einsicht wird erstellt...</string>
     
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">Erste Begegnung</string>
-    <string name="level_0_description">Level 1 • Gerade entdeckt</string>
-    <string name="level_1_learning">Vertraut werden</string>
-    <string name="level_1_description">Level 2 • Alle 10 Minuten</string>
-    <string name="level_2_familiar">Bleibt hängen</string>
-    <string name="level_2_description">Level 3 • Tägliches Üben</string>
-    <string name="level_3_building">Selbstvertrauen aufbauen</string>
-    <string name="level_3_description">Level 4 • Alle 3 Tage</string>
-    <string name="level_4_almost">Fast gemeistert</string>
-    <string name="level_4_description">Level 5 • Wöchentliche Wiederholungen</string>
-    <string name="level_5_strong">Gut gemeistert</string>
-    <string name="level_5_description">Level 6 • Zweiwöchentliche Wiederholungen</string>
-    <string name="level_6_mastered">Vollständig gemeistert</string>
-    <string name="level_6_description">Level 7 • Monatliche Wiederholungen</string>
     
     <!-- Review Screen -->
     <string name="review_due_cards">Fällige Karten wiederholen</string>
@@ -219,15 +204,7 @@
     <string name="fallback_all_caught_up">Du bist auf dem neuesten Stand! Zeit, mehr Wörter hinzuzufügen und aufzusteigen!</string>
     <string name="subscriptions_coming_soon_message">Abonnements sind bald verfügbar, um vollen Zugriff freizuschalten. Bleib dran! Du kannst die Funktionen vorübergehend mit begrenzten Guthaben nutzen.</string>
     
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">Neu</string>
     <string name="learning">Lernen</string>
-    <string name="familiar">Vertraut</string>
-    <string name="consolidating">Sicher</string>
-    <string name="young">Fast da</string>
-    <string name="mature">Gut gelernt</string>
-    <string name="mastered">Gemeistert</string>
-    <string name="unknown">Unbekannt</string>
     
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">Immer helles Design verwenden</string>
@@ -708,10 +685,6 @@
     <string name="insights_forecast_review_now">Jetzt üben</string>
     <string name="insights_hardest_right">%1$d% richtig</string>
     <string name="insights_review_hardest">Diese %1$d üben</string>
-    <string name="insights_stage_new">Neu</string>
-    <string name="insights_stage_learning">Am Lernen</string>
-    <string name="insights_stage_strong">Sicher</string>
-    <string name="insights_stage_mastered">Gemeistert</string>
     <string name="insights_coach_this_week">Diese Woche</string>
     <string name="insights_coach_reviews">Wiederholungen</string>
     <string name="insights_coach_accuracy">Genauigkeit</string>
@@ -836,7 +809,6 @@
         <item quantity="other">%1$d neue Wörter pro Tag</item>
     </plurals>
     <string name="word_lined_up">In der Reihe</string>
-    <string name="word_known">Gekonnt</string>
     <string name="tts_models">Stimmen</string>
     <string name="tts_models_subtitle">Stimmen, die Wörter vorlesen, auch offline</string>
     <string name="settings_section_app">App</string>
@@ -908,7 +880,6 @@
     <string name="completion_recalled">gewusst</string>
     <string name="back_to_study">Zurück zum Lernen</string>
     <string name="nothing_due_message">Gerade sind keine Wörter bereit. Verteiltes Wiederholen wirkt am besten mit Pausen.</string>
-    <string name="level_format">Lv.%1$d</string>
     <string name="stage_words_string">%1$s Wörter</string>
     <string name="next_review_in">Nächste Wiederholung in %1$s</string>
     <string name="card_reveal_translation">Übersetzung aufdecken</string>
@@ -971,14 +942,14 @@
     <string name="sort_oldest_first">Älteste zuerst</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">Level (niedrig → hoch)</string>
-    <string name="sort_level_high_low">Level (hoch → niedrig)</string>
-    <string name="sort_level_asc">Level ↑</string>
-    <string name="sort_level_desc">Level ↓</string>
+    <string name="sort_level_low_high">Phase (niedrig → hoch)</string>
+    <string name="sort_level_high_low">Phase (hoch → niedrig)</string>
+    <string name="sort_level_asc">Phase ↑</string>
+    <string name="sort_level_desc">Phase ↓</string>
     <string name="filter_language">Sprache</string>
     <string name="filter_all_languages">Alle Sprachen</string>
-    <string name="filter_level">Level</string>
-    <string name="filter_all_levels">Alle Level</string>
+    <string name="filter_level">Phase</string>
+    <string name="filter_all_levels">Alle Phasen</string>
     <string name="word_count_format">%1$d Wörter</string>
     <string name="word_count_filtered_format">%1$d von %2$d Wörtern</string>
     <string name="selected_format">%1$d ausgewählt</string>
@@ -1117,7 +1088,7 @@
     <string name="keep_editing">Weiter bearbeiten</string>
     <string name="words_added_title">%1$d Wörter hinzugefügt</string>
     <string name="word_added_title">1 Wort hinzugefügt</string>
-    <string name="words_added_subtitle">Sie sind in „Erste Begegnung“, bereit für deine erste Wiederholung.</string>
+    <string name="words_added_subtitle">Sie sind bereit für deine erste Wiederholung.</string>
     <string name="add_more_words">Weitere Wörter hinzufügen</string>
     <string name="focus_on">Fokus auf</string>
     <string name="focus_all_languages">Alle Sprachen</string>
@@ -1137,7 +1108,7 @@
     <string name="paywall_feature_ai_credits_desc">Scanne Seiten mit deiner Kamera und erhalte Wortlisten zu jedem Thema. Wird jeden Monat aufgefüllt.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Hörmodus</string>
-    <string name="listening_card_subtitle">Freihändig hören, nach Level oder Tag</string>
+    <string name="listening_card_subtitle">Freihändig hören, nach Phase oder Tag</string>
     <string name="listening_card_action">Anhören</string>
     <string name="listening_card_add_words">Füge ein paar Wörter hinzu, um loszuhören</string>
     <string name="listening_loading">Deine Wörter werden vorbereitet…</string>
@@ -1192,7 +1163,7 @@
     <string name="listening_setup_words">Wörter zum Abspielen</string>
     <string name="listening_source_due">Bereit</string>
     <string name="listening_source_all">Alle</string>
-    <string name="listening_source_level">Level</string>
+    <string name="listening_source_level">Phase</string>
     <string name="listening_source_tag">Tag</string>
     <string name="listening_due_summary">%1$d Wörter bereit, die wichtigsten zuerst</string>
     <string name="listening_all_summary">Alle %1$d Wörter, neueste zuerst</string>
@@ -1254,8 +1225,6 @@
     <string name="study_practice">Üben</string>
     <string name="review_all_due">Alle bereiten Wörter</string>
     <string name="review_all_in_stage">Alle in %1$s</string>
-    <string name="show_empty_stages">%1$d leere Phasen zeigen</string>
-    <string name="hide_empty_stages">Leere Phasen ausblenden</string>
     <plurals name="words_unit">
         <item quantity="one">Wort</item>
         <item quantity="other">Wörter</item>
@@ -1392,4 +1361,13 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">Vergessen</string>
     <string name="conversation_memory_forget_all">Alles vergessen</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">Neu</string>
+    <string name="stage_new_description">Bereit zum Start</string>
+    <string name="stage_learning">Am Lernen</string>
+    <string name="stage_learning_description">Kommt innerhalb eines Tages wieder</string>
+    <string name="stage_strong">Sicher</string>
+    <string name="stage_strong_description">Kommt in 3 bis 14 Tagen wieder</string>
+    <string name="stage_known">Gekonnt</string>
+    <string name="stage_known_description">Kommt in einem Monat wieder</string>
 </resources>

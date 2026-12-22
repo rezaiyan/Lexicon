@@ -39,9 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import components.GradientProgressBar
+import components.PrimaryButton
 import components.sheet.SheetBadge
 import components.sheet.SheetGroup
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetTextButton
 import components.sheet.SheetTonalButton
 import domain.listening.model.LanguageVoice
@@ -64,7 +64,6 @@ import lexicon.resources.generated.resources.listening_voice_unsupported
 import lexicon.resources.generated.resources.listening_voices_body
 import lexicon.resources.generated.resources.listening_voices_title
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 import utils.Language
 import utils.localizedName
@@ -150,7 +149,7 @@ private fun VoicesFooter(needs: ListeningScreenState.NeedsVoices, actions: Liste
             )
             GradientProgressBar(
                 progress = download.overallProgress,
-                gradientColors = listOf(MaterialTheme.colorScheme.primary, AppColors.tertiary),
+                gradientColors = listOf(Theme.colors.stageLearning, MaterialTheme.colorScheme.primary),
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 height = DOWNLOAD_PROGRESS_HEIGHT,
             )
@@ -163,7 +162,7 @@ private fun VoicesFooter(needs: ListeningScreenState.NeedsVoices, actions: Liste
                     textAlign = TextAlign.Center,
                 )
             }
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.listening_download_voices),
                 onClick = actions.onDownloadVoices,
                 icon = Icons.Rounded.Download,
@@ -264,7 +263,7 @@ internal fun FinishedContent(finished: ListeningScreenState.Finished, actions: L
                 .entrance(order = 3),
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
         ) {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.listening_done),
                 onClick = actions.onDismiss,
                 modifier = Modifier.fillMaxWidth(),

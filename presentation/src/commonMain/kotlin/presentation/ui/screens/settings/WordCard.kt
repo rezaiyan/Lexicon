@@ -41,9 +41,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import components.StageMeter
 import domain.word.model.DueIn
 import domain.word.model.LearningStage
 import domain.word.model.Word
@@ -52,7 +52,6 @@ import lexicon.resources.generated.resources.select
 import lexicon.resources.generated.resources.word_due_in_days
 import lexicon.resources.generated.resources.word_due_in_hours
 import lexicon.resources.generated.resources.word_due_now
-import lexicon.resources.generated.resources.word_known
 import lexicon.resources.generated.resources.word_lined_up
 import lexicon.resources.generated.resources.word_row_status
 import org.jetbrains.compose.resources.stringResource
@@ -60,7 +59,6 @@ import theme.Theme
 import theme.legible
 
 private val CheckSize = 22.dp
-private val MeterStepWidth = 6.dp
 
 /**
  * One row of the grouped word list. Rows stack edge to edge; [isFirst] / [isLast]
@@ -81,6 +79,7 @@ internal fun WordCard(
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motion = Theme.motion
     val stage = LearningStage.fromLevel(word.level)
     val selectLabel = stringResource(Res.string.select)
 
@@ -90,7 +89,7 @@ internal fun WordCard(
         } else {
             MaterialTheme.colorScheme.surface
         },
-        animationSpec = tween(150),
+        animationSpec = tween(motion.durationShort),
     )
 
     val corner = Theme.shapes.large
@@ -139,8 +138,7 @@ internal fun WordCard(
             ) {
                 Text(
                     text = word.originalWord,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = Theme.word.row,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -155,6 +153,7 @@ internal fun WordCard(
             }
 
             WordStatus(
+                level = word.level,
                 stage = stage,
                 dueIn = DueIn.of(word.nextReviewDate, nowMs),
                 started = word.lastReviewDate > 0L,
@@ -174,9 +173,13 @@ internal fun WordCard(
 /** Round check: hollow ring when off, filled primary disc with a tick that pops in when on. */
 @Composable
 private fun SelectionCheck(checked: Boolean, modifier: Modifier = Modifier) {
+    val motion = Theme.motion
     val primary = MaterialTheme.colorScheme.primary
-    val fill by animateColorAsState(if (checked) primary else Color.Transparent, tween(150))
-    val ring by animateColorAsState(if (checked) primary else MaterialTheme.colorScheme.outline, tween(150))
+    val fill by animateColorAsState(if (checked) primary else Color.Transparent, tween(motion.durationShort))
+    val ring by animateColorAsState(
+        targetValue = if (checked) primary else MaterialTheme.colorScheme.outline,
+        animationSpec = tween(motion.durationShort),
+    )
     val tickScale by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
@@ -208,16 +211,17 @@ private fun SelectionCheck(checked: Boolean, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun WordStatus(
+    level: Int,
     stage: LearningStage,
     dueIn: DueIn,
     started: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val stageLabel = stageName(stage)
-    val isKnown = stage == LearningStage.LEVEL_6_MASTERED
+    val stageLabel = stringResource(stage.look.label)
+    val isKnown = stage == LearningStage.KNOWN
     val statusLabel = when {
         !started -> stringResource(Res.string.word_lined_up)
-        isKnown -> stringResource(Res.string.word_known)
+        isKnown -> stageLabel
         dueIn == DueIn.Now -> stringResource(Res.string.word_due_now)
         dueIn is DueIn.Hours -> stringResource(Res.string.word_due_in_hours, dueIn.hours)
         dueIn is DueIn.Days -> stringResource(Res.string.word_due_in_days, dueIn.days)
@@ -229,7 +233,7 @@ private fun WordStatus(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
     ) {
-        if (started) StrengthMeter(level = stage.level, color = levelColor(stage))
+        if (started) StageMeter(level = level, stage = stage.look)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs),
@@ -251,21 +255,6 @@ private fun WordStatus(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 maxLines = 1,
-            )
-        }
-    }
-}
-
-@Composable
-private fun StrengthMeter(level: Int, color: Color) {
-    val empty = MaterialTheme.colorScheme.outlineVariant
-    Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs)) {
-        repeat(LearningStage.LEVEL_6_MASTERED.level) { step ->
-            Box(
-                modifier = Modifier
-                    .size(width = MeterStepWidth, height = Theme.spacing.xxs)
-                    .clip(RoundedCornerShape(Theme.shapes.extraSmall))
-                    .background(if (step < level) color else empty),
             )
         }
     }

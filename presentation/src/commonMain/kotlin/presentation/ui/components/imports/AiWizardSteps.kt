@@ -6,17 +6,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Eco
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Flight
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.SportsSoccer
-import androidx.compose.material.icons.filled.Work
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Flight
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import components.BrandFilterChip
 import components.GeneratingProgress
+import components.PrimaryButton
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import domain.onboarding.model.ProficiencyLevel
 import lexicon.resources.generated.resources.Res
@@ -71,16 +71,16 @@ internal val ProficiencyLevel.title: StringResource
 
 /** Topic value (sent to the AI in English) to its chip icon and translated label. */
 private val Topics: Map<String, Pair<ImageVector, StringResource>> = mapOf(
-    "Daily Life" to (Icons.Default.Home to Res.string.topic_daily_life),
-    "Travel" to (Icons.Default.Flight to Res.string.topic_travel),
-    "Business" to (Icons.Default.Work to Res.string.topic_business),
-    "Food" to (Icons.Default.Restaurant to Res.string.topic_food),
-    "Technology" to (Icons.Default.Memory to Res.string.topic_technology),
-    "Sports" to (Icons.Default.SportsSoccer to Res.string.topic_sports),
-    "Health" to (Icons.Default.Favorite to Res.string.topic_health),
-    "Arts" to (Icons.Default.Palette to Res.string.topic_arts),
-    "Nature" to (Icons.Default.Eco to Res.string.topic_nature),
-    "Academic" to (Icons.Default.School to Res.string.topic_academic),
+    "Daily Life" to (Icons.Rounded.Home to Res.string.topic_daily_life),
+    "Travel" to (Icons.Rounded.Flight to Res.string.topic_travel),
+    "Business" to (Icons.Rounded.Work to Res.string.topic_business),
+    "Food" to (Icons.Rounded.Restaurant to Res.string.topic_food),
+    "Technology" to (Icons.Rounded.Memory to Res.string.topic_technology),
+    "Sports" to (Icons.Rounded.SportsSoccer to Res.string.topic_sports),
+    "Health" to (Icons.Rounded.Favorite to Res.string.topic_health),
+    "Arts" to (Icons.Rounded.Palette to Res.string.topic_arts),
+    "Nature" to (Icons.Rounded.Eco to Res.string.topic_nature),
+    "Academic" to (Icons.Rounded.School to Res.string.topic_academic),
 )
 
 /**
@@ -123,11 +123,11 @@ internal fun AiTopicsStep(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = actionWithCost(stringResource(Res.string.ai_wizard_generate_words), cost),
                 onClick = onGenerate,
                 enabled = generateEnabled,
-                icon = Icons.Default.AutoAwesome,
+                icon = Icons.Rounded.AutoAwesome,
             )
         },
     ) {
@@ -148,7 +148,7 @@ private fun TopicChips(topics: List<String>, selectedTopics: Set<String>, onTogg
                 onClick = { onToggleTopic(topic) },
                 leadingIcon = {
                     Icon(
-                        known?.first ?: Icons.Default.AutoAwesome,
+                        known?.first ?: Icons.Rounded.AutoAwesome,
                         contentDescription = null,
                         modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
                     )

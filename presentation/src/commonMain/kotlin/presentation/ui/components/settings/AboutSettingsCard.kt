@@ -1,7 +1,7 @@
 package presentation.ui.components.settings
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,12 +10,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import expects.openUrl
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.stringResource
-import presentation.ui.components.SettingsCard
-import theme.AppColors
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.about
 import lexicon.resources.generated.resources.version_format
+import org.jetbrains.compose.resources.stringResource
+import presentation.ui.components.SettingsCard
 
 @Composable
 fun AboutSettingsCard(appVersion: String, showDivider: Boolean = true) {
@@ -28,10 +27,9 @@ fun AboutSettingsCard(appVersion: String, showDivider: Boolean = true) {
     }
 
     SettingsCard(
-        icon = Icons.Default.Info,
+        icon = Icons.Rounded.Info,
         title = stringResource(Res.string.about),
         subtitle = stringResource(Res.string.version_format, appVersion),
-        iconBackgroundColor = AppColors.settingsAboutIcon,
         showTrailingArrow = false,
         showDivider = showDivider,
         onClick = {

@@ -1,7 +1,7 @@
 package feature.subscription.ui
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.runtime.Composable
 import components.ErrorScreen
 import lexicon.resources.generated.resources.Res
@@ -17,7 +17,7 @@ fun SubscriptionErrorContent(
     ErrorScreen(
         title = stringResource(Res.string.subscription_unable_to_load),
         message = errorMessage,
-        icon = Icons.Outlined.CloudOff,
+        icon = Icons.Rounded.CloudOff,
         retryLabel = stringResource(Res.string.retry),
         onRetry = onRetryClick,
     )

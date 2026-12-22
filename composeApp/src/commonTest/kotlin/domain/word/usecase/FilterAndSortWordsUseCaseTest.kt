@@ -3,10 +3,10 @@ package domain.word.usecase
 import domain.word.model.LearningStage
 import domain.word.model.Word
 import domain.word.model.WordSortOption
-import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import utils.Language
 
 class FilterAndSortWordsUseCaseTest {
 
@@ -135,12 +135,12 @@ class FilterAndSortWordsUseCaseTest {
     @Test
     fun `stage filter uses LearningStage fromLevel`() {
         val words = listOf(
-            word(1, level = 0),  // LEVEL_0_FRESH
-            word(2, level = 2),  // LEVEL_2_FAMILIAR
-            word(3, level = 5),  // LEVEL_5_STRONG
+            word(1, level = 0),  // NEW
+            word(2, level = 2),  // LEARNING
+            word(3, level = 5),  // STRONG
         )
         val result = useCase(
-            FilterAndSortWordsUseCase.Params(words = words, filterStage = LearningStage.LEVEL_2_FAMILIAR)
+            FilterAndSortWordsUseCase.Params(words = words, filterStage = LearningStage.LEARNING)
         )
         assertEquals(listOf(2), result.map { it.id })
     }
@@ -278,14 +278,14 @@ class FilterAndSortWordsUseCaseTest {
     @Test
     fun `multiple filters applied together - stage and tag`() {
         val words = listOf(
-            word(1, level = 2, tagIds = listOf(10L)),  // LEVEL_2_FAMILIAR, tagged
-            word(2, level = 2, tagIds = listOf(20L)),  // LEVEL_2_FAMILIAR, different tag
-            word(3, level = 3, tagIds = listOf(10L)),  // LEVEL_3_BUILDING, tagged
+            word(1, level = 2, tagIds = listOf(10L)),  // LEARNING, tagged
+            word(2, level = 2, tagIds = listOf(20L)),  // LEARNING, different tag
+            word(3, level = 3, tagIds = listOf(10L)),  // STRONG, tagged
         )
         val result = useCase(
             FilterAndSortWordsUseCase.Params(
                 words = words,
-                filterStage = LearningStage.LEVEL_2_FAMILIAR,
+                filterStage = LearningStage.LEARNING,
                 filterTagId = 10L,
             )
         )

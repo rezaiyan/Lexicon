@@ -1,18 +1,18 @@
 package presentation.ui.screens.settings
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.automirrored.filled.Label
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import components.PrimaryButton
 import components.sheet.ConfirmSheetContent
 import components.sheet.ConfirmTone
 import components.sheet.SheetFooterRow
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSwitchRow
 import components.sheet.SheetTonalButton
 import components.sheet.WordFormSheetPage
@@ -100,7 +100,7 @@ internal fun DeleteConfirmationContent(
     onClose: (() -> Unit)? = null,
 ) {
     ConfirmSheetContent(
-        icon = Icons.Default.DeleteOutline,
+        icon = Icons.Rounded.DeleteOutline,
         title = stringResource(Res.string.delete_words_title),
         message = stringResource(Res.string.delete_words_message, count),
         confirmText = stringResource(Res.string.delete),
@@ -148,7 +148,7 @@ internal fun BatchEditLanguagesContent(
                             )
                         },
                         primary = {
-                            SheetPrimaryButton(
+                            PrimaryButton(
                                 text = stringResource(Res.string.update_languages),
                                 onClick = { onConfirm(source, target) },
                                 modifier = it,
@@ -234,7 +234,7 @@ internal fun ShareWordsContent(
                     )
                 },
                 primary = {
-                    SheetPrimaryButton(
+                    PrimaryButton(
                         text = stringResource(Res.string.share),
                         onClick = { onShare(includeTags) },
                         modifier = it,
@@ -246,7 +246,7 @@ internal fun ShareWordsContent(
         SheetSwitchRow(
             title = stringResource(Res.string.include_tags),
             subtitle = stringResource(Res.string.include_tags_hint),
-            icon = Icons.AutoMirrored.Filled.Label,
+            icon = Icons.AutoMirrored.Rounded.Label,
             checked = includeTags,
             onCheckedChange = { includeTags = it },
             showDivider = false,

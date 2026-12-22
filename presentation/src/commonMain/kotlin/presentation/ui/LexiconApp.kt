@@ -17,20 +17,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.runtime.collectAsState
 import androidx.navigation.compose.rememberNavController
 import domain.auth.session.ISessionManager
 import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
+import events.OnEvents
 import expects.LocalSystemBarsController
 import expects.SetSystemBarsColor
 import expects.SystemBarsController
 import expects.SystemBarsState
 import expects.isSystemInDarkTheme
+import feature.auth.AuthPhase
+import feature.auth.AuthViewModel
+import feature.auth.ui.AuthExperienceScreen
+import feature.onboarding.OnboardingViewModel
+import feature.onboarding.VocabularyPreviewViewModel
+import feature.onboarding.model.OnboardingEffect
+import feature.onboarding.model.VocabularyPreviewEffect
+import feature.onboarding.ui.OnboardingScreen
+import feature.onboarding.ui.VocabularyPreviewScreen
+import feature.words.VocabularyViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,22 +49,12 @@ import org.kodein.emoji.compose.EmojiService
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import events.OnEvents
-import feature.auth.AuthViewModel
-import feature.onboarding.OnboardingViewModel
-import feature.onboarding.VocabularyPreviewViewModel
-import feature.onboarding.model.OnboardingEffect
-import feature.onboarding.model.VocabularyPreviewEffect
-import feature.auth.AuthPhase
+import overlay.OverlayHostContainer
 import presentation.model.AppUiState
 import presentation.model.TabDestination
-import overlay.OverlayHostContainer
-import feature.auth.ui.AuthExperienceScreen
-import feature.onboarding.ui.OnboardingScreen
-import feature.onboarding.ui.VocabularyPreviewScreen
 import presentation.viewmodel.AppNavigationViewModel
-import feature.words.VocabularyViewModel
 import theme.LexiconTheme
+import theme.Theme
 
 val LocalSnackbarHostState = compositionLocalOf<SnackbarHostState> {
     error("No SnackbarHostState provided")
@@ -61,6 +62,7 @@ val LocalSnackbarHostState = compositionLocalOf<SnackbarHostState> {
 
 @Composable
 fun LexiconApp() {
+    val motion = Theme.motion
     val appNavigationViewModel = koinViewModel<AppNavigationViewModel>()
     val vocabularyViewModel = koinViewModel<VocabularyViewModel>()
     val authViewModel = koinViewModel<AuthViewModel>()
@@ -155,23 +157,23 @@ fun LexiconApp() {
                         val slideForward = toPreview
                         when {
                             isLogout -> ContentTransform(
-                                targetContentEnter = fadeIn(animationSpec = tween(400)),
-                                initialContentExit = fadeOut(animationSpec = tween(300))
+                                targetContentEnter = fadeIn(animationSpec = tween(motion.durationMedium2)),
+                                initialContentExit = fadeOut(animationSpec = tween(motion.durationMedium))
                             )
                             isAuthToReady -> ContentTransform(
                                 targetContentEnter = EnterTransition.None,
-                                initialContentExit = fadeOut(animationSpec = tween(300)),
+                                initialContentExit = fadeOut(animationSpec = tween(motion.durationMedium)),
                                 targetContentZIndex = 1f
                             )
                             else -> ContentTransform(
                                 targetContentEnter = slideInHorizontally(
-                                    animationSpec = tween(350),
+                                    animationSpec = tween(motion.durationMedium2),
                                     initialOffsetX = { if (slideForward) it else -it }
-                                ) + fadeIn(animationSpec = tween(350)),
+                                ) + fadeIn(animationSpec = tween(motion.durationMedium2)),
                                 initialContentExit = slideOutHorizontally(
-                                    animationSpec = tween(350),
+                                    animationSpec = tween(motion.durationMedium2),
                                     targetOffsetX = { if (slideForward) -it else it }
-                                ) + fadeOut(animationSpec = tween(350))
+                                ) + fadeOut(animationSpec = tween(motion.durationMedium2))
                             )
                         }
                     },

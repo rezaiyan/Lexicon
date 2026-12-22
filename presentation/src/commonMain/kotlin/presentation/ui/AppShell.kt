@@ -8,9 +8,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -22,37 +26,37 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import components.snackbar.LexiconSnackbarHost
 import core.getPlatformName
-import feature.study.listening.ListeningMiniPlayerViewModel
-import feature.study.ui.listening.ListeningMiniPlayer
-import org.koin.compose.viewmodel.koinViewModel
-import presentation.navigation.NotificationNavigator
-import feature.insights.navigation.InsightsRoute
-import feature.profile.navigation.ProfileRoute
-import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import domain.credits.usecase.RefreshCreditsUseCase
 import domain.settings.usecase.SyncDeviceTimezoneUseCase
 import domain.subscription.usecase.RefreshFeatureAccessUseCase
 import domain.support.usecase.SyncSupportRepliesUseCase
 import domain.word.usecase.RefreshWordsUseCase
+import feature.insights.navigation.InsightsRoute
+import feature.profile.navigation.ProfileRoute
+import feature.study.listening.ListeningMiniPlayerViewModel
+import feature.study.ui.listening.ListeningMiniPlayer
 import kotlinx.coroutines.launch
-import presentation.model.SettingsRoute
-import presentation.model.TabDestination
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.insights_tab
 import lexicon.resources.generated.resources.profile
 import lexicon.resources.generated.resources.study
 import lexicon.resources.generated.resources.words_tab
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
+import presentation.model.SettingsRoute
+import presentation.model.TabDestination
+import presentation.navigation.NotificationNavigator
 import theme.Theme
 
 @Composable
@@ -126,28 +130,28 @@ internal fun AppContent(
             item(
                 selected = studySelected,
                 onClick = { navController.selectTab(TabDestination.Study, studySelected) },
-                icon = { TabIcon(Icons.Outlined.School) },
+                icon = { TabIcon(Icons.Outlined.School, Icons.Rounded.School, studySelected) },
                 label = { TabLabel(stringResource(Res.string.study), studySelected) },
                 colors = itemColors,
             )
             item(
                 selected = wordsSelected,
                 onClick = { navController.selectTab(TabDestination.Words, wordsSelected) },
-                icon = { TabIcon(Icons.AutoMirrored.Outlined.List) },
+                icon = { TabIcon(Icons.AutoMirrored.Outlined.List, Icons.AutoMirrored.Rounded.List, wordsSelected) },
                 label = { TabLabel(stringResource(Res.string.words_tab), wordsSelected) },
                 colors = itemColors,
             )
             item(
                 selected = insightsSelected,
                 onClick = { navController.selectTab(InsightsRoute, insightsSelected) },
-                icon = { TabIcon(Icons.Outlined.BarChart) },
+                icon = { TabIcon(Icons.Outlined.BarChart, Icons.Rounded.BarChart, insightsSelected) },
                 label = { TabLabel(stringResource(Res.string.insights_tab), insightsSelected) },
                 colors = itemColors,
             )
             item(
                 selected = profileSelected,
                 onClick = { navController.selectTab(ProfileRoute, profileSelected) },
-                icon = { TabIcon(Icons.Outlined.Person) },
+                icon = { TabIcon(Icons.Outlined.Person, Icons.Rounded.Person, profileSelected) },
                 label = { TabLabel(stringResource(Res.string.profile), profileSelected) },
                 colors = itemColors,
             )
@@ -195,10 +199,10 @@ private fun ListeningMiniPlayerBar() {
 }
 
 @Composable
-private fun TabIcon(icon: ImageVector) {
+private fun TabIcon(outlined: ImageVector, filled: ImageVector, selected: Boolean) {
     // Label already names the tab
     Icon(
-        imageVector = icon,
+        imageVector = if (selected) filled else outlined,
         contentDescription = null,
         modifier = Modifier.size(Theme.dimensions.iconSize),
     )

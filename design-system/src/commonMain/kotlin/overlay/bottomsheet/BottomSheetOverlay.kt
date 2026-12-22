@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -27,12 +25,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.dp
 import expects.BackHandler
 import expects.OverrideSystemBars
-import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import overlay.LocalIsTopmostOverlay
@@ -122,11 +122,11 @@ class BottomSheetOverlay(
         // including behind status bar and navigation bar.
         val sheetVisible = sheetState.targetValue != SheetValue.Hidden
         val scrimAlpha by animateFloatAsState(
-            targetValue = if (sheetVisible) 0.32f else 0f,
-            animationSpec = tween(300)
+            targetValue = if (sheetVisible) Theme.opacity.dimming else 0f,
+            animationSpec = tween(motion.durationMedium)
         )
         if (scrimAlpha > 0f) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = scrimAlpha)))
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha)))
         }
 
         // Global system bar management for ALL bottom sheet modes.

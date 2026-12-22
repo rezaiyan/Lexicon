@@ -98,21 +98,6 @@
     <string name="choose_import_method">¿Cómo te gustaría añadir palabras?</string>
     <string name="generating_daily_insight">Generando tu información diaria...</string>
     
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">Primer Encuentro</string>
-    <string name="level_0_description">Nivel 1 • Recién descubiertas</string>
-    <string name="level_1_learning">Familiarizándose</string>
-    <string name="level_1_description">Nivel 2 • Cada 10 minutos</string>
-    <string name="level_2_familiar">Empezando a Fijar</string>
-    <string name="level_2_description">Nivel 3 • Práctica diaria</string>
-    <string name="level_3_building">Ganando Confianza</string>
-    <string name="level_3_description">Nivel 4 • Cada 3 días</string>
-    <string name="level_4_almost">Casi Dominadas</string>
-    <string name="level_4_description">Nivel 5 • Repasos semanales</string>
-    <string name="level_5_strong">Bien Dominadas</string>
-    <string name="level_5_description">Nivel 6 • Repasos quincenales</string>
-    <string name="level_6_mastered">Totalmente Dominadas</string>
-    <string name="level_6_description">Nivel 7 • Repasos mensuales</string>
     
     <!-- Review Screen -->
     <string name="review_due_cards">Revisar tarjetas pendientes</string>
@@ -219,15 +204,7 @@
     <string name="fallback_all_caught_up">¡Estás al día! ¡Es hora de agregar más palabras y subir de nivel!</string>
     <string name="subscriptions_coming_soon_message">Las suscripciones estarán disponibles pronto para desbloquear el acceso completo. ¡Mantente atento! Puedes usar temporalmente las funciones con créditos limitados.</string>
     
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">Nueva</string>
     <string name="learning">Aprendiendo</string>
-    <string name="familiar">Familiar</string>
-    <string name="consolidating">Confiada</string>
-    <string name="young">Casi lista</string>
-    <string name="mature">Bien conocida</string>
-    <string name="mastered">Dominada</string>
-    <string name="unknown">Desconocido</string>
     
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">Usar siempre tema claro</string>
@@ -708,10 +685,6 @@
     <string name="insights_forecast_review_now">Repasar ahora</string>
     <string name="insights_hardest_right">%1$d% acierto</string>
     <string name="insights_review_hardest">Repasar estas %1$d</string>
-    <string name="insights_stage_new">Nuevas</string>
-    <string name="insights_stage_learning">Aprendiendo</string>
-    <string name="insights_stage_strong">Firmes</string>
-    <string name="insights_stage_mastered">Dominadas</string>
     <string name="insights_coach_this_week">Esta semana</string>
     <string name="insights_coach_reviews">Repasos</string>
     <string name="insights_coach_accuracy">Precisión</string>
@@ -836,7 +809,6 @@
         <item quantity="other">%1$d palabras nuevas al día</item>
     </plurals>
     <string name="word_lined_up">En la fila</string>
-    <string name="word_known">Sabida</string>
     <string name="tts_models">Voces</string>
     <string name="tts_models_subtitle">Voces que leen las palabras, incluso sin conexión</string>
     <string name="settings_section_app">App</string>
@@ -908,7 +880,6 @@
     <string name="completion_recalled">recordadas</string>
     <string name="back_to_study">Volver a estudiar</string>
     <string name="nothing_due_message">No hay palabras para repasar ahora. La repetición espaciada funciona mejor con pausas.</string>
-    <string name="level_format">Nv.%1$d</string>
     <string name="stage_words_string">Palabras %1$s</string>
     <string name="next_review_in">Próximo repaso en %1$s</string>
     <string name="card_reveal_translation">Mostrar la traducción</string>
@@ -971,14 +942,14 @@
     <string name="sort_oldest_first">Más antiguas primero</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">Nivel (bajo → alto)</string>
-    <string name="sort_level_high_low">Nivel (alto → bajo)</string>
-    <string name="sort_level_asc">Nivel ↑</string>
-    <string name="sort_level_desc">Nivel ↓</string>
+    <string name="sort_level_low_high">Etapa (baja → alta)</string>
+    <string name="sort_level_high_low">Etapa (alta → baja)</string>
+    <string name="sort_level_asc">Etapa ↑</string>
+    <string name="sort_level_desc">Etapa ↓</string>
     <string name="filter_language">Idioma</string>
     <string name="filter_all_languages">Todos los idiomas</string>
-    <string name="filter_level">Nivel</string>
-    <string name="filter_all_levels">Todos los niveles</string>
+    <string name="filter_level">Etapa</string>
+    <string name="filter_all_levels">Todas las etapas</string>
     <string name="word_count_format">%1$d palabras</string>
     <string name="word_count_filtered_format">%1$d de %2$d palabras</string>
     <string name="selected_format">%1$d seleccionadas</string>
@@ -1117,7 +1088,7 @@
     <string name="keep_editing">Seguir editando</string>
     <string name="words_added_title">%1$d palabras añadidas</string>
     <string name="word_added_title">1 palabra añadida</string>
-    <string name="words_added_subtitle">Están en Primer Encuentro, listas para tu primer repaso.</string>
+    <string name="words_added_subtitle">Están listas para tu primer repaso.</string>
     <string name="add_more_words">Añadir más palabras</string>
     <string name="focus_on">Enfocarse en</string>
     <string name="focus_all_languages">Todos los idiomas</string>
@@ -1137,7 +1108,7 @@
     <string name="paywall_feature_ai_credits_desc">Escanea páginas con la cámara y obtén listas de palabras sobre cualquier tema. Se recargan cada mes.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Modo escucha</string>
-    <string name="listening_card_subtitle">Escucha sin manos, por nivel o etiqueta</string>
+    <string name="listening_card_subtitle">Escucha sin manos, por etapa o etiqueta</string>
     <string name="listening_card_action">Escuchar</string>
     <string name="listening_card_add_words">Añade unas palabras para empezar a escuchar</string>
     <string name="listening_loading">Preparando tus palabras…</string>
@@ -1192,7 +1163,7 @@
     <string name="listening_setup_words">Palabras a reproducir</string>
     <string name="listening_source_due">Listas</string>
     <string name="listening_source_all">Todas</string>
-    <string name="listening_source_level">Nivel</string>
+    <string name="listening_source_level">Etapa</string>
     <string name="listening_source_tag">Etiqueta</string>
     <string name="listening_due_summary">%1$d palabras listas, primero las que más necesitas</string>
     <string name="listening_all_summary">Las %1$d palabras, las más recientes primero</string>
@@ -1254,8 +1225,6 @@
     <string name="study_practice">Practicar</string>
     <string name="review_all_due">Todas las palabras listas</string>
     <string name="review_all_in_stage">Todas: %1$s</string>
-    <string name="show_empty_stages">Mostrar %1$d etapas vacías</string>
-    <string name="hide_empty_stages">Ocultar etapas vacías</string>
     <plurals name="words_unit">
         <item quantity="one">palabra</item>
         <item quantity="other">palabras</item>
@@ -1392,4 +1361,13 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">Olvidar</string>
     <string name="conversation_memory_forget_all">Olvidar todo</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">Nueva</string>
+    <string name="stage_new_description">Lista para empezar</string>
+    <string name="stage_learning">Aprendiendo</string>
+    <string name="stage_learning_description">Vuelve en un día</string>
+    <string name="stage_strong">Firme</string>
+    <string name="stage_strong_description">Vuelve en 3 a 14 días</string>
+    <string name="stage_known">Sabida</string>
+    <string name="stage_known_description">Vuelve en un mes</string>
 </resources>

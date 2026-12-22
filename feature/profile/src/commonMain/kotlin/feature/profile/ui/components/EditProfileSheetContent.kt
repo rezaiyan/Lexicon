@@ -9,9 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import components.PrimaryButton
 import components.sheet.SheetField
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import events.OnEvents
 import feature.profile.EditProfileEffect
 import feature.profile.EditProfileViewModel
@@ -44,7 +44,7 @@ fun EditProfileSheetContent(
     SheetPage(
         title = stringResource(Res.string.edit_profile),
         footer = {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.save),
                 onClick = viewModel::saveProfile,
                 isLoading = isSaving,

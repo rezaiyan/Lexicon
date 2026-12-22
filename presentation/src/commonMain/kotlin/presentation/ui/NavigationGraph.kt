@@ -8,43 +8,48 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import components.snackbar.showSuccess
-import domain.word.model.ReviewSource
-import kotlinx.coroutines.launch
-import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.insights_coach_reminder_on
-import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import catalogue.DesignCatalogue
+import components.snackbar.showSuccess
+import core.isDebugMode
+import domain.word.model.ReviewSource
 import events.OnEvents
 import feature.insights.navigation.InsightsRoute
 import feature.insights.navigation.insightsGraph
 import feature.leaderboard.navigation.showLeaderboard
-import feature.support.navigation.showSupport
 import feature.profile.navigation.profileGraph
 import feature.subscription.navigation.SubscriptionRoute
 import feature.subscription.navigation.subscriptionGraph
+import feature.support.navigation.showSupport
+import kotlinx.coroutines.launch
+import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.insights_coach_reminder_on
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import overlay.LocalOverlayHost
-import presentation.ui.components.settings.ServerStatusNotice
+import presentation.model.DesignCatalogueRoute
 import presentation.model.SettingsRoute
 import presentation.model.TabDestination
 import presentation.navigation.NotificationDestination
 import presentation.navigation.NotificationNavigator
+import presentation.ui.components.settings.ServerStatusNotice
 import presentation.ui.components.settings.showNotificationSettingsSheet
 import presentation.ui.screens.SettingsScreen
 import presentation.ui.screens.StudyScreen
 import presentation.ui.screens.settings.WordManagerScreen
+import theme.Theme
 
 @Composable
 internal fun NavigationGraph(
     modifier: Modifier,
     navController: NavHostController,
 ) {
+    val motion = Theme.motion
     val snackbarHostState = LocalSnackbarHostState.current
     val overlayHost = LocalOverlayHost.current
     val analyticsTracker = koinInject<IAnalyticsTracker>()
@@ -81,10 +86,10 @@ internal fun NavigationGraph(
         navController = navController,
         startDestination = TabDestination.Study,
         modifier = modifier.fillMaxSize(),
-        enterTransition = { fadeIn(animationSpec = tween(300)) },
-        exitTransition = { fadeOut(animationSpec = tween(300)) },
-        popEnterTransition = { fadeIn(animationSpec = tween(300)) },
-        popExitTransition = { fadeOut(animationSpec = tween(300)) }
+        enterTransition = { fadeIn(animationSpec = tween(motion.durationMedium)) },
+        exitTransition = { fadeOut(animationSpec = tween(motion.durationMedium)) },
+        popEnterTransition = { fadeIn(animationSpec = tween(motion.durationMedium)) },
+        popExitTransition = { fadeOut(animationSpec = tween(motion.durationMedium)) }
     ) {
         // Feature-owned subgraphs
         profileGraph(
@@ -123,7 +128,16 @@ internal fun NavigationGraph(
         }
 
         composable<SettingsRoute> {
-            SettingsScreen(onNavigateBack = { navController.navigateUp() })
+            SettingsScreen(
+                onNavigateBack = { navController.navigateUp() },
+                onOpenCatalogue = { navController.navigate(DesignCatalogueRoute) },
+            )
+        }
+
+        if (isDebugMode()) {
+            composable<DesignCatalogueRoute> {
+                DesignCatalogue(onNavigateBack = { navController.navigateUp() })
+            }
         }
     }
 }

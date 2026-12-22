@@ -1,14 +1,7 @@
 package feature.study.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
@@ -32,9 +25,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -53,6 +46,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
@@ -60,29 +54,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import components.StageBadge
+import components.WordStage
+import components.animation.animateLoop
 import domain.tts.model.TtsState
+import domain.word.model.LearningStage
 import domain.word.model.Word
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.card_reveal_translation
 import lexicon.resources.generated.resources.card_show_original
-import lexicon.resources.generated.resources.consolidating
 import lexicon.resources.generated.resources.edit
-import lexicon.resources.generated.resources.familiar
-import lexicon.resources.generated.resources.learning
-import lexicon.resources.generated.resources.mastered
-import lexicon.resources.generated.resources.mature
-import lexicon.resources.generated.resources.new
 import lexicon.resources.generated.resources.repeat_pronunciation
 import lexicon.resources.generated.resources.tap_card_to_reveal
-import lexicon.resources.generated.resources.unknown
-import lexicon.resources.generated.resources.young
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import theme.legible
 import utils.localizedName
 
-private val CardRadius = 28.dp
-private const val FlipDurationMs = 420
 
 /**
  * Review flash card. Fills the size it is given; the header (level chip, language, edit) stays at the top,
@@ -104,7 +92,7 @@ fun FlashCard(
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
-        animationSpec = tween(durationMillis = FlipDurationMs, easing = FastOutSlowInEasing),
+        animationSpec = Theme.motion.settle(),
         label = "cardFlip"
     )
     val showingBack = rotation > 90f
@@ -115,7 +103,7 @@ fun FlashCard(
     val isPressed by interactionSource.collectIsPressedAsState()
     val cardScale by animateFloatAsState(
         targetValue = if (isPressed) 0.98f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow, dampingRatio = Spring.DampingRatioMediumBouncy),
+        animationSpec = Theme.motion.settle(),
         label = "cardScale"
     )
 
@@ -133,7 +121,7 @@ fun FlashCard(
                 scaleY = cardScale
                 translationY = dragFeedbackY
             },
-        shape = RoundedCornerShape(CardRadius),
+        shape = RoundedCornerShape(Theme.shapes.wordCard),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor),
         border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = Theme.opacity.overlay)),
@@ -196,7 +184,7 @@ private fun CardHeader(level: Int, languageLabel: String, onEdit: (() -> Unit)?)
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
     ) {
-        MasteryLevelBadge(level = level)
+        StageBadge(level = level, stage = WordStage.entries[LearningStage.fromLevel(level).ordinal])
         Text(
             text = languageLabel.uppercase(),
             style = MaterialTheme.typography.labelMedium,
@@ -210,7 +198,7 @@ private fun CardHeader(level: Int, languageLabel: String, onEdit: (() -> Unit)?)
         if (onEdit != null) {
             IconButton(onClick = onEdit) {
                 Icon(
-                    imageVector = Icons.Default.Edit,
+                    imageVector = Icons.Rounded.Edit,
                     contentDescription = stringResource(Res.string.edit),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
@@ -231,7 +219,7 @@ private fun FrontFace(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
     ) {
-        HeadlineWord(text = word.originalWord, maxSize = 40)
+        HeadlineWord(text = word.originalWord, style = Theme.word.hero)
         SpeakerButton(
             ttsState = ttsState,
             size = 52.dp,
@@ -259,7 +247,7 @@ private fun BackFace(
         ) {
             Text(
                 text = word.originalWord,
-                style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto),
+                style = Theme.word.row.copy(hyphens = Hyphens.Auto),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
@@ -287,13 +275,16 @@ private fun BackFace(
             letterSpacing = 1.sp,
             color = Theme.colors.success.legible(),
         )
-        HeadlineWord(text = word.translation, maxSize = 38)
+        HeadlineWord(
+            text = word.translation,
+            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
+        )
         typing?.let { TypedResult(it) }
         if (word.description.isBlank() && example != null) ExampleButton(example)
         if (word.description.isNotBlank()) {
             Text(
                 text = word.description,
-                style = MaterialTheme.typography.bodyLarge,
+                style = Theme.word.example,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 maxLines = 4,
@@ -305,15 +296,14 @@ private fun BackFace(
 
 /** Large centred word that shrinks (down to 22sp) and wraps to three lines before it would overflow. */
 @Composable
-private fun HeadlineWord(text: String, maxSize: Int) {
+private fun HeadlineWord(text: String, style: TextStyle) {
     Text(
         text = text,
-        style = MaterialTheme.typography.displaySmall.copy(hyphens = Hyphens.Auto),
-        fontWeight = FontWeight.Bold,
+        style = style.copy(hyphens = Hyphens.Auto),
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         maxLines = 3,
-        autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = maxSize.sp, stepSize = 2.sp),
+        autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = style.fontSize, stepSize = 2.sp),
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -327,7 +317,7 @@ private fun ColumnScope.RevealHint() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = Icons.Default.KeyboardArrowUp,
+            imageVector = Icons.Rounded.KeyboardArrowUp,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
@@ -340,45 +330,6 @@ private fun ColumnScope.RevealHint() {
     }
 }
 
-// ── Mastery level chip ───────────────────────────────────────────────────────
-
-@Composable
-fun MasteryLevelBadge(level: Int, modifier: Modifier = Modifier) {
-    val (masteryText, masteryColor) = when (level) {
-        0 -> Pair(stringResource(Res.string.new), MaterialTheme.colorScheme.primary)
-        1 -> Pair(stringResource(Res.string.learning), MaterialTheme.colorScheme.tertiary)
-        2 -> Pair(stringResource(Res.string.familiar), Theme.colors.success)
-        3 -> Pair(stringResource(Res.string.consolidating), Theme.colors.success)
-        4 -> Pair(stringResource(Res.string.young), MaterialTheme.colorScheme.primary)
-        5 -> Pair(stringResource(Res.string.mature), MaterialTheme.colorScheme.tertiary)
-        6 -> Pair(stringResource(Res.string.mastered), Theme.colors.success)
-        else -> Pair(stringResource(Res.string.unknown), MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(Theme.shapes.pill))
-            .background(masteryColor.copy(alpha = Theme.opacity.focus))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Box(
-            Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(masteryColor)
-        )
-        Text(
-            text = masteryText,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = masteryColor.legible(),
-            maxLines = 1,
-        )
-    }
-}
-
 // ── Speaker button with pulse & loading ring ─────────────────────────────────
 
 @Composable
@@ -387,6 +338,7 @@ private fun SpeakerButton(
     size: Dp,
     onClick: () -> Unit,
 ) {
+    val motion = Theme.motion
     val isSpeaking = ttsState is TtsState.Speaking
     val isLoading = ttsState is TtsState.Loading || ttsState is TtsState.Downloading
 
@@ -394,20 +346,15 @@ private fun SpeakerButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed) 0.88f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessHigh),
+        animationSpec = Theme.motion.press(),
         label = "speakerPress"
     )
-    val pulse by rememberInfiniteTransition(label = "speakerPulse").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "pulseRaw"
-    )
-    val pulseGate by animateFloatAsState(if (isSpeaking) 1f else 0f, tween(300), label = "pulseGate")
+    val pulse by animateLoop(from = 0f, to = 1f, durationMillis = 700)
+    val pulseGate by animateFloatAsState(if (isSpeaking) 1f else 0f, tween(motion.durationMedium), label = "pulseGate")
     val accent = MaterialTheme.colorScheme.primary
     val bgColor by animateColorAsState(
         targetValue = accent.copy(alpha = if (isSpeaking) 0.2f else Theme.opacity.focus),
-        animationSpec = tween(300),
+        animationSpec = tween(motion.durationMedium),
         label = "speakerBg"
     )
 
@@ -425,13 +372,13 @@ private fun SpeakerButton(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
                 role = Role.Button,
-                onClickLabel = "Play pronunciation",
+                onClickLabel = stringResource(Res.string.repeat_pronunciation),
                 onClick = onClick
             ),
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+            imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
             contentDescription = stringResource(Res.string.repeat_pronunciation),
             modifier = Modifier
                 .size(size * 0.46f)

@@ -20,6 +20,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import theme.AppColors
+import theme.Theme
 
 private val ConfettiColors = listOf(
     AppColors.primary,          // purple
@@ -68,6 +69,7 @@ fun ConfettiOverlay(
     particleCount: Int = 80,
     durationMs: Int = 3000,
 ) {
+    if (Theme.motion.reduced) return
     val progress = remember { Animatable(0f) }
     val particles = remember {
         List(particleCount) {

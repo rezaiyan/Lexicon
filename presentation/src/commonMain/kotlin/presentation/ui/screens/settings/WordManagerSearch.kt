@@ -17,10 +17,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChipDefaults
@@ -157,7 +157,7 @@ private fun PillSearchField(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Default.Search,
+                        Icons.Rounded.Search,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
@@ -175,7 +175,7 @@ private fun PillSearchField(
                     if (query.isNotBlank()) {
                         IconButton(onClick = onClear) {
                             Icon(
-                                Icons.Default.Clear,
+                                Icons.Rounded.Clear,
                                 contentDescription = stringResource(Res.string.clear),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -208,7 +208,7 @@ private fun FilterToggleButton(
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    Icons.Default.Tune,
+                    Icons.Rounded.Tune,
                     contentDescription = stringResource(Res.string.filters),
                     tint = if (highlighted) {
                         MaterialTheme.colorScheme.primary
@@ -364,7 +364,7 @@ private fun SortChip(
             onClick = { expanded = true },
             leadingIcon = {
                 Icon(
-                    Icons.AutoMirrored.Filled.Sort,
+                    Icons.AutoMirrored.Rounded.Sort,
                     contentDescription = null,
                     modifier = Modifier.size(FilterChipDefaults.IconSize),
                 )
@@ -453,7 +453,7 @@ private fun LevelFilterChip(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    val stageLabel = selectedStage?.let { stageName(it) } ?: stringResource(Res.string.filter_level)
+    val stageLabel = selectedStage?.let { stringResource(it.look.label) } ?: stringResource(Res.string.filter_level)
 
     Box {
         BrandFilterChip(label = stageLabel, selected = selectedStage != null, onClick = { expanded = true })
@@ -480,10 +480,10 @@ private fun LevelFilterChip(
                                 modifier = Modifier
                                     .size(Theme.spacing.xs)
                                     .clip(RoundedCornerShape(Theme.shapes.extraSmall))
-                                    .background(levelColor(stage))
+                                    .background(stage.look.color)
                             )
                             Text(
-                                stageName(stage),
+                                stringResource(stage.look.label),
                                 fontWeight = if (stage == selectedStage) FontWeight.Bold else FontWeight.Normal
                             )
                         }

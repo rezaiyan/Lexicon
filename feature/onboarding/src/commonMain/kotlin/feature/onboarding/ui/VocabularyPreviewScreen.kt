@@ -22,7 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import components.sheet.SheetPrimaryButton
+import components.PrimaryButton
 import components.sheet.SheetTextButton
 import components.sheet.SheetTitle
 import domain.onboarding.model.SuggestedVocabulary
@@ -66,7 +66,7 @@ fun VocabularyPreviewScreen(
             }
         }
         OnboardingFooter {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.onboarding_add_words, state.words.size),
                 onClick = onAddWords,
                 enabled = state.words.isNotEmpty(),
@@ -139,8 +139,7 @@ private fun StarterWordRow(word: SuggestedVocabulary, showDivider: Boolean) {
             Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs)) {
                 Text(
                     word.originalWord,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = Theme.word.row,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

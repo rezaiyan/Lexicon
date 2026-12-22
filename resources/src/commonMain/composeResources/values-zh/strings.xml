@@ -98,21 +98,6 @@
     <string name="choose_import_method">您想如何添加单词？</string>
     <string name="generating_daily_insight">正在生成每日洞察...</string>
     
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">初次遇见</string>
-    <string name="level_0_description">等级 1 • 刚刚发现</string>
-    <string name="level_1_learning">开始熟悉</string>
-    <string name="level_1_description">等级 2 • 每10分钟</string>
-    <string name="level_2_familiar">开始记住</string>
-    <string name="level_2_description">等级 3 • 每日练习</string>
-    <string name="level_3_building">建立信心</string>
-    <string name="level_3_description">等级 4 • 每3天</string>
-    <string name="level_4_almost">接近掌握</string>
-    <string name="level_4_description">等级 5 • 每周复习</string>
-    <string name="level_5_strong">良好掌握</string>
-    <string name="level_5_description">等级 6 • 两周复习</string>
-    <string name="level_6_mastered">完全掌握</string>
-    <string name="level_6_description">等级 7 • 每月复习</string>
     
     <!-- Review Screen -->
     <string name="review_due_cards">复习到期卡片</string>
@@ -219,15 +204,7 @@
     <string name="fallback_all_caught_up">你已经全部完成了！是时候添加更多单词并升级了！</string>
     <string name="subscriptions_coming_soon_message">订阅功能即将上线，解锁完整访问。敬请期待！目前你可以使用有限额度临时体验功能。</string>
     
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">新词</string>
     <string name="learning">学习中</string>
-    <string name="familiar">熟悉</string>
-    <string name="consolidating">有信心</string>
-    <string name="young">接近掌握</string>
-    <string name="mature">良好掌握</string>
-    <string name="mastered">完全掌握</string>
-    <string name="unknown">未知</string>
     
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">始终使用浅色主题</string>
@@ -707,10 +684,6 @@
     <string name="insights_forecast_review_now">立即复习</string>
     <string name="insights_hardest_right">正确率 %1$d%</string>
     <string name="insights_review_hardest">复习这 %1$d 个</string>
-    <string name="insights_stage_new">新词</string>
-    <string name="insights_stage_learning">学习中</string>
-    <string name="insights_stage_strong">稳固</string>
-    <string name="insights_stage_mastered">已掌握</string>
     <string name="insights_coach_this_week">本周</string>
     <string name="insights_coach_reviews">复习</string>
     <string name="insights_coach_accuracy">正确率</string>
@@ -827,7 +800,6 @@
         <item quantity="other">每天 %1$d 个新词</item>
     </plurals>
     <string name="word_lined_up">排队中</string>
-    <string name="word_known">已掌握</string>
     <string name="tts_models">语音</string>
     <string name="tts_models_subtitle">朗读单词的语音，离线也能用</string>
     <string name="settings_section_app">应用</string>
@@ -899,7 +871,6 @@
     <string name="completion_recalled">已记起</string>
     <string name="back_to_study">返回学习</string>
     <string name="nothing_due_message">现在没有可复习的单词。间隔重复在适当休息时效果最好。</string>
-    <string name="level_format">Lv.%1$d</string>
     <string name="stage_words_string">%1$s 单词</string>
     <string name="next_review_in">%1$s 后下次复习</string>
     <string name="card_reveal_translation">显示译文</string>
@@ -962,14 +933,14 @@
     <string name="sort_oldest_first">最早优先</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">等级（低 → 高）</string>
-    <string name="sort_level_high_low">等级（高 → 低）</string>
-    <string name="sort_level_asc">等级 ↑</string>
-    <string name="sort_level_desc">等级 ↓</string>
+    <string name="sort_level_low_high">阶段（低 → 高）</string>
+    <string name="sort_level_high_low">阶段（高 → 低）</string>
+    <string name="sort_level_asc">阶段 ↑</string>
+    <string name="sort_level_desc">阶段 ↓</string>
     <string name="filter_language">语言</string>
     <string name="filter_all_languages">所有语言</string>
-    <string name="filter_level">等级</string>
-    <string name="filter_all_levels">所有等级</string>
+    <string name="filter_level">阶段</string>
+    <string name="filter_all_levels">所有阶段</string>
     <string name="word_count_format">%1$d 个单词</string>
     <string name="word_count_filtered_format">%1$d / %2$d 个单词</string>
     <string name="selected_format">已选择 %1$d 个</string>
@@ -1108,7 +1079,7 @@
     <string name="keep_editing">继续编辑</string>
     <string name="words_added_title">已添加 %1$d 个单词</string>
     <string name="word_added_title">已添加 1 个单词</string>
-    <string name="words_added_subtitle">它们已进入“初次遇见”，等待你的第一次复习。</string>
+    <string name="words_added_subtitle">它们已准备好，等待你的第一次复习。</string>
     <string name="add_more_words">添加更多单词</string>
     <string name="focus_on">专注于</string>
     <string name="focus_all_languages">所有语言</string>
@@ -1128,7 +1099,7 @@
     <string name="paywall_feature_ai_credits_desc">用相机扫描页面，获取任意话题的单词列表。每月自动补充。</string>
     <string name="sub_plan_generic">高级版</string>
     <string name="listening_title">听力模式</string>
-    <string name="listening_card_subtitle">按等级或标签选择单词，解放双手来听</string>
+    <string name="listening_card_subtitle">按阶段或标签选择单词，解放双手来听</string>
     <string name="listening_card_action">收听</string>
     <string name="listening_card_add_words">添加几个单词即可开始收听</string>
     <string name="listening_loading">正在准备你的单词…</string>
@@ -1183,7 +1154,7 @@
     <string name="listening_setup_words">要播放的单词</string>
     <string name="listening_source_due">可复习</string>
     <string name="listening_source_all">全部</string>
-    <string name="listening_source_level">等级</string>
+    <string name="listening_source_level">阶段</string>
     <string name="listening_source_tag">标签</string>
     <string name="listening_due_summary">%1$d 个单词可复习，最需要的排在前面</string>
     <string name="listening_all_summary">全部 %1$d 个单词，最新的在前</string>
@@ -1241,8 +1212,6 @@
     <string name="study_practice">练习</string>
     <string name="review_all_due">所有可复习的单词</string>
     <string name="review_all_in_stage">全部%1$s</string>
-    <string name="show_empty_stages">显示 %1$d 个空阶段</string>
-    <string name="hide_empty_stages">隐藏空阶段</string>
     <plurals name="words_unit">
         <item quantity="other">个单词</item>
     </plurals>
@@ -1378,4 +1347,13 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">忘记</string>
     <string name="conversation_memory_forget_all">全部忘记</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">新词</string>
+    <string name="stage_new_description">随时可以开始</string>
+    <string name="stage_learning">学习中</string>
+    <string name="stage_learning_description">一天内再次出现</string>
+    <string name="stage_strong">稳固</string>
+    <string name="stage_strong_description">3 到 14 天后再次出现</string>
+    <string name="stage_known">已掌握</string>
+    <string name="stage_known_description">一个月后再次出现</string>
 </resources>

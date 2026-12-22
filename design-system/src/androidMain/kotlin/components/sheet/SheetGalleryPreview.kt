@@ -3,17 +3,18 @@ package components.sheet
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import components.PrimaryButton
 import theme.LexiconTheme
 import theme.Theme
 
@@ -41,7 +42,7 @@ private fun SampleFormPage() {
         footer = {
             SheetFooterRow(
                 secondary = { SheetTonalButton(text = "Cancel", onClick = {}, modifier = it) },
-                primary = { SheetPrimaryButton(text = "Save changes", onClick = {}, modifier = it) },
+                primary = { PrimaryButton(text = "Save changes", onClick = {}, modifier = it) },
             )
         },
     ) {
@@ -61,8 +62,8 @@ private fun SampleFormPage() {
 private fun SampleRowsPage() {
     SheetPage(title = "Theme", eyebrow = "Appearance", subtitle = "Choose how Lexicon looks.", onClose = {}) {
         SheetGroup {
-            SheetRadioRow("Light", selected = true, onClick = {}, showDivider = true, icon = Icons.Default.LightMode)
-            SheetRadioRow("Dark", selected = false, onClick = {}, showDivider = false, icon = Icons.Default.DarkMode)
+            SheetRadioRow("Light", selected = true, onClick = {}, showDivider = true, icon = Icons.Rounded.LightMode)
+            SheetRadioRow("Dark", selected = false, onClick = {}, showDivider = false, icon = Icons.Rounded.DarkMode)
         }
         SheetGroup {
             SheetSwitchRow(
@@ -71,10 +72,10 @@ private fun SampleRowsPage() {
                 onCheckedChange = {},
                 showDivider = true,
                 subtitle = "At your best study time",
-                icon = Icons.Default.Notifications,
+                icon = Icons.Rounded.Notifications,
             )
             SheetOptionRow(
-                Icons.Default.Edit,
+                Icons.Rounded.Edit,
                 "Edit profile",
                 onClick = {},
                 showDivider = false,
@@ -105,7 +106,7 @@ private fun RowsDarkPreview() = SheetFrame(darkTheme = true) { SampleRowsPage() 
 @Composable
 private fun ConfirmDangerPreview() = SheetFrame {
     ConfirmSheetContent(
-        icon = Icons.Default.DeleteOutline,
+        icon = Icons.Rounded.DeleteOutline,
         title = "Delete word?",
         message = "\"die Verspätung\" will be permanently removed. This cannot be undone.",
         confirmText = "Delete",
@@ -121,7 +122,7 @@ private fun ConfirmDangerPreview() = SheetFrame {
 @Composable
 private fun ConfirmBrandLargeFontPreview() = SheetFrame {
     ConfirmSheetContent(
-        icon = Icons.AutoMirrored.Filled.Logout,
+        icon = Icons.AutoMirrored.Rounded.Logout,
         title = "Logout",
         message = "Are you sure you want to logout?",
         confirmText = "Logout",

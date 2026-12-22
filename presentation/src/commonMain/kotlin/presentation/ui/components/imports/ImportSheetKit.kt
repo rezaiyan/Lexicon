@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,7 +69,7 @@ internal fun LanguagePairChip(
     ) {
         Text(source.localizedName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         Icon(
-            Icons.AutoMirrored.Filled.ArrowForward,
+            Icons.AutoMirrored.Rounded.ArrowForward,
             contentDescription = null,
             tint = muted,
             modifier = Modifier.size(Theme.dimensions.iconSizeSmall - Theme.spacing.xxxs),
@@ -77,7 +77,7 @@ internal fun LanguagePairChip(
         Text(target.localizedName, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         if (onClick != null) {
             Icon(
-                Icons.Default.KeyboardArrowDown,
+                Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,
                 tint = muted,
                 modifier = Modifier.size(Theme.dimensions.iconSizeMedium),

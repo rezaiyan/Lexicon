@@ -11,11 +11,11 @@ import domain.listening.model.ListeningSelection
 import domain.listening.model.ListeningSessionRecord
 import domain.listening.model.ListeningSource
 import domain.word.model.LearningStage
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class ListeningRecorderImplTest {
 
@@ -117,10 +117,10 @@ class ListeningRecorderImplTest {
 
     @Test
     fun `sync request maps every field of the record`() {
-        val request = record("s-1", ListeningSource.Level(LearningStage.LEVEL_2_FAMILIAR)).toSyncRequest()
+        val request = record("s-1", ListeningSource.Level(LearningStage.LEARNING)).toSyncRequest()
 
         assertEquals("level", request.source)
-        assertEquals("LEVEL_2_FAMILIAR", request.sourceDetail)
+        assertEquals("LEARNING", request.sourceDetail)
         assertEquals("translation_first", request.order)
         assertEquals(2, request.repeatCount)
         assertEquals(3_000, request.pauseMs)

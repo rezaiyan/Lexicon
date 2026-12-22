@@ -1,17 +1,16 @@
 package presentation.ui.components.settings
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import presentation.ui.components.SettingsCard
-import theme.AppColors
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.notification_on
 import lexicon.resources.generated.resources.notification_disabled
+import lexicon.resources.generated.resources.notification_on
 import lexicon.resources.generated.resources.notification_permission_required
 import lexicon.resources.generated.resources.notifications
+import org.jetbrains.compose.resources.stringResource
+import presentation.ui.components.SettingsCard
 
 @Composable
 fun NotificationSettingsCard(
@@ -22,7 +21,7 @@ fun NotificationSettingsCard(
     val isError = !systemNotificationsEnabled
 
     SettingsCard(
-        icon = Icons.Default.Notifications,
+        icon = Icons.Rounded.Notifications,
         title = stringResource(Res.string.notifications),
         subtitle = when {
             !systemNotificationsEnabled -> stringResource(Res.string.notification_permission_required)
@@ -31,7 +30,7 @@ fun NotificationSettingsCard(
         },
         onClick = onEnable,
         iconTint = if (isError) MaterialTheme.colorScheme.error else null,
-        iconBackgroundColor = if (isError) MaterialTheme.colorScheme.error else AppColors.settingsNotificationIcon,
+        iconBackgroundColor = with(MaterialTheme.colorScheme) { if (isError) error else onSurfaceVariant },
         subtitleColor = if (isError) MaterialTheme.colorScheme.error else null
     )
 }

@@ -77,6 +77,6 @@ data class ForecastUi(
 
 /** The library in four plain-language buckets instead of seven internal levels. */
 @Immutable
-data class StagesUi(val new: Int, val learning: Int, val strong: Int, val mastered: Int) {
-    val total: Int get() = new + learning + strong + mastered
+data class StagesUi(val new: Int, val learning: Int, val strong: Int, val known: Int) {
+    val total: Int get() = new + learning + strong + known
 }

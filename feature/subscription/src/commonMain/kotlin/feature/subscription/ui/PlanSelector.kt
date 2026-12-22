@@ -14,8 +14,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,7 +41,6 @@ import lexicon.resources.generated.resources.paywall_per_month_label
 import lexicon.resources.generated.resources.paywall_save_percent
 import lexicon.resources.generated.resources.paywall_trial_days
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 /**
@@ -78,7 +77,7 @@ private fun PlanTile(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val accent = AppColors.subscriptionPremiumAccent
+    val accent = MaterialTheme.colorScheme.primary
     val shape = RoundedCornerShape(Theme.shapes.large)
     val borderColor by animateColorAsState(
         if (selected) accent else MaterialTheme.colorScheme.outlineVariant,
@@ -101,7 +100,7 @@ private fun PlanTile(
             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
         ) {
             Icon(
-                imageVector = if (selected) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                imageVector = if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
                 contentDescription = null,
                 tint = if (selected) accent else MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(Theme.dimensions.iconSize),

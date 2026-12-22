@@ -50,8 +50,8 @@ tags:
 - assertVisible: "Oldest first"
 - assertVisible: "A → Z"
 - assertVisible: "Z → A"
-- assertVisible: "Level (low → high)"
-- assertVisible: "Level (high → low)"
+- assertVisible: "Stage (low → high)"
+- assertVisible: "Stage (high → low)"
 
 # Select "A → Z" to change the sort order.
 - tapOn: "A → Z"

@@ -4,15 +4,15 @@ import app.cash.turbine.test
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import utils.Language
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /**
  * Contract tests for IWordLocalDataSource, tested against an in-memory fake implementation.
@@ -63,7 +63,7 @@ class WordLocalDataSourceTest {
         }
 
         override fun getWordsByStage(stage: LearningStage): Flow<List<Word>> = wordsFlow.map { list ->
-            list.filter { it.level == stage.level }
+            list.filter { it.level in stage.levels }
         }
 
         override suspend fun getWordById(id: Int): Word? = words[id]

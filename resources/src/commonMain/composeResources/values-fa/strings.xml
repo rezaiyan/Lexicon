@@ -97,21 +97,6 @@
     <string name="choose_import_method">چگونه می‌خواهید کلمات اضافه کنید؟</string>
     <string name="generating_daily_insight">در حال ایجاد بینش روزانه شما...</string>
     
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">اولین برخورد</string>
-    <string name="level_0_description">سطح 1 • تازه کشف شده</string>
-    <string name="level_1_learning">آشنا شدن</string>
-    <string name="level_1_description">سطح 2 • هر 10 دقیقه</string>
-    <string name="level_2_familiar">شروع به یادگیری</string>
-    <string name="level_2_description">سطح 3 • تمرین روزانه</string>
-    <string name="level_3_building">افزایش اعتماد</string>
-    <string name="level_3_description">سطح 4 • هر 3 روز</string>
-    <string name="level_4_almost">تقریبا تسلط</string>
-    <string name="level_4_description">سطح 5 • مرور هفتگی</string>
-    <string name="level_5_strong">تسلط خوب</string>
-    <string name="level_5_description">سطح 6 • مرور دو هفته‌ای</string>
-    <string name="level_6_mastered">تسلط کامل</string>
-    <string name="level_6_description">سطح 7 • مرور ماهانه</string>
     
     <!-- Review Screen -->
     <string name="review_due_cards">مرور کارت‌های سررسید</string>
@@ -218,15 +203,7 @@
     <string name="fallback_all_caught_up">همه چیز به روز است! وقت افزودن کلمات بیشتر و ارتقا!</string>
     <string name="subscriptions_coming_soon_message">به‌زودی اشتراک‌ها برای دسترسی کامل فعال می‌شوند. همراه ما باشید! فعلاً می‌توانید از قابلیت‌ها با اعتبار محدود استفاده کنید.</string>
     
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">جدید</string>
     <string name="learning">یادگیری</string>
-    <string name="familiar">آشنا</string>
-    <string name="consolidating">با اعتماد</string>
-    <string name="young">تقریبا تسلط</string>
-    <string name="mature">تسلط خوب</string>
-    <string name="mastered">تسلط کامل</string>
-    <string name="unknown">ناشناخته</string>
     
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">همیشه از تم روشن استفاده کن</string>
@@ -707,10 +684,6 @@
     <string name="insights_forecast_review_now">مرور کن</string>
     <string name="insights_hardest_right">%1$d% درست</string>
     <string name="insights_review_hardest">مرور این %1$d</string>
-    <string name="insights_stage_new">جدید</string>
-    <string name="insights_stage_learning">در حال یادگیری</string>
-    <string name="insights_stage_strong">تثبیت‌شده</string>
-    <string name="insights_stage_mastered">مسلط</string>
     <string name="insights_coach_this_week">این هفته</string>
     <string name="insights_coach_reviews">مرورها</string>
     <string name="insights_coach_accuracy">دقت</string>
@@ -835,7 +808,6 @@
         <item quantity="other">%1$d واژهٔ تازه در روز</item>
     </plurals>
     <string name="word_lined_up">در صف</string>
-    <string name="word_known">بلدی</string>
     <string name="tts_models">صداها</string>
     <string name="tts_models_subtitle">صداهایی که واژه‌ها را می‌خوانند، حتی آفلاین</string>
     <string name="settings_section_app">برنامه</string>
@@ -908,7 +880,6 @@
     <string name="completion_recalled">به یاد آمد</string>
     <string name="back_to_study">بازگشت به مطالعه</string>
     <string name="nothing_due_message">الان واژه‌ای آماده نیست. تکرار فاصله‌دار با استراحت بهتر جواب می‌دهد.</string>
-    <string name="level_format">سطح %1$d</string>
     <string name="stage_words_string">واژه‌های %1$s</string>
     <string name="next_review_in">مرور بعدی تا %1$s دیگر</string>
     <string name="card_reveal_translation">نمایش ترجمه</string>
@@ -971,14 +942,14 @@
     <string name="sort_oldest_first">قدیمی‌ترین اول</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">سطح (کم ← زیاد)</string>
-    <string name="sort_level_high_low">سطح (زیاد ← کم)</string>
-    <string name="sort_level_asc">سطح ↑</string>
-    <string name="sort_level_desc">سطح ↓</string>
+    <string name="sort_level_low_high">مرحله (کم ← زیاد)</string>
+    <string name="sort_level_high_low">مرحله (زیاد ← کم)</string>
+    <string name="sort_level_asc">مرحله ↑</string>
+    <string name="sort_level_desc">مرحله ↓</string>
     <string name="filter_language">زبان</string>
     <string name="filter_all_languages">همهٔ زبان‌ها</string>
-    <string name="filter_level">سطح</string>
-    <string name="filter_all_levels">همهٔ سطح‌ها</string>
+    <string name="filter_level">مرحله</string>
+    <string name="filter_all_levels">همهٔ مرحله‌ها</string>
     <string name="word_count_format">%1$d واژه</string>
     <string name="word_count_filtered_format">%1$d از %2$d واژه</string>
     <string name="selected_format">%1$d انتخاب شده</string>
@@ -1117,7 +1088,7 @@
     <string name="keep_editing">ادامهٔ ویرایش</string>
     <string name="words_added_title">%1$d واژه اضافه شد</string>
     <string name="word_added_title">یک واژه اضافه شد</string>
-    <string name="words_added_subtitle">در «اولین برخورد» هستند، آماده برای اولین مرورت.</string>
+    <string name="words_added_subtitle">آمادهٔ اولین مرورت هستند.</string>
     <string name="add_more_words">افزودن واژه‌های بیشتر</string>
     <string name="focus_on">تمرکز روی</string>
     <string name="focus_all_languages">همهٔ زبان‌ها</string>
@@ -1137,7 +1108,7 @@
     <string name="paywall_feature_ai_credits_desc">با دوربین صفحه‌ها را اسکن کن و دربارهٔ هر موضوعی فهرست واژه بگیر. هر ماه دوباره شارژ می‌شود.</string>
     <string name="sub_plan_generic">پریمیوم</string>
     <string name="listening_title">حالت شنیداری</string>
-    <string name="listening_card_subtitle">گوش دادن بدون لمس، بر اساس سطح یا برچسب</string>
+    <string name="listening_card_subtitle">گوش دادن بدون لمس، بر اساس مرحله یا برچسب</string>
     <string name="listening_card_action">گوش بده</string>
     <string name="listening_card_add_words">چند واژه اضافه کن تا گوش دادن را شروع کنی</string>
     <string name="listening_loading">در حال آماده‌سازی واژه‌هایت…</string>
@@ -1192,7 +1163,7 @@
     <string name="listening_setup_words">واژه‌هایی برای پخش</string>
     <string name="listening_source_due">آماده</string>
     <string name="listening_source_all">همه</string>
-    <string name="listening_source_level">سطح</string>
+    <string name="listening_source_level">مرحله</string>
     <string name="listening_source_tag">برچسب</string>
     <string name="listening_due_summary">%1$d واژهٔ آماده، اول آن‌هایی که بیشتر لازم داری</string>
     <string name="listening_all_summary">همهٔ %1$d واژه، جدیدترین اول</string>
@@ -1254,8 +1225,6 @@
     <string name="study_practice">تمرین</string>
     <string name="review_all_due">همهٔ واژه‌های آماده</string>
     <string name="review_all_in_stage">همهٔ %1$s</string>
-    <string name="show_empty_stages">نمایش %1$d مرحلهٔ خالی</string>
-    <string name="hide_empty_stages">پنهان کردن مرحله‌های خالی</string>
     <plurals name="words_unit">
         <item quantity="one">واژه</item>
         <item quantity="other">واژه</item>
@@ -1392,4 +1361,13 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">فراموش کن</string>
     <string name="conversation_memory_forget_all">همه چیز را فراموش کن</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">جدید</string>
+    <string name="stage_new_description">آمادهٔ شروع</string>
+    <string name="stage_learning">در حال یادگیری</string>
+    <string name="stage_learning_description">ظرف یک روز برمی‌گردد</string>
+    <string name="stage_strong">تثبیت‌شده</string>
+    <string name="stage_strong_description">۳ تا ۱۴ روز دیگر برمی‌گردد</string>
+    <string name="stage_known">بلدی</string>
+    <string name="stage_known_description">یک ماه دیگر برمی‌گردد</string>
 </resources>

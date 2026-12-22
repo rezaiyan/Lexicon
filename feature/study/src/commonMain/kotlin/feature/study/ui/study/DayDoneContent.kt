@@ -7,14 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,8 +27,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import components.PrimaryButton
 import components.animation.ConfettiOverlay
 import domain.word.model.DailyPlan
+import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
@@ -49,9 +48,7 @@ import lexicon.resources.generated.resources.weekday_initial_5
 import lexicon.resources.generated.resources.weekday_initial_6
 import lexicon.resources.generated.resources.weekday_initial_7
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
-import kotlin.time.Clock
 import theme.legible
 
 private val BadgeSize = 64.dp
@@ -74,7 +71,7 @@ fun DayDoneContent(plan: DailyPlan?, streak: Int?, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
         ) {
             Box(
-                modifier = Modifier.size(BadgeSize).clip(CircleShape).background(AppColors.secondary),
+                modifier = Modifier.size(BadgeSize).clip(CircleShape).background(MaterialTheme.colorScheme.secondary),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(BadgeIconSize))
@@ -90,7 +87,7 @@ fun DayDoneContent(plan: DailyPlan?, streak: Int?, onClose: () -> Unit) {
                     text = stringResource(Res.string.completion_streak_days, it),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = AppColors.tertiary.legible(),
+                    color = MaterialTheme.colorScheme.tertiary.legible(),
                 )
             }
             WeekStrip(filledDays = streak ?: 1)
@@ -102,13 +99,7 @@ fun DayDoneContent(plan: DailyPlan?, streak: Int?, onClose: () -> Unit) {
                     textAlign = TextAlign.Center,
                 )
             }
-            Button(
-                onClick = onClose,
-                modifier = Modifier.fillMaxWidth().heightIn(min = Theme.dimensions.touchTarget),
-                shape = RoundedCornerShape(Theme.shapes.pill),
-            ) {
-                Text(stringResource(Res.string.done), fontWeight = FontWeight.Bold)
-            }
+            PrimaryButton(text = stringResource(Res.string.done), onClick = onClose)
         }
         ConfettiOverlay(modifier = Modifier.matchParentSize())
     }
@@ -133,10 +124,12 @@ private fun WeekStrip(filledDays: Int) {
                     modifier = Modifier
                         .size(DaySize)
                         .clip(CircleShape)
-                        .background(if (filled) AppColors.primary else MaterialTheme.colorScheme.surfaceVariant)
+                        .background(
+                            with(MaterialTheme.colorScheme) { if (filled) primary else surfaceVariant },
+                        )
                         .then(
                             if (back == 0) {
-                                Modifier.border(2.dp, AppColors.secondary, CircleShape)
+                                Modifier.border(2.dp, MaterialTheme.colorScheme.secondary, CircleShape)
                             } else {
                                 Modifier
                             },

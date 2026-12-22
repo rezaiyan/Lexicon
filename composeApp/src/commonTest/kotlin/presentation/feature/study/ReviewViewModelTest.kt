@@ -318,7 +318,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
     @Test
     fun `startSession ByStage transitions to Active with stage words`() = runTest {
         val vm = createViewModel()
-        vm.startSession(ReviewSource.ByStage(LearningStage.LEVEL_0_FRESH))
+        vm.startSession(ReviewSource.ByStage(LearningStage.NEW))
         val state = vm.currentState.review
         assertIs<ReviewState.Active>(state)
         assertEquals(1, state.words.size)
@@ -370,7 +370,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
     fun `startSession error source is preserved for retry`() = runTest {
         throwOnLoad = true
         val vm = createViewModel()
-        val source = ReviewSource.ByStage(LearningStage.LEVEL_1_LEARNING)
+        val source = ReviewSource.ByStage(LearningStage.LEARNING)
         vm.startSession(source)
         val state = vm.currentState.review as ReviewState.Error
         assertEquals(source, state.source)

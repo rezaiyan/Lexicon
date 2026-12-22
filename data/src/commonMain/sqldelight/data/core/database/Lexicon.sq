@@ -53,9 +53,9 @@ ORDER BY
     CASE WHEN lastReviewDate = 0 THEN 0 ELSE 1 END,
     lastReviewDate ASC;
 
-getWordsByLevel:
+getWordsByLevels:
 SELECT * FROM WordEntity
-WHERE level = ?
+WHERE level BETWEEN :firstLevel AND :lastLevel
 ORDER BY
     CASE WHEN nextReviewDate <= :currentTime THEN 0 ELSE 1 END,
     CASE

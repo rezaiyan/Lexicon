@@ -6,12 +6,12 @@ import domain.listening.model.ListeningSelection
 import domain.listening.model.ListeningSettings
 import domain.listening.model.ListeningSource
 import domain.word.model.LearningStage
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class ListeningSettingsRepositoryImplTest {
 
@@ -51,6 +51,12 @@ class ListeningSettingsRepositoryImplTest {
             LearningStage.entries.map(ListeningSource::Level)
 
         sources.forEach { assertEquals(it, it.toKey().toListeningSource()) }
+    }
+
+    @Test
+    fun `a level saved before stages were merged keeps its place`() {
+        assertEquals(ListeningSource.Level(LearningStage.LEARNING), "LEVEL:2".toListeningSource())
+        assertEquals(ListeningSource.Level(LearningStage.STRONG), "LEVEL:5".toListeningSource())
     }
 
     @Test

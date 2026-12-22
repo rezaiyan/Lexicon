@@ -1,8 +1,5 @@
 package feature.study.ui.review
 
-import org.jetbrains.compose.resources.stringResource
-import lexicon.resources.generated.resources.review_meet_next
-import lexicon.resources.generated.resources.Res
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -32,12 +29,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import components.PrimaryButton
 import domain.tts.model.TtsState
 import domain.word.model.Word
 import feature.study.model.ReviewType
 import feature.study.ui.components.CardExampleAction
 import feature.study.ui.components.CardTyping
 import feature.study.ui.components.FlashCard
+import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.review_meet_next
+import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
 /**
@@ -71,6 +72,7 @@ fun ReviewContent(
     isMeeting: Boolean = false,
     onMeetNext: () -> Unit = {},
 ) {
+    val motion = Theme.motion
     // Swipe-up (front→back) or swipe-down (back→front) anywhere in the card slot
     // so one-handed users can trigger the flip from the bottom thumb zone.
     // rawDragY resets to 0 on release, spring-animating the card back to rest.
@@ -127,13 +129,13 @@ fun ReviewContent(
                 transitionSpec = {
                     val goingForward = targetState > initialState
                     val enter = slideInHorizontally(
-                        animationSpec = tween(380, easing = FastOutSlowInEasing),
+                        animationSpec = tween(motion.durationMedium2, easing = FastOutSlowInEasing),
                         initialOffsetX = { if (goingForward) it else -it }
-                    ) + fadeIn(tween(280, delayMillis = 60))
+                    ) + fadeIn(tween(motion.durationMedium, delayMillis = 60))
                     val exit = slideOutHorizontally(
-                        animationSpec = tween(300, easing = FastOutSlowInEasing),
+                        animationSpec = tween(motion.durationMedium, easing = FastOutSlowInEasing),
                         targetOffsetX = { if (goingForward) -it else it }
-                    ) + fadeOut(tween(200))
+                    ) + fadeOut(tween(motion.durationShort2))
                     enter togetherWith exit
                 },
                 label = "cardSlide",
@@ -167,7 +169,7 @@ fun ReviewContent(
         ) {
             when (reviewType) {
                 ReviewType.REVIEW -> if (isMeeting) {
-                    FooterButton(stringResource(Res.string.review_meet_next), onMeetNext)
+                    PrimaryButton(stringResource(Res.string.review_meet_next), onMeetNext)
                 } else {
                     ReviewRatingArea(isFlipped = isFlipped, onFlip = onFlip, onReview = onReview)
                 }

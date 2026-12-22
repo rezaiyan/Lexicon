@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -148,7 +148,7 @@ internal fun NativeLanguageQuestion(
                 }
                 if (isSelected) {
                     Icon(
-                        Icons.Default.CheckCircle,
+                        Icons.Rounded.CheckCircle,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
@@ -282,7 +282,7 @@ internal fun DailyGoalQuestion(
                 }
                 if (isSelected) {
                     Icon(
-                        Icons.Default.CheckCircle,
+                        Icons.Rounded.CheckCircle,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(Theme.dimensions.iconSizeMedium).align(Alignment.Top),
@@ -298,7 +298,7 @@ internal fun DailyGoalQuestion(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
         ) {
-            IconTile(icon = Icons.Default.CalendarMonth, tinted = true)
+            IconTile(icon = Icons.Rounded.CalendarMonth, tinted = true)
             Text(
                 stringResource(Res.string.onboarding_monthly_words, monthlyWords),
                 style = MaterialTheme.typography.bodyLarge,

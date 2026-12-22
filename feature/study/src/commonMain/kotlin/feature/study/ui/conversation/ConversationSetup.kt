@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import components.BrandFilterChip
 import components.BrandSegmentedRow
+import components.PrimaryButton
 import components.sheet.SheetGroup
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import components.sheet.SheetSwitchRow
 import domain.conversation.model.ConversationLevel
@@ -30,12 +30,12 @@ import feature.study.conversation.ConversationState
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.conversation_cost
 import lexicon.resources.generated.resources.conversation_cost_short
-import lexicon.resources.generated.resources.conversation_first_free
 import lexicon.resources.generated.resources.conversation_download_action
 import lexicon.resources.generated.resources.conversation_download_body
 import lexicon.resources.generated.resources.conversation_download_failed
 import lexicon.resources.generated.resources.conversation_download_title
 import lexicon.resources.generated.resources.conversation_downloading
+import lexicon.resources.generated.resources.conversation_first_free
 import lexicon.resources.generated.resources.conversation_mic_denied
 import lexicon.resources.generated.resources.conversation_option_corrections
 import lexicon.resources.generated.resources.conversation_option_corrections_hint
@@ -148,7 +148,7 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
                 modifier = Modifier.fillMaxWidth().padding(bottom = Theme.spacing.xs),
             )
         }
-        SheetPrimaryButton(
+        PrimaryButton(
             text = stringResource(Res.string.conversation_start),
             onClick = actions.onStart,
             enabled = state.modelsReady && state.canAffordBlock,
@@ -227,7 +227,7 @@ private fun DownloadCard(state: ConversationState, onDownload: () -> Unit) {
                     style = MaterialTheme.typography.labelMedium,
                 )
             } else {
-                SheetPrimaryButton(
+                PrimaryButton(
                     text = stringResource(Res.string.conversation_download_action),
                     onClick = onDownload,
                     modifier = Modifier.fillMaxWidth(),

@@ -8,12 +8,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 // region CompositionLocals
@@ -26,76 +28,99 @@ val LocalMotion = staticCompositionLocalOf { AppMotion() }
 val LocalOpacity = staticCompositionLocalOf { AppOpacity() }
 val LocalSemanticColors = staticCompositionLocalOf { LightSemanticColors }
 val LocalBreakpoints = staticCompositionLocalOf { AppBreakpoints() }
+val LocalWordType = staticCompositionLocalOf { wordTypography(FontFamily.Serif) }
 val LocalGradients = staticCompositionLocalOf { LightGradients }
 
 // endregion
 
 // region Color Schemes
 
-private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF7F5AF0),
+// Three layers: background (page), surface (card), surfaceContainerHigh (raised). Sheets use
+// surfaceContainerLow, set here so Material never falls back to its own lavender.
+val LightColorScheme = lightColorScheme(
+    primary = Color(0xFF6A45E0),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFE9E1FD),
     onPrimaryContainer = Color(0xFF2E1A6B),
 
-    secondary = Color(0xFF2CB67D),
-    onSecondary = Color(0xFF1E1E1E),
-    secondaryContainer = Color(0xFF9EF7D3),
-    onSecondaryContainer = Color(0xFF1E1E1E),
+    secondary = Color(0xFF23A06D),
+    onSecondary = Color(0xFF0B1F16),
+    secondaryContainer = Color(0xFFD8F3E6),
+    onSecondaryContainer = Color(0xFF0B3D27),
 
-    tertiary = Color(0xFFFF8906),
-    onTertiary = Color(0xFF1E1E1E),
-    tertiaryContainer = Color(0xFFFFCE8A),
-    onTertiaryContainer = Color(0xFF1E1E1E),
+    tertiary = Color(0xFFFF8A1F),
+    onTertiary = Color(0xFF2B1400),
+    tertiaryContainer = Color(0xFFFFEEDA),
+    onTertiaryContainer = Color(0xFF5A2C00),
 
-    background = LightBackground,
-    onBackground = Color(0xFF16161A),
-
-    surface = LightSurface,
-    onSurface = Color(0xFF1E1E1E),
-    surfaceVariant = Color(0xFFF3F2EF),
-    onSurfaceVariant = Color(0xFF6B7280),
-
-    error = Color(0xFFE53170),
+    error = Color(0xFFC8215D),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFFD9E3),
     onErrorContainer = Color(0xFF3E0019),
 
-    outline = Color(0xFFD4D2CD),
-    outlineVariant = Color(0xFFE8E6E1),
+    background = Color(0xFFF6F3FB),
+    onBackground = Color(0xFF1D1533),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF1D1533),
+    surfaceVariant = Color(0xFFEBE5F7),
+    onSurfaceVariant = Color(0xFF5F5577),
+
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF6F3FB),
+    surfaceContainer = Color(0xFFF1ECFA),
+    surfaceContainerHigh = Color(0xFFEBE5F7),
+    surfaceContainerHighest = Color(0xFFE2DAF2),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFE2DAF2),
+    inverseSurface = Color(0xFF2A2340),
+    inverseOnSurface = Color(0xFFF5F1FE),
+    inversePrimary = Color(0xFFA78BFA),
+
+    outline = Color(0xFF8A7FA3),
+    outlineVariant = Color(0xFFE2DAF2),
 )
 
-private val DarkColorScheme = darkColorScheme(
+val DarkColorScheme = darkColorScheme(
     primary = Color(0xFFA78BFA),
-    onPrimary = Color(0xFF16161A),
+    onPrimary = Color(0xFF1A1230),
     primaryContainer = Color(0xFF352A5C),
     onPrimaryContainer = Color(0xFFE9E1FD),
 
-    secondary = Color(0xFF2CB67D),
-    onSecondary = Color(0xFF16161A),
-    secondaryContainer = Color(0xFF1A5C42),
-    onSecondaryContainer = Color(0xFF9EF7D3),
+    secondary = Color(0xFF3FCF92),
+    onSecondary = Color(0xFF0B1F16),
+    secondaryContainer = Color(0xFF143C2D),
+    onSecondaryContainer = Color(0xFFB9F2D7),
 
-    tertiary = Color(0xFFFF8906),
-    onTertiary = Color(0xFF16161A),
-    tertiaryContainer = Color(0xFF663604),
-    onTertiaryContainer = Color(0xFFFFCE8A),
+    tertiary = Color(0xFFFFA24A),
+    onTertiary = Color(0xFF2B1400),
+    tertiaryContainer = Color(0xFF45290F),
+    onTertiaryContainer = Color(0xFFFFD9B0),
 
-    background = DarkBackground,
-    onBackground = Color(0xFFFFFFFE),
-
-    surface = DarkSurface,
-    onSurface = Color(0xFFFFFFFE),
-    surfaceVariant = Color(0xFF2C2C2C),
-    onSurfaceVariant = Color(0xFFCCCCCC),
-
-    error = Color(0xFFE53170),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFF93002A),
+    error = Color(0xFFFF7BA5),
+    onError = Color(0xFF3E0019),
+    errorContainer = Color(0xFF5E1735),
     onErrorContainer = Color(0xFFFFD9E3),
 
-    outline = Color(0xFF3D3D3D),
-    outlineVariant = Color(0xFF2E2E2E),
+    background = Color(0xFF141020),
+    onBackground = Color(0xFFF5F1FE),
+    surface = Color(0xFF201A30),
+    onSurface = Color(0xFFF5F1FE),
+    surfaceVariant = Color(0xFF2B2440),
+    onSurfaceVariant = Color(0xFFB3A8CB),
+
+    surfaceContainerLowest = Color(0xFF100C1A),
+    surfaceContainerLow = Color(0xFF1A1528),
+    surfaceContainer = Color(0xFF251E38),
+    surfaceContainerHigh = Color(0xFF2B2440),
+    surfaceContainerHighest = Color(0xFF382F52),
+    surfaceBright = Color(0xFF382F52),
+    surfaceDim = Color(0xFF100C1A),
+    inverseSurface = Color(0xFFF5F1FE),
+    inverseOnSurface = Color(0xFF1D1533),
+    inversePrimary = Color(0xFF6A45E0),
+
+    outline = Color(0xFF7D7199),
+    outlineVariant = Color(0xFF342C4B),
 )
 
 // endregion
@@ -213,6 +238,32 @@ private fun appTypography(fontFamily: FontFamily? = null): Typography {
     )
 }
 
+/**
+ * The serif voice, only for words being learned and their examples, so a word is recognisable
+ * anywhere. Everything else is DM Sans. Scripts Literata lacks fall back to the system font.
+ */
+@Immutable
+data class WordTypography(
+    /** The word on a review card. */
+    val hero: TextStyle,
+    /** The word as a page or sheet title, or a game prompt. */
+    val title: TextStyle,
+    /** The word in a list row. */
+    val row: TextStyle,
+    /** An example sentence. */
+    val example: TextStyle,
+)
+
+private fun wordTypography(family: FontFamily): WordTypography {
+    val word = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.01).em)
+    return WordTypography(
+        hero = word.copy(fontSize = 42.sp, lineHeight = 48.sp),
+        title = word.copy(fontSize = 28.sp, lineHeight = 34.sp),
+        row = word.copy(fontSize = 18.sp, lineHeight = 24.sp),
+        example = TextStyle(fontFamily = family, fontSize = 18.sp, lineHeight = 27.sp),
+    )
+}
+
 // endregion
 
 // region Material3 Shapes
@@ -248,7 +299,8 @@ fun LexiconTheme(
         LocalDimensions provides AppDimensions(),
         LocalShapes provides AppShapes(),
         LocalElevation provides AppElevation(),
-        LocalMotion provides AppMotion(),
+        LocalMotion provides if (rememberReducedMotion()) AppMotion.Reduced else AppMotion(),
+        LocalWordType provides wordTypography(literataFontFamily()),
         LocalOpacity provides AppOpacity(),
         LocalSemanticColors provides semanticColors,
         LocalBreakpoints provides AppBreakpoints(),
@@ -288,6 +340,12 @@ object Theme {
         @Composable
         @ReadOnlyComposable
         get() = LocalMotion.current
+
+    /** Serif styles for the words being learned. */
+    val word: WordTypography
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalWordType.current
 
     val opacity: AppOpacity
         @Composable

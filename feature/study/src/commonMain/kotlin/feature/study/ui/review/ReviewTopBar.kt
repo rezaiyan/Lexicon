@@ -13,20 +13,20 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -95,7 +95,7 @@ internal fun ReviewTopBar(
     ) {
         IconButton(onClick = onClose) {
             Icon(
-                Icons.Default.Close,
+                Icons.Rounded.Close,
                 contentDescription = stringResource(Res.string.close),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -184,16 +184,17 @@ private fun AutoPlayToggle(
     enabled: Boolean,
     onToggle: (Boolean) -> Unit
 ) {
+    val motion = Theme.motion
     val bgColor by animateColorAsState(
         targetValue = if (enabled) MaterialTheme.colorScheme.primary.copy(alpha = Theme.opacity.focus)
         else MaterialTheme.colorScheme.surfaceContainerHigh,
-        animationSpec = tween(300, easing = FastOutSlowInEasing),
+        animationSpec = tween(motion.durationMedium, easing = FastOutSlowInEasing),
         label = "autoPlayBg"
     )
     val contentColor by animateColorAsState(
         targetValue = if (enabled) MaterialTheme.colorScheme.primary
         else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(300, easing = FastOutSlowInEasing),
+        animationSpec = tween(motion.durationMedium, easing = FastOutSlowInEasing),
         label = "autoPlayContent"
     )
 
@@ -217,15 +218,18 @@ private fun AutoPlayToggle(
                 (scaleIn(
                     initialScale = 0.6f,
                     animationSpec = spring(dampingRatio = 0.5f, stiffness = 500f)
-                ) + fadeIn(tween(150)))
-                    .togetherWith(scaleOut(targetScale = 0.6f, animationSpec = tween(150)) + fadeOut(tween(100)))
+                ) + fadeIn(tween(motion.durationShort)))
+                    .togetherWith(
+                        scaleOut(targetScale = 0.6f, animationSpec = tween(motion.durationShort)) +
+                            fadeOut(tween(motion.durationXShort)),
+                    )
                     .using(SizeTransform(clip = false))
             },
             label = "autoPlayIcon"
         ) { isEnabled ->
             Icon(
-                imageVector = if (isEnabled) Icons.AutoMirrored.Filled.VolumeUp
-                else Icons.AutoMirrored.Filled.VolumeOff,
+                imageVector = if (isEnabled) Icons.AutoMirrored.Rounded.VolumeUp
+                else Icons.AutoMirrored.Rounded.VolumeOff,
                 contentDescription = stringResource(Res.string.auto_play),
                 modifier = Modifier.size(20.dp),
                 tint = contentColor

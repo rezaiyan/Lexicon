@@ -1,10 +1,5 @@
 package feature.study.ui.conversation
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import components.sheet.SheetPrimaryButton
+import components.PrimaryButton
+import components.animation.animateLoop
 import components.sheet.SheetTextButton
 import feature.study.conversation.ConversationLine
 import feature.study.conversation.ConversationState
@@ -43,13 +39,12 @@ import feature.study.conversation.TalkState
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.conversation_better
 import lexicon.resources.generated.resources.conversation_block_used_up
-import lexicon.resources.generated.resources.conversation_keep_talking
-import lexicon.resources.generated.resources.conversation_out_of_credits
-import lexicon.resources.generated.resources.conversation_turns_left
 import lexicon.resources.generated.resources.conversation_done
 import lexicon.resources.generated.resources.conversation_focus_words
 import lexicon.resources.generated.resources.conversation_hearing
+import lexicon.resources.generated.resources.conversation_keep_talking
 import lexicon.resources.generated.resources.conversation_listening
+import lexicon.resources.generated.resources.conversation_out_of_credits
 import lexicon.resources.generated.resources.conversation_partner_speaking
 import lexicon.resources.generated.resources.conversation_partner_thinking
 import lexicon.resources.generated.resources.conversation_pause
@@ -58,6 +53,7 @@ import lexicon.resources.generated.resources.conversation_resume
 import lexicon.resources.generated.resources.conversation_retry
 import lexicon.resources.generated.resources.conversation_transcribing
 import lexicon.resources.generated.resources.conversation_turn_failed
+import lexicon.resources.generated.resources.conversation_turns_left
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
@@ -176,17 +172,17 @@ private fun TalkControls(state: ConversationState, actions: ConversationActions)
             )
         }
         when (talk) {
-            TalkState.Paused -> SheetPrimaryButton(
+            TalkState.Paused -> PrimaryButton(
                 text = stringResource(Res.string.conversation_resume),
                 onClick = actions.onResume,
                 modifier = Modifier.fillMaxWidth(),
             )
-            TalkState.TurnFailed -> SheetPrimaryButton(
+            TalkState.TurnFailed -> PrimaryButton(
                 text = stringResource(Res.string.conversation_retry),
                 onClick = actions.onResume,
                 modifier = Modifier.fillMaxWidth(),
             )
-            TalkState.BlockUsedUp -> SheetPrimaryButton(
+            TalkState.BlockUsedUp -> PrimaryButton(
                 text = stringResource(Res.string.conversation_keep_talking, state.blockCost ?: 0),
                 onClick = actions.onKeepTalking,
                 modifier = Modifier.fillMaxWidth(),
@@ -209,13 +205,12 @@ private fun StatusDot(talk: TalkState) {
         TalkState.Listening, TalkState.Hearing -> MaterialTheme.colorScheme.primary
         TalkState.TurnFailed -> MaterialTheme.colorScheme.error
         TalkState.Paused, TalkState.BlockUsedUp, TalkState.OutOfCredits -> MaterialTheme.colorScheme.outline
-        else -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.outline
     }
-    val pulse by rememberInfiniteTransition(label = "mic-pulse").animateFloat(
-        initialValue = 1f,
-        targetValue = if (talk == TalkState.Hearing) PULSE_HEARING else PULSE_LISTENING,
-        animationSpec = infiniteRepeatable(tween(PULSE_MS), RepeatMode.Reverse),
-        label = "mic-pulse-scale",
+    val pulse by animateLoop(
+        from = 1f,
+        to = if (talk == TalkState.Hearing) PULSE_HEARING else PULSE_LISTENING,
+        durationMillis = PULSE_MS,
     )
     val open = talk == TalkState.Listening || talk == TalkState.Hearing
     Box(

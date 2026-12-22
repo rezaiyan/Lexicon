@@ -17,12 +17,12 @@ import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
 import domain.word.model.WordIdentity
-import utils.Language
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlin.time.Clock
+import utils.Language
 
 interface IWordLocalDataSource {
     suspend fun getAllWordsAsync(): List<Word>
@@ -123,7 +123,7 @@ class WordLocalDataSource(
         return queries.countWords().asFlow().mapToOneOrNull(Dispatchers.Default)
             .map {
                 val currentTime = Clock.System.now().toEpochMilliseconds()
-                queries.getWordsByLevel(stage.level.toLong(), currentTime)
+                queries.getWordsByLevels(stage.levels.first.toLong(), stage.levels.last.toLong(), currentTime)
                     .awaitAsList().toDomainList()
             }
     }

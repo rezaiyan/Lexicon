@@ -16,10 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -141,21 +141,21 @@ internal fun YourStandingCard(
             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
         ) {
             StatTile(
-                icon = Icons.Default.LocalFireDepartment,
+                icon = Icons.Rounded.LocalFireDepartment,
                 tint = MaterialTheme.colorScheme.error,
                 value = entry.currentStreak,
                 label = stringResource(Res.string.leaderboard_legend_streak),
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
             StatTile(
-                icon = Icons.Default.Star,
+                icon = Icons.Rounded.Star,
                 tint = MaterialTheme.colorScheme.tertiary,
                 value = entry.longestStreak,
                 label = stringResource(Res.string.leaderboard_legend_best_streak),
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
             StatTile(
-                icon = Icons.Default.School,
+                icon = Icons.Rounded.School,
                 tint = MaterialTheme.colorScheme.primary,
                 value = entry.masteredWords,
                 label = stringResource(Res.string.leaderboard_legend_mastered),
@@ -368,7 +368,7 @@ private fun PodiumSpot(
         ) {
             MasteredWordsCount(count = entry.masteredWords)
             StreakChip(
-                icon = Icons.Default.LocalFireDepartment,
+                icon = Icons.Rounded.LocalFireDepartment,
                 value = "${entry.currentStreak}",
                 tintColor = MaterialTheme.colorScheme.error
             )

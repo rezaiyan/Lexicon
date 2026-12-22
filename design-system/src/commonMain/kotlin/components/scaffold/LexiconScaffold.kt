@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Badge
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -35,16 +35,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
-import theme.Theme
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.navigate_back
+import org.jetbrains.compose.resources.stringResource
+import theme.Theme
 
 @Composable
 fun LexiconColumn(
     title: String? = null,
     showNavigationIcon: Boolean = false,
-    navigationIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
+    navigationIcon: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack,
     navigationIconContentDescription: String? = null,
     onNavigationClick: () -> Unit = {},
     actionIcon1: ActionIconConfig? = null,
@@ -62,7 +62,7 @@ fun LexiconColumn(
     if (scrollable) {
         val resolvedScrollState = scrollState ?: rememberScrollState()
         Column(
-            Modifier.background(Theme.colors.background)
+            Modifier.background(MaterialTheme.colorScheme.background)
         ) {
             if (hasTopBar) {
                 FlexibleTopBar(

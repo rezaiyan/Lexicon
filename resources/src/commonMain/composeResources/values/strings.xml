@@ -173,22 +173,6 @@
     <string name="back_to_study">Back to study</string>
     <string name="nothing_due_message">No words are due right now. Spaced repetition works best with breaks.</string>
 
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">First Encounter</string>
-    <string name="level_0_description">Level 1 • Just discovered</string>
-    <string name="level_1_learning">Getting Familiar</string>
-    <string name="level_1_description">Level 2 • Every 10 minutes</string>
-    <string name="level_2_familiar">Starting to Stick</string>
-    <string name="level_2_description">Level 3 • Daily practice</string>
-    <string name="level_3_building">Building Confidence</string>
-    <string name="level_3_description">Level 4 • Every 3 days</string>
-    <string name="level_4_almost">Nearly Mastered</string>
-    <string name="level_4_description">Level 5 • Weekly reviews</string>
-    <string name="level_5_strong">Well Mastered</string>
-    <string name="level_5_description">Level 6 • Bi-weekly reviews</string>
-    <string name="level_6_mastered">Fully Mastered</string>
-    <string name="level_6_description">Level 7 • Monthly reviews</string>
-    <string name="level_format">Lv.%1$d</string>
 
     <!-- Review Screen -->
     <string name="review_due_cards">Review Due Cards</string>
@@ -307,15 +291,7 @@
     <string name="fallback_all_caught_up">You're all caught up! Time to add more words and level up!</string>
     <string name="subscriptions_coming_soon_message">Subscriptions will be available soon to unlock full access. Stay tuned! You can temporarily use features with limited credits.</string>
 
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">New</string>
     <string name="learning">Learning</string>
-    <string name="familiar">Familiar</string>
-    <string name="consolidating">Confident</string>
-    <string name="young">Nearly There</string>
-    <string name="mature">Well Known</string>
-    <string name="mastered">Mastered</string>
-    <string name="unknown">Unknown</string>
 
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">Always use light theme</string>
@@ -421,14 +397,14 @@
     <string name="sort_oldest_first">Oldest first</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">Level (low → high)</string>
-    <string name="sort_level_high_low">Level (high → low)</string>
-    <string name="sort_level_asc">Level ↑</string>
-    <string name="sort_level_desc">Level ↓</string>
+    <string name="sort_level_low_high">Stage (low → high)</string>
+    <string name="sort_level_high_low">Stage (high → low)</string>
+    <string name="sort_level_asc">Stage ↑</string>
+    <string name="sort_level_desc">Stage ↓</string>
     <string name="filter_language">Language</string>
     <string name="filter_all_languages">All languages</string>
-    <string name="filter_level">Level</string>
-    <string name="filter_all_levels">All levels</string>
+    <string name="filter_level">Stage</string>
+    <string name="filter_all_levels">All stages</string>
     <string name="word_count_format">%1$d words</string>
     <string name="word_count_filtered_format">%1$d of %2$d words</string>
     <string name="selected_format">%1$d selected</string>
@@ -849,7 +825,7 @@
     <string name="keep_editing">Keep editing</string>
     <string name="words_added_title">%1$d words added</string>
     <string name="word_added_title">1 word added</string>
-    <string name="words_added_subtitle">They're in First Encounter, ready for your first review.</string>
+    <string name="words_added_subtitle">They're ready for your first review.</string>
     <string name="add_more_words">Add more words</string>
     <!-- Learning focus -->
     <string name="focus_on">Focus on</string>
@@ -988,7 +964,7 @@
 
     <!-- Listening mode -->
     <string name="listening_title">Listening mode</string>
-    <string name="listening_card_subtitle">Listen hands-free, by level or tag</string>
+    <string name="listening_card_subtitle">Listen hands-free, by stage or tag</string>
     <string name="listening_card_action">Listen</string>
     <string name="listening_card_add_words">Add a few words to start listening</string>
     <string name="listening_loading">Preparing your words…</string>
@@ -1044,7 +1020,7 @@
     <string name="listening_setup_words">Words to play</string>
     <string name="listening_source_due">Ready</string>
     <string name="listening_source_all">All</string>
-    <string name="listening_source_level">Level</string>
+    <string name="listening_source_level">Stage</string>
     <string name="listening_source_tag">Tag</string>
     <string name="listening_due_summary">%1$d words ready, the ones you need most first</string>
     <string name="listening_all_summary">All %1$d words, newest first</string>
@@ -1114,9 +1090,6 @@
     <string name="review_all_due">All due words</string>
     <!-- %1$s: learning stage name -->
     <string name="review_all_in_stage">All %1$s</string>
-    <!-- %1$d: number of learning stages with no words -->
-    <string name="show_empty_stages">Show %1$d empty stages</string>
-    <string name="hide_empty_stages">Hide empty stages</string>
     <!-- Unit label shown under a word count, e.g. "12 / words" -->
     <plurals name="words_unit">
         <item quantity="one">word</item>
@@ -1263,10 +1236,6 @@
     <string name="insights_forecast_review_now">Review now</string>
     <string name="insights_hardest_right">%1$d% right</string>
     <string name="insights_review_hardest">Review these %1$d</string>
-    <string name="insights_stage_new">New</string>
-    <string name="insights_stage_learning">Learning</string>
-    <string name="insights_stage_strong">Strong</string>
-    <string name="insights_stage_mastered">Mastered</string>
     <!-- Words list -->
     <string name="word_due_now">Ready</string>
     <string name="word_due_in_hours">in %1$dh</string>
@@ -1439,6 +1408,14 @@
         <item quantity="other">%1$d new words a day</item>
     </plurals>
     <string name="word_lined_up">Lined up</string>
-    <string name="word_known">Known</string>
     <string name="settings_section_app">App</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">New</string>
+    <string name="stage_new_description">Ready to start</string>
+    <string name="stage_learning">Learning</string>
+    <string name="stage_learning_description">Back within a day</string>
+    <string name="stage_strong">Strong</string>
+    <string name="stage_strong_description">Back in 3 to 14 days</string>
+    <string name="stage_known">Known</string>
+    <string name="stage_known_description">Back in a month</string>
 </resources>

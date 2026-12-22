@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -84,7 +84,7 @@ fun EmptyState(nextDueAt: Long? = null, onDismiss: () -> Unit = {}) {
     Column(Modifier.fillMaxSize()) {
         IconButton(onClick = onDismiss, modifier = Modifier.padding(Theme.spacing.xxs)) {
             Icon(
-                Icons.Default.Close,
+                Icons.Rounded.Close,
                 contentDescription = stringResource(Res.string.close),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -100,12 +100,12 @@ fun EmptyState(nextDueAt: Long? = null, onDismiss: () -> Unit = {}) {
             Box(
                 modifier = Modifier
                     .size(96.dp)
-                    .clip(RoundedCornerShape(32.dp))
+                    .clip(RoundedCornerShape(Theme.shapes.wordCard))
                     .background(Theme.colors.success.copy(alpha = Theme.opacity.focus)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.CheckCircle,
+                    imageVector = Icons.Rounded.CheckCircle,
                     contentDescription = null,
                     modifier = Modifier.size(44.dp),
                     tint = Theme.colors.success,
@@ -140,7 +140,7 @@ fun EmptyState(nextDueAt: Long? = null, onDismiss: () -> Unit = {}) {
                     horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
                 ) {
                     Icon(
-                        Icons.Outlined.Schedule,
+                        Icons.Rounded.Schedule,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp),

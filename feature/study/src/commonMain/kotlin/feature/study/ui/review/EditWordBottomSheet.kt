@@ -1,7 +1,7 @@
 package feature.study.ui.review
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,7 +90,7 @@ private fun DeleteConfirmContent(
     onCancel: () -> Unit
 ) {
     ConfirmSheetContent(
-        icon = Icons.Default.DeleteOutline,
+        icon = Icons.Rounded.DeleteOutline,
         title = stringResource(Res.string.delete_word_title),
         message = stringResource(Res.string.delete_word_message, wordName),
         confirmText = stringResource(Res.string.delete),

@@ -19,10 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Label
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.IosShare
-import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.automirrored.rounded.Label
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,11 +59,12 @@ internal fun SelectionActionBar(
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motion = Theme.motion
     AnimatedVisibility(
         visible = isVisible,
         enter = slideInVertically(spring(dampingRatio = Spring.DampingRatioLowBouncy)) { it / 2 } +
-            scaleIn(initialScale = 0.92f) + fadeIn(tween(150)),
-        exit = slideOutVertically(tween(180)) { it / 2 } + fadeOut(tween(150)),
+            scaleIn(initialScale = 0.92f) + fadeIn(tween(motion.durationShort)),
+        exit = slideOutVertically(tween(motion.durationShort2)) { it / 2 } + fadeOut(tween(motion.durationShort)),
         modifier = modifier,
     ) {
         Surface(
@@ -84,7 +85,7 @@ internal fun SelectionActionBar(
             ) {
                 val onSurface = MaterialTheme.colorScheme.onSurface
                 SelectionAction(
-                    icon = Icons.Outlined.Translate,
+                    icon = Icons.Rounded.Translate,
                     label = stringResource(Res.string.selection_action_language),
                     color = onSurface,
                     enabled = enabled,
@@ -92,7 +93,7 @@ internal fun SelectionActionBar(
                     modifier = Modifier.weight(1f),
                 )
                 SelectionAction(
-                    icon = Icons.AutoMirrored.Outlined.Label,
+                    icon = Icons.AutoMirrored.Rounded.Label,
                     label = stringResource(Res.string.selection_action_tag),
                     color = onSurface,
                     enabled = enabled,
@@ -100,7 +101,7 @@ internal fun SelectionActionBar(
                     modifier = Modifier.weight(1f),
                 )
                 SelectionAction(
-                    icon = Icons.Outlined.IosShare,
+                    icon = Icons.Rounded.IosShare,
                     label = stringResource(Res.string.share),
                     color = onSurface,
                     enabled = enabled,
@@ -108,7 +109,7 @@ internal fun SelectionActionBar(
                     modifier = Modifier.weight(1f),
                 )
                 SelectionAction(
-                    icon = Icons.Outlined.DeleteOutline,
+                    icon = Icons.Rounded.DeleteOutline,
                     label = stringResource(Res.string.delete),
                     color = MaterialTheme.colorScheme.error,
                     enabled = enabled,

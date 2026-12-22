@@ -10,11 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.CropFree
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.CropFree
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,8 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import components.PrimaryButton
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import components.sheet.SheetTonalButton
 import domain.tag.model.Tag
@@ -65,17 +65,17 @@ internal fun PhotoSourcePage(
             LanguagePairChip(source = sourceLanguage, target = targetLanguage, onClick = onChangeLanguage)
         },
         footer = {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.take_photo),
                 onClick = onCameraClick,
                 enabled = isEnabled,
-                icon = Icons.Default.CameraAlt,
+                icon = Icons.Rounded.CameraAlt,
             )
             SheetTonalButton(
                 text = stringResource(Res.string.choose_from_gallery_cta),
                 onClick = onGalleryClick,
                 enabled = isEnabled,
-                icon = Icons.Default.PhotoLibrary,
+                icon = Icons.Rounded.PhotoLibrary,
             )
         },
     ) {
@@ -88,9 +88,9 @@ internal fun PhotoSourcePage(
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
         ) {
             SheetSectionLabel(stringResource(Res.string.photo_best_results))
-            PhotoTip(Icons.Default.WbSunny, stringResource(Res.string.photo_tip_light))
-            PhotoTip(Icons.Default.CropFree, stringResource(Res.string.photo_tip_sharp))
-            PhotoTip(Icons.Default.Image, stringResource(Res.string.photo_tip_format))
+            PhotoTip(Icons.Rounded.WbSunny, stringResource(Res.string.photo_tip_light))
+            PhotoTip(Icons.Rounded.CropFree, stringResource(Res.string.photo_tip_sharp))
+            PhotoTip(Icons.Rounded.Image, stringResource(Res.string.photo_tip_format))
         }
 
         TagSelectorRow(

@@ -18,10 +18,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,11 +42,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import components.PrimaryButton
 import components.sheet.LanguageCodeTile
 import components.sheet.LanguageListRow
 import components.sheet.SheetGroup
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSearchField
 import components.sheet.SheetSectionLabel
 import components.sheet.SheetTonalButton
@@ -93,7 +93,7 @@ internal fun ImportLanguageConfirmationContent(
                     onClick = onDismiss,
                     modifier = Modifier.width(IntrinsicSize.Max),
                 )
-                SheetPrimaryButton(
+                PrimaryButton(
                     text = stringResource(Res.string.import_words_cta),
                     onClick = onConfirm,
                     modifier = Modifier.weight(1f),
@@ -194,7 +194,7 @@ internal fun LanguagePairCard(
         ) {
             IconButton(onClick = onSwap) {
                 Icon(
-                    Icons.Default.SwapVert,
+                    Icons.Rounded.SwapVert,
                     contentDescription = stringResource(Res.string.swap_languages),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -225,7 +225,7 @@ private fun LanguageRow(
             Text(language.localizedName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
         Icon(
-            Icons.Default.KeyboardArrowDown,
+            Icons.Rounded.KeyboardArrowDown,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
@@ -331,7 +331,7 @@ internal fun TagSelectorRow(
                             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
                         ) {
                             Icon(
-                                Icons.Default.Add,
+                                Icons.Rounded.Add,
                                 contentDescription = null,
                                 modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -378,7 +378,7 @@ private fun TagChip(label: String, selected: Boolean, onClick: () -> Unit) {
         ) {
             if (selected) {
                 Icon(
-                    Icons.Default.Check,
+                    Icons.Rounded.Check,
                     contentDescription = null,
                     tint = accent,
                     modifier = Modifier.size(Theme.dimensions.iconSizeSmall),

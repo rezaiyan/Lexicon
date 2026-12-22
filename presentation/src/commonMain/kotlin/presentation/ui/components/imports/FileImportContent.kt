@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,8 +26,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import components.PrimaryButton
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.SheetSectionLabel
 import domain.tag.model.Tag
 import domain.word.add.usecase.ParseWordFileUseCase
@@ -39,12 +39,11 @@ import lexicon.resources.generated.resources.file_hint
 import lexicon.resources.generated.resources.file_import_subtitle
 import lexicon.resources.generated.resources.format_example_1
 import lexicon.resources.generated.resources.format_example_2
-import lexicon.resources.generated.resources.format_example_tags
 import lexicon.resources.generated.resources.format_example_3
+import lexicon.resources.generated.resources.format_example_tags
 import lexicon.resources.generated.resources.how_to_format
 import lexicon.resources.generated.resources.processing_file
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 import utils.Language
 import utils.PickedFile
@@ -78,7 +77,7 @@ internal fun FileImportContent(
             LanguagePairChip(source = learning, target = native, onClick = onChangeLanguage)
         },
         footer = {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.choose_file),
                 onClick = filePickerLauncher,
                 isLoading = isLoading,
@@ -140,7 +139,7 @@ private fun FileDropZone(onClick: () -> Unit, isLoading: Boolean) {
                 )
             } else {
                 Icon(
-                    Icons.Default.UploadFile,
+                    Icons.Rounded.UploadFile,
                     contentDescription = null,
                     tint = accent,
                     modifier = Modifier.size(Theme.dimensions.iconSizeLarge),
@@ -191,13 +190,13 @@ private fun FormatRule(text: String) {
             modifier = Modifier
                 .size(Theme.dimensions.iconSizeMedium)
                 .clip(CircleShape)
-                .background(AppColors.secondary.copy(alpha = Theme.opacity.focus)),
+                .background(MaterialTheme.colorScheme.secondary.copy(alpha = Theme.opacity.focus)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Default.Check,
+                Icons.Rounded.Check,
                 contentDescription = null,
-                tint = AppColors.secondary,
+                tint = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.size(Theme.dimensions.iconSizeSmall - Theme.spacing.xxs),
             )
         }

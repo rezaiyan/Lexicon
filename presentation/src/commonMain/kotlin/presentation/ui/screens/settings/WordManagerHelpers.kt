@@ -6,53 +6,45 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.FileUpload
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Error
+import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import lexicon.resources.generated.resources.clear_filters
-import lexicon.resources.generated.resources.no_connection
-import lexicon.resources.generated.resources.no_results_filter_hint
-import lexicon.resources.generated.resources.no_results_search_hint
-import lexicon.resources.generated.resources.words_load_failed
-import lexicon.resources.generated.resources.words_load_offline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import components.EmptyScreen
 import components.ErrorScreen
-import components.LoadingScreen
+import components.ListSkeleton
+import components.WordStage
+import domain.common.util.EpochDateFormatter
 import domain.word.model.ImportErrorClassification
 import domain.word.model.LearningStage
-import domain.common.util.EpochDateFormatter
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.add_words_title
+import lexicon.resources.generated.resources.clear_filters
 import lexicon.resources.generated.resources.empty_library
 import lexicon.resources.generated.resources.error
-import lexicon.resources.generated.resources.level_0_fresh
-import lexicon.resources.generated.resources.level_1_learning
-import lexicon.resources.generated.resources.level_2_familiar
-import lexicon.resources.generated.resources.level_3_building
-import lexicon.resources.generated.resources.level_4_almost
-import lexicon.resources.generated.resources.level_5_strong
-import lexicon.resources.generated.resources.level_6_mastered
 import lexicon.resources.generated.resources.loading_words
+import lexicon.resources.generated.resources.no_connection
+import lexicon.resources.generated.resources.no_results_filter_hint
 import lexicon.resources.generated.resources.no_results_found
+import lexicon.resources.generated.resources.no_results_search_hint
 import lexicon.resources.generated.resources.start_by_importing
+import lexicon.resources.generated.resources.words_load_failed
+import lexicon.resources.generated.resources.words_load_offline
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 @Composable
 internal fun LoadingView() {
-    LoadingScreen(message = stringResource(Res.string.loading_words))
+    ListSkeleton(label = stringResource(Res.string.loading_words))
 }
 
 @Composable
@@ -68,7 +60,7 @@ internal fun ErrorView(
             message.ifEmpty { stringResource(Res.string.words_load_failed) }
         },
         title = stringResource(if (isNetworkError) Res.string.no_connection else Res.string.error),
-        icon = Icons.Default.Error,
+        icon = Icons.Rounded.Error,
     )
 }
 
@@ -81,7 +73,7 @@ internal fun EmptyLibraryView(onAddWords: () -> Unit) {
         onAction = onAddWords,
         icon = {
             Icon(
-                imageVector = Icons.Default.FileUpload,
+                imageVector = Icons.Rounded.FileUpload,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -104,7 +96,7 @@ internal fun EmptySearchView(
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)
     ) {
         Icon(
-            Icons.Default.Search,
+            Icons.Rounded.Search,
             contentDescription = null,
             modifier = Modifier.size(Theme.dimensions.touchTarget),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
@@ -131,27 +123,4 @@ internal fun EmptySearchView(
 
 internal fun formatDateAdded(timestamp: Long): String = EpochDateFormatter.toShortDate(timestamp)
 
-internal fun levelColor(stage: LearningStage): Color {
-    return when (stage) {
-        LearningStage.LEVEL_0_FRESH -> AppColors.novice
-        LearningStage.LEVEL_1_LEARNING -> AppColors.apprentice
-        LearningStage.LEVEL_2_FAMILIAR -> AppColors.apprentice
-        LearningStage.LEVEL_3_BUILDING -> AppColors.adept
-        LearningStage.LEVEL_4_ALMOST -> AppColors.adept
-        LearningStage.LEVEL_5_STRONG -> AppColors.master
-        LearningStage.LEVEL_6_MASTERED -> AppColors.master
-    }
-}
-
-@Composable
-internal fun stageName(stage: LearningStage): String {
-    return when (stage) {
-        LearningStage.LEVEL_0_FRESH -> stringResource(Res.string.level_0_fresh)
-        LearningStage.LEVEL_1_LEARNING -> stringResource(Res.string.level_1_learning)
-        LearningStage.LEVEL_2_FAMILIAR -> stringResource(Res.string.level_2_familiar)
-        LearningStage.LEVEL_3_BUILDING -> stringResource(Res.string.level_3_building)
-        LearningStage.LEVEL_4_ALMOST -> stringResource(Res.string.level_4_almost)
-        LearningStage.LEVEL_5_STRONG -> stringResource(Res.string.level_5_strong)
-        LearningStage.LEVEL_6_MASTERED -> stringResource(Res.string.level_6_mastered)
-    }
-}
+internal val LearningStage.look: WordStage get() = WordStage.entries[ordinal]

@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,7 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import components.sheet.SheetPrimaryButton
+import components.PrimaryButton
 import components.sheet.SheetTitle
 import components.sheet.StepProgressBar
 import feature.onboarding.model.OnboardingStep
@@ -73,7 +73,7 @@ internal fun OnboardingTopBar(
             onClick = onBack,
             colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.back))
         }
         StepProgressBar(
             current = step.questionNumber,
@@ -154,6 +154,6 @@ internal fun OnboardingFooter(
 @Composable
 internal fun OnboardingPrimaryFooter(text: String, enabled: Boolean, onClick: () -> Unit) {
     OnboardingFooter {
-        SheetPrimaryButton(text = text, onClick = onClick, enabled = enabled)
+        PrimaryButton(text = text, onClick = onClick, enabled = enabled)
     }
 }

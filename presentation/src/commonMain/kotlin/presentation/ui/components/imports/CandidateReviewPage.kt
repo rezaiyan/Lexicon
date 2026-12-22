@@ -17,8 +17,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,8 +37,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import components.PrimaryButton
 import components.sheet.SheetPage
-import components.sheet.SheetPrimaryButton
 import components.sheet.WordFormSheetPage
 import domain.tag.model.Tag
 import domain.word.add.parser.RejectedLine
@@ -97,7 +97,7 @@ internal fun CandidateReviewPage(
         headerAccessory = { LanguagePairChip(source = learning, target = native, onClick = onChangeLanguage) },
         scrollable = false,
         footer = {
-            SheetPrimaryButton(
+            PrimaryButton(
                 text = stringResource(Res.string.add_n_words, review.selectedCount),
                 onClick = onCommit,
                 enabled = review.selectedCount > 0,
@@ -212,7 +212,7 @@ private fun CandidateRow(
             }
             IconButton(onClick = onEdit) {
                 Icon(
-                    Icons.Default.Edit,
+                    Icons.Rounded.Edit,
                     contentDescription = stringResource(Res.string.edit_word_cd, draft.term),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
@@ -254,7 +254,7 @@ private fun CheckBox(selected: Boolean) {
     ) {
         if (selected) {
             Icon(
-                Icons.Default.Check,
+                Icons.Rounded.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(Theme.dimensions.iconSizeSmall),

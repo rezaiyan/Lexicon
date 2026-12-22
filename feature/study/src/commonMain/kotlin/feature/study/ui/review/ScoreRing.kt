@@ -29,6 +29,7 @@ import components.animation.rememberAnimatedCounter
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.completion_recalled
 import org.jetbrains.compose.resources.stringResource
+import theme.Theme
 
 @Composable
 internal fun ScoreRing(
@@ -36,14 +37,15 @@ internal fun ScoreRing(
     gradientColors: List<Color>,
     modifier: Modifier = Modifier,
 ) {
+    val motion = Theme.motion
     val sweepTarget = scorePercent / 100f
     val animatedSweep = remember { Animatable(0f) }
-    val animatedCount = rememberAnimatedCounter(scorePercent, durationMillis = 1200)
+    val animatedCount = rememberAnimatedCounter(scorePercent, durationMillis = motion.durationXXLong)
 
     LaunchedEffect(sweepTarget) {
         animatedSweep.animateTo(
             targetValue = sweepTarget,
-            animationSpec = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            animationSpec = tween(motion.durationXXLong, easing = FastOutSlowInEasing),
         )
     }
 

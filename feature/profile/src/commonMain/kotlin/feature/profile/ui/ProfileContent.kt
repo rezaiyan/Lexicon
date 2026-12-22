@@ -5,17 +5,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import components.GroupedRow
 import components.GroupedSection
 import components.Pill
-import components.icons.LexiconIcons
 import components.animation.staggeredFadeSlide
+import components.icons.LexiconIcons
 import feature.profile.model.ProfileSubscriptionStatus
 import feature.profile.model.ProfileUiData
 import feature.profile.ui.components.UserInfoSection
@@ -28,7 +28,6 @@ import lexicon.resources.generated.resources.subscription
 import lexicon.resources.generated.resources.upgrade
 import lexicon.resources.generated.resources.upgrade_to_premium
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 
 @Composable
@@ -62,7 +61,6 @@ internal fun ProfileContent(
                 title = stringResource(Res.string.subscription),
                 subtitle = if (isFree) stringResource(Res.string.upgrade_to_premium) else null,
                 icon = LexiconIcons.Diamond,
-                iconColor = AppColors.settingsSubscriptionIcon,
                 onClick = onOpenSubscription,
                 trailingContent = if (isFree) {
                     { Pill(text = stringResource(Res.string.upgrade), color = MaterialTheme.colorScheme.error) }
@@ -72,7 +70,7 @@ internal fun ProfileContent(
             )
             GroupedRow(
                 title = stringResource(Res.string.edit_profile),
-                icon = Icons.Default.Edit,
+                icon = Icons.Rounded.Edit,
                 onClick = onEditProfile,
                 showDivider = false,
             )
@@ -81,7 +79,7 @@ internal fun ProfileContent(
         GroupedSection(title = null) {
             GroupedRow(
                 title = stringResource(Res.string.settings),
-                icon = Icons.Default.Settings,
+                icon = Icons.Rounded.Settings,
                 onClick = onOpenSettings,
                 showDivider = false,
             )
@@ -90,7 +88,7 @@ internal fun ProfileContent(
         GroupedSection(title = null) {
             GroupedRow(
                 title = stringResource(Res.string.logout),
-                icon = Icons.AutoMirrored.Filled.Logout,
+                icon = Icons.AutoMirrored.Rounded.Logout,
                 iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 onClick = onLogout,
                 showChevron = false,

@@ -1,9 +1,10 @@
 package domain.focus.model
 
-import domain.word.model.DailyPlan
-import domain.word.model.TodayPath
 import domain.tag.model.Tag
+import domain.word.model.DailyPlan
+import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
+import domain.word.model.TodayPath
 import utils.Language
 
 /** Which learning language (Word.learningLanguage) the user is currently studying. */
@@ -21,7 +22,7 @@ data class LanguageSummary(
 data class FocusedTagStats(
     val tags: List<Tag> = emptyList(),
     val dueTags: List<Tag> = emptyList(),
-    val tagsByLevel: Map<Int, List<Tag>> = emptyMap(),
+    val tagsByStage: Map<LearningStage, List<Tag>> = emptyMap(),
 )
 
 /** Everything the Study screen needs, computed from one pass over the word list. */

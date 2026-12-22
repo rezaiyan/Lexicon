@@ -154,22 +154,6 @@
     <string name="completion_score_percent">%1$d%</string>
     <string name="completion_cards_reviewed">%1$d kart powtórzonych</string>
 
-    <!-- Learning Stages (7 Levels) -->
-    <string name="level_0_fresh">Pierwsze spotkanie</string>
-    <string name="level_0_description">Poziom 1 • Właśnie odkryte</string>
-    <string name="level_1_learning">Oswajanie się</string>
-    <string name="level_1_description">Poziom 2 • Co 10 minut</string>
-    <string name="level_2_familiar">Zaczyna się utrwalać</string>
-    <string name="level_2_description">Poziom 3 • Codzienna praktyka</string>
-    <string name="level_3_building">Budowanie pewności</string>
-    <string name="level_3_description">Poziom 4 • Co 3 dni</string>
-    <string name="level_4_almost">Prawie opanowane</string>
-    <string name="level_4_description">Poziom 5 • Cotygodniowe powtórki</string>
-    <string name="level_5_strong">Dobrze opanowane</string>
-    <string name="level_5_description">Poziom 6 • Co dwa tygodnie</string>
-    <string name="level_6_mastered">W pełni opanowane</string>
-    <string name="level_6_description">Poziom 7 • Comiesięczne powtórki</string>
-    <string name="level_format">Poz.%1$d</string>
 
     <!-- Review Screen -->
     <string name="review_due_cards">Powtórz zaległe karty</string>
@@ -279,15 +263,7 @@
     <string name="fallback_all_caught_up">Wszystko zrobione! Czas dodać nowe słowa i awansować!</string>
     <string name="subscriptions_coming_soon_message">Subskrypcje z pełnym dostępem będą wkrótce dostępne. Bądź na bieżąco! Tymczasowo możesz korzystać z funkcji z ograniczonymi kredytami.</string>
 
-    <!-- Mastery Levels (for badge) -->
-    <string name="new">Nowe</string>
     <string name="learning">W nauce</string>
-    <string name="familiar">Znajome</string>
-    <string name="consolidating">Pewne</string>
-    <string name="young">Prawie tam</string>
-    <string name="mature">Dobrze znane</string>
-    <string name="mastered">Opanowane</string>
-    <string name="unknown">Nieznane</string>
 
     <!-- Theme Descriptions -->
     <string name="theme_light_desc">Zawsze jasny motyw</string>
@@ -356,14 +332,14 @@
     <string name="sort_oldest_first">Od najstarszych</string>
     <string name="sort_a_to_z">A → Z</string>
     <string name="sort_z_to_a">Z → A</string>
-    <string name="sort_level_low_high">Poziom (niski → wysoki)</string>
-    <string name="sort_level_high_low">Poziom (wysoki → niski)</string>
-    <string name="sort_level_asc">Poziom ↑</string>
-    <string name="sort_level_desc">Poziom ↓</string>
+    <string name="sort_level_low_high">Etap (niski → wysoki)</string>
+    <string name="sort_level_high_low">Etap (wysoki → niski)</string>
+    <string name="sort_level_asc">Etap ↑</string>
+    <string name="sort_level_desc">Etap ↓</string>
     <string name="filter_language">Język</string>
     <string name="filter_all_languages">Wszystkie języki</string>
-    <string name="filter_level">Poziom</string>
-    <string name="filter_all_levels">Wszystkie poziomy</string>
+    <string name="filter_level">Etap</string>
+    <string name="filter_all_levels">Wszystkie etapy</string>
     <string name="word_count_format">%1$d słów</string>
     <string name="word_count_filtered_format">%1$d z %2$d słów</string>
     <string name="selected_format">%1$d zaznaczonych</string>
@@ -868,10 +844,6 @@
     <string name="insights_forecast_review_now">Powtórz teraz</string>
     <string name="insights_hardest_right">%1$d% poprawnie</string>
     <string name="insights_review_hardest">Powtórz te %1$d</string>
-    <string name="insights_stage_new">Nowe</string>
-    <string name="insights_stage_learning">W nauce</string>
-    <string name="insights_stage_strong">Utrwalone</string>
-    <string name="insights_stage_mastered">Opanowane</string>
     <string name="insights_coach_this_week">Ten tydzień</string>
     <string name="insights_coach_reviews">Powtórki</string>
     <string name="insights_coach_accuracy">Trafność</string>
@@ -1012,7 +984,6 @@
         <item quantity="other">%1$d nowego słowa dziennie</item>
     </plurals>
     <string name="word_lined_up">W kolejce</string>
-    <string name="word_known">Znane</string>
     <string name="settings_section_app">Aplikacja</string>
     <string name="dashboard">Panel</string>
     <string name="words_tab">Słowa</string>
@@ -1150,7 +1121,7 @@
     <string name="keep_editing">Edytuj dalej</string>
     <string name="words_added_title">Dodano %1$d słów</string>
     <string name="word_added_title">Dodano 1 słowo</string>
-    <string name="words_added_subtitle">Są w etapie Pierwsze spotkanie, gotowe do pierwszej powtórki.</string>
+    <string name="words_added_subtitle">Są gotowe do pierwszej powtórki.</string>
     <string name="add_more_words">Dodaj więcej słów</string>
     <string name="focus_on">Skup się na</string>
     <string name="focus_all_languages">Wszystkie języki</string>
@@ -1170,7 +1141,7 @@
     <string name="paywall_feature_ai_credits_desc">Skanuj strony aparatem i otrzymuj listy słów na dowolny temat. Odnawiane co miesiąc.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Tryb słuchania</string>
-    <string name="listening_card_subtitle">Słuchaj bez rąk, według poziomu lub tagu</string>
+    <string name="listening_card_subtitle">Słuchaj bez rąk, według etapu lub tagu</string>
     <string name="listening_card_action">Słuchaj</string>
     <string name="listening_card_add_words">Dodaj kilka słów, aby zacząć słuchać</string>
     <string name="listening_loading">Przygotowujemy Twoje słowa…</string>
@@ -1225,7 +1196,7 @@
     <string name="listening_setup_words">Słowa do odtworzenia</string>
     <string name="listening_source_due">Gotowe</string>
     <string name="listening_source_all">Wszystkie</string>
-    <string name="listening_source_level">Poziom</string>
+    <string name="listening_source_level">Etap</string>
     <string name="listening_source_tag">Tag</string>
     <string name="listening_due_summary">Gotowe słowa: %1$d, najpierw te najbardziej potrzebne</string>
     <string name="listening_all_summary">Wszystkie słowa (%1$d), od najnowszych</string>
@@ -1295,8 +1266,6 @@
     <string name="study_practice">Ćwiczenie</string>
     <string name="review_all_due">Wszystkie słowa na dziś</string>
     <string name="review_all_in_stage">Wszystkie: %1$s</string>
-    <string name="show_empty_stages">Pokaż puste etapy (%1$d)</string>
-    <string name="hide_empty_stages">Ukryj puste etapy</string>
     <plurals name="words_unit">
         <item quantity="one">słowo</item>
         <item quantity="few">słowa</item>
@@ -1435,4 +1404,13 @@
     <string name="conversation_memory_mistake_count">%1$d×</string>
     <string name="conversation_memory_forget">Zapomnij</string>
     <string name="conversation_memory_forget_all">Zapomnij wszystko</string>
+    <!-- The four stages of a word, and when words in that stage come back -->
+    <string name="stage_new">Nowe</string>
+    <string name="stage_new_description">Gotowe do startu</string>
+    <string name="stage_learning">W nauce</string>
+    <string name="stage_learning_description">Wraca w ciągu dnia</string>
+    <string name="stage_strong">Utrwalone</string>
+    <string name="stage_strong_description">Wraca za 3 do 14 dni</string>
+    <string name="stage_known">Znane</string>
+    <string name="stage_known_description">Wraca za miesiąc</string>
 </resources>

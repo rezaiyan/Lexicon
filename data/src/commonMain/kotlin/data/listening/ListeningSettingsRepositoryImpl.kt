@@ -100,7 +100,7 @@ internal fun ListeningSettings.toRecord() = ListeningSettingsRecord(
 fun ListeningSource.toKey(): String = when (this) {
     ListeningSource.Due -> SOURCE_DUE
     ListeningSource.All -> SOURCE_ALL
-    is ListeningSource.Level -> SOURCE_LEVEL + stage.level
+    is ListeningSource.Level -> SOURCE_LEVEL + stage.levels.first
     is ListeningSource.Tag -> SOURCE_TAG + tagId
 }
 
@@ -108,7 +108,7 @@ fun ListeningSource.toKey(): String = when (this) {
 fun String.toListeningSource(): ListeningSource = when {
     this == SOURCE_ALL -> ListeningSource.All
     startsWith(SOURCE_LEVEL) -> removePrefix(SOURCE_LEVEL).toIntOrNull()
-        ?.let { level -> LearningStage.entries.firstOrNull { it.level == level } }
+        ?.let { level -> LearningStage.entries.firstOrNull { level in it.levels } }
         ?.let(ListeningSource::Level)
         ?: ListeningSource.Due
     startsWith(SOURCE_TAG) -> removePrefix(SOURCE_TAG).toLongOrNull()
