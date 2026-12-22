@@ -8,7 +8,9 @@ import domain.word.usecase.GetWordRushWordsUseCase
 import domain.wordrush.usecase.GetWordRushInsightsUseCase
 import domain.wordrush.usecase.GetWordRushRoundUseCase
 import domain.wordrush.usecase.ObserveWordRushAvailabilityUseCase
+import domain.wordrush.usecase.ObserveWordRushUntimedUseCase
 import domain.wordrush.usecase.RecordWordRushGameUseCase
+import domain.wordrush.usecase.SetWordRushUntimedUseCase
 import feature.study.ReviewCardUseCases
 import feature.study.ReviewViewModel
 import feature.study.StudyFocusUseCases
@@ -46,6 +48,8 @@ fun studyModule() = module {
     factoryOf(::ObserveWordRushAvailabilityUseCase)
     factoryOf(::RecordWordRushGameUseCase)
     factoryOf(::GetWordRushInsightsUseCase)
+    factoryOf(::ObserveWordRushUntimedUseCase)
+    factoryOf(::SetWordRushUntimedUseCase)
 
     viewModel {
         StudyProgressViewModel(
@@ -90,6 +94,8 @@ fun studyModule() = module {
             analyticsTracker = get(),
             getWordRushInsightsUseCase = get(),
             observeWordRushAvailability = get(),
+            observeUntimed = get(),
+            setUntimed = get(),
         )
     }
 }

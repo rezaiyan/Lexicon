@@ -32,7 +32,8 @@ CREATE TABLE SettingsEntity (
     dailyGoalWords INTEGER NOT NULL DEFAULT 10,
     ttsExpressiveness REAL NOT NULL DEFAULT 0.667,
     -- dailyReminderTime was picked by the learner; otherwise the server learns the best hour.
-    reminderTimeChosen INTEGER NOT NULL DEFAULT 0
+    reminderTimeChosen INTEGER NOT NULL DEFAULT 0,
+    wordRushUntimed INTEGER NOT NULL DEFAULT 0
 );
 
 -- Word queries
@@ -102,8 +103,8 @@ LIMIT 1;
 
 -- Replaces the row, so it carries the sync time over.
 insertSettings:
-INSERT OR REPLACE INTO SettingsEntity(id, languageCode, themeMode, notificationsEnabled, reviewReminders, motivationalMessages, dailyReminderTime, minimumDueCards, ttsSpeed, ttsSpeakerId, skipTagSelector, dailyGoalWords, ttsExpressiveness, reminderTimeChosen, word_sync_timestamp)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT word_sync_timestamp FROM SettingsEntity WHERE id = 1), 0));
+INSERT OR REPLACE INTO SettingsEntity(id, languageCode, themeMode, notificationsEnabled, reviewReminders, motivationalMessages, dailyReminderTime, minimumDueCards, ttsSpeed, ttsSpeakerId, skipTagSelector, dailyGoalWords, ttsExpressiveness, reminderTimeChosen, wordRushUntimed, word_sync_timestamp)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT word_sync_timestamp FROM SettingsEntity WHERE id = 1), 0));
 
 getSettings:
 SELECT * FROM SettingsEntity WHERE id = 1;

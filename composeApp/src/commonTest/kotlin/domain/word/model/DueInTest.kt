@@ -16,8 +16,14 @@ class DueInTest {
     }
 
     @Test
+    fun `of within an hour rounds up to whole minutes`() {
+        assertEquals(DueIn.Minutes(1), DueIn.of(nextReviewMs = now + 1, nowMs = now))
+        assertEquals(DueIn.Minutes(10), DueIn.of(nextReviewMs = now + 10 * 60_000L, nowMs = now))
+        assertEquals(DueIn.Hours(1), DueIn.of(nextReviewMs = now + 59 * 60_000L + 1, nowMs = now))
+    }
+
+    @Test
     fun `of within a day rounds up to whole hours`() {
-        assertEquals(DueIn.Hours(1), DueIn.of(nextReviewMs = now + 10 * 60_000L, nowMs = now))
         assertEquals(DueIn.Hours(5), DueIn.of(nextReviewMs = now + 4 * hour + 1, nowMs = now))
         assertEquals(DueIn.Hours(23), DueIn.of(nextReviewMs = now + 23 * hour, nowMs = now))
     }

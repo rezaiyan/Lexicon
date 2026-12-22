@@ -190,6 +190,7 @@ kotlin {
             implementation(project(":feature:import"))
             implementation(project(":feature:insights"))
             implementation(project(":feature:support"))
+            implementation(project(":feature:sharing"))
 
             implementation(compose.runtime)
             implementation(compose.foundation)

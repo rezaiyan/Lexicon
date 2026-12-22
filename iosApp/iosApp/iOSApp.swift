@@ -567,7 +567,9 @@ struct iOSApp: App {
             ContentView()
                 .onOpenURL { url in
                     // Handle Google Sign-In callback URL
-                    GIDSignIn.sharedInstance.handle(url)
+                    if GIDSignIn.sharedInstance.handle(url) { return }
+                    // Universal link, or the App Store banner on a shared page
+                    MainViewControllerKt.openAppLink(url: url.absoluteString)
                 }
         }
     }

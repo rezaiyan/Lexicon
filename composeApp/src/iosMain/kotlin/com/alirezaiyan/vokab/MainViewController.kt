@@ -14,16 +14,17 @@ import di.mobileModule
 import domain.auth.repository.IAuthRepository
 import domain.notifications.usecase.ReportNotificationOpenedUseCase
 import kotlinx.coroutines.MainScope
-import media.IListeningMediaSession
-import media.IosListeningMediaSession
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import media.IListeningMediaSession
+import media.IosListeningMediaSession
 import notification.NotificationCategory
 import notification.NotificationTapHandler
 import notification.payload.NotificationPayloadHandlerRegistry
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
 import platform.Foundation.NSLog
+import presentation.navigation.AppLinkHandler
 import presentation.ui.LexiconApp
 import pushnotification.IOSPushTokenManager
 import widget.IosWidgetUpdater
@@ -117,6 +118,12 @@ fun notifyNotificationTapped(notificationLogId: String?, type: String?, deepLink
     if (data.isEmpty()) return
     startKoinIfNeeded()
     koinInstance?.get<NotificationTapHandler>()?.onNotificationTapped(data)
+}
+
+/** Called from Swift when a universal link, or the App Store banner on a shared page, opens the app. */
+fun openAppLink(url: String) {
+    startKoinIfNeeded()
+    koinInstance?.get<AppLinkHandler>()?.open(url)
 }
 
 /** Called from Swift for Repeat / Close / swipe on the "listening finished" notification. */

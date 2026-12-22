@@ -687,6 +687,8 @@
     <string name="word_rush_paused">Paused</string>
     <string name="word_rush_paused_body">The timer is stopped. Carry on when you're ready.</string>
     <string name="word_rush_resume">Resume</string>
+    <string name="word_rush_without_timer">Play without the timer</string>
+    <string name="word_rush_with_timer">Play with the timer</string>
     <string name="word_rush_out_of_lives">Out of Lives</string>
     <string name="word_rush_points">Points</string>
     <string name="word_rush_correct_label">Correct</string>
@@ -1473,4 +1475,28 @@
         <item quantity="one">Missed %1$d time, then you got it</item>
         <item quantity="other">Missed %1$d times, then you got it</item>
     </plurals>
+
+    <!-- Links: shared word lists and invites -->
+    <string name="share_list_action">Share as a link</string>
+    <string name="share_list_title">Share this list</string>
+    <string name="share_list_body">Anyone with the link sees these words and their translations. Your notes, your progress and your name stay private.</string>
+    <string name="share_list_refresh">Words you added since then show up once you share again.</string>
+    <string name="share_list_message">%1$s: a word list to learn with Lexicon</string>
+    <string name="share_link">Share link</string>
+    <string name="copy_link">Copy link</string>
+    <string name="link_copied">Link copied</string>
+    <string name="stop_sharing">Stop sharing</string>
+    <string name="sharing_failed">That didn't work. Check your connection and try again.</string>
+    <string name="shared_list_eyebrow">Shared with you</string>
+    <string name="shared_list_note">The words get the tag “%1$s”. Ones you already have are skipped.</string>
+    <string name="shared_list_gone_title">This list can't be opened</string>
+    <string name="shared_list_gone_body">You may be offline, or it is no longer shared.</string>
+    <string name="shared_list_nothing_new">You already have all these words</string>
+    <string name="invite_row">Invite a friend</string>
+    <string name="invite_row_line">You both get %1$d AI credits</string>
+    <string name="invite_body">Send a friend your link. After their first review you both get %1$d AI credits.</string>
+    <string name="invite_status">Joined: %1$d. Rewarded: %2$d.</string>
+    <string name="invite_limit">You have earned all the credits there are for invites. Friends can still join.</string>
+    <string name="invite_message">Learn words with me on Lexicon. After your first review we both get %1$d AI credits.</string>
+    <string name="invite_accepted">Invite accepted. After your first review you both get AI credits.</string>
 </resources>

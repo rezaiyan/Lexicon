@@ -1,6 +1,7 @@
 package presentation.ui.components.imports
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ private sealed interface AddWordsPage {
  * The one add-words sheet: choose a source (type, file, photo, AI), review what it found, add.
  * Its ViewModels live exactly as long as the sheet, so every opening starts fresh.
  *
+ * @param initialTerm a word from outside the app (selected or shared text): the sheet opens on typing it in.
  * @param onWordsAdded called after words were saved (refresh counts).
  * @param onStartReview offered on the result page when non-null.
  * @param onOpenSubscription offered when credits run out; the caller closes the sheet and opens the paywall.
@@ -68,17 +70,19 @@ private sealed interface AddWordsPage {
 @Composable
 fun AddWordsSheet(
     onClose: () -> Unit,
+    initialTerm: String = "",
     onWordsAdded: () -> Unit,
     onStartReview: (() -> Unit)? = null,
     onOpenSubscription: (() -> Unit)? = null,
 ) = ScopedViewModelStore {
-    AddWordsSheetContent(onClose, onWordsAdded, onStartReview, onOpenSubscription)
+    AddWordsSheetContent(onClose, initialTerm, onWordsAdded, onStartReview, onOpenSubscription)
 }
 
 @Composable
 @Suppress("LongMethod", "CyclomaticComplexMethod") // page router: one branch per page
 private fun AddWordsSheetContent(
     onClose: () -> Unit,
+    initialTerm: String,
     onWordsAdded: () -> Unit,
     onStartReview: (() -> Unit)?,
     onOpenSubscription: (() -> Unit)?,
@@ -131,6 +135,12 @@ private fun AddWordsSheetContent(
                 if (state.languagesLoaded) host.sourceOpened(origin)
                 open(page)
             }
+        }
+    }
+    LaunchedEffect(state.languagesLoaded) {
+        if (state.languagesLoaded && initialTerm.isNotEmpty()) {
+            manual.setTerm(initialTerm)
+            openSource(WordOrigin.Manual, AddWordsPage.Manual)
         }
     }
     val changeLanguages = { pages.navigateTo(AddWordsPage.Learning(then = null)) }

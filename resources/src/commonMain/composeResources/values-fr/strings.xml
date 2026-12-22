@@ -591,6 +591,8 @@
     <string name="word_rush_paused">En pause</string>
     <string name="word_rush_paused_body">Le minuteur est arrêté. Reprends quand tu veux.</string>
     <string name="word_rush_resume">Reprendre</string>
+    <string name="word_rush_without_timer">Jouer sans minuteur</string>
+    <string name="word_rush_with_timer">Jouer avec le minuteur</string>
     <string name="word_rush_out_of_lives">Plus de vies</string>
     <string name="word_rush_points">Points</string>
     <string name="word_rush_correct_label">Bonnes réponses</string>
@@ -1426,4 +1428,28 @@
         <item quantity="one">Raté %1$d fois, puis réussi</item>
         <item quantity="other">Raté %1$d fois, puis réussi</item>
     </plurals>
+
+    <!-- Links: shared word lists and invites -->
+    <string name="share_list_action">Partager par lien</string>
+    <string name="share_list_title">Partager cette liste</string>
+    <string name="share_list_body">Toute personne qui a le lien voit ces mots et leurs traductions. Tes notes, tes progrès et ton nom restent privés.</string>
+    <string name="share_list_refresh">Les mots ajoutés depuis apparaîtront quand tu partageras à nouveau.</string>
+    <string name="share_list_message">%1$s : une liste de mots à apprendre avec Lexicon</string>
+    <string name="share_link">Partager le lien</string>
+    <string name="copy_link">Copier le lien</string>
+    <string name="link_copied">Lien copié</string>
+    <string name="stop_sharing">Ne plus partager</string>
+    <string name="sharing_failed">Ça n’a pas marché. Vérifie ta connexion et réessaie.</string>
+    <string name="shared_list_eyebrow">Partagé avec toi</string>
+    <string name="shared_list_note">Les mots reçoivent le tag « %1$s ». Ceux que tu as déjà sont ignorés.</string>
+    <string name="shared_list_gone_title">Impossible d’ouvrir cette liste</string>
+    <string name="shared_list_gone_body">Tu es peut-être hors ligne, ou elle n’est plus partagée.</string>
+    <string name="shared_list_nothing_new">Tu as déjà tous ces mots</string>
+    <string name="invite_row">Inviter quelqu’un</string>
+    <string name="invite_row_line">Vous recevez chacun %1$d crédits IA</string>
+    <string name="invite_body">Envoie ton lien. Après sa première révision, vous recevez chacun %1$d crédits IA.</string>
+    <string name="invite_status">Inscriptions : %1$d. Récompensées : %2$d.</string>
+    <string name="invite_limit">Tu as gagné tous les crédits d’invitation. On peut toujours te rejoindre.</string>
+    <string name="invite_message">Apprends des mots avec moi sur Lexicon. Après ta première révision, on reçoit chacun %1$d crédits IA.</string>
+    <string name="invite_accepted">Invitation acceptée. Après ta première révision, vous recevez chacun des crédits IA.</string>
 </resources>

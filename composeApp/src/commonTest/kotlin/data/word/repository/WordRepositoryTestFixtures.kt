@@ -179,7 +179,11 @@ internal class FakeWordRemoteSyncHandler : IWordRemoteSyncHandler {
         else Try.success(deletedIdsToReturn)
     }
 
+    /** The time the server takes to answer. */
+    var beforeSyncFromRemote: suspend () -> Unit = {}
+
     override suspend fun syncFromRemote(updatedAfter: Long): Try<List<RemoteWord>> {
+        beforeSyncFromRemote()
         syncFromRemoteCallCount++
         lastUpdatedAfter = updatedAfter
         return if (shouldFailSyncFromRemote) {

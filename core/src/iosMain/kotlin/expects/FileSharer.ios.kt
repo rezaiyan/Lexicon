@@ -49,14 +49,14 @@ actual fun shareTextAsFile(
 }
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-actual fun shareImage(image: ImageBitmap, filename: String) {
+actual fun shareImage(image: ImageBitmap, filename: String, text: String) {
     val png = Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)?.bytes ?: return
     val path = NSTemporaryDirectory() + filename
     val data = png.usePinned { NSData.dataWithBytes(it.addressOf(0), png.size.toULong()) }
     if (!data.writeToFile(path, atomically = true)) return
 
     val root = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
-    val sheet = UIActivityViewController(listOf(NSURL.fileURLWithPath(path)), applicationActivities = null)
+    val sheet = UIActivityViewController(listOf(NSURL.fileURLWithPath(path), text), applicationActivities = null)
     // An iPad shows the sheet as a popover and crashes without an anchor
     sheet.popoverPresentationController?.sourceView = root.view
     root.presentViewController(sheet, animated = true, completion = null)

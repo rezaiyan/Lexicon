@@ -33,6 +33,7 @@ class SettingsLocalDataSourceImpl(
                         skipTagSelector = it.skipTagSelector != 0L,
                         dailyGoalWords = it.dailyGoalWords.toInt(),
                         ttsExpressiveness = it.ttsExpressiveness.toFloat(),
+                        wordRushUntimed = it.wordRushUntimed != 0L,
                     )
                 }
             }
@@ -54,6 +55,7 @@ class SettingsLocalDataSourceImpl(
             skipTagSelector = entity.skipTagSelector != 0L,
             dailyGoalWords = entity.dailyGoalWords.toInt(),
             ttsExpressiveness = entity.ttsExpressiveness.toFloat(),
+            wordRushUntimed = entity.wordRushUntimed != 0L,
         )
     }
 
@@ -73,6 +75,7 @@ class SettingsLocalDataSourceImpl(
             skipTagSelector = if (data.skipTagSelector) 1L else 0L,
             dailyGoalWords = data.dailyGoalWords.toLong(),
             ttsExpressiveness = data.ttsExpressiveness.toDouble(),
+            wordRushUntimed = if (data.wordRushUntimed) 1L else 0L,
         )
     }
 

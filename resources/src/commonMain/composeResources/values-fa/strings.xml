@@ -590,6 +590,8 @@
     <string name="word_rush_paused">متوقف شد</string>
     <string name="word_rush_paused_body">زمان‌سنج متوقف است. هر وقت آماده بودید ادامه دهید.</string>
     <string name="word_rush_resume">ادامه</string>
+    <string name="word_rush_without_timer">بازی بدون زمان‌سنج</string>
+    <string name="word_rush_with_timer">بازی با زمان‌سنج</string>
     <string name="word_rush_out_of_lives">جانی نماند</string>
     <string name="word_rush_points">امتیاز</string>
     <string name="word_rush_correct_label">درست</string>
@@ -1425,4 +1427,28 @@
         <item quantity="one">%1$d بار اشتباه، و بعد درست</item>
         <item quantity="other">%1$d بار اشتباه، و بعد درست</item>
     </plurals>
+
+    <!-- Links: shared word lists and invites -->
+    <string name="share_list_action">اشتراک‌گذاری با پیوند</string>
+    <string name="share_list_title">اشتراک‌گذاری این فهرست</string>
+    <string name="share_list_body">هر کسی که پیوند را داشته باشد این واژه‌ها و ترجمه‌هایشان را می‌بیند. یادداشت‌ها، پیشرفت و نام شما خصوصی می‌ماند.</string>
+    <string name="share_list_refresh">واژه‌هایی که پس از آن افزوده‌اید، با اشتراک‌گذاری دوباره نمایش داده می‌شوند.</string>
+    <string name="share_list_message">%1$s: فهرست واژه برای یادگیری با Lexicon</string>
+    <string name="share_link">اشتراک‌گذاری پیوند</string>
+    <string name="copy_link">کپی پیوند</string>
+    <string name="link_copied">پیوند کپی شد</string>
+    <string name="stop_sharing">توقف اشتراک‌گذاری</string>
+    <string name="sharing_failed">انجام نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="shared_list_eyebrow">با شما به اشتراک گذاشته شده</string>
+    <string name="shared_list_note">واژه‌ها برچسب «%1$s» می‌گیرند. واژه‌هایی که دارید نادیده گرفته می‌شوند.</string>
+    <string name="shared_list_gone_title">این فهرست باز نمی‌شود</string>
+    <string name="shared_list_gone_body">شاید آفلاین هستید یا دیگر به اشتراک گذاشته نمی‌شود.</string>
+    <string name="shared_list_nothing_new">همهٔ این واژه‌ها را از قبل دارید</string>
+    <string name="invite_row">دعوت از یک دوست</string>
+    <string name="invite_row_line">هر دو %1$d اعتبار هوش مصنوعی می‌گیرید</string>
+    <string name="invite_body">پیوند خود را برای یک دوست بفرستید. پس از نخستین مرور او، هر دو %1$d اعتبار هوش مصنوعی می‌گیرید.</string>
+    <string name="invite_status">پیوسته: %1$d. پاداش‌گرفته: %2$d.</string>
+    <string name="invite_limit">همهٔ اعتبارهای دعوت را گرفته‌اید. دوستان هنوز می‌توانند بپیوندند.</string>
+    <string name="invite_message">با من در Lexicon واژه یاد بگیرید. پس از نخستین مرور شما، هر دو %1$d اعتبار هوش مصنوعی می‌گیریم.</string>
+    <string name="invite_accepted">دعوت پذیرفته شد. پس از نخستین مرور شما، هر دو اعتبار هوش مصنوعی می‌گیرید.</string>
 </resources>

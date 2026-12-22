@@ -17,6 +17,7 @@ import data.notification.remote.model.Platform
 import di.appModule
 import di.wasmJsPlatformModule
 import kotlinx.browser.document
+import kotlinx.browser.window
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import lexicon.design_system.generated.resources.Res
@@ -25,6 +26,8 @@ import lexicon.design_system.generated.resources.noto_sans_regular
 import org.jetbrains.compose.resources.preloadFont
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
+import org.w3c.dom.url.URLSearchParams
+import presentation.navigation.AppLinkHandler
 
 fun main() {
     jsFirebaseInit(
@@ -42,6 +45,8 @@ fun main() {
             wasmJsPlatformModule()
         )
     }
+
+    openAddress()
 
     MainScope().launch {
         val driver = GlobalContext.get().get<SqlDriver>()
@@ -69,6 +74,17 @@ fun main() {
             }
         }
     }
+}
+
+/**
+ * What the address asks for: a tab ("/words"), or a link handed over by a shared page ("/?open=/l/…").
+ * The address goes back to the plain one, so a reload doesn't open it again.
+ */
+private fun openAddress() {
+    val link = URLSearchParams(window.location.search.toJsString()).get("open") ?: window.location.pathname
+    if (link == "/" || link.endsWith(".html")) return
+    GlobalContext.get().get<AppLinkHandler>().open(link)
+    window.history.replaceState(null, "", "/")
 }
 
 private fun jsHideLoader(): JsAny? =

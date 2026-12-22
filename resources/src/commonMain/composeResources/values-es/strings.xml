@@ -591,6 +591,8 @@
     <string name="word_rush_paused">En pausa</string>
     <string name="word_rush_paused_body">El temporizador está detenido. Sigue cuando quieras.</string>
     <string name="word_rush_resume">Reanudar</string>
+    <string name="word_rush_without_timer">Jugar sin temporizador</string>
+    <string name="word_rush_with_timer">Jugar con temporizador</string>
     <string name="word_rush_out_of_lives">Sin vidas</string>
     <string name="word_rush_points">Puntos</string>
     <string name="word_rush_correct_label">Correctas</string>
@@ -1426,4 +1428,28 @@
         <item quantity="one">%1$d fallo y al final te salió</item>
         <item quantity="other">%1$d fallos y al final te salió</item>
     </plurals>
+
+    <!-- Links: shared word lists and invites -->
+    <string name="share_list_action">Compartir como enlace</string>
+    <string name="share_list_title">Compartir esta lista</string>
+    <string name="share_list_body">Quien tenga el enlace verá estas palabras y sus traducciones. Tus notas, tu progreso y tu nombre siguen siendo privados.</string>
+    <string name="share_list_refresh">Las palabras que has añadido desde entonces aparecerán cuando vuelvas a compartir.</string>
+    <string name="share_list_message">%1$s: una lista de palabras para aprender con Lexicon</string>
+    <string name="share_link">Compartir enlace</string>
+    <string name="copy_link">Copiar enlace</string>
+    <string name="link_copied">Enlace copiado</string>
+    <string name="stop_sharing">Dejar de compartir</string>
+    <string name="sharing_failed">No ha funcionado. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="shared_list_eyebrow">Compartido contigo</string>
+    <string name="shared_list_note">Las palabras llevarán la etiqueta «%1$s». Las que ya tienes se omiten.</string>
+    <string name="shared_list_gone_title">No se puede abrir esta lista</string>
+    <string name="shared_list_gone_body">Puede que no tengas conexión o que ya no se comparta.</string>
+    <string name="shared_list_nothing_new">Ya tienes todas estas palabras</string>
+    <string name="invite_row">Invitar a alguien</string>
+    <string name="invite_row_line">Los dos recibís %1$d créditos de IA</string>
+    <string name="invite_body">Envía tu enlace. Tras su primer repaso, los dos recibís %1$d créditos de IA.</string>
+    <string name="invite_status">Se han unido: %1$d. Con recompensa: %2$d.</string>
+    <string name="invite_limit">Ya has conseguido todos los créditos por invitaciones. Se puede seguir uniendo gente.</string>
+    <string name="invite_message">Aprende palabras conmigo en Lexicon. Tras tu primer repaso, los dos recibimos %1$d créditos de IA.</string>
+    <string name="invite_accepted">Invitación aceptada. Tras tu primer repaso, los dos recibís créditos de IA.</string>
 </resources>

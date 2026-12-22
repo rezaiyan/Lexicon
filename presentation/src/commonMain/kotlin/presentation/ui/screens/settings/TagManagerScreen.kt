@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Label
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +54,7 @@ import components.snackbar.showError
 import domain.tag.model.Tag
 import events.OnEvents
 import expects.BackHandler
+import feature.sharing.ui.ShareTagPage
 import feature.words.TagManagerViewModel
 import feature.words.model.TagManagerEffect
 import lexicon.resources.generated.resources.Res
@@ -69,6 +71,7 @@ import lexicon.resources.generated.resources.no_tags_match
 import lexicon.resources.generated.resources.no_tags_subtitle
 import lexicon.resources.generated.resources.rename_tag
 import lexicon.resources.generated.resources.search_tags
+import lexicon.resources.generated.resources.share_list_action
 import lexicon.resources.generated.resources.tag_manager
 import lexicon.resources.generated.resources.tag_manager_review_section
 import lexicon.resources.generated.resources.tag_manager_tags_section
@@ -320,10 +323,12 @@ private fun wordCountLabel(tag: Tag): String {
 private sealed interface TagSheetPage {
     data object Actions : TagSheetPage
     data object Rename : TagSheetPage
+    data object Share : TagSheetPage
     data object Delete : TagSheetPage
 }
 
 /** One sheet per tag: pick an action, then rename or confirm the delete on the next page. */
+@Suppress("LongMethod") // one short branch per page
 private fun OverlayHost.showTagActionsSheet(tag: Tag, viewModel: TagManagerViewModel) {
     showSizeToFitBottomSheet(tag = "tag-actions") { nav ->
         val pages = rememberBottomSheetPageNavigator<TagSheetPage>(TagSheetPage.Actions)
@@ -340,6 +345,15 @@ private fun OverlayHost.showTagActionsSheet(tag: Tag, viewModel: TagManagerViewM
                             onClick = { pages.navigateTo(TagSheetPage.Rename) },
                             showDivider = true,
                         )
+                        // An empty list has nothing to show behind its link
+                        if (tag.wordCount > 0) {
+                            SheetOptionRow(
+                                icon = Icons.Rounded.Share,
+                                title = stringResource(Res.string.share_list_action),
+                                onClick = { pages.navigateTo(TagSheetPage.Share) },
+                                showDivider = true,
+                            )
+                        }
                         SheetOptionRow(
                             icon = Icons.Rounded.DeleteOutline,
                             title = stringResource(Res.string.delete_tag),
@@ -349,6 +363,8 @@ private fun OverlayHost.showTagActionsSheet(tag: Tag, viewModel: TagManagerViewM
                         )
                     }
                 }
+
+                TagSheetPage.Share -> ShareTagPage(tagId = tag.id, tagName = tag.name)
 
                 TagSheetPage.Rename -> TagFormContent(
                     title = stringResource(Res.string.rename_tag),

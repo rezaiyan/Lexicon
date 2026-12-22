@@ -4,11 +4,9 @@ import core.common.Try
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.ObserveLearningFocusUseCase
 import domain.word.model.Word
-import fakes.FakeLearningFocusRepository
-import utils.Language
-import fakes.FakeAnalyticsTracker
-import domain.wordrush.model.WordRushGameRecord
+import domain.word.repository.IWordRepository
 import domain.wordrush.model.WordRushDirection
+import domain.wordrush.model.WordRushGameRecord
 import domain.wordrush.model.WordRushGrade
 import domain.wordrush.model.WordRushInsights
 import domain.wordrush.repository.IWordRushRecorder
@@ -16,22 +14,29 @@ import domain.wordrush.repository.IWordRushStatsRepository
 import domain.wordrush.usecase.GetWordRushInsightsUseCase
 import domain.wordrush.usecase.GetWordRushRoundUseCase
 import domain.wordrush.usecase.ObserveWordRushAvailabilityUseCase
+import domain.wordrush.usecase.ObserveWordRushUntimedUseCase
 import domain.wordrush.usecase.RecordWordRushGameUseCase
+import domain.wordrush.usecase.SetWordRushUntimedUseCase
+import fakes.FakeAnalyticsTracker
+import fakes.FakeLearningFocusRepository
+import fakes.FakeSettingsRepository
 import fakes.FakeWordRepository
-import domain.word.repository.IWordRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runTest
-import presentation.ViewModelTestBase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
+import presentation.ViewModelTestBase
+import utils.Language
 
 class WordRushViewModelTest : ViewModelTestBase() {
+
+    private val settings = FakeSettingsRepository()
 
     private class FakeWordRushRecorder : IWordRushRecorder {
         val recordedGames = mutableListOf<WordRushGameRecord>()
@@ -97,6 +102,8 @@ class WordRushViewModelTest : ViewModelTestBase() {
             analyticsTracker = FakeAnalyticsTracker(),
             getWordRushInsightsUseCase = GetWordRushInsightsUseCase(FakeWordRushStatsRepository(bestStreakEver)),
             observeWordRushAvailability = ObserveWordRushAvailabilityUseCase(repo, observeLearningFocus),
+            observeUntimed = ObserveWordRushUntimedUseCase(settings),
+            setUntimed = SetWordRushUntimedUseCase(settings),
         )
     }
 
@@ -133,6 +140,8 @@ class WordRushViewModelTest : ViewModelTestBase() {
             analyticsTracker = FakeAnalyticsTracker(),
             getWordRushInsightsUseCase = GetWordRushInsightsUseCase(FakeWordRushStatsRepository()),
             observeWordRushAvailability = ObserveWordRushAvailabilityUseCase(repo, observeLearningFocus),
+            observeUntimed = ObserveWordRushUntimedUseCase(settings),
+            setUntimed = SetWordRushUntimedUseCase(settings),
         )
         assertFalse(vm.currentState.hasEnoughWords)
 

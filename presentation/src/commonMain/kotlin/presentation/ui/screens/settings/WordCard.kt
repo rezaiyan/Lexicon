@@ -24,12 +24,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,12 +43,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import components.SpeakerIconButton
 import components.StageMeter
 import domain.tts.model.TtsState
 import domain.word.model.DueIn
 import domain.word.model.LearningStage
 import domain.word.model.Word
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.return_minutes
 import lexicon.resources.generated.resources.select
 import lexicon.resources.generated.resources.word_due_in_days
 import lexicon.resources.generated.resources.word_due_in_hours
@@ -185,24 +184,12 @@ internal fun WordCard(
 }
 
 @Composable
-private fun RowSpeaker(ttsState: TtsState, onSpeak: () -> Unit) {
-    IconButton(onClick = onSpeak) {
-        if (ttsState is TtsState.Loading || ttsState is TtsState.Downloading) {
-            CircularProgressIndicator(Modifier.size(Theme.dimensions.iconSizeMedium), strokeWidth = 2.dp)
-        } else {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
-                contentDescription = stringResource(Res.string.word_hear),
-                tint = if (ttsState is TtsState.Speaking) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
-            )
-        }
-    }
-}
+private fun RowSpeaker(ttsState: TtsState, onSpeak: () -> Unit) = SpeakerIconButton(
+    contentDescription = stringResource(Res.string.word_hear),
+    isLoading = ttsState is TtsState.Loading || ttsState is TtsState.Downloading,
+    isSpeaking = ttsState is TtsState.Speaking,
+    onClick = onSpeak,
+)
 
 /** Round check: hollow ring when off, filled primary disc with a tick that pops in when on. */
 @Composable
@@ -258,6 +245,7 @@ private fun WordStatus(
         !started -> stringResource(Res.string.word_lined_up)
         isKnown -> stageLabel
         dueIn == DueIn.Now -> stringResource(Res.string.word_due_now)
+        dueIn is DueIn.Minutes -> stringResource(Res.string.return_minutes, dueIn.minutes)
         dueIn is DueIn.Hours -> stringResource(Res.string.word_due_in_hours, dueIn.hours)
         dueIn is DueIn.Days -> stringResource(Res.string.word_due_in_days, dueIn.days)
         else -> ""

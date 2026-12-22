@@ -235,10 +235,16 @@ private fun FilterToggleButton(
 @Composable
 internal fun StageChipsRow(
     words: List<Word>,
+    language: Language?,
     selected: LearningStage?,
     onSelected: (LearningStage?) -> Unit,
 ) {
-    val counts = remember(words) { words.groupingBy { LearningStage.fromLevel(it.level) }.eachCount() }
+    // The numbers say what a tap will show, so they follow the language filter.
+    val counts = remember(words, language) {
+        words.filter { language == null || it.sourceLanguage == language || it.targetLanguage == language }
+            .groupingBy { LearningStage.fromLevel(it.level) }
+            .eachCount()
+    }
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
@@ -246,7 +252,7 @@ internal fun StageChipsRow(
         item(key = "all") {
             CountChip(
                 label = stringResource(Res.string.filter_all),
-                count = words.size,
+                count = counts.values.sum(),
                 selected = selected == null,
                 onClick = { onSelected(null) },
             )

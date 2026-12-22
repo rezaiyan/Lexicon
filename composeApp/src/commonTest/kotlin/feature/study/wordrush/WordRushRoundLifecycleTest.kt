@@ -12,9 +12,12 @@ import domain.wordrush.repository.IWordRushStatsRepository
 import domain.wordrush.usecase.GetWordRushInsightsUseCase
 import domain.wordrush.usecase.GetWordRushRoundUseCase
 import domain.wordrush.usecase.ObserveWordRushAvailabilityUseCase
+import domain.wordrush.usecase.ObserveWordRushUntimedUseCase
 import domain.wordrush.usecase.RecordWordRushGameUseCase
+import domain.wordrush.usecase.SetWordRushUntimedUseCase
 import fakes.FakeAnalyticsTracker
 import fakes.FakeLearningFocusRepository
+import fakes.FakeSettingsRepository
 import fakes.FakeWordRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,6 +32,8 @@ import utils.Language
 
 /** Timer, pause and round-end behaviour of [WordRushViewModel]. */
 class WordRushRoundLifecycleTest : ViewModelTestBase() {
+
+    private val settings = FakeSettingsRepository()
 
     private object NoOpRecorder : IWordRushRecorder {
         override suspend fun recordGame(game: WordRushGameRecord): Try<Unit> = Try.success(Unit)
@@ -60,6 +65,8 @@ class WordRushRoundLifecycleTest : ViewModelTestBase() {
             analyticsTracker = FakeAnalyticsTracker(),
             getWordRushInsightsUseCase = GetWordRushInsightsUseCase(NoStatsRepository),
             observeWordRushAvailability = ObserveWordRushAvailabilityUseCase(repo, observeLearningFocus),
+            observeUntimed = ObserveWordRushUntimedUseCase(settings),
+            setUntimed = SetWordRushUntimedUseCase(settings),
         )
     }
 
@@ -222,5 +229,38 @@ class WordRushRoundLifecycleTest : ViewModelTestBase() {
         assertTrue(result.score > result.correctCount, "Multipliers and speed bonus must count")
         assertTrue(result.missedWords.isEmpty())
         assertFalse(result.endedByLives)
+    }
+
+    @Test
+    fun `without the timer a question waits and nothing freezes`() = runTest {
+        settings.wordRushUntimed.value = true
+        val vm = createViewModel()
+        vm.startGame()
+
+        advanceTimeBy(WordRushViewModel.TIME_PER_QUESTION_MS * 10)
+        assertNull(vm.playing().selectedIndex)
+        assertEquals(WordRushViewModel.INITIAL_LIVES, vm.playing().lives)
+
+        repeat(3) {
+            vm.answerCorrectly()
+            advanceTimeBy(WordRushViewModel.ANSWER_REVEAL_MS + 100)
+        }
+        assertFalse(WordRushPowerUp.Freeze in vm.playing().powerUps)
+        // 1 + 1 + 2 for the streak and nothing for speed
+        assertEquals(4, vm.playing().score)
+    }
+
+    @Test
+    fun `switching the timer off from the pause plays on and is remembered`() = runTest {
+        val vm = createViewModel()
+        vm.startGame()
+        vm.pause()
+
+        vm.switchTimer()
+        advanceTimeBy(WordRushViewModel.TIME_PER_QUESTION_MS * 3)
+
+        assertFalse(vm.playing().isPaused)
+        assertNull(vm.playing().selectedIndex)
+        assertTrue(settings.wordRushUntimed.value)
     }
 }

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import utils.appLanguageTag
 
 class SettingsRepositoryImpl(
     private val localDataSource: ISettingsLocalDataSource,
@@ -114,6 +115,14 @@ class SettingsRepositoryImpl(
         localDataSource.saveSettings(current.copy(skipTagSelector = skip))
     }
 
+    override fun observeWordRushUntimed(): Flow<Boolean> =
+        localDataSource.observeSettings().map { it?.wordRushUntimed ?: false }
+
+    override suspend fun setWordRushUntimed(untimed: Boolean): Try<Unit> = Try {
+        val current = localDataSource.getSettings() ?: SettingsEntityData()
+        localDataSource.saveSettings(current.copy(wordRushUntimed = untimed))
+    }
+
     override fun getTtsSettings(): Flow<TtsSettings> {
         return localDataSource.observeSettings().map { settings ->
             TtsSettings(
@@ -182,7 +191,7 @@ class SettingsRepositoryImpl(
 }
 
 private fun SettingsEntityData.toSyncDto() = SettingsSyncDto(
-    languageCode = languageCode,
+    languageCode = appLanguageTag().substringBefore("-"),
     themeMode = themeMode,
     notificationsEnabled = notificationsEnabled,
     dailyReminderTime = dailyReminderTime,

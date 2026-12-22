@@ -12,6 +12,6 @@ expect fun shareTextAsFile(
     filename: String
 )
 
-/** Offers [image] to the platform's share sheet as a PNG; the web downloads it. */
-expect fun shareImage(image: ImageBitmap, filename: String)
+/** Offers [image] with [text] to the platform's share sheet as a PNG; the web downloads the image alone. */
+expect fun shareImage(image: ImageBitmap, filename: String, text: String)
 

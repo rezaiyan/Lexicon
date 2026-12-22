@@ -10,6 +10,7 @@ import domain.notifications.usecase.ReportNotificationOpenedUseCase.Companion.NO
 import notification.NotificationTapHandler
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import presentation.navigation.AppLinkHandler
 import presentation.ui.LexiconApp
 import presentation.viewmodel.AppNavigationViewModel
 
@@ -17,6 +18,7 @@ class MainActivity : ComponentActivity() {
 
     private val appNavigationViewModel: AppNavigationViewModel by viewModel()
     private val notificationTapHandler: NotificationTapHandler by inject()
+    private val appLinkHandler: AppLinkHandler by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition {
@@ -25,6 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         reportNotificationTap(intent)
+        openFromOutside(intent)
         setContent {
             LexiconApp()
         }
@@ -34,6 +37,24 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         reportNotificationTap(intent)
+        openFromOutside(intent)
+    }
+
+    /** A web link the app opens itself, or a word selected or shared in another app. */
+    private fun openFromOutside(intent: Intent?) {
+        intent ?: return
+        // Reopened from Recents: the system hands over the old intent, which was handled then
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        when (intent.action) {
+            Intent.ACTION_VIEW -> intent.dataString?.let(appLinkHandler::open)
+            Intent.ACTION_PROCESS_TEXT ->
+                intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.let { appLinkHandler.addWord(it.toString()) }
+            Intent.ACTION_SEND ->
+                intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.let { appLinkHandler.addWord(it.toString()) }
+            else -> return
+        }
+        // Consumed, so a recreated activity doesn't open it again
+        intent.action = Intent.ACTION_MAIN
     }
 
     /**

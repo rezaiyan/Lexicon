@@ -709,6 +709,8 @@
     <string name="word_rush_paused">일시 정지됨</string>
     <string name="word_rush_paused_body">타이머가 멈췄어요. 준비되면 계속하세요.</string>
     <string name="word_rush_resume">계속하기</string>
+    <string name="word_rush_without_timer">타이머 없이 하기</string>
+    <string name="word_rush_with_timer">타이머 켜고 하기</string>
     <string name="word_rush_out_of_lives">목숨을 모두 잃었어요</string>
     <string name="word_rush_points">포인트</string>
     <string name="word_rush_correct_label">정답</string>
@@ -1409,4 +1411,28 @@
     <plurals name="recap_misses">
         <item quantity="other">%1$d번 틀리고 마침내 익혔어요</item>
     </plurals>
+
+    <!-- Links: shared word lists and invites -->
+    <string name="share_list_action">링크로 공유</string>
+    <string name="share_list_title">이 목록 공유</string>
+    <string name="share_list_body">링크가 있는 사람은 단어와 뜻을 볼 수 있어요. 메모, 진도, 이름은 공개되지 않아요.</string>
+    <string name="share_list_refresh">그 뒤에 추가한 단어는 다시 공유하면 보여요.</string>
+    <string name="share_list_message">%1$s: Lexicon으로 배우는 단어 목록</string>
+    <string name="share_link">링크 공유</string>
+    <string name="copy_link">링크 복사</string>
+    <string name="link_copied">링크를 복사했어요</string>
+    <string name="stop_sharing">공유 중지</string>
+    <string name="sharing_failed">잘 안 됐어요. 연결을 확인하고 다시 시도해 주세요.</string>
+    <string name="shared_list_eyebrow">공유받은 목록</string>
+    <string name="shared_list_note">단어에 ‘%1$s’ 태그가 붙어요. 이미 있는 단어는 건너뛰어요.</string>
+    <string name="shared_list_gone_title">이 목록을 열 수 없어요</string>
+    <string name="shared_list_gone_body">오프라인이거나 공유가 중단되었을 수 있어요.</string>
+    <string name="shared_list_nothing_new">이미 모두 있는 단어예요</string>
+    <string name="invite_row">친구 초대</string>
+    <string name="invite_row_line">둘 다 AI 크레딧 %1$d개를 받아요</string>
+    <string name="invite_body">친구에게 링크를 보내세요. 친구가 첫 복습을 마치면 둘 다 AI 크레딧 %1$d개를 받아요.</string>
+    <string name="invite_status">가입 %1$d명, 보상 %2$d명</string>
+    <string name="invite_limit">초대로 받을 수 있는 크레딧을 모두 받았어요. 친구는 계속 가입할 수 있어요.</string>
+    <string name="invite_message">Lexicon에서 같이 단어를 배워요. 첫 복습을 마치면 둘 다 AI 크레딧 %1$d개를 받아요.</string>
+    <string name="invite_accepted">초대를 수락했어요. 첫 복습을 마치면 둘 다 AI 크레딧을 받아요.</string>
 </resources>

@@ -7,6 +7,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>webcredentials:lexicon.alirezaiyan.com</string>
+		<string>applinks:lexicon.alirezaiyan.com</string>
 	</array>
 	<key>com.apple.developer.applesignin</key>
 	<array>

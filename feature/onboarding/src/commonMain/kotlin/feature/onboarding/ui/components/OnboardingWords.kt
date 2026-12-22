@@ -57,6 +57,7 @@ internal fun FirstWords(
                     selected = index in selected,
                     showDivider = index < words.lastIndex,
                     onToggle = { onToggle(index) },
+                    trailing = { StarterWordSpeaker(word) },
                 )
             }
         }

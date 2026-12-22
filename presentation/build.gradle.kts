@@ -29,6 +29,7 @@ kotlin {
             implementation(project(":feature:insights"))
             implementation(project(":feature:leaderboard"))
             implementation(project(":feature:support"))
+            implementation(project(":feature:sharing"))
             implementation(project(":resources"))
             implementation(compose.runtime)
             implementation(compose.foundation)

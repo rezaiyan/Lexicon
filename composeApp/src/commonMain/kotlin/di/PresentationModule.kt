@@ -23,6 +23,7 @@ import feature.settings.di.settingsModule
 import feature.onboarding.di.onboardingModule
 import feature.subscription.di.subscriptionModule
 import feature.leaderboard.di.leaderboardModule
+import feature.sharing.di.sharingPresentationModule
 import feature.support.di.supportModule as supportPresentationModule
 import feature.addwords.di.addWordsPresentationModule
 import domain.analytics.usecase.RetryAnalyticsSyncUseCase
@@ -92,5 +93,6 @@ fun presentationModule() = module {
         addWordsPresentationModule(),
         insightsModule(),
         supportPresentationModule(),
+        sharingPresentationModule(),
     )
 }

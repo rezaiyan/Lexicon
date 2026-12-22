@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 class WordRepositoryImpl(
     private val localDataSource: IWordLocalDataSource,
@@ -50,6 +51,7 @@ class WordRepositoryImpl(
         // The server compares its own clock with this device's last-sync time. Asking from a bit
         // earlier keeps a fast device clock from skipping changes; re-pulled words just overwrite.
         private const val SYNC_CLOCK_SKEW_MS = 10 * 60_000L
+        private const val FIRST_SYNC_WAIT_MS = 4_000L
     }
 
     override suspend fun getAllWordsAsync(): Try<List<Word>> {
@@ -275,7 +277,12 @@ class WordRepositoryImpl(
     override fun getProgressStats(): Flow<ProgressStats> {
         return channelFlow {
             // Sync in background — don't block initial emission
-            launch { syncWithRemote() }
+            val sync = launch { syncWithRemote() }
+            // Except the first sync of an account: until it lands, the few words learned as a guest look like
+            // the whole day, and Today would say "done" for a moment.
+            if (sessionManager.isAuthenticated() && isNeverSynced()) {
+                withTimeoutOrNull(FIRST_SYNC_WAIT_MS) { sync.join() }
+            }
             // Immediately emit local stats; DB changes from sync trigger re-emission
             localDataSource.getProgressStats().collect { send(it) }
         }

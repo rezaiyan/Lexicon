@@ -12,10 +12,13 @@ import domain.wordrush.model.WordRushQuestion
 import domain.wordrush.usecase.GetWordRushInsightsUseCase
 import domain.wordrush.usecase.GetWordRushRoundUseCase
 import domain.wordrush.usecase.ObserveWordRushAvailabilityUseCase
+import domain.wordrush.usecase.ObserveWordRushUntimedUseCase
 import domain.wordrush.usecase.RecordWordRushGameUseCase
+import domain.wordrush.usecase.SetWordRushUntimedUseCase
 import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 sealed interface WordRushPowerUp {
@@ -72,6 +75,8 @@ data class WordRushState(
     val phase: WordRushPhase = WordRushPhase.Idle,
     val bestStreak: Int = 0,
     val hasEnoughWords: Boolean = false,
+    /** No timer: a question waits for its answer, and speed earns nothing. */
+    val isUntimed: Boolean = false,
 )
 
 sealed interface WordRushEffect {
@@ -85,6 +90,8 @@ class WordRushViewModel(
     private val analyticsTracker: IAnalyticsTracker,
     private val getWordRushInsightsUseCase: GetWordRushInsightsUseCase,
     private val observeWordRushAvailability: ObserveWordRushAvailabilityUseCase,
+    observeUntimed: ObserveWordRushUntimedUseCase,
+    private val setUntimed: SetWordRushUntimedUseCase,
 ) : BaseViewModel<WordRushState, WordRushEffect>() {
 
     override fun initialState() = WordRushState()
@@ -117,6 +124,9 @@ class WordRushViewModel(
             observeWordRushAvailability().collect { hasEnough -> updateState { copy(hasEnoughWords = hasEnough) } }
         }
         viewModelScope.launch {
+            observeUntimed(Unit).catch { }.collect { untimed -> updateState { copy(isUntimed = untimed) } }
+        }
+        viewModelScope.launch {
             getWordRushInsightsUseCase(Unit).fold(
                 onSuccess = { insights -> updateState { copy(bestStreak = insights.bestStreakEver) } },
                 onFailure = { /* keep default 0 — isNewBest comparison degrades gracefully */ },
@@ -147,6 +157,7 @@ class WordRushViewModel(
                         eventName = "word_rush_game_start",
                         parameters = mapOf(
                             "question_count" to round.size,
+                            "untimed" to currentState.isUntimed.toString(),
                             "recall_count" to round.count { it.direction == WordRushDirection.Recall },
                         ),
                     )
@@ -159,6 +170,15 @@ class WordRushViewModel(
                 },
             )
         }
+    }
+
+    /** Turns the timer off or back on, and plays on: the paused round if there is one, a new round otherwise. */
+    fun switchTimer() {
+        val untimed = !currentState.isUntimed
+        updateState { copy(isUntimed = untimed) }
+        analyticsTracker.logEvent("word_rush_timer_switched", mapOf("untimed" to untimed.toString()))
+        viewModelScope.launch { setUntimed(untimed) }
+        if (currentState.phase is WordRushPhase.Playing) resume() else startGame()
     }
 
     fun selectAnswer(index: Int) {
@@ -203,10 +223,13 @@ class WordRushViewModel(
         if (currentStreak > bestSessionStreak) bestSessionStreak = currentStreak
 
         val multiplier = calculateMultiplier(currentStreak)
-        val pointsEarned = multiplier + calculateSpeedBonus(answerTimeMs)
+        val pointsEarned = multiplier + if (currentState.isUntimed) 0 else calculateSpeedBonus(answerTimeMs)
         score += pointsEarned
 
-        val earnedPowerUp = powerUpForStreak(currentStreak)?.takeIf { it !in phase.powerUps }
+        val earnedPowerUp = powerUpForStreak(currentStreak)
+            ?.takeIf { it !in phase.powerUps }
+            // Without a timer there is nothing to freeze
+            ?.takeUnless { it == WordRushPowerUp.Freeze && currentState.isUntimed }
 
         updateState {
             copy(
@@ -377,6 +400,7 @@ class WordRushViewModel(
 
     private fun startTimer(remainingMs: Long) {
         timerJob?.cancel()
+        if (currentState.isUntimed) return
         timerJob = viewModelScope.launch {
             var elapsed = 0L
             while (elapsed < remainingMs) {

@@ -56,7 +56,7 @@ actual fun shareTextAsFile(
 
 private const val PNG_QUALITY = 100
 
-actual fun shareImage(image: ImageBitmap, filename: String) {
+actual fun shareImage(image: ImageBitmap, filename: String, text: String) {
     val context = object : KoinComponent {
         val context: Context by inject()
     }.context
@@ -74,6 +74,7 @@ actual fun shareImage(image: ImageBitmap, filename: String) {
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TEXT, text)
             // The share sheet reads its preview and its permission from here
             clipData = ClipData.newRawUri(null, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

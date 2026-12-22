@@ -41,4 +41,5 @@ data class SettingsEntityData(
     val skipTagSelector: Boolean = false,
     val dailyGoalWords: Int = 10,
     val ttsExpressiveness: Float = TtsSettings.DEFAULT_EXPRESSIVENESS,
+    val wordRushUntimed: Boolean = false,
 )

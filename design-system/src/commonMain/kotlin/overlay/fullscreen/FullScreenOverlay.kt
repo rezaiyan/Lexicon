@@ -23,19 +23,51 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.util.lerp
 import expects.BackHandler
 import expects.OverrideSystemBars
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import overlay.LocalIsTopmostOverlay
+import overlay.LocalLastTouch
 import overlay.Overlay
 import overlay.OverlayNavigator
 import theme.Theme
 
 private enum class SheetValue { Open, Dismissed }
+
+/** A button-sized pill around [centerY] at [growth] 0, the whole screen at 1. */
+private class GrowingShape(
+    private val centerY: Float,
+    private val buttonHeight: Dp,
+    private val gutter: Dp,
+    private val growth: Float,
+) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val half = with(density) { buttonHeight.toPx() } / 2
+        val side = with(density) { gutter.toPx() } * (1 - growth)
+        val rect = Rect(
+            left = side,
+            top = lerp(centerY - half, 0f, growth),
+            right = size.width - side,
+            bottom = lerp(centerY + half, size.height, growth),
+        )
+        return Outline.Rounded(RoundRect(rect, CornerRadius(half * (1 - growth))))
+    }
+}
 
 /**
  * Full-screen overlay that visually resembles a bottom sheet but is NOT a ModalBottomSheet.
@@ -48,6 +80,8 @@ class FullScreenOverlay(
     private val properties: FullScreenProperties = FullScreenProperties(),
     private val content: @Composable (OverlayNavigator) -> Unit
 ) : Overlay {
+
+    override val coversScreen = true
 
     @Composable
     override fun Content(navigator: OverlayNavigator) {
@@ -74,6 +108,17 @@ class FullScreenOverlay(
                 tween(motion.durationMedium, easing = motion.easingAccelerate),
             label = "fullScreenSlide"
         )
+
+        val lastTouch = LocalLastTouch.current
+        val growsFrom = remember { lastTouch.position.takeIf { properties.growsFromTouch && !motion.reduced } }
+        val growth by animateFloatAsState(
+            targetValue = if (visible || growsFrom == null) 1f else 0f,
+            animationSpec = tween(motion.durationMedium2, easing = motion.easingDecelerate),
+            label = "fullScreenGrowth",
+        )
+        val buttonColor = MaterialTheme.colorScheme.primary
+        val buttonHeight = Theme.dimensions.buttonHeight
+        val gutter = Theme.spacing.md
 
         var isDismissing by remember { mutableStateOf(false) }
 
@@ -144,11 +189,22 @@ class FullScreenOverlay(
                     )
                 }
                 .graphicsLayer {
-                    this.alpha = alpha
                     val swipeOffset = if (swipeState.offset.isNaN()) 0f else swipeState.offset
+                    if (growsFrom != null && !isDismissing) {
+                        clip = growth < 1f
+                        shape = GrowingShape(growsFrom.y, buttonHeight, gutter, growth)
+                        translationY = swipeOffset
+                        return@graphicsLayer
+                    }
+                    this.alpha = alpha
                     this.translationY = enterTranslationY + swipeOffset
                 }
                 .background(containerColor)
+                // Starts in the button's colour and clears to the page as it grows.
+                .drawWithContent {
+                    drawContent()
+                    if (growth < 1f) drawRect(buttonColor, alpha = 1f - growth)
+                }
                 .then(
                     if (properties.dismissOnSwipe && isTopMost && !isDismissing)
                         Modifier.anchoredDraggable(

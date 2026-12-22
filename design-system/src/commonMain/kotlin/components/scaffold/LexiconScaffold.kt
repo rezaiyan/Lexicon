@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -62,7 +64,7 @@ fun LexiconColumn(
     if (scrollable) {
         val resolvedScrollState = scrollState ?: rememberScrollState()
         Column(
-            Modifier.background(MaterialTheme.colorScheme.background)
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).pageWidth()
         ) {
             if (hasTopBar) {
                 FlexibleTopBar(
@@ -88,7 +90,7 @@ fun LexiconColumn(
             }
         }
     } else {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().pageWidth()) {
             if (hasTopBar) {
                 FlexibleTopBar(
                     title = title,
@@ -115,6 +117,10 @@ fun LexiconColumn(
     }
 
 }
+
+/** Centred and no wider than a page, however wide the window is. */
+@Composable
+private fun Modifier.pageWidth(): Modifier = wrapContentWidth().widthIn(max = Theme.dimensions.pageMaxWidth)
 
 /** Hairline under the top bar once content has scrolled beneath it, so the cut-off reads as an edge. */
 @Composable

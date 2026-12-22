@@ -120,6 +120,7 @@ private val IceBlue = Color(0xFF64B5F6)
 @Composable
 internal fun PlayingContent(
     phase: WordRushPhase.Playing,
+    isUntimed: Boolean,
     timerProgressProvider: () -> Float,
     isTimerFrozenProvider: () -> Boolean,
     onSelectAnswer: (Int) -> Unit,
@@ -155,19 +156,21 @@ internal fun PlayingContent(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        LinearProgressIndicator(
-            progress = { timerProgressProvider() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(RoundedCornerShape(Theme.shapes.pill)),
-            color = timerColor,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-        )
+        if (!isUntimed) {
+            LinearProgressIndicator(
+                progress = { timerProgressProvider() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(Theme.shapes.pill)),
+                color = timerColor,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
+            )
 
-        Spacer(Modifier.height(Theme.spacing.md))
+            Spacer(Modifier.height(Theme.spacing.md))
+        }
 
         val cardBorderColor by animateColorAsState(
             targetValue = when {

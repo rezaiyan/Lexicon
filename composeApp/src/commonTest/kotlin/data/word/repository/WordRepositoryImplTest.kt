@@ -2,11 +2,14 @@ package data.word.repository
 
 import core.common.Try
 import core.common.getOrThrow
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 
 class WordRepositoryImplTest {
 
@@ -129,6 +132,24 @@ class WordRepositoryImplTest {
     // -------------------------------------------------------------------------
     // syncWithRemote — resolves conflicts and inserts
     // -------------------------------------------------------------------------
+
+    @Test
+    fun `getProgressStats waits for the first sync of an account`() = runTest {
+        val remote = FakeWordRemoteSyncHandler().apply { beforeSyncFromRemote = { delay(50) } }
+
+        makeRepository(remote = remote).getProgressStats().first()
+
+        assertEquals(1, remote.syncFromRemoteCallCount)
+    }
+
+    @Test
+    fun `getProgressStats does not wait for a later sync`() = runTest {
+        val remote = FakeWordRemoteSyncHandler().apply { beforeSyncFromRemote = { awaitCancellation() } }
+
+        makeRepository(remote = remote, settings = syncedSettings()).getProgressStats().first()
+
+        assertEquals(0, remote.syncFromRemoteCallCount)
+    }
 
     @Test
     fun `syncWithRemote with empty remote words resolves to nothing and inserts nothing`() = runTest {

@@ -30,11 +30,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import expects.BackHandler
 import expects.OverrideSystemBars
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.close
+import org.jetbrains.compose.resources.stringResource
 import overlay.LocalIsTopmostOverlay
 import overlay.Overlay
 import overlay.OverlayNavigator
@@ -253,8 +258,11 @@ private fun rememberBottomSheetScopeImpl(
 /** M3 handle dimensions with tighter vertical padding (M3 default is 22dp each side). */
 @Composable
 private fun CompactDragHandle() {
+    // Material makes the handle a button that closes the sheet, so it needs a name.
+    val name = stringResource(Res.string.close)
     Box(
         modifier = Modifier
+            .semantics { contentDescription = name }
             .padding(vertical = Theme.spacing.sm)
             .size(width = 32.dp, height = 4.dp)
             .clip(RoundedCornerShape(Theme.shapes.pill))

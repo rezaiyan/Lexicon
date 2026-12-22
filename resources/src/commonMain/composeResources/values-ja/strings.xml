@@ -709,6 +709,8 @@
     <string name="word_rush_paused">一時停止中</string>
     <string name="word_rush_paused_body">タイマーは止まっています。準備ができたら再開しましょう。</string>
     <string name="word_rush_resume">再開</string>
+    <string name="word_rush_without_timer">タイマーなしで遊ぶ</string>
+    <string name="word_rush_with_timer">タイマーありで遊ぶ</string>
     <string name="word_rush_out_of_lives">ライフがなくなりました</string>
     <string name="word_rush_points">ポイント</string>
     <string name="word_rush_correct_label">正解</string>
@@ -1409,4 +1411,28 @@
     <plurals name="recap_misses">
         <item quantity="other">%1$d回まちがえて、覚えました</item>
     </plurals>
+
+    <!-- Links: shared word lists and invites -->
+    <string name="share_list_action">リンクで共有</string>
+    <string name="share_list_title">このリストを共有</string>
+    <string name="share_list_body">リンクを知っている人は、単語と訳を見られます。メモ、進み具合、名前は公開されません。</string>
+    <string name="share_list_refresh">その後に追加した単語は、もう一度共有すると表示されます。</string>
+    <string name="share_list_message">%1$s：Lexiconで学べる単語リスト</string>
+    <string name="share_link">リンクを共有</string>
+    <string name="copy_link">リンクをコピー</string>
+    <string name="link_copied">コピーしました</string>
+    <string name="stop_sharing">共有を停止</string>
+    <string name="sharing_failed">うまくいきませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="shared_list_eyebrow">共有されたリスト</string>
+    <string name="shared_list_note">単語にはタグ「%1$s」が付きます。すでにある単語は追加されません。</string>
+    <string name="shared_list_gone_title">このリストを開けません</string>
+    <string name="shared_list_gone_body">オフラインか、共有が終了した可能性があります。</string>
+    <string name="shared_list_nothing_new">すべて登録済みの単語です</string>
+    <string name="invite_row">友だちを招待</string>
+    <string name="invite_row_line">お互いにAIクレジットを%1$dもらえます</string>
+    <string name="invite_body">リンクを友だちに送りましょう。友だちが最初の復習を終えると、お互いにAIクレジットを%1$dもらえます。</string>
+    <string name="invite_status">参加：%1$d人、特典獲得：%2$d人</string>
+    <string name="invite_limit">招待でもらえるクレジットはすべて獲得しました。友だちは引き続き参加できます。</string>
+    <string name="invite_message">Lexiconで一緒に単語を学ぼう。最初の復習が終わると、お互いにAIクレジットを%1$dもらえます。</string>
+    <string name="invite_accepted">招待を受けました。最初の復習が終わると、お互いにAIクレジットがもらえます。</string>
 </resources>

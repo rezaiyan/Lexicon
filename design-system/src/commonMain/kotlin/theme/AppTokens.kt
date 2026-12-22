@@ -74,6 +74,8 @@ data class AppDimensions(
 
     // Content constraints
     val contentMaxWidth: Dp = 500.dp,
+    /** Lists and dashboards on a tablet, an unfolded phone or the web: past this, rows are hard to follow. */
+    val pageMaxWidth: Dp = 840.dp,
     val dialogMinWidth: Dp = 280.dp,
     val dialogMaxWidth: Dp = 480.dp,
 

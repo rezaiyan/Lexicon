@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -39,6 +40,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.Lifecycle
@@ -60,6 +62,8 @@ import lexicon.resources.generated.resources.word_rush_loading
 import lexicon.resources.generated.resources.word_rush_paused
 import lexicon.resources.generated.resources.word_rush_paused_body
 import lexicon.resources.generated.resources.word_rush_resume
+import lexicon.resources.generated.resources.word_rush_with_timer
+import lexicon.resources.generated.resources.word_rush_without_timer
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
@@ -72,6 +76,7 @@ fun WordRushGameScreen(
     onPlayAgain: () -> Unit,
     onPause: () -> Unit,
     onResume: () -> Unit,
+    onSwitchTimer: () -> Unit,
     onReviewMissed: (List<Long>) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -82,6 +87,7 @@ fun WordRushGameScreen(
     val isPaused by remember {
         derivedStateOf { (stateHolder.value.phase as? WordRushPhase.Playing)?.isPaused == true }
     }
+    val isUntimed by remember { derivedStateOf { stateHolder.value.isUntimed } }
     // Back mid-round pauses (the pause card offers Resume); otherwise it leaves.
     BackHandler {
         if (stateHolder.value.phase is WordRushPhase.Playing && !isPaused) onPause() else onDismiss()
@@ -115,6 +121,7 @@ fun WordRushGameScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .then(if (isPaused) Modifier.clearAndSetSemantics { } else Modifier)
                 .padding(Theme.spacing.md),
         ) {
             WordRushTopBar(stateHolder = stateHolder, onDismiss = onDismiss)
@@ -124,6 +131,8 @@ fun WordRushGameScreen(
                 onSelectAnswer = onSelectAnswer,
                 onUsePowerUp = onUsePowerUp,
                 onPlayAgain = onPlayAgain,
+                isUntimed = isUntimed,
+                onSwitchTimer = onSwitchTimer,
                 onReviewMissed = onReviewMissed,
             )
         }
@@ -149,7 +158,7 @@ fun WordRushGameScreen(
             exit = fadeOut(tween(Theme.motion.durationXShort)),
             label = "paused-overlay",
         ) {
-            PausedOverlay(onResume = onResume)
+            PausedOverlay(isUntimed = isUntimed, onResume = onResume, onSwitchTimer = onSwitchTimer)
         }
     }
 }
@@ -164,7 +173,7 @@ private data class FloaterData(
 )
 
 @Composable
-private fun PausedOverlay(onResume: () -> Unit) {
+private fun PausedOverlay(isUntimed: Boolean, onResume: () -> Unit, onSwitchTimer: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -188,12 +197,14 @@ private fun PausedOverlay(onResume: () -> Unit) {
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
-            Text(
-                text = stringResource(Res.string.word_rush_paused_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            if (!isUntimed) {
+                Text(
+                    text = stringResource(Res.string.word_rush_paused_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Spacer(Modifier.height(Theme.spacing.xs))
             Button(
                 onClick = onResume,
@@ -205,7 +216,20 @@ private fun PausedOverlay(onResume: () -> Unit) {
                     fontWeight = FontWeight.Bold,
                 )
             }
+            SwitchTimerButton(isUntimed = isUntimed, onClick = onSwitchTimer)
         }
+    }
+}
+
+/** The other way to play: without the timer, or with it again. */
+@Composable
+internal fun SwitchTimerButton(isUntimed: Boolean, onClick: () -> Unit) {
+    val label = if (isUntimed) Res.string.word_rush_with_timer else Res.string.word_rush_without_timer
+    TextButton(onClick = onClick) {
+        Text(
+            text = stringResource(label),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -253,6 +277,8 @@ private fun WordRushPhaseContent(
     onSelectAnswer: (Int) -> Unit,
     onUsePowerUp: (WordRushPowerUp) -> Unit,
     onPlayAgain: () -> Unit,
+    isUntimed: Boolean,
+    onSwitchTimer: () -> Unit,
     onReviewMissed: (List<Long>) -> Unit,
 ) {
     val motion = Theme.motion
@@ -289,6 +315,7 @@ private fun WordRushPhaseContent(
                 val sp = stablePhase ?: return@AnimatedContent
                 PlayingContent(
                     phase = sp,
+                    isUntimed = isUntimed,
                     timerProgressProvider = {
                         (stateHolder.value.phase as? WordRushPhase.Playing)
                             ?.let { it.timeRemainingMs.toFloat() / WordRushViewModel.TIME_PER_QUESTION_MS }
@@ -305,7 +332,9 @@ private fun WordRushPhaseContent(
                 val phase = stateHolder.value.phase as? WordRushPhase.Result ?: return@AnimatedContent
                 ResultContent(
                     phase = phase,
+                    isUntimed = isUntimed,
                     onPlayAgain = onPlayAgain,
+                    onSwitchTimer = onSwitchTimer,
                     onReviewMissed = onReviewMissed,
                 )
             }

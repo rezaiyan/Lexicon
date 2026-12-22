@@ -3,10 +3,6 @@ package overlay
 import androidx.compose.runtime.*
 import androidx.compose.runtime.snapshots.SnapshotStateList
 
-interface OverlayExternalDismiss {
-    fun dismiss(overlay: Overlay)
-}
-
 interface OverlayHost {
     val currentOverlayData: SnapshotStateList<OverlayHostData>
 
@@ -31,13 +27,9 @@ data class OverlayHostData(
 )
 
 @Composable
-fun rememberOverlayHost(externalDismiss: OverlayExternalDismiss): OverlayHost {
-    return remember(externalDismiss) { OverlayHostImpl(externalDismiss) }
-}
+fun rememberOverlayHost(): OverlayHost = remember { OverlayHostImpl() }
 
-private class OverlayHostImpl(
-    private val externalDismiss: OverlayExternalDismiss
-) : OverlayHost {
+private class OverlayHostImpl : OverlayHost {
     override val currentOverlayData: SnapshotStateList<OverlayHostData> =
         mutableStateListOf()
 
@@ -47,11 +39,7 @@ private class OverlayHostImpl(
         tag: String?
     ) {
         if (tag != null) {
-            val existing = currentOverlayData.find { it.tag == tag }
-            if (existing != null) {
-                externalDismiss.dismiss(existing.overlay)
-                currentOverlayData.remove(existing)
-            }
+            dismiss(tag)
         }
 
         val data = OverlayHostData(overlay, destination, tag)
@@ -59,12 +47,11 @@ private class OverlayHostImpl(
     }
 
     override fun dismiss(tag: String) {
-        val data = currentOverlayData.find { it.tag == tag } ?: return
-        externalDismiss.dismiss(data.overlay)
+        currentOverlayData.removeAll { it.tag == tag }
     }
 
     override fun dismissAll() {
-        currentOverlayData.reversed().forEach { externalDismiss.dismiss(it.overlay) }
+        currentOverlayData.clear()
     }
 }
 

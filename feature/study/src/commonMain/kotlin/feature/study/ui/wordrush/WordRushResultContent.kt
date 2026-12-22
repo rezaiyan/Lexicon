@@ -102,7 +102,9 @@ private fun gradeStyleOf(grade: WordRushGrade): GradeStyle {
 @Composable
 internal fun ResultContent(
     phase: WordRushPhase.Result,
+    isUntimed: Boolean,
     onPlayAgain: () -> Unit,
+    onSwitchTimer: () -> Unit,
     onReviewMissed: (List<Long>) -> Unit,
 ) {
     val style = gradeStyleOf(phase.grade)
@@ -150,6 +152,7 @@ internal fun ResultContent(
             }
             Spacer(Modifier.height(Theme.spacing.md))
             ResultActions(phase.missedWords, onPlayAgain, onReviewMissed)
+            SwitchTimerButton(isUntimed = isUntimed, onClick = onSwitchTimer)
         }
 
         // Confetti-only overlay: decorative particles that don't block any UI elements

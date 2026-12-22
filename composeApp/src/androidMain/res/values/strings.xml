@@ -1,4 +1,6 @@
 <resources>
     <string name="app_name">Lexicon</string>
     <string name="widget_description">Shows your daily vocabulary word and study streak</string>
+    <!-- In the text selection menu and the share sheet of other apps -->
+    <string name="add_to_lexicon">Add to Lexicon</string>
 </resources>

@@ -36,6 +36,10 @@ interface ISettingsRepository {
     fun getSkipTagSelector(): Flow<Boolean> = flowOf(false)
     suspend fun setSkipTagSelector(skip: Boolean): Try<Unit> = Try.success(Unit)
 
+    /** Word Rush without the timer. */
+    fun observeWordRushUntimed(): Flow<Boolean> = flowOf(false)
+    suspend fun setWordRushUntimed(untimed: Boolean): Try<Unit> = Try.success(Unit)
+
     // TTS settings — default implementations keep existing fakes compiling
     fun getTtsSettings(): Flow<TtsSettings> = flowOf(TtsSettings())
     suspend fun setTtsSpeechRate(rate: Float): Try<Unit> = Try.success(Unit)

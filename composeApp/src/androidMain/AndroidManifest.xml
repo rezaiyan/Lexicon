@@ -69,7 +69,48 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- App links: the same addresses are listed in lexicon.server's PasskeyWellKnownController -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="lexicon.alirezaiyan.com" />
+                <data android:pathPrefix="/l/" />
+                <data android:pathPrefix="/i/" />
+                <data android:path="/today" />
+                <data android:path="/practice" />
+                <data android:path="/words" />
+                <data android:path="/you" />
+                <data android:path="/review" />
+                <data android:path="/add" />
+            </intent-filter>
         </activity>
+
+        <!-- "Add to Lexicon": a word selected in another app, or shared from it -->
+        <activity-alias
+            android:name=".AddWordActivity"
+            android:exported="true"
+            android:label="@string/add_to_lexicon"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Daily Word Widget -->
         <receiver

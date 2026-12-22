@@ -119,6 +119,7 @@ internal fun WordListContent(
 
                 StageChipsRow(
                     words = state.words,
+                    language = state.filterLanguage,
                     selected = state.filterLearningStage,
                     onSelected = onFilterLearningStageChange,
                 )

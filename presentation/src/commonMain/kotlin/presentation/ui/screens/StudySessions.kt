@@ -6,9 +6,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelStoreOwner
+import components.snackbar.showSuccess
 import core.common.UiState
 import core.getPlatformName
 import domain.word.model.LearningStage
@@ -16,6 +18,7 @@ import domain.word.model.ReviewSource
 import events.OnEvents
 import expects.rememberStoreRatingRequest
 import feature.settings.ReminderViewModel
+import feature.sharing.ui.SharedListSheet
 import feature.study.ReviewEffect
 import feature.study.ReviewState
 import feature.study.ReviewViewModel
@@ -32,6 +35,12 @@ import feature.study.ui.wordrush.WordRushGameScreen
 import feature.study.wordrush.WordRushEffect
 import feature.study.wordrush.WordRushViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.shared_list_nothing_new
+import lexicon.resources.generated.resources.word_added_title
+import lexicon.resources.generated.resources.words_added_title
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import overlay.LocalOverlayHost
@@ -41,6 +50,8 @@ import overlay.fullscreen.FullScreenContainer
 import overlay.fullscreen.FullScreenProperties
 import overlay.fullscreen.showFullScreen
 import presentation.navigation.NotificationNavigator
+import presentation.ui.LocalSnackbarHostState
+import presentation.ui.components.ScopedViewModelStore
 import presentation.ui.components.imports.AddWordsSheet
 import presentation.ui.components.settings.showNotificationSettingsSheet
 
@@ -103,6 +114,7 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
                 isStatusBarsPaddingEnabled = false,
                 isNavigationBarsPaddingEnabled = false,
                 container = FullScreenContainer.Background,
+                growsFromTouch = true,
             ),
         ) { navigator ->
             var wentWell by remember { mutableStateOf(false) }
@@ -197,6 +209,7 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
                 onPlayAgain = wordRushViewModel::startGame,
                 onPause = wordRushViewModel::pause,
                 onResume = wordRushViewModel::resume,
+                onSwitchTimer = wordRushViewModel::switchTimer,
                 onReviewMissed = { wordIds ->
                     wordRushViewModel.dismiss()
                     navigator.dismiss()
@@ -210,13 +223,14 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
         }
     }
 
-    val openImportSheet: () -> Unit = {
+    val openImportSheet: (String) -> Unit = { term ->
         overlayHost.showSizeToFitBottomSheet(
             tag = "import",
             properties = LockedSheetProperties,
         ) { sheetNav ->
             AddWordsSheet(
                 onClose = { sheetNav.dismiss() },
+                initialTerm = term,
                 onWordsAdded = progressViewModel::refreshStats,
                 onStartReview = {
                     sheetNav.dismiss()
@@ -242,7 +256,8 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
             showListeningPlayer()
         }
     }
-    OnEvents(navigator.addWordsRequests) { openImportSheet() }
+    OnEvents(navigator.addWordsRequests) { term -> openImportSheet(term) }
+    SharedListRequests(navigator, onWordsAdded = progressViewModel::refreshStats)
     OnEvents(navigator.recapRequests) { celebrationViewModel.openRecapFromPush() }
 
     CelebrationMoments(celebrationViewModel, onSettled = { isSettling = false })
@@ -274,10 +289,39 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
             wordRush = openWordRush,
             listen = openListening,
             talk = openConversation,
-            addWords = openImportSheet,
+            addWords = { openImportSheet("") },
             quiet = listeningViewModel::pauseForOtherAudio,
         )
     }
+}
+
+/** Shows a word list opened from a link over the current tab. */
+@Composable
+private fun SharedListRequests(navigator: NotificationNavigator, onWordsAdded: () -> Unit) {
+    val overlayHost = LocalOverlayHost.current
+    val snackbarHostState = LocalSnackbarHostState.current
+    val scope = rememberCoroutineScope()
+    OnEvents(navigator.sharedListRequests) { token ->
+        overlayHost.showSizeToFitBottomSheet(tag = "shared-list", properties = DismissableSheetProperties) { nav ->
+            ScopedViewModelStore {
+                SharedListSheet(
+                    token = token,
+                    onAdded = { added ->
+                        nav.dismiss()
+                        onWordsAdded()
+                        scope.launch { snackbarHostState.showSuccess(addedMessage(added)) }
+                    },
+                    onClose = nav::dismiss,
+                )
+            }
+        }
+    }
+}
+
+private suspend fun addedMessage(added: Int): String = when (added) {
+    0 -> getString(Res.string.shared_list_nothing_new)
+    1 -> getString(Res.string.word_added_title)
+    else -> getString(Res.string.words_added_title, added)
 }
 
 /** Celebrates a finished day once. The last card finishes it, so this waits for the review to close. */

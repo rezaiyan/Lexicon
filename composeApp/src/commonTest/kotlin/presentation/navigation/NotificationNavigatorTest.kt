@@ -29,7 +29,7 @@ class NotificationNavigatorTest {
         val navigator = NotificationNavigator()
         navigator.openAddWords()
         navigator.destinations.test { assertEquals(NotificationDestination.Words, awaitItem()) }
-        navigator.addWordsRequests.test { assertEquals(Unit, awaitItem()) }
+        navigator.addWordsRequests.test { assertEquals("", awaitItem()) }
     }
 
     @Test

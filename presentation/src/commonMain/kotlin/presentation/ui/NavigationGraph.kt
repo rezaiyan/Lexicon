@@ -24,15 +24,21 @@ import feature.leaderboard.navigation.showLeaderboard
 import feature.profile.navigation.ProfileRoute
 import feature.profile.navigation.profileGraph
 import feature.profile.ui.AccountRow
+import feature.sharing.InviteEffect
+import feature.sharing.InviteViewModel
+import feature.sharing.ui.InviteRow
 import feature.subscription.navigation.SubscriptionRoute
 import feature.subscription.navigation.subscriptionGraph
 import feature.support.navigation.showSupport
 import kotlinx.coroutines.launch
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.insights_coach_reminder_on
+import lexicon.resources.generated.resources.invite_accepted
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import overlay.LocalOverlayHost
+import overlay.OverlayHost
 import presentation.model.DesignCatalogueRoute
 import presentation.model.SettingsRoute
 import presentation.model.TabDestination
@@ -72,14 +78,25 @@ internal fun NavigationGraph(
     // Taps on actionable notifications (a failed renewal, due cards, an insight...) open the screen they're about
     val notificationNavigator = koinInject<NotificationNavigator>()
     OnEvents(notificationNavigator.destinations) { destination ->
+        overlayHost.clearForNavigation()
         when (destination) {
             NotificationDestination.Subscription -> navController.navigate(SubscriptionRoute) {
                 launchSingleTop = true
             }
             NotificationDestination.Today -> navController.navigateToTab(TabDestination.Today)
+            NotificationDestination.Practice -> navController.navigateToTab(TabDestination.Practice)
             NotificationDestination.You -> navController.navigateToTab(YouRoute)
             NotificationDestination.Words -> navController.navigateToTab(TabDestination.Words)
             NotificationDestination.Support -> overlayHost.showSupport()
+        }
+    }
+
+    // Lives with the signed-in app: hands in the friend's code when the app was opened from an invite
+    val inviteViewModel = koinViewModel<InviteViewModel>()
+    val inviteAccepted = stringResource(Res.string.invite_accepted)
+    OnEvents(inviteViewModel.effects) { effect ->
+        when (effect) {
+            InviteEffect.Accepted -> scope.launch { snackbarHostState.showSuccess(inviteAccepted) }
         }
     }
 
@@ -117,7 +134,10 @@ internal fun NavigationGraph(
             onNavigateToNotificationSettings = { overlayHost.showNotificationSettingsSheet() },
             onReminderEnabled = { scope.launch { snackbarHostState.showSuccess(reminderOnMessage) } },
             connectionNotice = { ServerStatusNotice() },
-            account = { AccountRow(onClick = { navController.navigate(ProfileRoute) { launchSingleTop = true } }) },
+            account = {
+                InviteRow(inviteViewModel)
+                AccountRow(onClick = { navController.navigate(ProfileRoute) { launchSingleTop = true } })
+            },
         )
 
         // Presentation-owned routes (screens still in :presentation)
@@ -143,6 +163,20 @@ internal fun NavigationGraph(
         }
     }
 }
+
+/**
+ * Closes the pages and sheets that would hide the screen being opened. A running session or a word being
+ * typed stays, with everything over it: a tapped link must not cost the learner their place.
+ */
+private fun OverlayHost.clearForNavigation() {
+    val keepsPlace = currentOverlayData.any { data ->
+        data.tag in PlaceKeepingOverlays || data.tag?.startsWith(REVIEW_OVERLAY_PREFIX) == true
+    }
+    if (!keepsPlace) dismissAll()
+}
+
+private val PlaceKeepingOverlays = setOf("listening", "conversation", "word-rush", "import")
+private const val REVIEW_OVERLAY_PREFIX = "review-"
 
 /** Reselecting the active tab pops back to its root; otherwise switches tabs preserving their stacks. */
 internal fun NavHostController.selectTab(destination: Any, isSelected: Boolean) {

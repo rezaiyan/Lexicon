@@ -11,7 +11,7 @@ import domain.word.add.model.WordOrigin
 fun WordOrigin.creditAction(guided: Boolean = false): CreditAction? = when (this) {
     WordOrigin.Photo -> if (guided) CreditAction.PHOTO_EXTRACTION_GUIDED else CreditAction.PHOTO_EXTRACTION
     WordOrigin.AiSuggestion -> if (guided) CreditAction.AI_SUGGESTION_GUIDED else CreditAction.AI_SUGGESTION
-    WordOrigin.Manual, WordOrigin.File, WordOrigin.Onboarding -> null
+    WordOrigin.Manual, WordOrigin.File, WordOrigin.Onboarding, WordOrigin.SharedList -> null
 }
 
 /**

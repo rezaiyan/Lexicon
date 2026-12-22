@@ -41,6 +41,12 @@ class FakeSettingsRepository : ISettingsRepository {
         reminderHour.value = hour
         return Try.success(Unit)
     }
+    val wordRushUntimed = MutableStateFlow(false)
+    override fun observeWordRushUntimed(): Flow<Boolean> = wordRushUntimed
+    override suspend fun setWordRushUntimed(untimed: Boolean): Try<Unit> {
+        wordRushUntimed.value = untimed
+        return Try.success(Unit)
+    }
     override suspend fun getMinimumDueCards(): Try<Int> = Try.success(minimumDueCards)
     var dailyGoalWords = 10
     override suspend fun getDailyGoalWords(): Try<Int> = Try.success(dailyGoalWords)

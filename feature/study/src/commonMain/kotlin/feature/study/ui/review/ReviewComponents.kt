@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -67,7 +69,8 @@ internal fun ReviewContent(
         next()
     }
 
-    Column(Modifier.fillMaxSize()) {
+    // A card, not a wall: on a wide window it keeps the width of a phone.
+    Column(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = Theme.dimensions.contentMaxWidth)) {
         ReviewTopBar(active = active, speechRate = speechRate, actions = actions)
         ReviewDeck(
             deck = deck,

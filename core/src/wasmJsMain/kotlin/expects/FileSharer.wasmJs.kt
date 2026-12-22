@@ -20,7 +20,8 @@ actual fun shareTextAsFile(
 }
 
 @OptIn(ExperimentalEncodingApi::class)
-actual fun shareImage(image: ImageBitmap, filename: String) {
+@Suppress("UnusedParameter") // a download carries no text
+actual fun shareImage(image: ImageBitmap, filename: String, text: String) {
     val png = Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)?.bytes ?: return
     download("data:image/png;base64," + Base64.encode(png), filename)
 }

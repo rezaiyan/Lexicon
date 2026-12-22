@@ -6,9 +6,11 @@ import domain.onboarding.model.OnboardingPreferences
 import domain.onboarding.model.SuggestedVocabulary
 import feature.onboarding.DeviceInfo
 import feature.onboarding.OnboardingViewModel
+import feature.onboarding.StarterAudioViewModel
 import feature.onboarding.VocabularyPreviewViewModel
 import feature.onboarding.model.OnboardingStage
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 fun onboardingModule() = module {
@@ -27,6 +29,7 @@ fun onboardingModule() = module {
             device = get(),
         )
     }
+    viewModelOf(::StarterAudioViewModel)
     viewModel { (words: List<SuggestedVocabulary>) -> VocabularyPreviewViewModel(words) }
 }
 

@@ -7,6 +7,7 @@ enum class WordOrigin(val analyticsName: String) {
     Photo("image"),
     AiSuggestion("ai"),
     Onboarding("onboarding"),
+    SharedList("shared_list"),
 }
 
 data class AddWordsCommand(

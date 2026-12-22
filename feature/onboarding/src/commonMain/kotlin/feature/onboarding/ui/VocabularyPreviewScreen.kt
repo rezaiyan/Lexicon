@@ -25,6 +25,7 @@ import components.sheet.SheetTitle
 import components.sheet.WordTickRow
 import feature.onboarding.model.VocabularyPreviewUiState
 import feature.onboarding.ui.components.OnboardingFooter
+import feature.onboarding.ui.components.StarterWordSpeaker
 import feature.onboarding.ui.components.onboardingContentWidth
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.add_n_words
@@ -66,6 +67,7 @@ fun VocabularyPreviewScreen(
                         selected = index in state.selectedWords,
                         showDivider = index < state.words.lastIndex,
                         onToggle = { onToggleWord(index) },
+                        trailing = { StarterWordSpeaker(word) },
                     )
                 }
             }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,9 +45,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -68,6 +74,7 @@ import domain.word.model.ExampleSentence
 import domain.word.model.LearningStage
 import domain.word.model.Word
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.card_cant_listen
 import lexicon.resources.generated.resources.card_gap_hint
@@ -120,10 +127,13 @@ internal fun FlashCard(
     val colors = MaterialTheme.colorScheme
     val isDark = colors.surface.luminance() < 0.5f
     val cardColor = if (isDark) colors.surfaceContainerHigh else colors.surfaceContainerLowest
-    val turn = if (onFlip == null) {
-        Modifier
-    } else {
-        Modifier.clickable(
+    val turn = when {
+        // The card that is leaving the deck: nobody can use it any more.
+        onFlip == null && onEdit == null -> Modifier
+        // A new word being met lies open and has nothing to turn.
+        onFlip == null -> Modifier.focusWhenShown(word.id).focusable().semantics(mergeDescendants = true) {}
+        // An open answer field has the focus and the keyboard with it.
+        else -> Modifier.focusWhenShown(word.id.takeUnless { showingBack || typing?.text != null }).clickable(
             interactionSource = interactionSource,
             indication = null,
             role = Role.Button,
@@ -181,6 +191,25 @@ internal fun FlashCard(
         }
     }
 }
+
+/**
+ * Takes the focus when it comes into view: each new card, and the answer once it is turned. Without it
+ * a screen reader falls back to the close button every time, a long way from the answer. null: not now.
+ */
+@Composable
+private fun Modifier.focusWhenShown(wordId: Int?): Modifier {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(wordId) {
+        if (wordId == null) return@LaunchedEffect
+        delay(FOCUS_AFTER_MS)
+        focus.requestFocus()
+    }
+    // A clickable only takes focus from a keyboard by itself, not while the screen is being touched.
+    return focusRequester(focus).focusProperties { canFocus = true }
+}
+
+/** The pressed button is gone by now, and the screen reader is done looking for another place to be. */
+private const val FOCUS_AFTER_MS = 500L
 
 /** Degrees at which the card is seen from its edge and the other face takes over. */
 private const val EDGE_ON = 90f
@@ -316,6 +345,7 @@ private fun BackFace(
         HeadlineWord(
             text = word.translation,
             style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.focusWhenShown(word.id).focusable().semantics(mergeDescendants = true) {},
         )
         typing?.let { TypedResult(it) }
         if (word.description.isBlank() && example != null) ExampleButton(example)
@@ -357,7 +387,7 @@ fun ExampleNote(note: String, sentence: ExampleSentence?, textAlign: TextAlign =
 
 /** Large centred word that shrinks (down to 22sp) and wraps to three lines before it would overflow. */
 @Composable
-private fun HeadlineWord(text: String, style: TextStyle) {
+private fun HeadlineWord(text: String, style: TextStyle, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = style.copy(hyphens = Hyphens.Auto),
@@ -365,7 +395,7 @@ private fun HeadlineWord(text: String, style: TextStyle) {
         textAlign = TextAlign.Center,
         maxLines = 3,
         autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = style.fontSize, stepSize = 2.sp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 }
 
