@@ -508,6 +508,8 @@ and asking a few learners. The rescue holdout stays as it is.
 
 ## Decisions for Ali
 
+**Decided 2026-12-22: yes to all five, as recommended.**
+
 | # | Question | Recommended | Why |
 |---|---|---|---|
 | 1 | Drop the milestone and daily insight pushes? | **Yes** | The app already shows both, at a better moment |
