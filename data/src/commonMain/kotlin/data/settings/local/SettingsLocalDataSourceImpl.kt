@@ -81,8 +81,8 @@ class SettingsLocalDataSourceImpl(
 
     override suspend fun clearSettings() {
         queries.clearSettings()
-        // Learning focus, listening, add-words language pair and suggestion level, support chat and
-        // passkey signal state are per-user: wipe them too.
+        // Learning focus, listening, add-words language pair and suggestion level, support chat,
+        // passkey signal state and unsent notification taps are per-user: wipe them too.
         queries.clearLearningFocus()
         queries.clearListeningSettings()
         queries.clearAddWordsPreference()
@@ -90,6 +90,7 @@ class SettingsLocalDataSourceImpl(
         queries.clearSupportMessages()
         queries.clearSupportReadState()
         queries.clearPasskeySignalState()
+        queries.clearNotificationOpenQueue()
     }
 
     override suspend fun getWordSyncTimestamp(): Long =

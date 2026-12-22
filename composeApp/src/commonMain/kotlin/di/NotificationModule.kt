@@ -19,6 +19,7 @@ import domain.notifications.usecase.ReportNotificationOpenedUseCase
 import domain.notifications.usecase.ReportRescueCompletedUseCase
 import domain.notifications.usecase.RequestNotificationPermissionUseCase
 import domain.notifications.usecase.ScheduleNotificationsUseCase
+import domain.notifications.usecase.SendPendingNotificationOpensUseCase
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +72,7 @@ fun notificationModule(backendUrl: String, platform: Platform) = module {
     }
 
     single<INotificationEngagementRepository> {
-        NotificationEngagementRepositoryImpl(pushNotificationDataSource = get())
+        NotificationEngagementRepositoryImpl(pushNotificationDataSource = get(), queries = get())
     }
 
     // Use Cases
@@ -83,6 +84,7 @@ fun notificationModule(backendUrl: String, platform: Platform) = module {
     singleOf(::InitializePushNotificationsUseCase)
     factoryOf(::ReportNotificationOpenedUseCase)
     factoryOf(::ReportRescueCompletedUseCase)
+    factoryOf(::SendPendingNotificationOpensUseCase)
 
     single { NotificationNavigator() }
     single {

@@ -55,6 +55,8 @@ internal class FakeNotificationEngagementRepository : INotificationEngagementRep
         return result
     }
 
+    override suspend fun sendPendingOpens(): Try<Unit> = result
+
     val completedRescues = mutableListOf<Long>()
 
     override suspend fun reportRescueCompleted(rescueId: Long): Try<Unit> {

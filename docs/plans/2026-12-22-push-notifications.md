@@ -417,8 +417,10 @@ Size: S is up to a day or two of work, M is several.
 
 ### Phase 0 — See and stop the damage · server · S
 
-- [ ] 0.1 Real push to a real Android phone and a real iPhone, app closed, in background and open. Tap each and check
+- [x] 0.1 Real push to a real Android phone and a real iPhone, app closed, in background and open. Tap each and check
       `opened_at`. **If taps are not recorded, fix that before anything else.**
+      **Done 2026-12-22:** taps are recorded on Android (emulator) and iPhone, app closed, in background and open. One iPhone
+      tap was lost while the server restarted, see 0.8.
 - [x] 0.2 B1, with a test for each error code.
 - [x] 0.3 Check every active token once with Firebase's dry run and switch off the dead ones. The list of what would
       change is reviewed first. This gives the real number of reachable people.
@@ -427,6 +429,14 @@ Size: S is up to a day or two of work, M is several.
 - [x] 0.5 Log review reminders (B4).
 - [x] 0.6 Expiry and replace key (B9).
 - [x] 0.7 Weekly numbers for all pushes in the Monday Telegram digest that rescues already use.
+- [x] 0.8 A tap is never lost (app). Until now the app reported a tap once; if the phone is offline or the server is
+      restarting, the push counted as ignored.
+      - Write the tapped log id to a small local table first, then send it, like listening sessions do.
+      - Send what is left at the next tap and every time the app comes to the front.
+      - Remove an id when the server accepts it, or answers 4xx (not this account's push). Sign-out clears the table.
+      - The server already ignores repeats, so sending twice is safe. A late report gets the time it arrived.
+      - **Checked 2026-12-22** on an emulator: tapped in airplane mode, recorded when the app came back. Reaches people
+        with the next app release.
 
 **Done when** the digest shows two honest weeks. Those are the baseline.
 

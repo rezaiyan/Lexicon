@@ -1,0 +1,5 @@
+-- Migration from version 29 to version 30
+-- Notification taps the server has not confirmed yet, by notification_log id.
+CREATE TABLE NotificationOpenQueue (
+    logId INTEGER NOT NULL PRIMARY KEY
+);

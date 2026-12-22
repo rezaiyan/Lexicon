@@ -440,6 +440,23 @@ DELETE FROM WordUploadQueue WHERE wordId IN ?;
 clearWordUploadQueue:
 DELETE FROM WordUploadQueue;
 
+-- NotificationOpenQueue: notification taps the server has not confirmed yet, by notification_log id.
+CREATE TABLE NotificationOpenQueue (
+    logId INTEGER NOT NULL PRIMARY KEY
+);
+
+enqueueNotificationOpen:
+INSERT OR IGNORE INTO NotificationOpenQueue(logId) VALUES (?);
+
+getNotificationOpenQueue:
+SELECT logId FROM NotificationOpenQueue;
+
+removeNotificationOpen:
+DELETE FROM NotificationOpenQueue WHERE logId = ?;
+
+clearNotificationOpenQueue:
+DELETE FROM NotificationOpenQueue;
+
 -- Re-keying a word to its server id once uploaded (local id = server id for every synced word).
 maxWordId:
 SELECT MAX(id) FROM WordEntity;

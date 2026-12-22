@@ -11,7 +11,7 @@ import presentation.navigation.NotificationNavigator
 /**
  * Platform tap entry points (Android intent extras, iOS didReceive) hand the push data here:
  * the open is reported to the backend, and pushes about something actionable open its screen.
- * Reporting is fire-and-forget: a lost report only means one notification counts as ignored.
+ * Reporting doesn't hold up the tap; a report that fails is kept and sent later.
  */
 class NotificationTapHandler(
     private val reportNotificationOpened: ReportNotificationOpenedUseCase,

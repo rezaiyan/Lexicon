@@ -41,6 +41,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import components.snackbar.LexiconSnackbarHost
 import domain.credits.usecase.RefreshCreditsUseCase
+import domain.notifications.usecase.SendPendingNotificationOpensUseCase
 import domain.settings.usecase.SyncDeviceTimezoneUseCase
 import domain.subscription.usecase.RefreshFeatureAccessUseCase
 import domain.support.usecase.SyncSupportRepliesUseCase
@@ -79,18 +80,24 @@ internal fun AppContent(
     // And the device timezone (the user may have travelled), so pushes arrive at local hours.
     // And support replies, so the unread dots show without opening the chat.
     // And words changed elsewhere (another device, an AI client), so the lists are current.
+    // And notification taps that didn't reach the server, so those pushes don't count as ignored.
     val refreshFeatureAccess = koinInject<RefreshFeatureAccessUseCase>()
     val refreshCredits = koinInject<RefreshCreditsUseCase>()
     val syncDeviceTimezone = koinInject<SyncDeviceTimezoneUseCase>()
     val syncSupportReplies = koinInject<SyncSupportRepliesUseCase>()
     val refreshWords = koinInject<RefreshWordsUseCase>()
+    val sendPendingNotificationOpens = koinInject<SendPendingNotificationOpensUseCase>()
     val scope = rememberCoroutineScope()
-    LifecycleResumeEffect(refreshFeatureAccess, refreshCredits, syncDeviceTimezone, syncSupportReplies, refreshWords) {
+    LifecycleResumeEffect(
+        refreshFeatureAccess, refreshCredits, syncDeviceTimezone, syncSupportReplies, refreshWords,
+        sendPendingNotificationOpens,
+    ) {
         scope.launch { refreshFeatureAccess() }
         scope.launch { refreshCredits() }
         scope.launch { syncDeviceTimezone() }
         scope.launch { syncSupportReplies(Unit) }
         scope.launch { refreshWords(Unit) }
+        scope.launch { sendPendingNotificationOpens(Unit) }
         onPauseOrDispose { }
     }
 

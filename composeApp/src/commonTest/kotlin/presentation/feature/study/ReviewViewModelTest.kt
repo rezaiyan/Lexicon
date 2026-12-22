@@ -107,6 +107,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
     private class FakeRescueEngagementRepository : INotificationEngagementRepository {
         val completedRescues = mutableListOf<Long>()
         override suspend fun reportOpened(notificationLogId: Long): Try<Unit> = Try.success(Unit)
+        override suspend fun sendPendingOpens(): Try<Unit> = Try.success(Unit)
         override suspend fun reportRescueCompleted(rescueId: Long): Try<Unit> {
             completedRescues += rescueId
             return Try.success(Unit)
