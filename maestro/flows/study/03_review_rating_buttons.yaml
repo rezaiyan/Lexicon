@@ -6,8 +6,8 @@ tags:
 ---
 # Test: Rating buttons appear after card flip during review.
 #
-# Verifies that the "Tap card to reveal" hint is shown before flipping,
-# and that "Did you get it?", "Nope", and "Got it!" buttons appear after flip.
+# Verifies that the "Show Answer" button is shown before flipping,
+# and that the "Again" and "Got it" buttons appear after flip.
 #
 # Requires: At least one word exists in the library.
 
@@ -17,25 +17,32 @@ tags:
 - runFlow: ../utils/add_test_word.yaml
 
 # Tapping "Start Review" reviews all due words (long-press would ask for a tag).
-- tapOn: "Start Review"
+- tapOn: "Start|Next round"
 
-# Before flipping: the hint must be visible.
-- assertVisible: "Tap card to reveal"
+# When only new words are due, they are shown with their meaning before the first question.
+- waitForAnimationToEnd
+- repeat:
+    times: 30
+    while:
+      visible: "Got it, next word"
+    commands:
+      - tapOn: "Got it, next word"
+      - waitForAnimationToEnd
+
+# Before flipping: the one button shows the answer.
+- assertVisible: "Show Answer"
 
 # Note: Rating buttons use graphicsLayer alpha animation, so they remain in the
 # accessibility tree even when visually hidden. We skip assertNotVisible checks
 # and instead verify they become interactable after flipping.
 
 # Flip the card by tapping the card area.
-- tapOn:
-    point: "50%,40%"
+- tapOn: "Show Answer"
 
-# After flipping: the rating prompt must appear.
-- assertVisible: "Did you get it?"
+# After flipping: the rating buttons must appear.
+- assertVisible: "Again"
 
-# Both rating buttons must be visible.
-- assertVisible: "Nope"
-- assertVisible: "Got it!"
+- assertVisible: "Got it"
 
 # Close the review without rating to avoid modifying word state.
 - tapOn: "Close"

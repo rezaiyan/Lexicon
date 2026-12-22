@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import components.sheet.ConfirmSheetContent
+import domain.word.model.CardKind
 import expects.BackHandler
 import feature.study.CardExample
 import feature.study.ReviewState
@@ -94,25 +95,30 @@ fun ReviewScreen(
             is ReviewState.Empty -> EmptyState(nextDueAt = reviewState.nextDueAt, onDismiss = onDismiss)
 
             is ReviewState.Active -> ReviewContent(
-                words = reviewState.words,
-                currentIndex = reviewState.currentIndex,
-                isFlipped = reviewState.isFlipped,
-                reviewType = reviewState.reviewType,
-                onClose = if (reviewState.reviewType == ReviewType.BROWSE) onDismiss else showExitConfirmation,
-                onFlip = viewModel::flipCard,
-                onNavigateBack = viewModel::navigateBack,
-                onNavigateForward = viewModel::navigateForward,
-                onReview = viewModel::reviewWord,
-                onEdit = {
-                    overlayHost.showSizeToFitBottomSheet(tag = "edit-word") { nav ->
-                        EditWordSheetContent(
-                            word = reviewState.currentWord,
-                            navigator = nav,
-                            onSave = viewModel::updateWord,
-                            onDelete = { viewModel.deleteWord(reviewState.currentWord.id) },
-                        )
-                    }
-                },
+                active = reviewState,
+                actions = ReviewActions(
+                    onClose = if (reviewState.reviewType == ReviewType.BROWSE) onDismiss else showExitConfirmation,
+                    onFlip = viewModel::flipCard,
+                    onReview = viewModel::reviewWord,
+                    onUndo = viewModel::undoReview,
+                    onMeetNext = viewModel::meetNext,
+                    onNavigateBack = viewModel::navigateBack,
+                    onNavigateForward = viewModel::navigateForward,
+                    onEdit = {
+                        overlayHost.showSizeToFitBottomSheet(tag = "edit-word") { nav ->
+                            EditWordSheetContent(
+                                word = reviewState.currentWord,
+                                navigator = nav,
+                                onSave = viewModel::updateWord,
+                                onDelete = { viewModel.deleteWord(reviewState.currentWord.id) },
+                            )
+                        }
+                    },
+                    onSpeak = viewModel::speakWord,
+                    onSkipListening = viewModel::skipListening,
+                    onAutoPlayToggle = viewModel::setAutoPlay,
+                    onSpeechRateChanged = viewModel::setTtsSpeechRate,
+                ),
                 typing = reviewState.currentTyped.let { typed ->
                     CardTyping(
                         text = typed?.text,
@@ -123,7 +129,9 @@ fun ReviewScreen(
                     )
                 }.takeIf {
                     // Typing a word you have barely met is a wall; it is offered once the word is settling in.
-                    reviewState.reviewType == ReviewType.REVIEW && reviewState.currentWord.level >= TYPING_MIN_LEVEL
+                    reviewState.reviewType == ReviewType.REVIEW &&
+                        reviewState.currentKind == CardKind.Read &&
+                        reviewState.currentWord.level >= TYPING_MIN_LEVEL
                 },
                 example = reviewState.currentExample?.status.let { status ->
                     CardExampleAction(
@@ -135,23 +143,13 @@ fun ReviewScreen(
                     )
                 },
                 ttsState = state.ttsState,
-                onSpeakClick = viewModel::speakWord,
-                isAutoPlayEnabled = reviewState.isAutoPlayEnabled,
-                onAutoPlayToggle = viewModel::setAutoPlay,
                 speechRate = state.speechRate,
-                onSpeechRateChanged = viewModel::setTtsSpeechRate,
-                isMeeting = reviewState.isMeeting,
-                onMeetNext = viewModel::meetNext,
             )
 
             is ReviewState.Completed -> ReviewCompletionContent(
-                knownCount = reviewState.knownCount,
-                unknownCount = reviewState.unknownCount,
-                missedWords = reviewState.missedWords,
-                newStreak = reviewState.newStreak,
-                outro = reviewState.outro,
-                moreDue = reviewState.moreDue,
-                onKeepGoing = viewModel::keepGoing,
+                completed = reviewState,
+                onNextRound = viewModel::keepGoing,
+                onReviewMissed = viewModel::reviewMissed,
                 onDismiss = viewModel::acknowledgeCompletion,
             )
         }

@@ -107,11 +107,8 @@
     <string name="hard">困难</string>
     <string name="good">好</string>
     <string name="easy">简单</string>
-    <string name="forgot">不记得</string>
-    <string name="remembered">记住了!</string>
-    <string name="did_you_remember">你知道吗？</string>
-    <string name="restart">很快会再出现</string>
-    <string name="advance">继续加油!</string>
+    <string name="forgot">再来一次</string>
+    <string name="remembered">记住了</string>
     <string name="browse_your_words">浏览你的单词</string>
     <string name="back">上一个</string>
     <string name="next">下一个</string>
@@ -425,7 +422,6 @@
     <string name="sign_in_google">使用 Google 登录</string>
     <string name="sign_in_apple">使用 Apple 登录</string>
     <string name="sign_in_failed">登录失败。请重试。</string>
-    <string name="tap_card_to_reveal">点击卡片查看</string>
 
     <!-- Edit Profile -->
     <string name="edit_profile">编辑资料</string>
@@ -740,7 +736,6 @@
     <string name="server_status_retry">重试</string>
     <string name="study_today_progress">今天 %1$d / %2$d 个单词</string>
     <string name="study_today_done">目标完成 · %1$d 个单词</string>
-    <string name="completion_keep_going">继续 · 再来 %1$d 个</string>
     <string name="completion_done_for_now">今天先到这里</string>
     <string name="review_type_answer">输入答案</string>
     <string name="review_type_answer_hint">意思…</string>
@@ -779,7 +774,6 @@
     <string name="today_step_use_done">今天已用过这些词</string>
     <string name="today_minutes">约 %1$d 分钟</string>
     <string name="today_skip">今天跳过</string>
-    <string name="today_continue">继续</string>
     <string name="today_play">玩一局</string>
     <string name="today_done_title">今天完成了</string>
     <string name="today_tomorrow">明天：复习 %1$d · 新词 %2$d</string>
@@ -852,23 +846,7 @@
     <string name="add_words_to_start">添加单词，开启你的学习之旅</string>
     <string name="session_complete">本次学习完成！</string>
     <string name="you_reviewed_cards">你复习了 %1$d 张卡片</string>
-    <string name="completion_perfect_title">满分！</string>
-    <string name="completion_perfect_message">记忆无懈可击，每个单词都答对了。</string>
-    <string name="completion_great_title">非常出色！</string>
-    <string name="completion_great_message">你的记忆很敏锐，保持这股劲头。</string>
-    <string name="completion_good_title">表现不错！</string>
-    <string name="completion_good_message">记得很好。答错的单词下次会记住的。</string>
-    <string name="completion_okay_title">在进步！</string>
-    <string name="completion_okay_message">每次复习都会加深记忆，你正在积累成果。</string>
-    <string name="completion_tough_title">每次复习都算数！</string>
-    <string name="completion_tough_message">难记的单词需要时间。你来了，这才是最重要的。</string>
-    <string name="completion_remembered">记住了</string>
-    <string name="completion_forgot">忘记了</string>
-    <string name="completion_score_percent">%1$d%</string>
-    <string name="completion_cards_reviewed">已复习 %1$d 张卡片</string>
     <string name="completion_streak_days">连续 %1$d 天</string>
-    <string name="completion_missed_title">本次答错的</string>
-    <string name="completion_recalled">已记起</string>
     <string name="back_to_study">返回学习</string>
     <string name="nothing_due_message">现在没有可复习的单词。间隔重复在适当休息时效果最好。</string>
     <string name="stage_words_string">%1$s 单词</string>
@@ -1356,4 +1334,32 @@
     <string name="stage_strong_description">3 到 14 天后再次出现</string>
     <string name="stage_known">已掌握</string>
     <string name="stage_known_description">一个月后再次出现</string>
+    <string name="undo_last_answer">撤销上一个回答</string>
+    <string name="return_minutes">%1$d 分钟后</string>
+    <string name="return_tomorrow">明天</string>
+    <string name="card_listen_hint">先听，再回想它的意思</string>
+    <string name="card_cant_listen">现在不方便听</string>
+    <string name="card_gap_hint">哪个单词合适？</string>
+    <string name="review_round">第 %1$d 轮，共 %2$d 轮</string>
+    <string name="round_done">本轮完成</string>
+    <string name="next_round">下一轮</string>
+    <string name="summary_none">每看一次，下一次就更容易。</string>
+    <plurals name="return_days">
+        <item quantity="other">%1$d 天后</item>
+    </plurals>
+    <plurals name="summary_moved_up">
+        <item quantity="other">%1$d 个单词升级了</item>
+    </plurals>
+    <plurals name="summary_now_known">
+        <item quantity="other">%1$d 个已掌握</item>
+    </plurals>
+    <plurals name="summary_review_missed">
+        <item quantity="other">复习没记住的 %1$d 个单词</item>
+    </plurals>
+    <plurals name="today_round_size">
+        <item quantity="other">%1$d 个单词 · %2$d 分钟</item>
+    </plurals>
+    <plurals name="today_words_known">
+        <item quantity="other">已掌握 %1$d 个单词</item>
+    </plurals>
 </resources>

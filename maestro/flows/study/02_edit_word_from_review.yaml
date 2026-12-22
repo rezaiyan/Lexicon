@@ -19,20 +19,29 @@ tags:
 - runFlow: ../utils/add_test_word.yaml
 
 # Tapping "Start Review" reviews all due words (long-press would ask for a tag).
-- tapOn: "Start Review"
+- tapOn: "Start|Next round"
 
-# The review sheet should open. Wait for the "Tap card to reveal" hint.
-- assertVisible: "Tap card to reveal"
+# When only new words are due, they are shown with their meaning before the first question.
+- waitForAnimationToEnd
+- repeat:
+    times: 30
+    while:
+      visible: "Got it, next word"
+    commands:
+      - tapOn: "Got it, next word"
+      - waitForAnimationToEnd
+
+# The review sheet should open. Wait for the "Show Answer" button.
+- assertVisible: "Show Answer"
 
 # Tap the card area to flip it (center of the card).
-- tapOn:
-    point: "50%,40%"
+- tapOn: "Show Answer"
 
 # Wait for the flip animation to complete.
 - waitForAnimationToEnd
 
 # After flipping, the rating section should appear.
-- assertVisible: "Did you get it?"
+- assertVisible: "Again"
 
 # Tap "Edit" below the card to open the EditWordDialog.
 # The Edit button is a small Row; use scrollUntilVisible then tap to ensure accuracy.

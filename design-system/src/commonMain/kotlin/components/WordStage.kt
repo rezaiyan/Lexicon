@@ -1,5 +1,7 @@
 package components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,13 +60,15 @@ private const val METER_STEPS = 6
 fun StageMeter(level: Int, stage: WordStage, modifier: Modifier = Modifier) {
     val empty = MaterialTheme.colorScheme.outlineVariant
     val filled = stage.color
+    val spec = tween<Color>(Theme.motion.durationMedium)
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(MeterGap)) {
         repeat(METER_STEPS) { step ->
+            val color by animateColorAsState(if (step < level) filled else empty, spec, label = "meterStep")
             Box(
                 Modifier
                     .size(width = MeterStepWidth, height = MeterStepHeight)
                     .clip(RoundedCornerShape(Theme.shapes.pill))
-                    .background(if (step < level) filled else empty),
+                    .background(color),
             )
         }
     }

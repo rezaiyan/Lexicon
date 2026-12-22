@@ -2,8 +2,11 @@ package feature.study
 
 import domain.tts.model.TtsSettings
 import domain.tts.model.TtsState
-import domain.word.model.Word
+import domain.word.model.CardKind
+import domain.word.model.LearningStage
+import domain.word.model.ReviewRound
 import domain.word.model.ReviewSource
+import domain.word.model.Word
 import feature.study.model.ReviewError
 import feature.study.model.ReviewType
 
@@ -34,10 +37,15 @@ sealed class ReviewState {
         val currentIndex: Int = 0,
         val isFlipped: Boolean = false,
         val reviewType: ReviewType,
-        val knownCount: Int = 0,
-        val unknownCount: Int = 0,
         val isAutoPlayEnabled: Boolean = false,
-        val missedWords: List<Word> = emptyList(),
+        /** Answers so far, in the order given. */
+        val results: List<ReviewedWord> = emptyList(),
+        /** How each card asks, by word id; [CardKind.Read] when missing. */
+        val kinds: Map<Int, CardKind> = emptyMap(),
+        /** Which of today's rounds this is; null outside the daily plan. */
+        val round: ReviewRound? = null,
+        /** The last rating can still be taken back. */
+        val canUndo: Boolean = false,
         val typed: TypedAnswer? = null,
         val example: CardExample? = null,
         /**
@@ -49,6 +57,9 @@ sealed class ReviewState {
         val isMeeting: Boolean = false,
     ) : ReviewState() {
         val currentWord: Word get() = words[currentIndex]
+        val currentKind: CardKind get() = kindOf(currentWord)
+
+        fun kindOf(word: Word): CardKind = kinds[word.id] ?: CardKind.Read
 
         /** The typed answer for the card on screen; another card's is ignored. */
         val currentTyped: TypedAnswer? get() = typed?.takeIf { it.wordId == currentWord.id }
@@ -68,15 +79,29 @@ sealed class ReviewState {
     }
 
     data class Completed(
-        val knownCount: Int,
-        val unknownCount: Int,
-        val missedWords: List<Word> = emptyList(),
+        val results: List<ReviewedWord> = emptyList(),
+        val round: ReviewRound? = null,
         val newStreak: Int? = null,
         /** Closing line of a comeback rescue session, written for this learner; null otherwise. */
         val outro: String? = null,
         /** Cards the next session would hold ("Keep going"); 0 when nothing more is due. */
         val moreDue: Int = 0,
-    ) : ReviewState()
+    ) : ReviewState() {
+        val missed: List<ReviewedWord> get() = results.filterNot { it.wasCorrect }
+
+        /** Words that climbed to a stronger stage. */
+        val movedUp: Int get() = results.count { it.stageAfter > it.stageBefore }
+
+        /** Words that reached the last stage. */
+        val nowKnown: Int
+            get() = results.count { it.stageAfter > it.stageBefore && it.stageAfter == LearningStage.entries.last() }
+    }
+}
+
+/** A word as it is after its rating. */
+data class ReviewedWord(val word: Word, val previousLevel: Int, val wasCorrect: Boolean) {
+    val stageBefore: LearningStage get() = LearningStage.fromLevel(previousLevel)
+    val stageAfter: LearningStage get() = LearningStage.fromLevel(word.level)
 }
 
 sealed class ReviewEffect {

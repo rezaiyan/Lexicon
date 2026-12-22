@@ -139,20 +139,6 @@
     <string name="you_reviewed_cards">%1$d 枚のカードを復習しました</string>
 
     <!-- Review Completion - Performance Tiers -->
-    <string name="completion_perfect_title">満点！</string>
-    <string name="completion_perfect_message">完璧な記憶力。すべての単語を正解しました。</string>
-    <string name="completion_great_title">素晴らしい！</string>
-    <string name="completion_great_message">記憶力が冴えています。この勢いを続けましょう。</string>
-    <string name="completion_good_title">良いセッション！</string>
-    <string name="completion_good_message">良い思い出し力です。間違えた単語は次回定着します。</string>
-    <string name="completion_okay_title">進歩しています！</string>
-    <string name="completion_okay_message">復習するたびに記憶が強化されます。着実に積み上げています。</string>
-    <string name="completion_tough_title">復習は力なり！</string>
-    <string name="completion_tough_message">難しい単語には時間がかかります。取り組んだことが大切です。</string>
-    <string name="completion_remembered">覚えていた</string>
-    <string name="completion_forgot">忘れた</string>
-    <string name="completion_score_percent">%1$d%</string>
-    <string name="completion_cards_reviewed">%1$d 枚復習</string>
 
 
     <!-- Review Screen -->
@@ -164,11 +150,8 @@
     <string name="hard">難しい</string>
     <string name="good">良い</string>
     <string name="easy">簡単</string>
-    <string name="forgot">ダメだった</string>
-    <string name="remembered">覚えてた！</string>
-    <string name="did_you_remember">思い出せましたか？</string>
-    <string name="restart">また近いうちに</string>
-    <string name="advance">続ける</string>
+    <string name="forgot">もう一度</string>
+    <string name="remembered">覚えてた</string>
     <string name="browse_your_words">単語を閲覧する</string>
     <string name="back">戻る</string>
     <string name="next">次へ</string>
@@ -565,7 +548,6 @@
     <string name="sign_in_google">Googleでサインイン</string>
     <string name="sign_in_apple">Appleでサインイン</string>
     <string name="sign_in_failed">サインインに失敗しました。もう一度お試しください。</string>
-    <string name="tap_card_to_reveal">カードをタップして表示</string>
 
     <!-- Edit Profile -->
     <string name="edit_profile">プロフィールを編集</string>
@@ -897,7 +879,6 @@
     <string name="server_status_retry">再試行</string>
     <string name="study_today_progress">今日 %1$d / %2$d 語</string>
     <string name="study_today_done">目標達成 · %1$d 語</string>
-    <string name="completion_keep_going">続ける · あと %1$d 語</string>
     <string name="completion_done_for_now">今日はここまで</string>
     <string name="review_type_answer">答えを入力</string>
     <string name="review_type_answer_hint">意味…</string>
@@ -936,7 +917,6 @@
     <string name="today_step_use_done">今日の単語を使いました</string>
     <string name="today_minutes">約%1$d分</string>
     <string name="today_skip">今日はスキップ</string>
-    <string name="today_continue">続ける</string>
     <string name="today_play">1ラウンド遊ぶ</string>
     <string name="today_done_title">今日は完了</string>
     <string name="today_tomorrow">明日: 復習 %1$d · 新規 %2$d</string>
@@ -969,8 +949,6 @@
     <string name="due_count">今日の分 %1$s</string>
     <string name="skip_tag_selector_label">今後は確認せず、いつもすべての単語を復習する</string>
     <string name="completion_streak_days">%1$d日連続</string>
-    <string name="completion_missed_title">今回まちがえた単語</string>
-    <string name="completion_recalled">思い出せた</string>
     <string name="back_to_study">学習に戻る</string>
     <string name="nothing_due_message">今は復習する単語がありません。間隔反復は休みを挟むと効果的です。</string>
     <string name="next_review_in">次の復習まで %1$s</string>
@@ -1371,4 +1349,32 @@
     <string name="stage_strong_description">3〜14日後に再登場</string>
     <string name="stage_known">習得済み</string>
     <string name="stage_known_description">1か月後に再登場</string>
+    <string name="undo_last_answer">最後の回答を取り消す</string>
+    <string name="return_minutes">%1$d分後</string>
+    <string name="return_tomorrow">明日</string>
+    <string name="card_listen_hint">聞いて意味を思い出しましょう</string>
+    <string name="card_cant_listen">今は聞けません</string>
+    <string name="card_gap_hint">どの単語が入りますか？</string>
+    <string name="review_round">ラウンド %1$d / %2$d</string>
+    <string name="round_done">ラウンド完了</string>
+    <string name="next_round">次のラウンド</string>
+    <string name="summary_none">見るたびに、次はもっと簡単になります。</string>
+    <plurals name="return_days">
+        <item quantity="other">%1$d日後</item>
+    </plurals>
+    <plurals name="summary_moved_up">
+        <item quantity="other">%1$d語がレベルアップ</item>
+    </plurals>
+    <plurals name="summary_now_known">
+        <item quantity="other">%1$d語が習得済みに</item>
+    </plurals>
+    <plurals name="summary_review_missed">
+        <item quantity="other">間違えた%1$d語を復習</item>
+    </plurals>
+    <plurals name="today_round_size">
+        <item quantity="other">%1$d語 · %2$d分</item>
+    </plurals>
+    <plurals name="today_words_known">
+        <item quantity="other">%1$d語を習得済み</item>
+    </plurals>
 </resources>

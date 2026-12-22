@@ -1,8 +1,6 @@
 package feature.study.ui.review
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,9 +12,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -24,11 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -36,216 +34,172 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import components.PrimaryButton
-import components.animation.ConfettiOverlay
+import components.StageMeter
+import components.WordStage
 import components.animation.staggeredFadeSlide
 import components.sheet.SheetGroup
-import components.sheet.SheetSectionLabel
-import domain.word.model.Word
+import feature.study.ReviewState
+import feature.study.ReviewedWord
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.completion_done_for_now
-import lexicon.resources.generated.resources.completion_good_message
-import lexicon.resources.generated.resources.completion_good_title
-import lexicon.resources.generated.resources.completion_great_message
-import lexicon.resources.generated.resources.completion_great_title
-import lexicon.resources.generated.resources.completion_keep_going
-import lexicon.resources.generated.resources.completion_missed_title
-import lexicon.resources.generated.resources.completion_okay_message
-import lexicon.resources.generated.resources.completion_okay_title
-import lexicon.resources.generated.resources.completion_perfect_message
-import lexicon.resources.generated.resources.completion_perfect_title
 import lexicon.resources.generated.resources.completion_streak_days
-import lexicon.resources.generated.resources.completion_tough_message
-import lexicon.resources.generated.resources.completion_tough_title
 import lexicon.resources.generated.resources.done
+import lexicon.resources.generated.resources.next_round
+import lexicon.resources.generated.resources.review_round
+import lexicon.resources.generated.resources.round_done
+import lexicon.resources.generated.resources.summary_moved_up
+import lexicon.resources.generated.resources.summary_none
+import lexicon.resources.generated.resources.summary_now_known
+import lexicon.resources.generated.resources.summary_review_missed
+import lexicon.resources.generated.resources.word_count_label
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
 import theme.legible
 
+private const val MINUTE_MS = 60_000L
+
 /**
- * Review session summary: score ring, tier title and message, streak, remembered/forgot split and the
- * words to revisit, scrolling above a pinned Done footer. Confetti plays behind, scaled to the score.
+ * After a round: what moved, each word with when it returns, and the next step. With more words due
+ * it is a short breath before the next round, otherwise the session's summary. Quiet on purpose: the
+ * day has one celebration, when it is done.
  */
 @Composable
-fun ReviewCompletionContent(
-    knownCount: Int,
-    unknownCount: Int,
-    missedWords: List<Word>,
-    newStreak: Int?,
+internal fun ReviewCompletionContent(
+    completed: ReviewState.Completed,
+    onNextRound: () -> Unit,
+    onReviewMissed: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    outro: String? = null,
-    moreDue: Int = 0,
-    onKeepGoing: () -> Unit = {},
 ) {
-    val totalCount = knownCount + unknownCount
-    val scorePercent = if (totalCount > 0) (knownCount * 100) / totalCount else 0
-    val tier = remember(scorePercent) { PerformanceTier.fromScore(scorePercent) }
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {}),
-    ) {
-        if (knownCount > 0) {
-            ConfettiOverlay(
-                particleCount = when {
-                    scorePercent == 100 -> 140
-                    scorePercent >= 80 -> 100
-                    scorePercent >= 60 -> 70
-                    else -> 50
-                },
-                durationMs = 4000,
-            )
-        }
-
-        Column(Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Theme.spacing.md)
-                    .padding(top = Theme.spacing.xxl, bottom = Theme.spacing.lg),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
-            ) {
-                ScoreRing(
-                    scorePercent = scorePercent,
-                    gradientColors = tier.gradientColors,
-                    modifier = Modifier.staggeredFadeSlide(index = 0),
-                )
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
-                    modifier = Modifier.staggeredFadeSlide(index = 1),
-                ) {
-                    Text(
-                        text = stringResource(tier.titleRes),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    Text(
-                        text = stringResource(tier.messageRes),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                    if (outro != null) {
-                        Text(
-                            text = outro,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(top = Theme.spacing.xxs),
-                        )
-                    }
-                    if (newStreak != null && newStreak > 0) {
-                        StreakBadge(streakDays = newStreak, modifier = Modifier.padding(top = Theme.spacing.xxs))
-                    }
-                }
-
-                StatsSection(
-                    knownCount = knownCount,
-                    unknownCount = unknownCount,
-                    modifier = Modifier.staggeredFadeSlide(index = 2),
-                )
-
-                if (missedWords.isNotEmpty()) {
-                    MissedWordsSection(
-                        words = missedWords,
-                        modifier = Modifier.staggeredFadeSlide(index = 3),
-                    )
-                }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Theme.opacity.overlay))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.sm),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                // More cards waiting: keeping the momentum is the main action, stopping the second.
-                PrimaryButton(
-                    text = if (moreDue > 0) {
-                        stringResource(Res.string.completion_keep_going, moreDue)
-                    } else {
-                        stringResource(Res.string.done)
-                    },
-                    onClick = if (moreDue > 0) onKeepGoing else onDismiss,
-                )
-                if (moreDue > 0) {
-                    TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(text = stringResource(Res.string.completion_done_for_now))
+    val hasNextRound = completed.moreDue > 0
+    Column(modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Theme.spacing.md)
+                .padding(top = Theme.spacing.xl, bottom = Theme.spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
+        ) {
+            DoneMark(Modifier.staggeredFadeSlide(index = 0))
+            Headline(completed, hasNextRound, Modifier.staggeredFadeSlide(index = 1))
+            if (completed.results.isNotEmpty()) {
+                SheetGroup(Modifier.staggeredFadeSlide(index = 2)) {
+                    completed.results.forEachIndexed { index, result ->
+                        if (index > 0) {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Theme.opacity.overlay),
+                                modifier = Modifier.padding(start = Theme.spacing.md),
+                            )
+                        }
+                        ResultRow(result)
                     }
                 }
             }
         }
-    }
-}
-
-// ─── Performance Tiers ──────────────────────────────────────────────────────
-
-internal enum class PerformanceTier(
-    val titleRes: org.jetbrains.compose.resources.StringResource,
-    val messageRes: org.jetbrains.compose.resources.StringResource,
-    val gradientColors: List<Color>,
-) {
-    PERFECT(
-        titleRes = Res.string.completion_perfect_title,
-        messageRes = Res.string.completion_perfect_message,
-        gradientColors = listOf(AppColors.secondary, AppColors.accentEmerald),
-    ),
-    GREAT(
-        titleRes = Res.string.completion_great_title,
-        messageRes = Res.string.completion_great_message,
-        gradientColors = listOf(AppColors.primary, AppColors.accentLavender),
-    ),
-    GOOD(
-        titleRes = Res.string.completion_good_title,
-        messageRes = Res.string.completion_good_message,
-        gradientColors = listOf(AppColors.primary, AppColors.accentSkyBlue),
-    ),
-    OKAY(
-        titleRes = Res.string.completion_okay_title,
-        messageRes = Res.string.completion_okay_message,
-        gradientColors = listOf(AppColors.tertiary, AppColors.accentAmber),
-    ),
-    TOUGH(
-        titleRes = Res.string.completion_tough_title,
-        messageRes = Res.string.completion_tough_message,
-        gradientColors = listOf(AppColors.tertiary, AppColors.error),
-    );
-
-    companion object {
-        fun fromScore(percent: Int): PerformanceTier = when {
-            percent == 100 -> PERFECT
-            percent >= 80 -> GREAT
-            percent >= 60 -> GOOD
-            percent >= 40 -> OKAY
-            else -> TOUGH
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.sm),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val missed = completed.missed.size
+            when {
+                hasNextRound -> {
+                    PrimaryButton(
+                        text = stringResource(Res.string.next_round),
+                        badge = completed.moreDue.let { pluralStringResource(Res.plurals.word_count_label, it, it) },
+                        onClick = onNextRound,
+                    )
+                    SecondaryAction(stringResource(Res.string.completion_done_for_now), onDismiss)
+                }
+                missed > 0 -> {
+                    PrimaryButton(
+                        text = pluralStringResource(Res.plurals.summary_review_missed, missed, missed),
+                        onClick = onReviewMissed,
+                    )
+                    SecondaryAction(stringResource(Res.string.done), onDismiss)
+                }
+                else -> PrimaryButton(text = stringResource(Res.string.done), onClick = onDismiss)
+            }
         }
     }
 }
-
-// ─── Streak Badge ────────────────────────────────────────────────────────────
 
 @Composable
-private fun StreakBadge(
-    streakDays: Int,
-    modifier: Modifier = Modifier,
-) {
+private fun SecondaryAction(text: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(text) }
+}
+
+@Composable
+private fun DoneMark(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.size(72.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Rounded.Check,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.size(40.dp),
+        )
+    }
+}
+
+@Composable
+private fun Headline(completed: ReviewState.Completed, hasNextRound: Boolean, modifier: Modifier = Modifier) {
+    val moved = if (completed.movedUp == 0) {
+        stringResource(Res.string.summary_none)
+    } else {
+        pluralStringResource(Res.plurals.summary_moved_up, completed.movedUp, completed.movedUp)
+    }
+    val known = completed.nowKnown.takeIf { it > 0 }
+        ?.let { pluralStringResource(Res.plurals.summary_now_known, it, it) }
+    val round = completed.round
+    // Between rounds the count leads; at the end what the session changed does.
+    val title = when {
+        !hasNextRound -> moved
+        round != null -> stringResource(Res.string.review_round, round.number, round.total)
+        else -> stringResource(Res.string.round_done)
+    }
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        val changes = listOfNotNull(moved.takeIf { hasNextRound }, known).joinToString(" · ")
+        listOfNotNull(changes.ifEmpty { null }, completed.outro).forEach { line ->
+            Text(
+                text = line,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        completed.newStreak?.takeIf { it > 0 && !hasNextRound }?.let { StreakBadge(it) }
+    }
+}
+
+@Composable
+private fun StreakBadge(days: Int) {
+    val color = MaterialTheme.colorScheme.tertiary
     Row(
-        modifier = modifier
+        modifier = Modifier
+            .padding(top = Theme.spacing.xxs)
             .clip(RoundedCornerShape(Theme.shapes.pill))
-            .background(AppColors.tertiary.copy(alpha = Theme.opacity.focus))
+            .background(color.copy(alpha = Theme.opacity.focus))
             .padding(horizontal = Theme.spacing.sm, vertical = Theme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
@@ -253,64 +207,56 @@ private fun StreakBadge(
         Icon(
             imageVector = Icons.Rounded.LocalFireDepartment,
             contentDescription = null,
-            tint = AppColors.tertiary,
-            modifier = Modifier.size(18.dp),
+            tint = color,
+            modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
         )
         Text(
-            text = stringResource(Res.string.completion_streak_days, streakDays),
+            text = stringResource(Res.string.completion_streak_days, days),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = AppColors.tertiary.legible(),
+            color = color.legible(),
         )
     }
 }
 
-// ─── Missed Words Section ────────────────────────────────────────────────────
-
+/** A reviewed word: where it stands now and when it returns. */
 @Composable
-private fun MissedWordsSection(
-    words: List<Word>,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+private fun ResultRow(result: ReviewedWord) {
+    val word = result.word
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
     ) {
-        SheetSectionLabel(stringResource(Res.string.completion_missed_title))
-        SheetGroup {
-            words.forEachIndexed { index, word ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
-                ) {
-                    Text(
-                        text = word.originalWord,
-                        style = Theme.word.row,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = word.translation,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.End,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                if (index < words.lastIndex) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Theme.opacity.overlay),
-                        modifier = Modifier.padding(start = Theme.spacing.md),
-                    )
-                }
-            }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = word.originalWord,
+                style = Theme.word.row,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = word.translation,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs)) {
+            StageMeter(level = word.level, stage = WordStage.entries[result.stageAfter.ordinal])
+            Text(
+                text = returnTime((word.nextReviewDate - word.lastReviewDate) / MINUTE_MS),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (result.wasCorrect) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.tertiary.legible()
+                },
+            )
         }
     }
 }

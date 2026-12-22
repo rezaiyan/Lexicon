@@ -139,20 +139,6 @@
     <string name="you_reviewed_cards">Powtórzyłeś %1$d kart</string>
 
     <!-- Review Completion - Performance Tiers -->
-    <string name="completion_perfect_title">Perfekcyjny wynik!</string>
-    <string name="completion_perfect_message">Niezawodna pamięć. Każde słowo trafiło w punkt.</string>
-    <string name="completion_great_title">Znakomicie!</string>
-    <string name="completion_great_message">Twoja pamięć jest ostra. Utrzymaj ten impet.</string>
-    <string name="completion_good_title">Dobra sesja!</string>
-    <string name="completion_good_message">Dobre przypominanie. Pominięte słowa utrwalą się następnym razem.</string>
-    <string name="completion_okay_title">Robisz postępy!</string>
-    <string name="completion_okay_message">Każda powtórka wzmacnia pamięć. Budujesz coś wartościowego.</string>
-    <string name="completion_tough_title">Każda powtórka się liczy!</string>
-    <string name="completion_tough_message">Trudne słowa wymagają czasu. Ważne, że się pojawiłeś.</string>
-    <string name="completion_remembered">Zapamiętane</string>
-    <string name="completion_forgot">Zapomniane</string>
-    <string name="completion_score_percent">%1$d%</string>
-    <string name="completion_cards_reviewed">%1$d kart powtórzonych</string>
 
 
     <!-- Review Screen -->
@@ -164,11 +150,8 @@
     <string name="hard">Trudne</string>
     <string name="good">Dobrze</string>
     <string name="easy">Łatwe</string>
-    <string name="forgot">Nie wiem</string>
-    <string name="remembered">Wiem!</string>
-    <string name="did_you_remember">Udało się?</string>
-    <string name="restart">Wróci wkrótce</string>
-    <string name="advance">Kontynuuj</string>
+    <string name="forgot">Jeszcze raz</string>
+    <string name="remembered">Wiem</string>
     <string name="browse_your_words">Przeglądaj swoje słowa</string>
     <string name="back">Wróć</string>
     <string name="next">Dalej</string>
@@ -565,7 +548,6 @@
     <string name="sign_in_google">Zaloguj się przez Google</string>
     <string name="sign_in_apple">Zaloguj się przez Apple</string>
     <string name="sign_in_failed">Logowanie nie powiodło się. Spróbuj ponownie.</string>
-    <string name="tap_card_to_reveal">Dotknij kartę, aby odsłonić</string>
 
     <!-- Edit Profile -->
     <string name="edit_profile">Edytuj profil</string>
@@ -900,7 +882,6 @@
     <string name="server_status_retry">Spróbuj ponownie</string>
     <string name="study_today_progress">%1$d / %2$d słów dzisiaj</string>
     <string name="study_today_done">Cel osiągnięty · %1$d słów</string>
-    <string name="completion_keep_going">Dalej · jeszcze %1$d</string>
     <string name="completion_done_for_now">Na razie wystarczy</string>
     <string name="review_type_answer">Wpisz odpowiedź</string>
     <string name="review_type_answer_hint">Znaczenie…</string>
@@ -951,7 +932,6 @@
     <string name="today_step_use_done">Słowa użyte dziś</string>
     <string name="today_minutes">ok. %1$d min</string>
     <string name="today_skip">Pomiń dziś</string>
-    <string name="today_continue">Dalej</string>
     <string name="today_play">Zagraj rundę</string>
     <string name="today_done_title">Dzień zrobiony</string>
     <string name="today_tomorrow">Jutro: %1$d do powtórki · %2$d nowych</string>
@@ -996,8 +976,6 @@
     <string name="due_count">%1$s na dziś</string>
     <string name="skip_tag_selector_label">Nie pytaj ponownie, zawsze powtarzaj wszystkie słowa</string>
     <string name="completion_streak_days">Seria dni: %1$d</string>
-    <string name="completion_missed_title">Pominięte w tej sesji</string>
-    <string name="completion_recalled">zapamiętane</string>
     <string name="back_to_study">Wróć do nauki</string>
     <string name="nothing_due_message">Nie ma teraz słów do powtórki. Powtórki w odstępach działają najlepiej z przerwami.</string>
     <string name="next_review_in">Następna powtórka za %1$s</string>
@@ -1413,4 +1391,50 @@
     <string name="stage_strong_description">Wraca za 3 do 14 dni</string>
     <string name="stage_known">Znane</string>
     <string name="stage_known_description">Wraca za miesiąc</string>
+    <string name="undo_last_answer">Cofnij ostatnią odpowiedź</string>
+    <string name="return_minutes">za %1$d min</string>
+    <string name="return_tomorrow">jutro</string>
+    <string name="card_listen_hint">Posłuchaj i przypomnij sobie znaczenie</string>
+    <string name="card_cant_listen">Nie mogę teraz słuchać</string>
+    <string name="card_gap_hint">Które słowo pasuje?</string>
+    <string name="review_round">Runda %1$d z %2$d</string>
+    <string name="round_done">Runda ukończona</string>
+    <string name="next_round">Następna runda</string>
+    <string name="summary_none">Każda powtórka ułatwia następną.</string>
+    <plurals name="return_days">
+        <item quantity="one">za %1$d dzień</item>
+        <item quantity="few">za %1$d dni</item>
+        <item quantity="many">za %1$d dni</item>
+        <item quantity="other">za %1$d dnia</item>
+    </plurals>
+    <plurals name="summary_moved_up">
+        <item quantity="one">%1$d słowo awansowało</item>
+        <item quantity="few">%1$d słowa awansowały</item>
+        <item quantity="many">%1$d słów awansowało</item>
+        <item quantity="other">%1$d słowa awansowało</item>
+    </plurals>
+    <plurals name="summary_now_known">
+        <item quantity="one">%1$d jest już znane</item>
+        <item quantity="few">%1$d są już znane</item>
+        <item quantity="many">%1$d jest już znanych</item>
+        <item quantity="other">%1$d jest już znane</item>
+    </plurals>
+    <plurals name="summary_review_missed">
+        <item quantity="one">Powtórz słowo, które umknęło</item>
+        <item quantity="few">Powtórz %1$d słowa, które umknęły</item>
+        <item quantity="many">Powtórz %1$d słów, które umknęły</item>
+        <item quantity="other">Powtórz %1$d słowa, które umknęły</item>
+    </plurals>
+    <plurals name="today_round_size">
+        <item quantity="one">%1$d słowo · %2$d min</item>
+        <item quantity="few">%1$d słowa · %2$d min</item>
+        <item quantity="many">%1$d słów · %2$d min</item>
+        <item quantity="other">%1$d słowa · %2$d min</item>
+    </plurals>
+    <plurals name="today_words_known">
+        <item quantity="one">%1$d znane słowo</item>
+        <item quantity="few">%1$d znane słowa</item>
+        <item quantity="many">%1$d znanych słów</item>
+        <item quantity="other">%1$d znanego słowa</item>
+    </plurals>
 </resources>

@@ -8,19 +8,19 @@ tags:
 # makes the create request fail as a duplicate. Tags are listed by name, so the
 # '0test' + countdown prefix puts the newest test tag in the first row, above leftovers.
 - evalScript: ${output.tag = '0test' + (9999999999 - Math.floor(Date.now() / 1000)) + 'nope'}
-# Test: Review session completes normally when all cards are rated "Nope".
+# Test: Review session completes normally when all cards are rated "Again".
 #
 # Uses a tag-filtered 1-word session to avoid the ~15-minute loop previously
 # needed to exhaust all accumulated words in the test account.
 #
-# "Nope" (hard/again) re-queues the card at the back of the session, so the
+# "Again" (hard/again) re-queues the card at the back of the session, so the
 # session completes after a small number of iterations. A 20-iteration loop
 # handles any re-queuing without risk of timeout.
 #
 # Flow:
 #   Setup   — create "NopeTag", add test word, assign "NopeTag" to it
 #   Test    — long-press "Start Review" → select "NopeTag" → flip →
-#             rate "Nope" in loop until "Done" appears → tap "Done"
+#             rate "Again" in loop until "Done" appears → tap "Done"
 #   Teardown — delete "NopeTag"
 
 # ── Setup: Create tag ─────────────────────────────────────────────────────────
@@ -112,7 +112,7 @@ tags:
 # Dismiss the detail sheet.
 - pressKey: back
 
-# ── Test: Tag-filtered review completes with "Nope" ratings ──────────────────
+# ── Test: Tag-filtered review completes with "Again" ratings ──────────────────
 
 - runFlow: ../utils/navigate_to_study.yaml
 
@@ -138,20 +138,19 @@ tags:
 
 # The review card must appear.
 - extendedWaitUntil:
-    visible: "Tap card to reveal"
+    visible: "Show Answer"
     timeout: 8000
 
 # Flip the first card.
-- tapOn:
-    point: "50%,40%"
+- tapOn: "Show Answer"
 
 - waitForAnimationToEnd
 
-# Rate the card as "Nope".
-- tapOn: "Nope"
+# Rate the card as "Again".
+- tapOn: "Again"
 - waitForAnimationToEnd
 
-# Continue flipping and rating "Nope" until the completion screen appears.
+# Continue flipping and rating "Again" until the completion screen appears.
 # With 1 word, the SRS may re-queue it a few times before completing the session.
 - repeat:
     times: 20
@@ -160,18 +159,18 @@ tags:
     commands:
       - waitForAnimationToEnd
       - tapOn:
-          point: "50%,40%"
+          text: "Show Answer"
           optional: true
       - waitForAnimationToEnd
       - tapOn:
-          text: "Nope"
+          text: "Again"
           optional: true
 
 # The completion screen must now be visible.
 - assertVisible: "Done"
 
-# Performance stats must be visible (Remembered label is always shown).
-- assertVisible: "Remembered"
+# Nothing moved up, and the missed word is offered once more.
+- assertVisible: "Review the word you missed"
 
 # Tap "Done" to dismiss the completion screen.
 - tapOn: "Done"

@@ -9,7 +9,7 @@ tags:
 # Showcase: Flashcard Review — card flip, TTS, rating, completion.
 #
 # Demonstrates the core learning experience: flipping flashcards,
-# rating recall (Got it! / Nope), editing a word mid-review,
+# rating recall (Got it / Again), editing a word mid-review,
 # and the completion stats screen.
 #
 # Run with:
@@ -38,8 +38,7 @@ tags:
 # ─────────────────────────────────────────────
 # 2. START REVIEW — Enter the flashcard experience
 # ─────────────────────────────────────────────
-# Long-press skips the tag picker a plain tap opens when tags have due words.
-- tapOn: "Start Review"
+- tapOn: "Start|Next round"
 - waitForAnimationToEnd
 - waitForAnimationToEnd
 
@@ -50,11 +49,10 @@ tags:
     duration: 2000
 
 # ─────────────────────────────────────────────
-# 3. CARD 1 — Flip and rate "Got it!"
+# 3. CARD 1 — Flip and rate "Got it"
 # ─────────────────────────────────────────────
 # Tap to flip the card and reveal the answer.
-- tapOn:
-    point: "50%,40%"
+- tapOn: "Show Answer"
 
 - waitForAnimationToEnd
 
@@ -66,13 +64,13 @@ tags:
 
 # Rate as remembered.
 - tapOn:
-    text: "Got it!"
+    text: "Got it"
     optional: true
 
 - waitForAnimationToEnd
 
 # ─────────────────────────────────────────────
-# 4. CARD 2 — Flip and rate "Nope"
+# 4. CARD 2 — Flip and rate "Again"
 # ─────────────────────────────────────────────
 # Pause to show the next card front.
 - swipe:
@@ -81,8 +79,7 @@ tags:
     duration: 1500
 
 # Flip the card.
-- tapOn:
-    point: "50%,40%"
+- tapOn: "Show Answer"
 
 - waitForAnimationToEnd
 
@@ -94,7 +91,7 @@ tags:
 
 # Rate as forgotten — shows both rating options.
 - tapOn:
-    text: "Nope"
+    text: "Again"
     optional: true
 
 - waitForAnimationToEnd
@@ -109,8 +106,7 @@ tags:
     duration: 1500
 
 # Flip the card.
-- tapOn:
-    point: "50%,40%"
+- tapOn: "Show Answer"
 
 - waitForAnimationToEnd
 
@@ -135,7 +131,7 @@ tags:
 
 # Rate as remembered.
 - tapOn:
-    text: "Got it!"
+    text: "Got it"
     optional: true
 
 - waitForAnimationToEnd
@@ -148,27 +144,21 @@ tags:
 
 # Card 4 (if exists)
 - tapOn:
-    text: "Tap card to reveal"
-    optional: true
-- tapOn:
-    point: "50%,40%"
+    text: "Show Answer"
     optional: true
 - waitForAnimationToEnd
 - tapOn:
-    text: "Got it!"
+    text: "Got it"
     optional: true
 - waitForAnimationToEnd
 
 # Card 5 (if exists)
 - tapOn:
-    text: "Tap card to reveal"
-    optional: true
-- tapOn:
-    point: "50%,40%"
+    text: "Show Answer"
     optional: true
 - waitForAnimationToEnd
 - tapOn:
-    text: "Got it!"
+    text: "Got it"
     optional: true
 - waitForAnimationToEnd
 

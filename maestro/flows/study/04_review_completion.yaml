@@ -17,7 +17,7 @@ tags:
 # Flow:
 #   Setup   — create "ReviewTag", add test word, assign "ReviewTag" to it
 #   Test    — long-press "Start Review" → select "ReviewTag" → flip →
-#             rate "Got it!" → completion screen ("Done") appears immediately
+#             rate "Got it" → completion screen ("Done") appears immediately
 #   Teardown — delete "ReviewTag"
 
 # ── Setup: Create tag ─────────────────────────────────────────────────────────
@@ -135,17 +135,16 @@ tags:
 
 # The review card must appear.
 - extendedWaitUntil:
-    visible: "Tap card to reveal"
+    visible: "Show Answer"
     timeout: 8000
 
 # Flip the card.
-- tapOn:
-    point: "50%,40%"
+- tapOn: "Show Answer"
 
 - waitForAnimationToEnd
 
 # Rate the card as remembered.
-- tapOn: "Got it!"
+- tapOn: "Got it"
 - waitForAnimationToEnd
 
 # With only 1 word in the session, the completion screen appears immediately.
@@ -153,8 +152,8 @@ tags:
     visible: "Done"
     timeout: 10000
 
-# The "Remembered" stat label must be visible.
-- assertVisible: "Remembered"
+# The summary leads with what moved: a new word is now being learned.
+- assertVisible: "1 word moved up"
 
 # Tap "Done" to dismiss the completion screen.
 - tapOn: "Done"

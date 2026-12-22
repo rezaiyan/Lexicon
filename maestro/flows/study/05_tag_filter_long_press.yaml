@@ -146,7 +146,7 @@ tags:
 
 # The review screen must open — first card is face-down.
 - extendedWaitUntil:
-    visible: "Tap card to reveal"
+    visible: "Show Answer"
     timeout: 8000
 
 # Close the review without rating any cards.

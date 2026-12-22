@@ -40,8 +40,7 @@ class LoadReviewQueueUseCase(
             is ReviewSource.DueCards -> {
                 val words = wordRepository.getAllWords().first().filterBy(focus)
                 val today = DailyPlan.today(words, pace = limit, nowMillis(), timeZone()).words
-                // A small overshoot stays in one session: "11 today" shouldn't end on a lone leftover card.
-                today.take(if (today.size <= limit * 3 / 2) today.size else limit)
+                today.take(DailyPlan.roundSize(today.size, limit))
             }
 
             is ReviewSource.FirstSession -> {

@@ -1,9 +1,9 @@
 package domain.word.model
 
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 /**
  * What today asks of the learner, so a big pile never shows up as one scary number:
@@ -35,7 +35,16 @@ data class DailyPlan(
     val newTomorrow: Int = 0,
     /** Words due now that today's cap leaves for the coming days. */
     val leftBehind: Int = 0,
+    /** Words already reviewed or met today. */
+    val doneToday: Int = 0,
 ) {
+    /** Words in the next round: [pace] of them, or all that are left when that is only a few more. */
+    val nextRoundSize: Int get() = roundSize(words.size, pace)
+
+    /** Rounds left today, the next one included. */
+    val roundsLeft: Int
+        get() = generateSequence(words.size) { it - roundSize(it, pace) }.takeWhile { it > 0 }.count()
+
     val isCatchingUp: Boolean get() = catchUpDays > 0
 
     /** Days until every waiting word has started: catch-up first (new words pause), then [pace] a day. */
@@ -53,6 +62,9 @@ data class DailyPlan(
         const val DEFAULT_PACE = 10
         private const val WARM_UP = 2
         private const val DAY_MS = 86_400_000L
+
+        /** A small overshoot stays in one round: "11 today" shouldn't end on a lone leftover card. */
+        fun roundSize(left: Int, pace: Int): Int = if (left <= pace * 3 / 2) left else pace.coerceAtLeast(1)
 
         /** Most reviews a day holds at [pace]; the rest wait for the next days. */
         fun reviewCap(pace: Int): Int = maxOf(pace * REVIEW_CAP_FACTOR, MIN_REVIEW_CAP)
@@ -108,6 +120,7 @@ data class DailyPlan(
                 reviewsTomorrow = minOf(dueTomorrow, reviewCap),
                 newTomorrow = if (dueTomorrow > reviewCap) 0 else minOf(pace, waiting),
                 leftBehind = leftBehind,
+                doneToday = learned.count { it.lastReviewDate >= startOfDay },
             )
         }
 

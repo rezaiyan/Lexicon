@@ -139,20 +139,6 @@
     <string name="you_reviewed_cards">%1$d장의 카드를 복습했어요</string>
 
     <!-- Review Completion - Performance Tiers -->
-    <string name="completion_perfect_title">만점!</string>
-    <string name="completion_perfect_message">완벽한 기억력. 모든 단어를 맞혔어요.</string>
-    <string name="completion_great_title">훌륭해요!</string>
-    <string name="completion_great_message">기억력이 날카로워요. 이 기세를 이어가세요.</string>
-    <string name="completion_good_title">좋은 세션!</string>
-    <string name="completion_good_message">좋은 회상력이에요. 틀린 단어는 다음에 기억될 거예요.</string>
-    <string name="completion_okay_title">발전하고 있어요!</string>
-    <string name="completion_okay_message">복습할 때마다 기억이 강화돼요. 차근차근 쌓아가는 중이에요.</string>
-    <string name="completion_tough_title">모든 복습이 중요해요!</string>
-    <string name="completion_tough_message">어려운 단어는 시간이 걸려요. 도전한 것 자체가 중요해요.</string>
-    <string name="completion_remembered">기억함</string>
-    <string name="completion_forgot">잊음</string>
-    <string name="completion_score_percent">%1$d%</string>
-    <string name="completion_cards_reviewed">%1$d장 복습</string>
 
 
     <!-- Review Screen -->
@@ -164,11 +150,8 @@
     <string name="hard">어려움</string>
     <string name="good">좋음</string>
     <string name="easy">쉬움</string>
-    <string name="forgot">몰랐어요</string>
-    <string name="remembered">알았어요!</string>
-    <string name="did_you_remember">기억했나요?</string>
-    <string name="restart">곧 다시 나와요</string>
-    <string name="advance">계속하기</string>
+    <string name="forgot">다시</string>
+    <string name="remembered">알았어요</string>
     <string name="browse_your_words">단어 둘러보기</string>
     <string name="back">뒤로</string>
     <string name="next">다음</string>
@@ -565,7 +548,6 @@
     <string name="sign_in_google">Google로 로그인</string>
     <string name="sign_in_apple">Apple로 로그인</string>
     <string name="sign_in_failed">로그인에 실패했습니다. 다시 시도해 주세요.</string>
-    <string name="tap_card_to_reveal">카드를 탭하여 확인</string>
 
     <!-- Edit Profile -->
     <string name="edit_profile">프로필 편집</string>
@@ -897,7 +879,6 @@
     <string name="server_status_retry">다시 시도</string>
     <string name="study_today_progress">오늘 %1$d / %2$d 단어</string>
     <string name="study_today_done">목표 달성 · %1$d 단어</string>
-    <string name="completion_keep_going">계속하기 · %1$d개 더</string>
     <string name="completion_done_for_now">오늘은 여기까지</string>
     <string name="review_type_answer">답 입력하기</string>
     <string name="review_type_answer_hint">뜻…</string>
@@ -936,7 +917,6 @@
     <string name="today_step_use_done">오늘 단어 사용 완료</string>
     <string name="today_minutes">약 %1$d분</string>
     <string name="today_skip">오늘은 건너뛰기</string>
-    <string name="today_continue">계속</string>
     <string name="today_play">한 판 하기</string>
     <string name="today_done_title">오늘 완료</string>
     <string name="today_tomorrow">내일: 복습 %1$d · 새 단어 %2$d</string>
@@ -969,8 +949,6 @@
     <string name="due_count">%1$s개 준비됨</string>
     <string name="skip_tag_selector_label">다시 묻지 않고 항상 모든 단어 복습하기</string>
     <string name="completion_streak_days">%1$d일 연속</string>
-    <string name="completion_missed_title">이번 세션에서 놓친 단어</string>
-    <string name="completion_recalled">기억함</string>
     <string name="back_to_study">학습으로 돌아가기</string>
     <string name="nothing_due_message">지금 준비된 단어가 없어요. 간격 반복은 쉬어 가며 할 때 가장 효과적이에요.</string>
     <string name="next_review_in">다음 복습까지 %1$s</string>
@@ -1371,4 +1349,32 @@
     <string name="stage_strong_description">3~14일 뒤에 다시 나와요</string>
     <string name="stage_known">아는 단어</string>
     <string name="stage_known_description">한 달 뒤에 다시 나와요</string>
+    <string name="undo_last_answer">마지막 답 취소</string>
+    <string name="return_minutes">%1$d분 후</string>
+    <string name="return_tomorrow">내일</string>
+    <string name="card_listen_hint">듣고 뜻을 떠올려 보세요</string>
+    <string name="card_cant_listen">지금은 들을 수 없어요</string>
+    <string name="card_gap_hint">어떤 단어가 맞을까요?</string>
+    <string name="review_round">라운드 %1$d / %2$d</string>
+    <string name="round_done">라운드 완료</string>
+    <string name="next_round">다음 라운드</string>
+    <string name="summary_none">볼수록 다음이 더 쉬워져요.</string>
+    <plurals name="return_days">
+        <item quantity="other">%1$d일 후</item>
+    </plurals>
+    <plurals name="summary_moved_up">
+        <item quantity="other">단어 %1$d개가 올라갔어요</item>
+    </plurals>
+    <plurals name="summary_now_known">
+        <item quantity="other">%1$d개를 이제 알아요</item>
+    </plurals>
+    <plurals name="summary_review_missed">
+        <item quantity="other">놓친 단어 %1$d개 복습</item>
+    </plurals>
+    <plurals name="today_round_size">
+        <item quantity="other">단어 %1$d개 · %2$d분</item>
+    </plurals>
+    <plurals name="today_words_known">
+        <item quantity="other">아는 단어 %1$d개</item>
+    </plurals>
 </resources>

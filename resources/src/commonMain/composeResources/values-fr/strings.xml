@@ -107,11 +107,8 @@
     <string name="hard">Difficile</string>
     <string name="good">Bien</string>
     <string name="easy">Facile</string>
-    <string name="forgot">Raté</string>
-    <string name="remembered">Je l'ai!</string>
-    <string name="did_you_remember">Tu le savais?</string>
-    <string name="restart">À revoir bientôt</string>
-    <string name="advance">Continue!</string>
+    <string name="forgot">À revoir</string>
+    <string name="remembered">Je sais</string>
     <string name="browse_your_words">Parcours tes mots</string>
     <string name="back">Retour</string>
     <string name="next">Suivant</string>
@@ -425,7 +422,6 @@
     <string name="sign_in_google">Se connecter avec Google</string>
     <string name="sign_in_apple">Se connecter avec Apple</string>
     <string name="sign_in_failed">Échec de la connexion. Réessaie.</string>
-    <string name="tap_card_to_reveal">Touche la carte pour révéler</string>
 
     <!-- Edit Profile -->
     <string name="edit_profile">Modifier le profil</string>
@@ -741,7 +737,6 @@
     <string name="server_status_retry">Réessayer</string>
     <string name="study_today_progress">%1$d / %2$d mots aujourd'hui</string>
     <string name="study_today_done">Objectif atteint · %1$d mots</string>
-    <string name="completion_keep_going">Continuer · encore %1$d</string>
     <string name="completion_done_for_now">Fini pour l'instant</string>
     <string name="review_type_answer">Taper la réponse</string>
     <string name="review_type_answer_hint">Le sens…</string>
@@ -784,7 +779,6 @@
     <string name="today_step_use_done">Mots utilisés aujourd'hui</string>
     <string name="today_minutes">env. %1$d min</string>
     <string name="today_skip">Passer aujourd'hui</string>
-    <string name="today_continue">Continuer</string>
     <string name="today_play">Jouer une partie</string>
     <string name="today_done_title">C'est fait pour aujourd'hui</string>
     <string name="today_tomorrow">Demain : %1$d à réviser · %2$d nouveaux</string>
@@ -861,23 +855,7 @@
     <string name="add_words_to_start">Ajoute des mots pour commencer</string>
     <string name="session_complete">Session terminée !</string>
     <string name="you_reviewed_cards">Tu as révisé %1$d cartes</string>
-    <string name="completion_perfect_title">Score parfait !</string>
-    <string name="completion_perfect_message">Mémoire impeccable. Chaque mot réussi.</string>
-    <string name="completion_great_title">Remarquable !</string>
-    <string name="completion_great_message">Ta mémoire est affûtée. Garde ce rythme.</string>
-    <string name="completion_good_title">Belle session !</string>
-    <string name="completion_good_message">Bon rappel. Les mots manqués resteront la prochaine fois.</string>
-    <string name="completion_okay_title">Tu progresses !</string>
-    <string name="completion_okay_message">Chaque révision renforce ta mémoire. Tu construis quelque chose.</string>
-    <string name="completion_tough_title">Chaque révision compte !</string>
-    <string name="completion_tough_message">Les mots difficiles prennent du temps. Tu es venu, c'est ce qui compte.</string>
-    <string name="completion_remembered">Retenus</string>
-    <string name="completion_forgot">Oubliés</string>
-    <string name="completion_score_percent">%1$d%</string>
-    <string name="completion_cards_reviewed">%1$d cartes révisées</string>
     <string name="completion_streak_days">Série de %1$d jours</string>
-    <string name="completion_missed_title">Manqués cette session</string>
-    <string name="completion_recalled">retrouvés</string>
     <string name="back_to_study">Retour à l'étude</string>
     <string name="nothing_due_message">Aucun mot n'est prêt pour l'instant. La répétition espacée marche mieux avec des pauses.</string>
     <string name="stage_words_string">%1$s mots</string>
@@ -1370,4 +1348,38 @@
     <string name="stage_strong_description">Revient dans 3 à 14 jours</string>
     <string name="stage_known">Acquis</string>
     <string name="stage_known_description">Revient dans un mois</string>
+    <string name="undo_last_answer">Annuler la dernière réponse</string>
+    <string name="return_minutes">dans %1$d min</string>
+    <string name="return_tomorrow">demain</string>
+    <string name="card_listen_hint">Écoute, puis retrouve le sens</string>
+    <string name="card_cant_listen">Je ne peux pas écouter</string>
+    <string name="card_gap_hint">Quel mot convient ?</string>
+    <string name="review_round">Série %1$d sur %2$d</string>
+    <string name="round_done">Série terminée</string>
+    <string name="next_round">Série suivante</string>
+    <string name="summary_none">Chaque passage rend le suivant plus facile.</string>
+    <plurals name="return_days">
+        <item quantity="one">dans %1$d jour</item>
+        <item quantity="other">dans %1$d jours</item>
+    </plurals>
+    <plurals name="summary_moved_up">
+        <item quantity="one">%1$d mot a progressé</item>
+        <item quantity="other">%1$d mots ont progressé</item>
+    </plurals>
+    <plurals name="summary_now_known">
+        <item quantity="one">%1$d est maintenant acquis</item>
+        <item quantity="other">%1$d sont maintenant acquis</item>
+    </plurals>
+    <plurals name="summary_review_missed">
+        <item quantity="one">Revoir le mot manqué</item>
+        <item quantity="other">Revoir les %1$d mots manqués</item>
+    </plurals>
+    <plurals name="today_round_size">
+        <item quantity="one">%1$d mot · %2$d min</item>
+        <item quantity="other">%1$d mots · %2$d min</item>
+    </plurals>
+    <plurals name="today_words_known">
+        <item quantity="one">%1$d mot acquis</item>
+        <item quantity="other">%1$d mots acquis</item>
+    </plurals>
 </resources>

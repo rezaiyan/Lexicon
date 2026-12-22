@@ -41,6 +41,7 @@ import core.getPlatformName
 import domain.focus.model.LearningFocus
 import domain.tag.model.Tag
 import domain.word.model.ProgressTier
+import domain.word.model.LearningStage
 import domain.word.model.ReviewSource
 import events.OnEvents
 import feature.study.ReviewEffect
@@ -373,7 +374,13 @@ fun StudyScreen(
                 properties = DismissableSheetProperties,
             ) { nav ->
                 val sheetState by progressViewModel.state()
-                DayDoneContent(plan = sheetState.plan, streak = sheetState.streak, onClose = { nav.dismiss() })
+                val stats = (sheetState.progress as? UiState.Loaded)?.value?.progressStats
+                DayDoneContent(
+                    plan = sheetState.plan,
+                    streak = sheetState.streak,
+                    knownWords = stats?.countFor(LearningStage.KNOWN) ?: 0,
+                    onClose = { nav.dismiss() },
+                )
             }
         }
     }

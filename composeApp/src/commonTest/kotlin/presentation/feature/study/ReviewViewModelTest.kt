@@ -57,6 +57,12 @@ import feature.study.CardExample
 import feature.study.ReviewCardUseCases
 import feature.study.ReviewEffect
 import feature.study.ReviewState
+import domain.word.usecase.UndoReviewUseCase
+import domain.word.usecase.GetReviewRoundUseCase
+import domain.tts.usecase.HasVoiceUseCase
+import domain.word.model.CardKind
+import domain.word.model.ReviewRound
+import feature.study.ReviewedWord
 import feature.study.ReviewViewModel
 import feature.study.model.ReviewError
 import kotlinx.coroutines.flow.Flow
@@ -73,6 +79,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
+@Suppress("LargeClass") // one ViewModel, one test class
 class ReviewViewModelTest : ViewModelTestBase() {
 
     // ---------------------------------------------------------------------------
@@ -88,6 +95,8 @@ class ReviewViewModelTest : ViewModelTestBase() {
         targetLanguage = Language.GERMAN,
         nextReviewDate = 0L,
     )
+
+    private fun List<ReviewedWord>.missedWords() = filterNot { it.wasCorrect }.map { it.word }
 
     private var dueWords: List<Word> = listOf(testWord(1), testWord(2))
     private var stageWords: List<Word> = listOf(testWord(3))
@@ -106,6 +115,10 @@ class ReviewViewModelTest : ViewModelTestBase() {
     private var deleteResult: Try<Unit> = Try.success(Unit)
     private var updateResult: Try<Unit> = Try.success(Unit)
     private var throwOnLoad: Boolean = false
+    private val savedWords = mutableListOf<Word>()
+    private val recordedEvents = mutableListOf<ReviewEventParams>()
+    private val spoken = mutableListOf<String>()
+    private var voiceReady = false
     private var nextDueAt: Long? = null
 
     // ---------------------------------------------------------------------------
@@ -146,7 +159,10 @@ class ReviewViewModelTest : ViewModelTestBase() {
         } else { flowOf(stageWords) }
         override suspend fun deleteWord(id: Int): Try<Unit> = deleteResult
         override suspend fun updateWord(word: Word): Try<Unit> = updateResult
-        override suspend fun updateWordLocal(word: Word): Try<Unit> = Try.success(Unit)
+        override suspend fun updateWordLocal(word: Word): Try<Unit> {
+            savedWords += word
+            return Try.success(Unit)
+        }
         override suspend fun batchSyncWords(words: List<Word>): Try<Unit> = Try.success(Unit)
         override suspend fun getAllWordsAsync(): Try<List<Word>> = Try.success(emptyList())
         // Due cards come from today's plan over all words, so the due list is part of "all".
@@ -197,9 +213,12 @@ class ReviewViewModelTest : ViewModelTestBase() {
 
     private fun fakeTtsRepo() = object : ITtsRepository {
         override val ttsState: MutableStateFlow<TtsState> = MutableStateFlow(TtsState.Idle)
-        override suspend fun speak(text: String, languageCode: String): Try<Unit> = Try.success(Unit)
+        override suspend fun speak(text: String, languageCode: String): Try<Unit> {
+            spoken += text
+            return Try.success(Unit)
+        }
         override suspend fun stop(): Try<Unit> = Try.success(Unit)
-        override suspend fun isModelDownloaded(languageCode: String): Try<Boolean> = Try.success(true)
+        override suspend fun isModelDownloaded(languageCode: String): Try<Boolean> = Try.success(voiceReady)
         override suspend fun downloadModel(languageCode: String): Flow<Float> = flowOf(1f)
         override fun isLanguageSupported(languageCode: String): Boolean = true
         override fun getSupportedLanguageCodes(): Set<String> = setOf("en")
@@ -215,7 +234,10 @@ class ReviewViewModelTest : ViewModelTestBase() {
             sessionId: String, endedAt: Long, durationMs: Long,
             totalCards: Int, correctCount: Int, incorrectCount: Int, completedNormally: Boolean,
         ): Try<Unit> = Try.success(Unit)
-        override suspend fun recordReviewEvent(params: ReviewEventParams): Try<Unit> = Try.success(Unit)
+        override suspend fun recordReviewEvent(params: ReviewEventParams): Try<Unit> {
+            recordedEvents += params
+            return Try.success(Unit)
+        }
         override suspend fun retryPendingSync(): Try<Unit> = Try.success(Unit)
     }
 
@@ -263,6 +285,13 @@ class ReviewViewModelTest : ViewModelTestBase() {
             cardUseCases = ReviewCardUseCases(
                 addExample = AddExampleSentenceUseCase(ai, UpdateWordUseCase(wordRepo)),
                 observeCredits = ObserveCreditsUseCase(FakeCreditsRepository(creditBalance())),
+                undoReview = UndoReviewUseCase(wordRepo, syncRepo),
+                hasVoice = HasVoiceUseCase(ttsRepo),
+                getRound = GetReviewRoundUseCase(
+                    getDailyGoalWords = GetDailyGoalWordsUseCase(settingsRepo),
+                    observeLearningFocus = ObserveLearningFocusUseCase(wordRepo, FakeLearningFocusRepository()),
+                    wordRepository = wordRepo,
+                ),
             ),
         )
     }
@@ -407,26 +436,26 @@ class ReviewViewModelTest : ViewModelTestBase() {
     // ---------------------------------------------------------------------------
 
     @Test
-    fun `reviewWord correct increments knownCount and advances index`() = runTest {
+    fun `reviewWord correct counts as known and advances index`() = runTest {
         val vm = createViewModel()
         vm.startSession(ReviewSource.DueCards)
         vm.reviewWord(quality = 1)
         val state = vm.currentState.review
         assertIs<ReviewState.Active>(state)
-        assertEquals(1, state.knownCount)
-        assertEquals(0, state.unknownCount)
+        assertEquals(1, state.results.count { it.wasCorrect })
+        assertEquals(0, state.results.count { !it.wasCorrect })
         assertEquals(1, state.currentIndex)
     }
 
     @Test
-    fun `reviewWord incorrect increments unknownCount and advances index`() = runTest {
+    fun `reviewWord incorrect counts as missed and advances index`() = runTest {
         val vm = createViewModel()
         vm.startSession(ReviewSource.DueCards)
         vm.reviewWord(quality = 0)
         val state = vm.currentState.review
         assertIs<ReviewState.Active>(state)
-        assertEquals(0, state.knownCount)
-        assertEquals(1, state.unknownCount)
+        assertEquals(0, state.results.count { it.wasCorrect })
+        assertEquals(1, state.results.count { !it.wasCorrect })
         assertEquals(1, state.currentIndex)
     }
 
@@ -447,8 +476,8 @@ class ReviewViewModelTest : ViewModelTestBase() {
         vm.reviewWord(quality = 0) // incorrect → unknownCount=1, last card → Completed
         val state = vm.currentState.review
         assertIs<ReviewState.Completed>(state)
-        assertEquals(1, state.knownCount)
-        assertEquals(1, state.unknownCount)
+        assertEquals(1, state.results.count { it.wasCorrect })
+        assertEquals(1, state.results.count { !it.wasCorrect })
     }
 
     @Test
@@ -815,8 +844,8 @@ class ReviewViewModelTest : ViewModelTestBase() {
         vm.startSession(ReviewSource.DueCards)
         vm.reviewWord(quality = 0) // incorrect
         val state = vm.currentState.review as ReviewState.Active
-        assertEquals(1, state.missedWords.size)
-        assertEquals(testWord(1).id, state.missedWords.first().id)
+        assertEquals(1, state.results.missedWords().size)
+        assertEquals(testWord(1).id, state.results.missedWords().first().id)
     }
 
     @Test
@@ -825,7 +854,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
         vm.startSession(ReviewSource.DueCards)
         vm.reviewWord(quality = 1) // correct
         val state = vm.currentState.review as ReviewState.Active
-        assertEquals(0, state.missedWords.size)
+        assertEquals(0, state.results.missedWords().size)
     }
 
     @Test
@@ -836,7 +865,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
         vm.reviewWord(quality = 0) // miss word 2 → triggers completion
         val state = vm.currentState.review
         assertIs<ReviewState.Completed>(state)
-        assertEquals(2, state.missedWords.size)
+        assertEquals(2, state.results.missedWords().size)
     }
 
     @Test
@@ -846,8 +875,8 @@ class ReviewViewModelTest : ViewModelTestBase() {
         vm.reviewWord(quality = 1) // correct — word1 NOT in missedWords
         vm.reviewWord(quality = 0) // incorrect — word2 IN missedWords
         val state = vm.currentState.review as ReviewState.Completed
-        assertEquals(1, state.missedWords.size)
-        assertEquals(testWord(2).id, state.missedWords.first().id)
+        assertEquals(1, state.results.missedWords().size)
+        assertEquals(testWord(2).id, state.results.missedWords().first().id)
     }
 
     @Test
@@ -857,7 +886,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
         vm.reviewWord(quality = 1)
         vm.reviewWord(quality = 1)
         val state = vm.currentState.review as ReviewState.Completed
-        assertEquals(0, state.missedWords.size)
+        assertEquals(0, state.results.missedWords().size)
     }
 
     // ---------------------------------------------------------------------------
@@ -901,5 +930,115 @@ class ReviewViewModelTest : ViewModelTestBase() {
             assertEquals(ReviewEffect.SessionComplete, awaitItem())
         }
         assertIs<ReviewState.Idle>(vm.currentState.review)
+    }
+
+    // ---------------------------------------------------------------------------
+    // Undo
+    // ---------------------------------------------------------------------------
+
+    @Test
+    fun `undo puts the word and its card back and the study history keeps only the final answer`() = runTest {
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        vm.reviewWord(quality = 0)
+
+        vm.undoReview()
+
+        val undone = assertIs<ReviewState.Active>(vm.currentState.review)
+        assertEquals(0, undone.currentIndex)
+        assertTrue(undone.isFlipped)
+        assertFalse(undone.canUndo)
+        assertEquals(emptyList(), undone.results)
+        assertEquals(testWord(1).copy(dateAdded = savedWords.last().dateAdded), savedWords.last())
+
+        vm.reviewWord(quality = 1)
+        vm.reviewWord(quality = 1)
+
+        assertEquals(listOf(1 to 1, 2 to 1), recordedEvents.map { it.wordId to it.rating })
+        assertEquals(2, assertIs<ReviewState.Completed>(vm.currentState.review).results.size)
+    }
+
+    @Test
+    fun `a rating goes into the study history when the session is left`() = runTest {
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        vm.reviewWord(quality = 1)
+        assertEquals(0, recordedEvents.size)
+
+        vm.abandonSession()
+
+        assertEquals(1, recordedEvents.size)
+    }
+
+    // ---------------------------------------------------------------------------
+    // Card kinds
+    // ---------------------------------------------------------------------------
+
+    @Test
+    fun `a listening card is said aloud and can be turned into a reading card`() = runTest {
+        voiceReady = true
+        dueWords = listOf(testWord(1), testWord(2)).map { it.copy(level = 2, lastReviewDate = 1L) }
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        assertEquals(CardKind.Read, assertIs<ReviewState.Active>(vm.currentState.review).currentKind)
+        assertEquals(emptyList(), spoken)
+
+        vm.reviewWord(quality = 1)
+        assertEquals(CardKind.Listen, assertIs<ReviewState.Active>(vm.currentState.review).currentKind)
+        assertEquals(1, spoken.size)
+
+        vm.skipListening()
+        assertEquals(CardKind.Read, assertIs<ReviewState.Active>(vm.currentState.review).currentKind)
+    }
+
+    @Test
+    fun `browsing only shows reading cards`() = runTest {
+        voiceReady = true
+        stageWords = List(3) { testWord(it).copy(level = 6) }
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.ByStage(LearningStage.entries.last()))
+
+        assertEquals(emptyMap(), assertIs<ReviewState.Active>(vm.currentState.review).kinds)
+    }
+
+    // ---------------------------------------------------------------------------
+    // Rounds and the summary
+    // ---------------------------------------------------------------------------
+
+    @Test
+    fun `the next round counts on from the one before`() = runTest {
+        allWords = List(30) { testWord(it).copy(level = 2, lastReviewDate = 1L) }
+        dueWords = emptyList()
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.DueCards)
+        assertEquals(ReviewRound(1, 3), assertIs<ReviewState.Active>(vm.currentState.review).round)
+        val round = assertIs<ReviewState.Active>(vm.currentState.review).words.map { it.id }.toSet()
+
+        repeat(round.size) { vm.reviewWord(quality = 1) }
+        assertEquals(10, assertIs<ReviewState.Completed>(vm.currentState.review).results.size)
+        allWords = allWords.filterNot { it.id in round }
+        vm.keepGoing()
+
+        assertEquals(ReviewRound(2, 3), assertIs<ReviewState.Active>(vm.currentState.review).round)
+    }
+
+    @Test
+    fun `the summary counts stage changes and offers the missed words again`() = runTest {
+        dueWords = listOf(testWord(1).copy(level = 2), testWord(2).copy(level = 5)).map { it.copy(lastReviewDate = 1L) }
+        allWords = dueWords
+        val vm = createViewModel()
+        vm.startSession(ReviewSource.ByWords(listOf(1L, 2L)))
+        vm.reviewWord(quality = 1)
+        vm.reviewWord(quality = 0)
+
+        val done = assertIs<ReviewState.Completed>(vm.currentState.review)
+        assertEquals(1, done.movedUp)
+        assertEquals(1, done.missed.size)
+        vm.reviewMissed()
+
+        assertEquals(
+            done.missed.map { it.word.id },
+            assertIs<ReviewState.Active>(vm.currentState.review).words.map { it.id },
+        )
     }
 }

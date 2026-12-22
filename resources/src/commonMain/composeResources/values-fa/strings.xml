@@ -106,11 +106,8 @@
     <string name="hard">سخت</string>
     <string name="good">خوب</string>
     <string name="easy">آسان</string>
-    <string name="forgot">نه</string>
-    <string name="remembered">بله!</string>
-    <string name="did_you_remember">یادت بود؟</string>
-    <string name="restart">به‌زودی دوباره می‌آید</string>
-    <string name="advance">ادامه بده!</string>
+    <string name="forgot">دوباره</string>
+    <string name="remembered">بلد بودم</string>
     <string name="browse_your_words">مرور کلمات</string>
     <string name="back">قبلی</string>
     <string name="next">بعدی</string>
@@ -424,7 +421,6 @@
     <string name="sign_in_google">ورود با گوگل</string>
     <string name="sign_in_apple">ورود با اپل</string>
     <string name="sign_in_failed">ورود ناموفق بود. لطفاً دوباره تلاش کنید.</string>
-    <string name="tap_card_to_reveal">برای نمایش روی کارت بزنید</string>
 
     <!-- Edit Profile -->
     <string name="edit_profile">ویرایش پروفایل</string>
@@ -740,7 +736,6 @@
     <string name="server_status_retry">تلاش دوباره</string>
     <string name="study_today_progress">%1$d / %2$d واژه امروز</string>
     <string name="study_today_done">هدف انجام شد · %1$d واژه</string>
-    <string name="completion_keep_going">ادامه بده · %1$d تای دیگر</string>
     <string name="completion_done_for_now">فعلاً کافی است</string>
     <string name="review_type_answer">پاسخ را تایپ کن</string>
     <string name="review_type_answer_hint">معنی…</string>
@@ -783,7 +778,6 @@
     <string name="today_step_use_done">واژه‌ها امروز به کار رفتند</string>
     <string name="today_minutes">حدود %1$d دقیقه</string>
     <string name="today_skip">امروز رد کن</string>
-    <string name="today_continue">ادامه</string>
     <string name="today_play">یک دور بازی</string>
     <string name="today_done_title">امروز تمام شد</string>
     <string name="today_tomorrow">فردا: %1$d مرور · %2$d تازه</string>
@@ -861,23 +855,7 @@
     <string name="add_words_to_start">واژه اضافه کن تا سفرت را شروع کنی</string>
     <string name="session_complete">جلسه تمام شد!</string>
     <string name="you_reviewed_cards">%1$d کارت را مرور کردی</string>
-    <string name="completion_perfect_title">امتیاز کامل!</string>
-    <string name="completion_perfect_message">حافظه‌ای بی‌نقص. تک‌تک واژه‌ها را درست زدی.</string>
-    <string name="completion_great_title">فوق‌العاده!</string>
-    <string name="completion_great_message">حافظه‌ات تیز است. همین روند را ادامه بده.</string>
-    <string name="completion_good_title">جلسهٔ خوبی بود!</string>
-    <string name="completion_good_message">خوب به یاد آوردی. واژه‌هایی که جا ماندند دفعهٔ بعد در ذهنت می‌مانند.</string>
-    <string name="completion_okay_title">داری پیشرفت می‌کنی!</string>
-    <string name="completion_okay_message">هر مرور حافظه‌ات را قوی‌تر می‌کند. داری چیزی می‌سازی.</string>
-    <string name="completion_tough_title">هر مروری ارزش دارد!</string>
-    <string name="completion_tough_message">واژه‌های سخت زمان می‌برند. تو آمدی — همین مهم است.</string>
-    <string name="completion_remembered">یادم بود</string>
-    <string name="completion_forgot">یادم رفت</string>
-    <string name="completion_score_percent">%1$d%</string>
-    <string name="completion_cards_reviewed">%1$d کارت مرور شد</string>
     <string name="completion_streak_days">%1$d روز پیاپی</string>
-    <string name="completion_missed_title">جاافتاده‌های این جلسه</string>
-    <string name="completion_recalled">به یاد آمد</string>
     <string name="back_to_study">بازگشت به مطالعه</string>
     <string name="nothing_due_message">الان واژه‌ای آماده نیست. تکرار فاصله‌دار با استراحت بهتر جواب می‌دهد.</string>
     <string name="stage_words_string">واژه‌های %1$s</string>
@@ -1370,4 +1348,38 @@
     <string name="stage_strong_description">۳ تا ۱۴ روز دیگر برمی‌گردد</string>
     <string name="stage_known">بلدی</string>
     <string name="stage_known_description">یک ماه دیگر برمی‌گردد</string>
+    <string name="undo_last_answer">بازگرداندن آخرین پاسخ</string>
+    <string name="return_minutes">%1$d دقیقه دیگر</string>
+    <string name="return_tomorrow">فردا</string>
+    <string name="card_listen_hint">گوش کن و معنی‌اش را به یاد بیاور</string>
+    <string name="card_cant_listen">الان نمی‌توانم گوش کنم</string>
+    <string name="card_gap_hint">کدام واژه مناسب است؟</string>
+    <string name="review_round">دور %1$d از %2$d</string>
+    <string name="round_done">این دور تمام شد</string>
+    <string name="next_round">دور بعدی</string>
+    <string name="summary_none">هر بار دیدن، بار بعد را آسان‌تر می‌کند.</string>
+    <plurals name="return_days">
+        <item quantity="one">%1$d روز دیگر</item>
+        <item quantity="other">%1$d روز دیگر</item>
+    </plurals>
+    <plurals name="summary_moved_up">
+        <item quantity="one">%1$d واژه بالا رفت</item>
+        <item quantity="other">%1$d واژه بالا رفت</item>
+    </plurals>
+    <plurals name="summary_now_known">
+        <item quantity="one">%1$d واژه حالا بلدی است</item>
+        <item quantity="other">%1$d واژه حالا بلدی است</item>
+    </plurals>
+    <plurals name="summary_review_missed">
+        <item quantity="one">مرور واژه‌ای که یادت نبود</item>
+        <item quantity="other">مرور %1$d واژه‌ای که یادت نبود</item>
+    </plurals>
+    <plurals name="today_round_size">
+        <item quantity="one">%1$d واژه · %2$d دقیقه</item>
+        <item quantity="other">%1$d واژه · %2$d دقیقه</item>
+    </plurals>
+    <plurals name="today_words_known">
+        <item quantity="one">%1$d واژه بلدی</item>
+        <item quantity="other">%1$d واژه بلدی</item>
+    </plurals>
 </resources>

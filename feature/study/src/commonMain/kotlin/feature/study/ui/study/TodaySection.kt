@@ -41,9 +41,8 @@ import domain.word.model.TodayPath
 import domain.word.model.TodayPath.Step
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.completion_streak_days
-import lexicon.resources.generated.resources.study_today_count
+import lexicon.resources.generated.resources.next_round
 import lexicon.resources.generated.resources.today_catch_up_title
-import lexicon.resources.generated.resources.today_continue
 import lexicon.resources.generated.resources.today_day_n
 import lexicon.resources.generated.resources.today_day_today
 import lexicon.resources.generated.resources.today_done_title
@@ -51,6 +50,7 @@ import lexicon.resources.generated.resources.today_first_subtitle
 import lexicon.resources.generated.resources.today_first_title
 import lexicon.resources.generated.resources.today_minutes
 import lexicon.resources.generated.resources.today_play
+import lexicon.resources.generated.resources.today_round_size
 import lexicon.resources.generated.resources.today_skip
 import lexicon.resources.generated.resources.today_start
 import lexicon.resources.generated.resources.today_step_meet
@@ -357,14 +357,14 @@ private fun StepDot(status: Step, icon: ImageVector) {
     }
 }
 
-/** One button that always does the next thing: study what's left, then play a round. */
+/** One button that always does the next thing: the next round, then a game. */
 @Composable
 private fun NextButton(path: TodayPath, onStudy: () -> Unit, onUse: () -> Unit) {
-    val left = path.plan.words.size
+    val words = path.plan.nextRoundSize
     when {
-        left > 0 -> PrimaryButton(
-            text = stringResource(Res.string.today_continue),
-            badge = stringResource(Res.string.study_today_count, left.toString()),
+        words > 0 -> PrimaryButton(
+            text = stringResource(if (path.plan.doneToday > 0) Res.string.next_round else Res.string.today_start),
+            badge = pluralStringResource(Res.plurals.today_round_size, words, words, path.roundMinutes),
             onClick = onStudy,
         )
         path.use == Step.Next -> PrimaryButton(text = stringResource(Res.string.today_play), onClick = onUse)

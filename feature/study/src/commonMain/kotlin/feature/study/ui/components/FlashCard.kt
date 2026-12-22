@@ -14,20 +14,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,22 +34,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,14 +63,19 @@ import components.StageBadge
 import components.WordStage
 import components.animation.animateLoop
 import domain.tts.model.TtsState
+import domain.word.model.CardKind
+import domain.word.model.ExampleSentence
 import domain.word.model.LearningStage
 import domain.word.model.Word
+import kotlin.math.abs
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.card_cant_listen
+import lexicon.resources.generated.resources.card_gap_hint
+import lexicon.resources.generated.resources.card_listen_hint
 import lexicon.resources.generated.resources.card_reveal_translation
 import lexicon.resources.generated.resources.card_show_original
 import lexicon.resources.generated.resources.edit
 import lexicon.resources.generated.resources.repeat_pronunciation
-import lexicon.resources.generated.resources.tap_card_to_reveal
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import theme.legible
@@ -73,31 +83,31 @@ import utils.localizedName
 
 
 /**
- * Review flash card. Fills the size it is given; the header (level chip, language, edit) stays at the top,
- * the word sits centred, and the front carries a "tap to reveal" hint at the bottom. The card flips in 3D;
- * the back shows the original word small, then the translation large with its description.
+ * The physical word card. Fills the size it is given; the header (stage, language, edit) stays at the
+ * top. The front asks in the way [kind] says, the back shows the word, its meaning and its example.
+ * [rotation] turns it in 3D, so whoever holds the card can also turn it by hand.
  */
 @Composable
-fun FlashCard(
+internal fun FlashCard(
     word: Word,
-    isFlipped: Boolean,
-    onFlip: () -> Unit,
+    rotation: () -> Float,
     modifier: Modifier = Modifier,
-    dragFeedbackY: Float = 0f,
+    kind: CardKind = CardKind.Read,
+    /** Level the meter shows; a higher one than the word's plays the step up. */
+    level: Int = word.level,
+    /** null for a card that can't be turned. */
+    onFlip: (() -> Unit)? = null,
     ttsState: TtsState = TtsState.Idle,
     onSpeakClick: (text: String, langCode: String) -> Unit = { _, _ -> },
+    onSkipListening: () -> Unit = {},
     onEdit: (() -> Unit)? = null,
     typing: CardTyping? = null,
     example: CardExampleAction? = null,
 ) {
-    val rotation by animateFloatAsState(
-        targetValue = if (isFlipped) 180f else 0f,
-        animationSpec = Theme.motion.settle(),
-        label = "cardFlip"
-    )
-    val showingBack = rotation > 90f
-    // Fades the face content in after the edge-on moment of the flip so text never appears mirrored.
-    val faceAlpha = (kotlin.math.abs(rotation - 90f) / 90f).coerceIn(0f, 1f)
+    val currentRotation by rememberUpdatedState(rotation)
+    val showingBack by remember { derivedStateOf { abs(currentRotation()) > EDGE_ON } }
+    val sentence = remember(word.originalWord, word.description) { ExampleSentence.of(word) }
+    val speak = { onSpeakClick(word.originalWord, word.targetLanguage.code) }
 
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -110,45 +120,46 @@ fun FlashCard(
     val colors = MaterialTheme.colorScheme
     val isDark = colors.surface.luminance() < 0.5f
     val cardColor = if (isDark) colors.surfaceContainerHigh else colors.surfaceContainerLowest
+    val turn = if (onFlip == null) {
+        Modifier
+    } else {
+        Modifier.clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            role = Role.Button,
+            onClickLabel = stringResource(
+                if (showingBack) Res.string.card_show_original else Res.string.card_reveal_translation,
+            ),
+            onClick = onFlip,
+        )
+    }
 
     Card(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer {
-                rotationY = rotation
+                rotationY = rotation()
                 cameraDistance = 14f * density
                 scaleX = cardScale
                 scaleY = cardScale
-                translationY = dragFeedbackY
             },
         shape = RoundedCornerShape(Theme.shapes.wordCard),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = Theme.elevation.medium),
         colors = CardDefaults.cardColors(containerColor = cardColor),
         border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = Theme.opacity.overlay)),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .semantics {
-                    contentDescription = if (isFlipped) word.translation else word.originalWord
-                }
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = LocalIndication.current,
-                    role = Role.Button,
-                    onClickLabel = stringResource(
-                        if (isFlipped) Res.string.card_show_original else Res.string.card_reveal_translation,
-                    ),
-                    onClick = onFlip,
-                )
+                .then(turn)
                 // Un-mirror the back face and fade content around the edge-on moment.
                 .graphicsLayer {
                     rotationY = if (showingBack) 180f else 0f
-                    alpha = faceAlpha
+                    alpha = (abs(abs(rotation()) - EDGE_ON) / EDGE_ON).coerceIn(0f, 1f)
                 },
         ) {
             CardHeader(
-                level = word.level,
+                level = level,
                 languageLabel = word.targetLanguage.localizedName,
                 onEdit = onEdit,
             )
@@ -156,23 +167,23 @@ fun FlashCard(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(horizontal = Theme.spacing.lg),
+                    .padding(horizontal = Theme.spacing.lg)
+                    .padding(bottom = Theme.spacing.lg),
                 contentAlignment = Alignment.Center,
             ) {
-                if (showingBack) {
-                    BackFace(word = word, ttsState = ttsState, onSpeakClick = onSpeakClick, typing, example)
-                } else {
-                    FrontFace(word = word, ttsState = ttsState, onSpeakClick = onSpeakClick, typing)
+                when {
+                    showingBack -> BackFace(word, sentence, ttsState, speak, typing, example)
+                    kind == CardKind.Listen -> ListenFace(ttsState, speak, onSkipListening)
+                    kind == CardKind.Gap && sentence != null -> GapFace(sentence, cue = word.translation)
+                    else -> ReadFace(word, ttsState, speak, typing)
                 }
-            }
-            if (showingBack) {
-                Spacer(Modifier.height(Theme.spacing.lg))
-            } else {
-                RevealHint()
             }
         }
     }
 }
+
+/** Degrees at which the card is seen from its edge and the other face takes over. */
+private const val EDGE_ON = 90f
 
 @Composable
 private fun CardHeader(level: Int, languageLabel: String, onEdit: (() -> Unit)?) {
@@ -208,89 +219,140 @@ private fun CardHeader(level: Int, languageLabel: String, onEdit: (() -> Unit)?)
     }
 }
 
+/** A face's content: centred, and scrolling when large text needs more room than the card has. */
 @Composable
-private fun FrontFace(
-    word: Word,
-    ttsState: TtsState,
-    onSpeakClick: (String, String) -> Unit,
-    typing: CardTyping?,
-) {
+private fun FaceColumn(spacing: Dp, content: @Composable ColumnScope.() -> Unit) {
     Column(
+        // The inner padding keeps the speaker's pulse from being cut off at the scroll edge.
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = Theme.spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
-    ) {
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        content = content,
+    )
+}
+
+@Composable
+private fun ReadFace(word: Word, ttsState: TtsState, onSpeak: () -> Unit, typing: CardTyping?) {
+    FaceColumn(Theme.spacing.lg) {
         HeadlineWord(text = word.originalWord, style = Theme.word.hero)
-        SpeakerButton(
-            ttsState = ttsState,
-            size = 52.dp,
-            onClick = { onSpeakClick(word.originalWord, word.targetLanguage.code) },
-        )
+        SpeakerButton(ttsState = ttsState, size = 52.dp, onClick = onSpeak)
         if (typing != null) AnswerField(typing)
     }
 }
 
+/** Only the sound of the word; the way out is for a quiet place. */
+@Composable
+private fun ListenFace(ttsState: TtsState, onSpeak: () -> Unit, onSkip: () -> Unit) {
+    FaceColumn(Theme.spacing.lg) {
+        SpeakerButton(ttsState = ttsState, size = 112.dp, onClick = onSpeak)
+        Text(
+            text = stringResource(Res.string.card_listen_hint),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        TextButton(onClick = onSkip) { Text(stringResource(Res.string.card_cant_listen)) }
+    }
+}
+
+/** The word's own example with the word left out. Its translation, or the word's, says what is meant. */
+@Composable
+private fun GapFace(sentence: ExampleSentence, cue: String) {
+    val accent = MaterialTheme.colorScheme.primary
+    FaceColumn(Theme.spacing.md) {
+        Text(
+            text = buildAnnotatedString {
+                append(sentence.before)
+                withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) { append(GAP) }
+                append(sentence.after)
+            },
+            // The sentence reads in its own direction, whatever the app's language.
+            style = Theme.word.title.copy(textDirection = TextDirection.Content),
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = sentence.meaning ?: cue,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(Res.string.card_gap_hint),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = accent.legible(),
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Same length for every word, so it gives nothing away. */
+private const val GAP = "______"
+
 @Composable
 private fun BackFace(
     word: Word,
+    sentence: ExampleSentence?,
     ttsState: TtsState,
-    onSpeakClick: (String, String) -> Unit,
+    onSpeak: () -> Unit,
     typing: CardTyping?,
     example: CardExampleAction?,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
-    ) {
+    FaceColumn(Theme.spacing.sm) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
         ) {
             Text(
                 text = word.originalWord,
-                style = Theme.word.row.copy(hyphens = Hyphens.Auto),
+                style = Theme.word.title.copy(hyphens = Hyphens.Auto),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            SpeakerButton(
-                ttsState = ttsState,
-                size = 36.dp,
-                onClick = { onSpeakClick(word.originalWord, word.targetLanguage.code) },
-            )
+            SpeakerButton(ttsState = ttsState, size = 44.dp, onClick = onSpeak)
         }
-        Box(
-            modifier = Modifier
-                .padding(vertical = Theme.spacing.xxs)
-                .width(40.dp)
-                .height(2.dp)
-                .clip(RoundedCornerShape(Theme.shapes.pill))
-                .background(MaterialTheme.colorScheme.outlineVariant),
-        )
-        Text(
-            text = word.sourceLanguage.localizedName.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
-            color = Theme.colors.success.legible(),
-        )
         HeadlineWord(
             text = word.translation,
             style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
         )
         typing?.let { TypedResult(it) }
         if (word.description.isBlank() && example != null) ExampleButton(example)
-        if (word.description.isNotBlank()) {
-            Text(
-                text = word.description,
-                style = Theme.word.example,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        if (word.description.isNotBlank()) ExampleNote(word.description, sentence)
+    }
+}
+
+/** The word's note; when it is a sentence with the word in it, the word is marked. */
+@Composable
+private fun ExampleNote(note: String, sentence: ExampleSentence?) {
+    val mark = SpanStyle(
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        background = MaterialTheme.colorScheme.primaryContainer,
+        fontWeight = FontWeight.SemiBold,
+    )
+    Text(
+        text = if (sentence == null) {
+            AnnotatedString(note)
+        } else {
+            buildAnnotatedString {
+                append(sentence.before)
+                withStyle(mark) { append(sentence.match) }
+                append(sentence.after)
+            }
+        },
+        style = Theme.word.example.copy(textDirection = TextDirection.Content),
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = Theme.spacing.xs),
+    )
+    sentence?.meaning?.let {
+        Text(
+            text = it,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -306,28 +368,6 @@ private fun HeadlineWord(text: String, style: TextStyle) {
         autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = style.fontSize, stepSize = 2.sp),
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@Composable
-private fun ColumnScope.RevealHint() {
-    Column(
-        modifier = Modifier
-            .align(Alignment.CenterHorizontally)
-            .padding(bottom = Theme.spacing.md),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.KeyboardArrowUp,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
-        )
-        Text(
-            text = stringResource(Res.string.tap_card_to_reveal),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
 }
 
 // ── Speaker button with pulse & loading ring ─────────────────────────────────
@@ -349,7 +389,8 @@ private fun SpeakerButton(
         animationSpec = Theme.motion.press(),
         label = "speakerPress"
     )
-    val pulse by animateLoop(from = 0f, to = 1f, durationMillis = 700)
+    // Only while speaking: a loop that never stops redraws the whole screen on every frame.
+    val pulse = if (isSpeaking) animateLoop(from = 0f, to = 1f, durationMillis = 700) else null
     val pulseGate by animateFloatAsState(if (isSpeaking) 1f else 0f, tween(motion.durationMedium), label = "pulseGate")
     val accent = MaterialTheme.colorScheme.primary
     val bgColor by animateColorAsState(
@@ -362,7 +403,7 @@ private fun SpeakerButton(
         modifier = Modifier
             .size(size)
             .graphicsLayer {
-                val s = pressScale * (1f + pulse * 0.08f * pulseGate)
+                val s = pressScale * (1f + (pulse?.value ?: 0f) * 0.08f * pulseGate)
                 scaleX = s
                 scaleY = s
             }

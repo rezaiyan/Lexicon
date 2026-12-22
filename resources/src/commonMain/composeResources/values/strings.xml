@@ -153,23 +153,7 @@
     <string name="you_reviewed_cards">You reviewed %1$d cards</string>
 
     <!-- Review Completion - Performance Tiers -->
-    <string name="completion_perfect_title">Perfect Score!</string>
-    <string name="completion_perfect_message">Flawless memory. Every single word nailed.</string>
-    <string name="completion_great_title">Outstanding!</string>
-    <string name="completion_great_message">Your memory is sharp. Keep this momentum going.</string>
-    <string name="completion_good_title">Solid Session!</string>
-    <string name="completion_good_message">Good recall. The words you missed will stick next time.</string>
-    <string name="completion_okay_title">Making Progress!</string>
-    <string name="completion_okay_message">Each review strengthens your memory. You're building something.</string>
-    <string name="completion_tough_title">Every Review Counts!</string>
-    <string name="completion_tough_message">Tough words take time. You showed up — that's what matters.</string>
-    <string name="completion_remembered">Remembered</string>
-    <string name="completion_forgot">Forgot</string>
-    <string name="completion_score_percent">%1$d%</string>
-    <string name="completion_cards_reviewed">%1$d cards reviewed</string>
     <string name="completion_streak_days">%1$d-day streak</string>
-    <string name="completion_missed_title">Missed this session</string>
-    <string name="completion_recalled">recalled</string>
     <string name="back_to_study">Back to study</string>
     <string name="nothing_due_message">No words are due right now. Spaced repetition works best with breaks.</string>
 
@@ -183,11 +167,8 @@
     <string name="hard">Hard</string>
     <string name="good">Good</string>
     <string name="easy">Easy</string>
-    <string name="forgot">Nope</string>
-    <string name="remembered">Got it!</string>
-    <string name="did_you_remember">Did you get it?</string>
-    <string name="restart">See it again soon</string>
-    <string name="advance">Keep going</string>
+    <string name="forgot">Again</string>
+    <string name="remembered">Got it</string>
     <string name="browse_your_words">Browse your words</string>
     <string name="back">Back</string>
     <string name="next">Next</string>
@@ -635,7 +616,6 @@
     <string name="sign_in_apple">Sign in with Apple</string>
     <string name="sign_in_failed">Sign-in failed. Please try again.</string>
     <string name="signing_in">Signing you in…</string>
-    <string name="tap_card_to_reveal">Tap card to reveal</string>
 
     <!-- Edit Profile -->
     <string name="edit_profile">Edit Profile</string>
@@ -1340,7 +1320,6 @@
     <string name="conversation_memory_forget_all">Forget everything</string>
     <string name="study_today_progress">%1$d / %2$d words today</string>
     <string name="study_today_done">Goal done · %1$d words</string>
-    <string name="completion_keep_going">Keep going · %1$d more</string>
     <string name="completion_done_for_now">Done for now</string>
     <string name="review_type_answer">Type the answer</string>
     <string name="review_type_answer_hint">The meaning…</string>
@@ -1383,7 +1362,6 @@
     <string name="today_step_use_done">Words used today</string>
     <string name="today_minutes">about %1$d min</string>
     <string name="today_skip">Skip today</string>
-    <string name="today_continue">Continue</string>
     <string name="today_play">Play a round</string>
     <string name="today_done_title">Today is done</string>
     <string name="today_tomorrow">Tomorrow: %1$d to review · %2$d new</string>
@@ -1418,4 +1396,38 @@
     <string name="stage_strong_description">Back in 3 to 14 days</string>
     <string name="stage_known">Known</string>
     <string name="stage_known_description">Back in a month</string>
+    <string name="undo_last_answer">Undo last answer</string>
+    <string name="return_minutes">in %1$d min</string>
+    <string name="return_tomorrow">tomorrow</string>
+    <string name="card_listen_hint">Listen, then remember what it means</string>
+    <string name="card_cant_listen">Can't listen now</string>
+    <string name="card_gap_hint">Which word fits?</string>
+    <string name="review_round">Round %1$d of %2$d</string>
+    <string name="round_done">Round done</string>
+    <string name="next_round">Next round</string>
+    <string name="summary_none">Every look makes the next one easier.</string>
+    <plurals name="return_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <plurals name="summary_moved_up">
+        <item quantity="one">%1$d word moved up</item>
+        <item quantity="other">%1$d words moved up</item>
+    </plurals>
+    <plurals name="summary_now_known">
+        <item quantity="one">%1$d is now Known</item>
+        <item quantity="other">%1$d are now Known</item>
+    </plurals>
+    <plurals name="summary_review_missed">
+        <item quantity="one">Review the word you missed</item>
+        <item quantity="other">Review the %1$d you missed</item>
+    </plurals>
+    <plurals name="today_round_size">
+        <item quantity="one">%1$d word · %2$d min</item>
+        <item quantity="other">%1$d words · %2$d min</item>
+    </plurals>
+    <plurals name="today_words_known">
+        <item quantity="one">%1$d word known</item>
+        <item quantity="other">%1$d words known</item>
+    </plurals>
 </resources>

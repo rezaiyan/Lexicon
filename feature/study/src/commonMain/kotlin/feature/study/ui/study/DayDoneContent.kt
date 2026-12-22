@@ -16,7 +16,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import components.PrimaryButton
 import components.animation.ConfettiOverlay
+import components.animation.rememberAnimatedCounter
 import domain.word.model.DailyPlan
 import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
@@ -40,6 +45,7 @@ import lexicon.resources.generated.resources.completion_streak_days
 import lexicon.resources.generated.resources.done
 import lexicon.resources.generated.resources.today_done_title
 import lexicon.resources.generated.resources.today_tomorrow
+import lexicon.resources.generated.resources.today_words_known
 import lexicon.resources.generated.resources.weekday_initial_1
 import lexicon.resources.generated.resources.weekday_initial_2
 import lexicon.resources.generated.resources.weekday_initial_3
@@ -47,6 +53,7 @@ import lexicon.resources.generated.resources.weekday_initial_4
 import lexicon.resources.generated.resources.weekday_initial_5
 import lexicon.resources.generated.resources.weekday_initial_6
 import lexicon.resources.generated.resources.weekday_initial_7
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import theme.legible
@@ -61,7 +68,7 @@ private const val WEEK = 7
  * strip (the streak's days filled), and what tomorrow holds, so stopping now feels like finishing.
  */
 @Composable
-fun DayDoneContent(plan: DailyPlan?, streak: Int?, onClose: () -> Unit) {
+fun DayDoneContent(plan: DailyPlan?, streak: Int?, knownWords: Int, onClose: () -> Unit) {
     Box {
         Column(
             modifier = Modifier
@@ -82,15 +89,26 @@ fun DayDoneContent(plan: DailyPlan?, streak: Int?, onClose: () -> Unit) {
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.semantics { heading() },
             )
-            streak?.takeIf { it > 0 }?.let {
+            streak?.takeIf { it > 0 }?.let { days ->
+                // Rolls from yesterday's count to today's.
+                var target by remember { mutableIntStateOf(days - 1) }
+                LaunchedEffect(days) { target = days }
                 Text(
-                    text = stringResource(Res.string.completion_streak_days, it),
+                    text = stringResource(Res.string.completion_streak_days, rememberAnimatedCounter(target)),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.tertiary.legible(),
                 )
             }
             WeekStrip(filledDays = streak ?: 1)
+            if (knownWords > 0) {
+                Text(
+                    text = pluralStringResource(Res.plurals.today_words_known, knownWords, knownWords),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Theme.colors.stageKnown.legible(),
+                )
+            }
             plan?.let {
                 Text(
                     text = stringResource(Res.string.today_tomorrow, it.reviewsTomorrow, it.newTomorrow),

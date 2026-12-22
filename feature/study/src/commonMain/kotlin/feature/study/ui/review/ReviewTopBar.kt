@@ -1,6 +1,7 @@
 package feature.study.ui.review
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -15,15 +16,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
@@ -46,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -56,44 +61,42 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import components.GradientProgressBar
 import domain.tts.model.TtsSettings
+import feature.study.ReviewState
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.auto_play
 import lexicon.resources.generated.resources.close
+import lexicon.resources.generated.resources.notification_disabled
+import lexicon.resources.generated.resources.notification_on
+import lexicon.resources.generated.resources.review_round
 import lexicon.resources.generated.resources.tts_playback_speed
+import lexicon.resources.generated.resources.undo_last_answer
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.LexiconFormatters
 
+private val MarkHeight = 6.dp
+
+/** More cards than this get one bar: single marks would be too thin to read. */
+private const val MAX_MARKS = 15
+
 /**
- * Compact top bar: close button (left), session title (center), card counter chip (right).
- * A full-bleed gradient progress strip runs along the bottom edge — no horizontal padding
- * so it spans edge-to-edge and feels like a native reading indicator.
- *
+ * Close, how the round is going (a mark per card), undo and auto-play.
  * Long-pressing the auto-play toggle opens a rich tooltip with a speech speed slider.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ReviewTopBar(
-    currentIndex: Int,
-    totalCount: Int,
-    isAutoPlayEnabled: Boolean,
-    speechRate: Float,
-    onAutoPlayToggle: (Boolean) -> Unit,
-    onSpeechRateChanged: (Float) -> Unit,
-    onClose: () -> Unit,
-) {
-    val progress = (currentIndex + 1).toFloat() / totalCount.toFloat()
+internal fun ReviewTopBar(active: ReviewState.Active, speechRate: Float, actions: ReviewActions) {
     val tooltipState = rememberTooltipState(isPersistent = true)
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .padding(start = Theme.spacing.xxs, end = Theme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
     ) {
-        IconButton(onClick = onClose) {
+        IconButton(onClick = actions.onClose) {
             Icon(
                 Icons.Rounded.Close,
                 contentDescription = stringResource(Res.string.close),
@@ -101,27 +104,17 @@ internal fun ReviewTopBar(
             )
         }
 
-        GradientProgressBar(
-            progress = progress,
-            gradientColors = listOf(
-                MaterialTheme.colorScheme.primary,
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-            ),
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            height = Theme.spacing.xs,
-            animationDurationMs = 350,
-            modifier = Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(Theme.shapes.pill)),
-        )
+        RoundProgress(active, Modifier.weight(1f))
 
-        Text(
-            text = "${currentIndex + 1} / $totalCount",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = Theme.spacing.xxs),
-        )
+        AnimatedVisibility(visible = active.canUndo) {
+            IconButton(onClick = actions.onUndo) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.Undo,
+                    contentDescription = stringResource(Res.string.undo_last_answer),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
 
         TooltipBox(
             positionProvider = TooltipDefaults.rememberRichTooltipPositionProvider(),
@@ -131,17 +124,72 @@ internal fun ReviewTopBar(
                 ) {
                     SpeedSliderContent(
                         speechRate = speechRate,
-                        onSpeechRateChanged = onSpeechRateChanged,
+                        onSpeechRateChanged = actions.onSpeechRateChanged,
                     )
                 }
             },
             state = tooltipState,
         ) {
             AutoPlayToggle(
-                enabled = isAutoPlayEnabled,
-                onToggle = onAutoPlayToggle,
+                enabled = active.isAutoPlayEnabled,
+                onToggle = actions.onAutoPlayToggle,
             )
         }
+    }
+}
+
+/** One mark per card, filled as it is answered, over where this round sits in the day. */
+@Composable
+private fun RoundProgress(active: ReviewState.Active, modifier: Modifier = Modifier) {
+    val position = "${active.progress} / ${active.total}"
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
+    ) {
+        if (active.total > MAX_MARKS) {
+            GradientProgressBar(
+                progress = active.progress.toFloat() / active.total,
+                gradientColors = listOf(colors.primary, colors.primary),
+                trackColor = colors.outlineVariant,
+                height = MarkHeight,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(Theme.shapes.pill)),
+            )
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = position },
+                horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
+            ) {
+                repeat(active.total) { index ->
+                    val result = active.results.getOrNull(index)
+                    val color by animateColorAsState(
+                        targetValue = when {
+                            result?.wasCorrect == false -> colors.onSurfaceVariant.copy(alpha = Theme.opacity.overlay)
+                            result != null || index < active.currentIndex -> colors.primary
+                            index == active.currentIndex -> colors.primary.copy(alpha = Theme.opacity.overlay)
+                            else -> colors.outlineVariant
+                        },
+                        animationSpec = tween(Theme.motion.durationMedium),
+                        label = "mark",
+                    )
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(MarkHeight)
+                            .background(color, RoundedCornerShape(Theme.shapes.pill)),
+                    )
+                }
+            }
+        }
+        Text(
+            text = active.round?.takeIf { it.total > 1 }
+                ?.let { stringResource(Res.string.review_round, it.number, it.total) } ?: position,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = colors.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 
@@ -155,7 +203,7 @@ private fun SpeedSliderContent(
     Row(
         modifier = Modifier.width(220.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Theme.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
     ) {
         Slider(
             value = sliderValue,
@@ -185,6 +233,8 @@ private fun AutoPlayToggle(
     onToggle: (Boolean) -> Unit
 ) {
     val motion = Theme.motion
+    val label = stringResource(Res.string.auto_play)
+    val stateText = stringResource(if (enabled) Res.string.notification_on else Res.string.notification_disabled)
     val bgColor by animateColorAsState(
         targetValue = if (enabled) MaterialTheme.colorScheme.primary.copy(alpha = Theme.opacity.focus)
         else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -205,8 +255,8 @@ private fun AutoPlayToggle(
             .background(bgColor)
             .semantics {
                 role = Role.Switch
-                contentDescription = "Auto-play pronunciation"
-                stateDescription = if (enabled) "On" else "Off"
+                contentDescription = label
+                stateDescription = stateText
                 toggleableState = if (enabled) ToggleableState.On else ToggleableState.Off
             }
             .clickable(role = Role.Switch) { onToggle(!enabled) },
@@ -230,7 +280,7 @@ private fun AutoPlayToggle(
             Icon(
                 imageVector = if (isEnabled) Icons.AutoMirrored.Rounded.VolumeUp
                 else Icons.AutoMirrored.Rounded.VolumeOff,
-                contentDescription = stringResource(Res.string.auto_play),
+                contentDescription = null,
                 modifier = Modifier.size(20.dp),
                 tint = contentColor
             )

@@ -5,6 +5,7 @@ import domain.tts.repository.ITtsRepository
 import domain.tts.usecase.DeleteTtsModelUseCase
 import domain.tts.usecase.DownloadTtsModelUseCase
 import domain.tts.usecase.GetTtsModelsInfoUseCase
+import domain.tts.usecase.HasVoiceUseCase
 import domain.tts.usecase.ObserveTtsStateUseCase
 import domain.tts.usecase.SelectTtsVoiceUseCase
 import domain.tts.usecase.SpeakWordUseCase
@@ -30,6 +31,7 @@ fun ttsModule() = module {
 
     singleOf(::ObserveTtsStateUseCase)
     factoryOf(::SpeakWordUseCase)
+    factoryOf(::HasVoiceUseCase)
     singleOf(::StopSpeakingUseCase)
     singleOf(::GetTtsModelsInfoUseCase)
     singleOf(::DeleteTtsModelUseCase)
