@@ -14,13 +14,7 @@ tags:
 # The "Import Words" button must always be visible (content description).
 - assertVisible: "Import Words"
 
-# Import tests run before study tests and add at least one new word (always due).
-# "Start Review" must be visible — new words are immediately available for review.
+# Import tests run before study tests, so the library has words and the Today card shows.
 - extendedWaitUntil:
-    visible: "Start Review"
-    timeout: 5000
-
-# "Review Due Cards" is an alternative label shown for larger due counts.
-- assertVisible:
-    text: "Review Due Cards"
-    optional: true
+    visible: "Today"
+    timeout: 8000

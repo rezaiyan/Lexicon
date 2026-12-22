@@ -19,7 +19,7 @@ tags:
 #
 # Flow:
 #   Setup   — create "NopeTag", add test word, assign "NopeTag" to it
-#   Test    — long-press "Start Review" → select "NopeTag" → flip →
+#   Test    — tap the "NopeTag" chip → flip →
 #             rate "Again" in loop until "Done" appears → tap "Done"
 #   Teardown — delete "NopeTag"
 
@@ -116,24 +116,18 @@ tags:
 
 - runFlow: ../utils/navigate_to_study.yaml
 
-# Wait for "Start Review" to appear.
-- extendedWaitUntil:
-    visible: "Start Review"
-    timeout: 8000
-
-# Long-pressing "Start Review" asks which words to review (a tap reviews every due word).
-- longPressOn: "Start Review"
-
-# The picker sheet offers every due word or a single tag.
-- extendedWaitUntil:
-    visible: "All due words"
-    timeout: 8000
-
-# "NopeTag" must be listed.
-- assertVisible: "${output.tag}"
-
-# Tap the tag to start a 1-word tag-filtered review.
+# Tags are chips at the bottom of the Study screen; tapping one reviews that tag.
+- scrollUntilVisible:
+    element: "${output.tag}"
+    direction: DOWN
+    timeout: 15000
 - tapOn: "${output.tag}"
+
+# The test word is new, so it is first shown with its meaning; the quiz follows.
+- extendedWaitUntil:
+    visible: "Got it, next word"
+    timeout: 8000
+- tapOn: "Got it, next word"
 - waitForAnimationToEnd
 
 # The review card must appear.

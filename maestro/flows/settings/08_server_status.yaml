@@ -9,7 +9,7 @@ tags:
 
 - runFlow: ../utils/navigate_to_settings.yaml
 
-- assertVisible: "Daily Goal"
+- assertVisible: "Your pace"
 - assertNotVisible: "You're offline"
 - assertNotVisible: "Can't reach Lexicon's server"
 - assertNotVisible: "Retry"

@@ -11,10 +11,10 @@ tags:
 - runFlow: ../utils/navigate_to_settings.yaml
 
 - assertVisible: "Settings"
-- assertVisible: "Daily Goal"
+- assertVisible: "Your pace"
 - assertVisible: "Notifications"
 - assertVisible: "Tag Manager"
-- assertVisible: "TTS Models"
+- assertVisible: "Voices"
 - assertVisible: "Theme"
 
 - scrollUntilVisible:

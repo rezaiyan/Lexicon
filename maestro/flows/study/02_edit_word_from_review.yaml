@@ -6,7 +6,7 @@ tags:
 ---
 # Test: Edit a word from the review flow.
 #
-# Full flow: Study → Start Review → review opens →
+# Full flow: Study → Start (Today card) → review opens →
 # tap card to flip → tap "Edit" → EditWordBottomSheet opens → modify Original Word →
 # tap "Save" → sheet closes → close review → confirm exit.
 #
@@ -18,7 +18,7 @@ tags:
 # Add a test word so we have something to review.
 - runFlow: ../utils/add_test_word.yaml
 
-# Tapping "Start Review" reviews all due words (long-press would ask for a tag).
+# The Today card's "Start" (or "Next round") starts today's review.
 - tapOn: "Start|Next round"
 
 # When only new words are due, they are shown with their meaning before the first question.

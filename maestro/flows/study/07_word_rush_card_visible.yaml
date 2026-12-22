@@ -13,7 +13,11 @@ tags:
 - runFlow: ../utils/navigate_to_study.yaml
 
 # The Word Rush card title must be visible.
-- assertVisible: "Word Rush"
+# Practice sits below the Today card; scroll to it.
+- scrollUntilVisible:
+    element: "Word Rush"
+    direction: DOWN
+    timeout: 10000
 
 # The tile subtitle must show the combo hint or best streak, not the "add words" prompt.
 - assertNotVisible: "Add at least 4 words to play"

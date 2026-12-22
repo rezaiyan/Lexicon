@@ -13,7 +13,11 @@ tags:
 
 - runFlow: ../utils/navigate_to_study.yaml
 
-# Start the game.
+# Practice sits below the Today card; scroll to it, then start the game.
+- scrollUntilVisible:
+    element: "Word Rush"
+    direction: DOWN
+    timeout: 10000
 - tapOn: "Word Rush"
 
 # Wait for game to load.

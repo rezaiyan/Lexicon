@@ -3,8 +3,13 @@
 # Assumes the app is on the Study screen and the sheet is closed.
 appId: com.alirezaiyan.vokab
 ---
-- tapOn: "Import Words"
+# The first tap after launch can land while the Study screen is still settling (slow CI
+# emulator, big library); retry until the sheet appears.
+- waitForAnimationToEnd
+- tapOn:
+    text: "Import Words"
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: "Add words"
-    timeout: 10000
+    timeout: 15000
 - waitForAnimationToEnd
