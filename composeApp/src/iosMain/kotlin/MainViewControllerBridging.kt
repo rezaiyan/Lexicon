@@ -17,3 +17,5 @@ fun setAnalyticsSink(sink: analytics.IosAnalyticsSink) {
     analytics.IosAnalytics.sink = sink
 }
 
+fun injectCiTokens(accessToken: String, refreshToken: String, expiresInMs: Long) =
+    com.alirezaiyan.vokab.injectCiTokens(accessToken, refreshToken, expiresInMs)

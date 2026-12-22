@@ -151,6 +151,18 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         // before ContentView renders, eliminating the first-frame stall.
         MainViewControllerKt.warmup()
 
+        #if DEBUG && targetEnvironment(simulator)
+        // Test account for recordings: SIMCTL_CHILD_CI_ACCESS_TOKEN=… xcrun simctl launch …
+        let environment = ProcessInfo.processInfo.environment
+        if let access = environment["CI_ACCESS_TOKEN"], let refresh = environment["CI_REFRESH_TOKEN"] {
+            MainViewControllerBridgingKt.injectCiTokens(
+                accessToken: access,
+                refreshToken: refresh,
+                expiresInMs: Int64(environment["CI_EXPIRES_IN"] ?? "") ?? 3_600_000
+            )
+        }
+        #endif
+
         // Configure Firebase
         FirebaseApp.configure()
         

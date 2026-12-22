@@ -8,6 +8,9 @@ import com.revenuecat.purchases.kmp.LogLevel
 import com.revenuecat.purchases.kmp.Purchases
 import com.revenuecat.purchases.kmp.PurchasesConfiguration
 import config.AppConfig
+import data.auth.state.IAuthenticationStateManager
+import data.auth.token.ITokenManager
+import data.storage.SecureStorage
 import di.appModule
 import di.iosPlatformModule
 import di.mobileModule
@@ -23,6 +26,7 @@ import notification.NotificationTapHandler
 import notification.payload.NotificationPayloadHandlerRegistry
 import org.koin.core.Koin
 import org.koin.core.context.startKoin
+import kotlin.experimental.ExperimentalNativeApi
 import platform.Foundation.NSLog
 import presentation.navigation.AppLinkHandler
 import presentation.ui.LexiconApp
@@ -169,3 +173,15 @@ fun shouldShowNotification(categoryValue: String?): Boolean {
     }
 }
 
+/** Debug builds only: signs a test account in, like Android's CiTokenReceiver. Swift calls it on the simulator. */
+@OptIn(ExperimentalNativeApi::class)
+fun injectCiTokens(accessToken: String, refreshToken: String, expiresInMs: Long) {
+    if (!kotlin.native.Platform.isDebugBinary) return
+    startKoinIfNeeded()
+    val koin = koinInstance ?: return
+    runBlocking {
+        koin.get<ITokenManager>().saveTokens(accessToken, refreshToken, expiresInMs)
+        koin.get<SecureStorage>().markOnboardingCompleted()
+        koin.get<IAuthenticationStateManager>().setAuthenticated(true)
+    }
+}
