@@ -8,13 +8,22 @@ appId: com.alirezaiyan.vokab
     visible: "Import Words"
     timeout: 10000
 
-# The first tap after launch can land while the screen is still settling (slow CI
-# emulator, big library); retry until the sheet appears.
+# The first tap after launch can get lost while the screen is still settling (slow CI
+# emulator, big library), so try again, but only once the sheet had time to open: an early
+# second tap lands beside the opening sheet and closes it.
 - waitForAnimationToEnd
-- tapOn:
-    text: "Import Words"
-    retryTapIfNoChange: true
-- extendedWaitUntil:
-    visible: "Add words"
-    timeout: 15000
+- repeat:
+    times: 3
+    while:
+      notVisible: "Add words"
+    commands:
+      - tapOn:
+          text: "Import Words"
+          retryTapIfNoChange: false
+          optional: true
+      - extendedWaitUntil:
+          visible: "Add words"
+          timeout: 10000
+          optional: true
+- assertVisible: "Add words"
 - waitForAnimationToEnd
