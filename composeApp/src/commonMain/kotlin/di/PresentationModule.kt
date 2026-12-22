@@ -69,10 +69,11 @@ fun presentationModule() = module {
             determineAppStartupStateUseCase = get(),
             determinePostAuthDestinationUseCase = get(),
             addStarterWordsUseCase = get(),
+            getGuestProgress = get(),
+            recordStreakActivity = get(),
             uploadPendingWordsUseCase = get(),
             markMovedNoteSeen = get(),
             analytics = get(),
-            navigator = get(),
         )
     }
 

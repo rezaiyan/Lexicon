@@ -1,7 +1,15 @@
 package feature.onboarding.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,175 +18,222 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import components.LexiconLogo
 import components.PrimaryButton
+import components.StageMeter
+import components.WordStage
 import components.sheet.SheetTextButton
 import components.sheet.SheetTitle
+import domain.onboarding.model.SuggestedVocabulary
+import kotlinx.coroutines.delay
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.onboarding_get_started
-import lexicon.resources.generated.resources.onboarding_skip_to_empty
-import lexicon.resources.generated.resources.onboarding_welcome_highlight
-import lexicon.resources.generated.resources.onboarding_welcome_languages
-import lexicon.resources.generated.resources.onboarding_welcome_languages_desc
-import lexicon.resources.generated.resources.onboarding_welcome_level
-import lexicon.resources.generated.resources.onboarding_welcome_level_desc
-import lexicon.resources.generated.resources.onboarding_welcome_starter
-import lexicon.resources.generated.resources.onboarding_welcome_starter_desc
-import lexicon.resources.generated.resources.onboarding_welcome_subtitle
-import lexicon.resources.generated.resources.onboarding_welcome_title
-import org.jetbrains.compose.resources.StringResource
+import lexicon.resources.generated.resources.first_run_have_account
+import lexicon.resources.generated.resources.first_run_start
+import lexicon.resources.generated.resources.first_run_subtitle
+import lexicon.resources.generated.resources.first_run_title
 import org.jetbrains.compose.resources.stringResource
-import theme.AppColors
 import theme.Theme
+import utils.localizedName
 
-private val LogoTileSize = 64.dp
-private const val GradientDarkAlpha = 0.18f
+private val CardMinHeight = 220.dp
+private val CardMaxWidth = 340.dp
+private const val FRONT_MS = 1_400L
+private const val BACK_MS = 1_900L
+private const val HALF_TURN = 180f
+private const val EDGE_ON = 90f
+private const val CAMERA_DISTANCE = 14f
+private const val INCOMING_SCALE = 0.94f
 
-private data class WelcomeItem(val title: StringResource, val description: StringResource)
-
-private val WelcomeItems = listOf(
-    WelcomeItem(Res.string.onboarding_welcome_languages, Res.string.onboarding_welcome_languages_desc),
-    WelcomeItem(Res.string.onboarding_welcome_level, Res.string.onboarding_welcome_level_desc),
-    WelcomeItem(Res.string.onboarding_welcome_starter, Res.string.onboarding_welcome_starter_desc),
-)
-
-/** First screen after sign-in: what setup involves, with a way out to an empty list. */
+/** The first thing anyone sees: a card that shows what the app does, and one way in. */
 @Composable
 internal fun OnboardingWelcome(
-    onGetStarted: () -> Unit,
-    onSkip: () -> Unit,
+    words: List<SuggestedVocabulary>,
+    onStart: () -> Unit,
+    onHaveAccount: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().background(welcomeBackdrop())) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .statusBarsPadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+    Column(modifier = modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(
                 modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .statusBarsPadding()
                     .onboardingContentWidth()
-                    .padding(top = Theme.spacing.xxxl + Theme.spacing.lg, bottom = Theme.spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Theme.spacing.xl),
+                    .padding(vertical = Theme.spacing.xl),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxl),
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.md)) {
-                    LexiconLogo(size = LogoTileSize)
-                    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-                        SheetTitle(
-                            title = stringResource(Res.string.onboarding_welcome_title),
-                            highlight = stringResource(Res.string.onboarding_welcome_highlight),
-                        )
-                        Text(
-                            stringResource(Res.string.onboarding_welcome_subtitle),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                if (words.isNotEmpty()) LiveCard(words)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
+                ) {
+                    SheetTitle(
+                        title = stringResource(Res.string.first_run_title),
+                        style = MaterialTheme.typography.headlineMedium
+                            .copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+                    )
+                    Text(
+                        stringResource(Res.string.first_run_subtitle),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                 }
-                WelcomeChecklist()
             }
         }
-
         OnboardingFooter(showDivider = false) {
-            PrimaryButton(text = stringResource(Res.string.onboarding_get_started), onClick = onGetStarted)
-            SheetTextButton(text = stringResource(Res.string.onboarding_skip_to_empty), onClick = onSkip)
+            PrimaryButton(text = stringResource(Res.string.first_run_start), onClick = onStart)
+            SheetTextButton(text = stringResource(Res.string.first_run_have_account), onClick = onHaveAccount)
         }
     }
 }
 
-/** Numbered card listing the three parts of setup. */
+/**
+ * Turns over [words] by itself, once through, then rests on the last answer: endless motion would pull at
+ * whoever is reading. A tap takes over. With reduced motion it is one card, showing both sides on tap.
+ */
 @Composable
-private fun WelcomeChecklist() {
-    Surface(
-        shape = RoundedCornerShape(Theme.shapes.large + Theme.spacing.xxs),
-        color = MaterialTheme.colorScheme.surface,
+private fun LiveCard(words: List<SuggestedVocabulary>) {
+    val motion = Theme.motion
+    val reduced = motion.reduced
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    var isTurned by rememberSaveable { mutableStateOf(false) }
+    var isPlaying by rememberSaveable { mutableStateOf(true) }
+
+    LaunchedEffect(isPlaying, reduced) {
+        if (!isPlaying || reduced) return@LaunchedEffect
+        while (true) {
+            if (!isTurned) {
+                delay(FRONT_MS)
+                isTurned = true
+            }
+            if (index == words.lastIndex) break
+            delay(BACK_MS)
+            isTurned = false
+            index++
+        }
+        isPlaying = false
+    }
+
+    AnimatedContent(
+        targetState = index,
+        transitionSpec = {
+            fadeIn(tween(motion.durationMedium)) + scaleIn(tween(motion.durationMedium), INCOMING_SCALE) togetherWith
+                slideOutVertically(tween(motion.durationMedium)) { -it / 2 } + fadeOut(tween(motion.durationShort))
+        },
+        label = "welcome_card",
+    ) { shown ->
+        WelcomeCard(
+            word = words[shown],
+            // A leaving card keeps the side it was on
+            isTurned = if (shown == index) isTurned else true,
+            onTurn = {
+                isPlaying = false
+                if (isTurned && index < words.lastIndex) {
+                    isTurned = false
+                    index++
+                } else {
+                    isTurned = !isTurned
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun WelcomeCard(word: SuggestedVocabulary, isTurned: Boolean, onTurn: () -> Unit) {
+    val rotation by animateFloatAsState(
+        if (isTurned) HALF_TURN else 0f,
+        tween(Theme.motion.durationLong),
+        label = "welcome_turn",
+    )
+    val showsBack = rotation > EDGE_ON
+    val shape = RoundedCornerShape(Theme.shapes.wordCard)
+    // Same colours as the review card
+    val colors = MaterialTheme.colorScheme
+    val isDark = colors.surface.luminance() < 0.5f
+    val cardColor = if (isDark) colors.surfaceContainerHigh else colors.surfaceContainerLowest
+    Card(
+        modifier = Modifier
+            .widthIn(max = CardMaxWidth)
+            .fillMaxWidth()
+            .graphicsLayer {
+                rotationY = rotation
+                cameraDistance = CAMERA_DISTANCE * density
+            }
+            .clip(shape)
+            .clickable(onClick = onTurn)
+            .clearAndSetSemantics { contentDescription = "${word.originalWord}, ${word.translation}" },
+        shape = shape,
+        elevation = CardDefaults.cardElevation(defaultElevation = Theme.elevation.medium),
+        colors = CardDefaults.cardColors(containerColor = cardColor),
         border = BorderStroke(
             Theme.dimensions.borderWidth,
             MaterialTheme.colorScheme.outlineVariant.copy(alpha = Theme.opacity.overlay),
         ),
     ) {
-        Column(modifier = Modifier.padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xxs)) {
-            WelcomeItems.forEachIndexed { index, item ->
-                WelcomeRow(
-                    number = index + 1,
-                    title = stringResource(item.title),
-                    description = stringResource(item.description),
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = CardMinHeight)
+                .graphicsLayer { if (showsBack) rotationY = HALF_TURN }
+                .padding(Theme.spacing.lg),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                StageMeter(level = if (showsBack) 1 else 0, stage = WordStage.New)
+                Text(
+                    word.targetLanguage.localizedName,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (index < WelcomeItems.lastIndex) {
-                    HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Theme.opacity.overlay),
-                    )
-                }
+            }
+            Column(
+                modifier = Modifier.padding(vertical = Theme.spacing.lg),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+            ) {
+                Text(word.originalWord, style = Theme.word.hero, textAlign = TextAlign.Center)
+                // Always laid out, so the card doesn't change size as it turns
+                Text(
+                    word.translation,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.graphicsLayer { alpha = if (showsBack) 1f else 0f },
+                )
             }
         }
     }
-}
-
-@Composable
-private fun WelcomeRow(number: Int, title: String, description: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = Theme.dimensions.touchTarget + Theme.spacing.lg)
-            .padding(vertical = Theme.spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm + Theme.spacing.xxxs),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(Theme.dimensions.touchTargetSmall)
-                .background(
-                    MaterialTheme.colorScheme.primary.copy(alpha = Theme.opacity.focus),
-                    RoundedCornerShape(Theme.shapes.medium),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                number.toString(),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-/** Login's brand wash fading into the page, so sign-in flows straight into setup. */
-@Composable
-private fun welcomeBackdrop(): Brush {
-    val background = MaterialTheme.colorScheme.background
-    val top = if (background.luminance() < 0.5f) {
-        AppColors.primary.copy(alpha = GradientDarkAlpha).compositeOver(background)
-    } else {
-        AppColors.loginGradientTop
-    }
-    return Brush.verticalGradient(0f to top, 0.45f to background)
 }

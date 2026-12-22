@@ -5,7 +5,7 @@ import domain.onboarding.model.SuggestedVocabulary
 import feature.onboarding.model.VocabularyPreviewEffect
 import feature.onboarding.model.VocabularyPreviewUiState
 
-/** Starter words built from the onboarding answers: add them all, or start with an empty list. */
+/** More words for the onboarding answers: add the ticked ones, or none. */
 class VocabularyPreviewViewModel(
     words: List<SuggestedVocabulary>,
 ) : BaseViewModel<VocabularyPreviewUiState, VocabularyPreviewEffect>() {
@@ -17,14 +17,20 @@ class VocabularyPreviewViewModel(
         updateState {
             copy(
                 words = words,
+                selectedWords = words.indices.toSet(),
                 learningLanguage = first?.targetLanguage,
                 nativeLanguage = first?.sourceLanguage,
             )
         }
     }
 
+    fun toggleWord(index: Int) = updateState {
+        copy(selectedWords = if (index in selectedWords) selectedWords - index else selectedWords + index)
+    }
+
     fun addWords() {
-        emitEffect(VocabularyPreviewEffect.AddWords(currentState.words))
+        val picked = currentState.words.filterIndexed { index, _ -> index in currentState.selectedWords }
+        emitEffect(VocabularyPreviewEffect.AddWords(picked))
     }
 
     fun startEmpty() {

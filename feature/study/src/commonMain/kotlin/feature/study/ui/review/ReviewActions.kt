@@ -10,7 +10,8 @@ internal class ReviewActions(
     val onMeetNext: () -> Unit,
     val onNavigateBack: () -> Unit,
     val onNavigateForward: () -> Unit,
-    val onEdit: () -> Unit,
+    /** null hides editing. */
+    val onEdit: (() -> Unit)?,
     val onSpeak: (text: String, langCode: String) -> Unit,
     val onSkipListening: () -> Unit,
     val onAutoPlayToggle: (Boolean) -> Unit,

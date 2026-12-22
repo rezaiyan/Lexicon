@@ -3,11 +3,11 @@ package data.word.repository
 import core.common.getOrThrow
 import domain.word.add.model.AddWordsOutcome
 import domain.word.model.Word
-import kotlinx.coroutines.test.runTest
-import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import utils.Language
 
 class WordRepositoryAddWordsTest {
 
@@ -30,7 +30,7 @@ class WordRepositoryAddWordsTest {
     fun `addWords uploads the new words in the background with server-assigned ids`() = runTest {
         val local = FakeWordLocalDataSource()
         val remote = FakeWordRemoteSyncHandler()
-        val repository = makeRepository(local = local, remote = remote)
+        val repository = makeRepository(local = local, remote = remote, settings = syncedSettings())
 
         repository.addWords(listOf(newWord("Hund", "dog")))
 
@@ -43,7 +43,7 @@ class WordRepositoryAddWordsTest {
     fun `addWords succeeds offline and keeps the words queued`() = runTest {
         val local = FakeWordLocalDataSource()
         val remote = FakeWordRemoteSyncHandler().apply { shouldFailSyncWordsToRemote = true }
-        val repository = makeRepository(local = local, remote = remote)
+        val repository = makeRepository(local = local, remote = remote, settings = syncedSettings())
 
         val outcome = repository.addWords(listOf(newWord("Hund", "dog"))).getOrThrow()
 
@@ -55,7 +55,7 @@ class WordRepositoryAddWordsTest {
     fun `uploadPendingWords sends queued words once the connection is back`() = runTest {
         val local = FakeWordLocalDataSource()
         val remote = FakeWordRemoteSyncHandler().apply { shouldFailSyncWordsToRemote = true }
-        val repository = makeRepository(local = local, remote = remote)
+        val repository = makeRepository(local = local, remote = remote, settings = syncedSettings())
         repository.addWords(listOf(newWord("Hund", "dog")))
         remote.shouldFailSyncWordsToRemote = false
 
@@ -76,7 +76,7 @@ class WordRepositoryAddWordsTest {
                 makeRemoteWord(id = 78L, originalWord = "Katze", translation = "cat", sourceLanguage = "en", targetLanguage = "fr"),
             )
         }
-        val repository = makeRepository(local = local, remote = remote)
+        val repository = makeRepository(local = local, remote = remote, settings = syncedSettings())
         repository.addWords(listOf(newWord("Hund", "dog"), newWord("Katze", "cat")))
         val (hund, katze) = local.pendingUploadIds.toList()
         remote.shouldFailSyncWordsToRemote = false
@@ -91,7 +91,7 @@ class WordRepositoryAddWordsTest {
     @Test
     fun `uploadPendingWords keeps local ids when the server does not return saved words`() = runTest {
         val local = FakeWordLocalDataSource()
-        val repository = makeRepository(local = local)
+        val repository = makeRepository(local = local, settings = syncedSettings())
 
         repository.addWords(listOf(newWord("Hund", "dog")))
 
@@ -142,5 +142,82 @@ class WordRepositoryAddWordsTest {
         val local = FakeWordLocalDataSource().apply { shouldThrowOnInsert = true }
 
         assertTrue(makeRepository(local = local).addWords(listOf(newWord("Hund", "dog"))).isFailure)
+    }
+
+    // First sync after trying the app as a guest
+
+    @Test
+    fun `uploadPendingWords waits for the first sync`() = runTest {
+        val local = FakeWordLocalDataSource()
+        val remote = FakeWordRemoteSyncHandler()
+        val repository = makeRepository(local = local, remote = remote)
+
+        repository.addWords(listOf(newWord("Hund", "dog")))
+
+        assertEquals(0, remote.syncWordsToRemoteCallCount)
+        assertEquals(1, local.pendingUploadIds.size)
+    }
+
+    @Test
+    fun `batchSyncWords fails before the first sync so reviews stay queued`() = runTest {
+        val remote = FakeWordRemoteSyncHandler()
+
+        val result = makeRepository(remote = remote).batchSyncWords(listOf(makeWord()))
+
+        assertTrue(result.isFailure)
+        assertEquals(0, remote.syncWordsToRemoteCallCount)
+    }
+
+    @Test
+    fun `first sync uploads only words the account does not have`() = runTest {
+        val local = FakeWordLocalDataSource()
+        val remote = FakeWordRemoteSyncHandler().apply {
+            remoteWordsToReturn = listOf(makeRemoteWord(id = 50L, originalWord = "Hund", translation = "dog", targetLanguage = "de"))
+        }
+        val settings = FakeSettingsLocalDataSource()
+        val repository = makeRepository(local = local, remote = remote, settings = settings)
+        repository.addWords(listOf(newWord("hund", "Dog"), newWord("Katze", "cat")))
+
+        val result = repository.syncWithRemote()
+
+        assertTrue(result.isSuccess)
+        assertEquals(listOf("Katze"), remote.syncedWords.map { it.originalWord })
+        assertEquals(listOf("Katze"), local.storedWords.map { it.originalWord })
+        assertTrue(settings.wordSyncTimestamp > 0)
+    }
+
+    @Test
+    fun `first sync that cannot pull sends nothing`() = runTest {
+        val local = FakeWordLocalDataSource()
+        val remote = FakeWordRemoteSyncHandler().apply { shouldFailSyncFromRemote = true }
+        val repository = makeRepository(local = local, remote = remote)
+        repository.addWords(listOf(newWord("Hund", "dog")))
+
+        assertTrue(repository.syncWithRemote().isFailure)
+
+        assertEquals(0, remote.syncWordsToRemoteCallCount)
+        assertEquals(1, local.pendingUploadIds.size)
+    }
+
+    @Test
+    fun `first sync with a failed upload stores the pulled words and starts over next time`() = runTest {
+        val local = FakeWordLocalDataSource()
+        val remote = FakeWordRemoteSyncHandler().apply { shouldFailSyncWordsToRemote = true }
+        val resolver = FakeWordConflictResolver()
+        val settings = FakeSettingsLocalDataSource()
+        val repository = makeRepository(local = local, remote = remote, resolver = resolver, settings = settings)
+        repository.addWords(listOf(newWord("Hund", "dog")))
+        val unsentId = local.pendingUploadIds.single()
+        remote.remoteWordsToReturn = listOf(
+            makeRemoteWord(id = 50L, originalWord = "gato"),
+            makeRemoteWord(id = unsentId.toLong(), originalWord = "perro"),
+        )
+
+        assertTrue(repository.syncWithRemote().isFailure)
+
+        // The one sharing the unsent word's id waits, so it can't overwrite it
+        assertEquals(listOf("gato"), resolver.lastRemoteWords.map { it.originalWord })
+        assertEquals(1, local.pendingUploadIds.size)
+        assertEquals(0L, settings.wordSyncTimestamp)
     }
 }

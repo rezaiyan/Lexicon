@@ -98,9 +98,10 @@ LIMIT 1;
 
 -- Settings queries
 
+-- Replaces the row, so it carries the sync time over.
 insertSettings:
-INSERT OR REPLACE INTO SettingsEntity(id, languageCode, themeMode, notificationsEnabled, reviewReminders, motivationalMessages, dailyReminderTime, minimumDueCards, ttsSpeed, ttsSpeakerId, skipTagSelector, dailyGoalWords, ttsExpressiveness)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO SettingsEntity(id, languageCode, themeMode, notificationsEnabled, reviewReminders, motivationalMessages, dailyReminderTime, minimumDueCards, ttsSpeed, ttsSpeakerId, skipTagSelector, dailyGoalWords, ttsExpressiveness, word_sync_timestamp)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE((SELECT word_sync_timestamp FROM SettingsEntity WHERE id = 1), 0));
 
 getSettings:
 SELECT * FROM SettingsEntity WHERE id = 1;

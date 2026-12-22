@@ -36,7 +36,7 @@ internal fun ReviewContent(
     active: ReviewState.Active,
     actions: ReviewActions,
     typing: CardTyping?,
-    example: CardExampleAction,
+    example: CardExampleAction?,
     ttsState: TtsState,
     speechRate: Float,
 ) {

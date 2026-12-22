@@ -35,11 +35,9 @@ import expects.isSystemInDarkTheme
 import feature.auth.AuthPhase
 import feature.auth.AuthViewModel
 import feature.auth.ui.AuthExperienceScreen
-import feature.onboarding.OnboardingViewModel
 import feature.onboarding.VocabularyPreviewViewModel
-import feature.onboarding.model.OnboardingEffect
+import feature.onboarding.model.OnboardingStage
 import feature.onboarding.model.VocabularyPreviewEffect
-import feature.onboarding.ui.OnboardingScreen
 import feature.onboarding.ui.VocabularyPreviewScreen
 import feature.words.VocabularyViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -150,13 +148,13 @@ fun LexiconApp() {
                     transitionSpec = {
                         val initial = initialState
                         val target = targetState
-                        val toPreview = target is AppUiState.VocabularyPreview && initial is AppUiState.Onboarding
                         val isLogout = initial is AppUiState.Ready && target is AppUiState.Auth
                         // Entering the app from sign-in or from the end of onboarding
                         val isAuthToReady = target is AppUiState.Ready && initial !is AppUiState.Ready
-                        val slideForward = toPreview
+                        val slideForward = target.position > initial.position
                         when {
-                            isLogout -> ContentTransform(
+                            // From the splash too: nothing was there to slide away from
+                            isLogout || (initial.position == 0 && !isAuthToReady) -> ContentTransform(
                                 targetContentEnter = fadeIn(animationSpec = tween(motion.durationMedium2)),
                                 initialContentExit = fadeOut(animationSpec = tween(motion.durationMedium))
                             )
@@ -181,8 +179,6 @@ fun LexiconApp() {
                 ) { state ->
                 when (state) {
                     is AppUiState.Auth -> {
-                        val needsOnboardingCheck = state.needsOnboardingCheck
-
                         AuthExperienceScreen(
                             phase = state.phase,
                             onVerifySession = { onComplete ->
@@ -205,45 +201,25 @@ fun LexiconApp() {
                                 null
                             },
                             effects = authViewModel.effects,
+                            savedWords = state.progress?.words.orEmpty(),
+                            onBack = appNavigationViewModel::onBackToFirstRun.takeIf { state.fromFirstRun },
                         )
 
                         if (state.phase == AuthPhase.LoginRequired) {
                             LaunchedEffect(authState.isAuthenticated, authState.isLoading) {
                                 if (authState.isAuthenticated && !authState.isLoading) {
-                                    if (needsOnboardingCheck) {
-                                        appNavigationViewModel.onAuthCompleteCheckingData()
-                                    } else {
-                                        appNavigationViewModel.onAuthComplete()
-                                    }
+                                    appNavigationViewModel.onSignedIn()
                                 }
                             }
                         }
                     }
 
                     is AppUiState.Onboarding -> {
-                        val onboardingViewModel: OnboardingViewModel = koinViewModel()
-                        val onboardingState by onboardingViewModel.state()
+                        FirstRunQuestions(state, appNavigationViewModel)
+                    }
 
-                        OnEvents(onboardingViewModel.effects) { effect ->
-                            when (effect) {
-                                is OnboardingEffect.NavigateToPreview ->
-                                    appNavigationViewModel.onNavigateToVocabularyPreview(effect.words)
-                                is OnboardingEffect.NavigateToMain ->
-                                    appNavigationViewModel.onOnboardingFinished(words = emptyList())
-                            }
-                        }
-
-                        OnboardingScreen(
-                            state = onboardingState,
-                            onTargetLanguageSelected = onboardingViewModel::selectTargetLanguage,
-                            onNativeLanguageSelected = onboardingViewModel::selectNativeLanguage,
-                            onLevelSelected = onboardingViewModel::selectLevel,
-                            onDailyGoalSelected = onboardingViewModel::selectDailyGoal,
-                            onNext = onboardingViewModel::next,
-                            onBack = onboardingViewModel::back,
-                            onRetry = onboardingViewModel::retry,
-                            onSkip = onboardingViewModel::skip,
-                        )
+                    is AppUiState.FirstSession -> {
+                        FirstSession(isGuest = state.isGuest, onDone = appNavigationViewModel::onFirstSessionDone)
                     }
 
                     is AppUiState.VocabularyPreview -> {
@@ -263,6 +239,7 @@ fun LexiconApp() {
 
                         VocabularyPreviewScreen(
                             state = previewState,
+                            onToggleWord = vocabularyPreviewViewModel::toggleWord,
                             onAddWords = vocabularyPreviewViewModel::addWords,
                             onStartEmpty = vocabularyPreviewViewModel::startEmpty,
                         )
@@ -278,3 +255,17 @@ fun LexiconApp() {
         }
     }
 }
+
+/** Order on the way from install to the app, so moving on slides one way and going back the other. */
+private val AppUiState.position: Int
+    get() = when (this) {
+        is AppUiState.Auth -> when {
+            phase == AuthPhase.Verifying -> 0
+            progress != null -> 3
+            else -> 2
+        }
+        is AppUiState.Onboarding -> if (stage == OnboardingStage.Setup) 4 else 1
+        is AppUiState.FirstSession -> 2
+        is AppUiState.VocabularyPreview -> 5
+        AppUiState.Ready -> 6
+    }

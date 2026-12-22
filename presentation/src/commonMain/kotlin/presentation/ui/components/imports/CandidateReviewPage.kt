@@ -1,23 +1,16 @@
 package presentation.ui.components.imports
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,14 +25,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import components.PrimaryButton
 import components.sheet.SheetPage
 import components.sheet.WordFormSheetPage
+import components.sheet.WordTickRow
 import domain.tag.model.Tag
 import domain.word.add.parser.RejectedLine
 import expects.BackHandler
@@ -169,47 +161,15 @@ private fun CandidateRow(
     onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val selected = candidate.selected
     val draft = candidate.draft
-    Column(modifier) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggle() })
-                .heightIn(min = Theme.dimensions.touchTarget + Theme.spacing.md)
-                .padding(vertical = Theme.spacing.xs + Theme.spacing.xxxs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm + Theme.spacing.xxxs),
-        ) {
-            CheckBox(selected)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs),
-            ) {
-                Text(
-                    draft.term,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                SecondaryLine(draft.translation, MaterialTheme.typography.bodyMedium)
-                if (draft.note.isNotBlank()) SecondaryLine(draft.note, MaterialTheme.typography.bodySmall)
-                if (draft.tags.isNotEmpty()) {
-                    Text(
-                        draft.tags.joinToString("  ") { "#$it" },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+    WordTickRow(
+        term = draft.term,
+        translation = draft.translation,
+        selected = candidate.selected,
+        showDivider = showDivider,
+        onToggle = onToggle,
+        modifier = modifier,
+        trailing = {
             IconButton(onClick = onEdit) {
                 Icon(
                     Icons.Rounded.Edit,
@@ -218,9 +178,17 @@ private fun CandidateRow(
                     modifier = Modifier.size(Theme.dimensions.iconSizeMedium),
                 )
             }
-        }
-        if (showDivider) {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Theme.opacity.overlay))
+        },
+    ) {
+        if (draft.note.isNotBlank()) SecondaryLine(draft.note, MaterialTheme.typography.bodySmall)
+        if (draft.tags.isNotEmpty()) {
+            Text(
+                draft.tags.joinToString("  ") { "#$it" },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -234,33 +202,6 @@ private fun SecondaryLine(text: String, style: TextStyle) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
-}
-
-@Composable
-private fun CheckBox(selected: Boolean) {
-    val shape = RoundedCornerShape(Theme.shapes.small - Theme.spacing.xxxs / 2)
-    val outline = MaterialTheme.colorScheme.outline
-    val boxColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-        label = "check",
-    )
-    Box(
-        modifier = Modifier
-            .size(Theme.dimensions.iconSize)
-            .clip(shape)
-            .background(boxColor)
-            .then(if (selected) Modifier else Modifier.border(Theme.spacing.xxxs, outline, shape)),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (selected) {
-            Icon(
-                Icons.Rounded.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(Theme.dimensions.iconSizeSmall),
-            )
-        }
-    }
 }
 
 /** "3 lines skipped" — tap to see which lines of the file could not be read. */

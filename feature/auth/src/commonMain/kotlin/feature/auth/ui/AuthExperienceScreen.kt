@@ -13,6 +13,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,11 +21,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,6 +52,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -51,9 +61,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import components.LexiconLogo
+import components.StatNumber
+import components.animation.staggeredFadeSlide
 import components.toast.ToastHost
 import components.toast.rememberToastState
 import events.OnEvents
+import expects.BackHandler
 import expects.OverrideSystemBars
 import expects.openUrl
 import feature.auth.AuthEffect
@@ -64,13 +77,17 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.app_name
+import lexicon.resources.generated.resources.back
 import lexicon.resources.generated.resources.passkey_none_on_device
 import lexicon.resources.generated.resources.passkey_removed
 import lexicon.resources.generated.resources.privacy_policy
+import lexicon.resources.generated.resources.save_progress_subtitle
+import lexicon.resources.generated.resources.save_progress_words
 import lexicon.resources.generated.resources.sign_in_failed
 import lexicon.resources.generated.resources.sign_in_with_passkey
 import lexicon.resources.generated.resources.sign_in_with_passkey_hint
 import lexicon.resources.generated.resources.terms_of_use
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
@@ -89,6 +106,10 @@ fun AuthExperienceScreen(
     /** Null hides passkey sign-in (the device can't do passkeys). */
     onLoginWithPasskey: (() -> Unit)? = null,
     effects: Flow<AuthEffect> = emptyFlow(),
+    /** Words learned before signing in. They take the logo's place, as the reason to sign in. */
+    savedWords: List<String> = emptyList(),
+    /** Null when there is nowhere to go back to. */
+    onBack: (() -> Unit)? = null,
 ) {
     val motion = Theme.motion
     val toastState = rememberToastState()
@@ -119,6 +140,8 @@ fun AuthExperienceScreen(
         }
     }
 
+    BackHandler(enabled = onBack != null && !isLoading) { onBack?.invoke() }
+
     // The backdrop runs behind both bars; opaque bars would cut it into off-colour strips
     OverrideSystemBars(
         statusBarColor = Color.Transparent,
@@ -132,6 +155,7 @@ fun AuthExperienceScreen(
         Scaffold(
             containerColor = Color.Transparent,
             snackbarHost = { ToastHost(toastState) },
+            topBar = { if (onBack != null) BackArrow(onBack, enabled = !isLoading) },
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -139,11 +163,9 @@ fun AuthExperienceScreen(
                     .padding(padding),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(modifier = Modifier.weight(1f))
-
-                LogoSection(visible = logoVisible)
-
-                Spacer(modifier = Modifier.weight(1f))
+                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    if (savedWords.isEmpty()) LogoSection(visible = logoVisible) else SavedWords(savedWords)
+                }
 
                 AnimatedVisibility(
                     visible = phase == AuthPhase.LoginRequired,
@@ -187,6 +209,73 @@ fun AuthExperienceScreen(
         }
     }
 }
+
+@Composable
+private fun BackArrow(onBack: () -> Unit, enabled: Boolean) {
+    IconButton(
+        onClick = onBack,
+        enabled = enabled,
+        modifier = Modifier.statusBarsPadding().padding(Theme.spacing.xxs),
+    ) {
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.back))
+    }
+}
+
+/** What signing in keeps: the count, then the words themselves. */
+@Composable
+private fun SavedWords(words: List<String>) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .widthIn(max = Theme.dimensions.contentMaxWidth)
+            .padding(horizontal = Theme.spacing.lg, vertical = Theme.spacing.md),
+    ) {
+        Column(
+            modifier = Modifier.staggeredFadeSlide(index = 0).semantics(mergeDescendants = true) { heading() },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            StatNumber(
+                value = words.size,
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                pluralStringResource(Res.plurals.save_progress_words, words.size),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Text(
+            stringResource(Res.string.save_progress_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.staggeredFadeSlide(index = 1),
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+            modifier = Modifier.staggeredFadeSlide(index = 2),
+        ) {
+            words.take(MAX_SAVED_WORDS_SHOWN).forEach { word ->
+                Text(
+                    word,
+                    style = Theme.word.row,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(Theme.shapes.pill))
+                        .padding(horizontal = Theme.spacing.sm, vertical = Theme.spacing.xxs),
+                )
+            }
+        }
+    }
+}
+
+private const val MAX_SAVED_WORDS_SHOWN = 10
 
 @Composable
 private fun LogoSection(visible: Boolean) {

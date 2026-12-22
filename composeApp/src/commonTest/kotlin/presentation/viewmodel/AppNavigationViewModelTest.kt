@@ -1,48 +1,41 @@
 package presentation.viewmodel
 
-import kotlinx.coroutines.flow.first
-import app.cash.turbine.test
-import domain.word.model.ReviewSource
-import presentation.navigation.NotificationNavigator
-import fakes.FakeLearningFocusRepository
-import fakes.FakeTagRepository
-import domain.word.add.model.AddWordsOutcome
 import core.common.NoParamUseCase
 import core.common.Try
 import domain.focus.usecase.MarkMovedNoteSeenUseCase
 import domain.onboarding.model.OnboardingPreferences
+import domain.onboarding.model.ProficiencyLevel
 import domain.onboarding.model.SuggestedVocabulary
 import domain.onboarding.repository.IOnboardingRepository
-import domain.word.add.usecase.AddStarterWordsUseCase
-import domain.word.add.usecase.AddWordsUseCase
-import fakes.FakeAddWordsLanguageRepository
-import kotlin.time.Clock
+import domain.onboarding.usecase.GetGuestProgressUseCase
 import domain.startup.usecase.DetermineAppStartupStateUseCase
 import domain.startup.usecase.DeterminePostAuthDestinationUseCase
-import domain.word.model.LearningStage
-import domain.word.model.ProgressStats
+import domain.streak.usecase.RecordStreakActivityUseCase
+import domain.word.add.usecase.AddStarterWordsUseCase
+import domain.word.add.usecase.AddWordsUseCase
+import domain.word.add.usecase.UploadPendingWordsUseCase
 import domain.word.model.Word
-import domain.word.repository.DeleteWordsProgress
-import domain.word.repository.IWordRepository
-import domain.word.repository.UpdateWordsLanguagesProgress
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import fakes.FakeAddWordsLanguageRepository
+import fakes.FakeAnalyticsTracker
+import fakes.FakeLearningFocusRepository
+import fakes.FakeStreakRepository
+import fakes.FakeTagRepository
+import fakes.FakeWordRepository
+import feature.auth.AuthPhase
+import feature.onboarding.model.OnboardingStage
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import presentation.ViewModelTestBase
-import feature.auth.AuthPhase
 import presentation.model.AppUiState
 import utils.Language
-import domain.word.add.usecase.UploadPendingWordsUseCase
-import fakes.FakeAnalyticsTracker
-import fakes.FakeWordRepository
-import kotlin.test.Test
-import kotlin.test.assertIs
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class AppNavigationViewModelTest : ViewModelTestBase() {
 
-    private var insertedWords: List<Word> = emptyList()
     private var onboardingMarkedComplete = false
 
     private class FakeRetryAnalyticsSyncUseCase : NoParamUseCase<Unit> {
@@ -68,85 +61,174 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
         override suspend fun resetOnboarding(): Try<Unit> = Try.success(Unit)
     }
 
-    private fun fakeWordRepo(
-        totalCount: Int = 0
-    ) = object : IWordRepository {
-        override suspend fun getTotalCount(): Try<Int> = Try.success(totalCount)
-        override suspend fun getAllWordsAsync(): Try<List<Word>> = Try.success(emptyList())
-        override fun getAllWords(): Flow<List<Word>> = flowOf(emptyList())
-        override fun getDueCards(): Flow<List<Word>> = flowOf(emptyList())
-        override fun getDueCardsByTag(tagId: Long): Flow<List<Word>> = flowOf(emptyList())
-        override fun getWordsByStage(stage: LearningStage): Flow<List<Word>> = flowOf(emptyList())
-        override suspend fun getWordById(id: Int): Word? = null
-        override suspend fun addWords(words: List<Word>): Try<AddWordsOutcome> {
-            insertedWords = words
-            return Try.success(AddWordsOutcome(words.size, 0))
-        }
-        override suspend fun uploadPendingWords(): Try<Int> = Try.success(0)
-        override suspend fun updateWord(word: Word): Try<Unit> = Try.success(Unit)
-        override suspend fun deleteWord(id: Int): Try<Unit> = Try.success(Unit)
-        override fun deleteWords(ids: List<Int>): Flow<DeleteWordsProgress> = flowOf(DeleteWordsProgress.Completed(0))
-        override fun updateWordsLanguages(
-            ids: List<Int>,
-            sourceLanguage: String,
-            targetLanguage: String,
-        ): Flow<UpdateWordsLanguagesProgress> =
-            flowOf(UpdateWordsLanguagesProgress.Completed(0))
-        override suspend fun deleteAllWords(): Try<Unit> = Try.success(Unit)
-        override suspend fun syncWithRemote(): Try<Unit> = Try.success(Unit)
-        override suspend fun syncRemoteToLocal(clearFirst: Boolean): Try<Unit> = Try.success(Unit)
-        override fun getProgressStats(): Flow<ProgressStats> = flowOf(ProgressStats())
-        override suspend fun getDueCount(): Try<Int> = Try.success(0)
-        override suspend fun getNextDueAt(): Try<Long?> = Try.success(null)
-        override suspend fun getMostCommonSourceLanguage(): Try<String?> = Try.success(null)
-        override suspend fun updateWordLocal(word: Word): Try<Unit> = Try.success(Unit)
-        override suspend fun batchSyncWords(words: List<Word>): Try<Unit> = Try.success(Unit)
-    }
-
     private val analytics = FakeAnalyticsTracker()
-
-    private val navigator = NotificationNavigator()
 
     private val focusRepo = FakeLearningFocusRepository()
 
+    private val streak = FakeStreakRepository()
+
+    private val words = FakeWordRepository()
+
+    private val preferences = OnboardingPreferences(Language.SPANISH, Language.ENGLISH, ProficiencyLevel.BEGINNER)
+
+    private val hola = SuggestedVocabulary("hola", "hello", "greeting", Language.ENGLISH, Language.SPANISH)
+
+    private fun word(term: String) =
+        Word.newCard(term, "t-$term", "", Language.SPANISH, Language.ENGLISH, emptyList(), nowMillis = 1L)
+
     private fun createViewModel(
         hasCompleted: Boolean = true,
-        totalWordCount: Int = 0,
         retryAnalyticsSyncUseCase: NoParamUseCase<Unit> = FakeRetryAnalyticsSyncUseCase(),
-        wordRepo: IWordRepository = fakeWordRepo(totalWordCount),
     ): AppNavigationViewModel {
         val onboardingRepo = fakeOnboardingRepo(hasCompleted)
+        val getGuestProgress = GetGuestProgressUseCase(words)
         return AppNavigationViewModel(
             onboardingRepository = onboardingRepo,
             retryAnalyticsSyncUseCase = retryAnalyticsSyncUseCase,
-            determineAppStartupStateUseCase = DetermineAppStartupStateUseCase(onboardingRepo),
-            determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, wordRepo),
-            addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
-            uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
+            determineAppStartupStateUseCase = DetermineAppStartupStateUseCase(onboardingRepo, getGuestProgress),
+            determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, words),
+            addStarterWordsUseCase = AddStarterWordsUseCase(
+                AddWordsUseCase(words, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository(),
+            ),
+            getGuestProgress = getGuestProgress,
+            recordStreakActivity = RecordStreakActivityUseCase(streak),
+            uploadPendingWordsUseCase = UploadPendingWordsUseCase(words),
             markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
             analytics = analytics,
-            navigator = navigator,
         )
     }
 
+    /** A guest who has just closed their first session, on the page that asks them to sign in. */
+    private fun guestAtSaveProgress(): AppNavigationViewModel = createViewModel(hasCompleted = false).apply {
+        onSessionVerified(isAuthenticated = false)
+        onStartFirstSession(listOf(hola), preferences)
+        words.storedWords = words.storedWords
+            .map { it.copy(lastReviewDate = Clock.System.now().toEpochMilliseconds()) }.toMutableList()
+        onFirstSessionDone()
+    }
+
+    // First run
+
     @Test
-    fun `onAuthComplete when onboarding was reset and no words goes to Onboarding`() = runTest {
-        val vm = createViewModel(hasCompleted = false, totalWordCount = 0)
+    fun `a new device starts with the first run`() {
+        val vm = createViewModel(hasCompleted = false)
 
-        vm.onAuthComplete()
+        vm.onSessionVerified(isAuthenticated = false)
 
-        assertIs<AppUiState.Onboarding>(vm.currentState)
-        assertEquals(false, onboardingMarkedComplete)
+        assertEquals(OnboardingStage.Guest, assertIs<AppUiState.Onboarding>(vm.currentState).stage)
     }
 
     @Test
-    fun `onAuthComplete when onboarding was reset but words exist goes to Ready`() = runTest {
-        val vm = createViewModel(hasCompleted = false, totalWordCount = 5)
+    fun `a guest with words comes back to save progress`() {
+        words.storedWords = mutableListOf(word("hola"))
+        val vm = createViewModel(hasCompleted = false)
 
-        vm.onAuthComplete()
+        vm.onSessionVerified(isAuthenticated = false)
+
+        val state = assertIs<AppUiState.Auth>(vm.currentState)
+        assertEquals(AuthPhase.LoginRequired, state.phase)
+        assertEquals(listOf("hola"), state.progress?.words)
+    }
+
+    @Test
+    fun `have account opens sign-in and back returns to the same first run`() {
+        val vm = createViewModel(hasCompleted = false)
+        vm.onSessionVerified(isAuthenticated = false)
+        val firstRun = vm.currentState
+
+        vm.onHaveAccount()
+        assertTrue(assertIs<AppUiState.Auth>(vm.currentState).fromFirstRun)
+
+        vm.onBackToFirstRun()
+        assertEquals(firstRun, vm.currentState)
+    }
+
+    @Test
+    fun `picked words are added and start the first session`() {
+        val vm = createViewModel(hasCompleted = false)
+        vm.onSessionVerified(isAuthenticated = false)
+
+        vm.onStartFirstSession(listOf(hola), preferences)
+
+        assertEquals(AppUiState.FirstSession(isGuest = true, preferences), vm.currentState)
+        assertEquals(listOf("hola"), words.addedWords.map { it.originalWord })
+        assertEquals(listOf(1 to "onboarding"), analytics.wordsImported)
+    }
+
+    @Test
+    fun `words that can not be stored keep the learner on the page`() {
+        words.addResult = Try.failure(RuntimeException("disk full"))
+        val vm = createViewModel(hasCompleted = false)
+        vm.onSessionVerified(isAuthenticated = false)
+
+        vm.onStartFirstSession(listOf(hola), preferences)
+
+        assertIs<AppUiState.Onboarding>(vm.currentState)
+    }
+
+    @Test
+    fun `a new guest who signs in goes on to setup with their answers`() {
+        val vm = guestAtSaveProgress()
+        assertEquals(1, assertIs<AppUiState.Auth>(vm.currentState).progress?.reviewedToday)
+
+        vm.onSignedIn()
+
+        val state = assertIs<AppUiState.Onboarding>(vm.currentState)
+        assertEquals(OnboardingStage.Setup, state.stage)
+        assertEquals(preferences, state.preferences)
+        assertTrue(onboardingMarkedComplete)
+        assertEquals(1, streak.lastRecordedCount)
+        assertEquals("false", analytics.events.last { it.first == "guest_signed_in" }.second?.get("returning"))
+    }
+
+    @Test
+    fun `a guest whose account already has words goes to the app`() {
+        val vm = guestAtSaveProgress()
+        words.storedWords.add(word("gato"))
+
+        vm.onSignedIn()
 
         assertIs<AppUiState.Ready>(vm.currentState)
-        assertEquals(true, onboardingMarkedComplete)
+        assertTrue(onboardingMarkedComplete)
+    }
+
+    @Test
+    fun `signed in the first session leads straight to setup`() {
+        val vm = createViewModel(hasCompleted = false)
+        vm.onSessionVerified(isAuthenticated = false)
+        vm.onHaveAccount()
+        vm.onSignedIn()
+        assertEquals(OnboardingStage.SignedIn, assertIs<AppUiState.Onboarding>(vm.currentState).stage)
+
+        vm.onStartFirstSession(listOf(hola), preferences)
+        assertEquals(AppUiState.FirstSession(isGuest = false, preferences), vm.currentState)
+        vm.onFirstSessionDone()
+
+        assertEquals(OnboardingStage.Setup, assertIs<AppUiState.Onboarding>(vm.currentState).stage)
+    }
+
+    // Sign-in
+
+    @Test
+    fun `sign-in after onboarding goes to Ready`() {
+        val vm = createViewModel(hasCompleted = true)
+        vm.onLogout()
+
+        vm.onSignedIn()
+
+        assertIs<AppUiState.Ready>(vm.currentState)
+    }
+
+    @Test
+    fun `sign-in when onboarding was reset but words exist goes to Ready`() {
+        words.totalCountResult = Try.success(5)
+        val vm = createViewModel(hasCompleted = false)
+        vm.onLogout()
+
+        vm.onSignedIn()
+
+        assertIs<AppUiState.Ready>(vm.currentState)
+        assertTrue(onboardingMarkedComplete)
     }
 
     @Test
@@ -169,73 +251,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
         vm.onSessionVerified(isAuthenticated = false)
         val state = assertIs<AppUiState.Auth>(vm.currentState)
         assertEquals(AuthPhase.LoginRequired, state.phase)
-        assertEquals(false, state.needsOnboardingCheck)
-    }
-
-    @Test
-    fun `onSessionVerified with auth but onboarding not completed marks completed`() = runTest {
-        val onboardingRepo = fakeOnboardingRepo(hasCompleted = false)
-        val wordRepo = fakeWordRepo()
-        val vm = AppNavigationViewModel(
-            onboardingRepository = onboardingRepo,
-            retryAnalyticsSyncUseCase = FakeRetryAnalyticsSyncUseCase(),
-            determineAppStartupStateUseCase = DetermineAppStartupStateUseCase(onboardingRepo),
-            determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, wordRepo),
-            addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
-            uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
-            markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
-            analytics = analytics,
-        )
-        vm.onSessionVerified(isAuthenticated = true)
-        assertIs<AppUiState.Ready>(vm.currentState)
-        assertEquals(true, onboardingRepo.markCompletedCalled)
-    }
-
-    @Test
-    fun `onSessionVerified unauthenticated and onboarding not completed goes to Auth LoginRequired with onboarding check`() = runTest {
-        val vm = createViewModel(hasCompleted = false)
-        vm.onSessionVerified(isAuthenticated = false)
-        val state = assertIs<AppUiState.Auth>(vm.currentState)
-        assertEquals(AuthPhase.LoginRequired, state.phase)
-        assertEquals(true, state.needsOnboardingCheck)
-    }
-
-    @Test
-    fun `onAuthCompleteCheckingData with existing words marks completed and goes to Ready`() = runTest {
-        val onboardingRepo = fakeOnboardingRepo(hasCompleted = false)
-        val wordRepo = fakeWordRepo(totalCount = 10)
-        val vm = AppNavigationViewModel(
-            onboardingRepository = onboardingRepo,
-            retryAnalyticsSyncUseCase = FakeRetryAnalyticsSyncUseCase(),
-            determineAppStartupStateUseCase = DetermineAppStartupStateUseCase(onboardingRepo),
-            determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, wordRepo),
-            addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
-            uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
-            markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
-            analytics = analytics,
-        )
-        vm.onAuthCompleteCheckingData()
-        assertIs<AppUiState.Ready>(vm.currentState)
-        assertEquals(true, onboardingRepo.markCompletedCalled)
-    }
-
-    @Test
-    fun `onAuthCompleteCheckingData with no words goes to Onboarding`() = runTest {
-        val onboardingRepo = fakeOnboardingRepo(hasCompleted = false)
-        val wordRepo = fakeWordRepo(totalCount = 0)
-        val vm = AppNavigationViewModel(
-            onboardingRepository = onboardingRepo,
-            retryAnalyticsSyncUseCase = FakeRetryAnalyticsSyncUseCase(),
-            determineAppStartupStateUseCase = DetermineAppStartupStateUseCase(onboardingRepo),
-            determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, wordRepo),
-            addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
-            uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
-            markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
-            analytics = analytics,
-        )
-        vm.onAuthCompleteCheckingData()
-        assertIs<AppUiState.Onboarding>(vm.currentState)
-        assertEquals(false, onboardingRepo.markCompletedCalled)
+        assertEquals(null, state.progress)
     }
 
     @Test
@@ -244,15 +260,6 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
         vm.onLogout()
         val state = assertIs<AppUiState.Auth>(vm.currentState)
         assertEquals(AuthPhase.LoginRequired, state.phase)
-    }
-
-    @Test
-    fun `onAuthComplete when onboarding already completed goes to Ready`() = runTest {
-        val vm = createViewModel(hasCompleted = true)
-
-        vm.onAuthComplete()
-
-        assertIs<AppUiState.Ready>(vm.currentState)
     }
 
     @Test
@@ -267,36 +274,26 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `onOnboardingFinished with words imports them and opens the app`() = runTest {
+    fun `onSessionVerified signed in without the onboarding flag marks it and opens the app`() {
         val vm = createViewModel(hasCompleted = false)
-        val words = listOf(
-            SuggestedVocabulary("hola", "hello", "greeting", Language.ENGLISH, Language.SPANISH)
-        )
 
-        vm.onOnboardingFinished(words)
+        vm.onSessionVerified(isAuthenticated = true)
 
         assertIs<AppUiState.Ready>(vm.currentState)
-        assertEquals(listOf("hola"), insertedWords.map { it.originalWord })
-        assertEquals(Language.SPANISH, insertedWords.single().targetLanguage)
-        assertEquals(true, onboardingMarkedComplete)
-        assertEquals(listOf(1 to "onboarding"), analytics.wordsImported)
-        assertEquals(ReviewSource.FirstSession, navigator.reviewRequests.first())
+        assertTrue(onboardingMarkedComplete)
     }
 
     @Test
-    fun `onOnboardingFinished without words imports nothing and opens the app`() = runTest {
+    fun `onOnboardingFinished adds the extra words and opens the app`() {
         val vm = createViewModel(hasCompleted = false)
 
-        vm.onOnboardingFinished(emptyList())
-
-        // New learners never knew the old tabs
-        assertTrue(focusRepo.notes.value.movedNoteSeen)
+        vm.onOnboardingFinished(listOf(hola))
 
         assertIs<AppUiState.Ready>(vm.currentState)
-        assertEquals(emptyList(), insertedWords)
-        assertEquals(true, onboardingMarkedComplete)
-        assertEquals(emptyList(), analytics.wordsImported)
-        navigator.reviewRequests.test { expectNoEvents() }
+        assertEquals(listOf("hola"), words.addedWords.map { it.originalWord })
+        assertTrue(onboardingMarkedComplete)
+        // New learners never knew the old tabs
+        assertTrue(focusRepo.notes.value.movedNoteSeen)
     }
 
     @Test
@@ -325,8 +322,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
 
     @Test
     fun `onSessionVerified authenticated uploads words added while offline`() = runTest {
-        val words = FakeWordRepository()
-        val vm = createViewModel(hasCompleted = true, wordRepo = words)
+        val vm = createViewModel(hasCompleted = true)
 
         vm.onSessionVerified(isAuthenticated = true)
 
@@ -335,8 +331,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
 
     @Test
     fun `onSessionVerified unauthenticated does not upload words`() = runTest {
-        val words = FakeWordRepository()
-        val vm = createViewModel(hasCompleted = true, wordRepo = words)
+        val vm = createViewModel(hasCompleted = true)
 
         vm.onSessionVerified(isAuthenticated = false)
 

@@ -395,7 +395,6 @@
     <string name="vocabulary_preview_title">推荐词汇</string>
     <string name="import_selected">导入所选</string>
     <string name="skip_import">跳过</string>
-    <string name="onboarding_get_started">开始</string>
     <string name="onboarding_which_language">你正在学习</string>
     <string name="onboarding_are_you_learning">哪种语言？</string>
     <string name="onboarding_target_language_subtitle">我们会根据你的选择调整词汇集。你可以随时更改。</string>
@@ -536,16 +535,6 @@
     <string name="profile_payment_issue">付款问题</string>
     <string name="profile_add_your_name">添加你的名字</string>
     <string name="profile_email_hidden_by_apple">邮箱已被 Apple 隐藏</string>
-    <string name="onboarding_welcome_title">来设置你的</string>
-    <string name="onboarding_welcome_highlight">单词列表</string>
-    <string name="onboarding_welcome_subtitle">回答四个简单问题，我们会为你挑选合适的入门单词。</string>
-    <string name="onboarding_welcome_languages">选择语言</string>
-    <string name="onboarding_welcome_languages_desc">你在学的语言和已经会说的语言</string>
-    <string name="onboarding_welcome_level">设定水平和节奏</string>
-    <string name="onboarding_welcome_level_desc">符合你水平和每日目标的单词</string>
-    <string name="onboarding_welcome_starter">获取入门单词包</string>
-    <string name="onboarding_welcome_starter_desc">保留它，或从空列表开始</string>
-    <string name="onboarding_skip_to_empty">跳过并从空列表开始</string>
     <string name="onboarding_phone_language">手机语言</string>
     <string name="onboarding_other_languages">其他语言</string>
     <string name="onboarding_goal_casual">轻松</string>
@@ -553,20 +542,15 @@
     <string name="onboarding_goal_serious">认真</string>
     <string name="onboarding_goal_intense">强化</string>
     <string name="onboarding_monthly_words">每月约 %1$d 个单词。</string>
-    <string name="onboarding_build_word_list">创建我的单词列表</string>
     <string name="onboarding_building_title">正在生成你的入门单词</string>
     <string name="onboarding_step_choosing">挑选适合你水平的单词</string>
     <string name="onboarding_step_translating">编写翻译</string>
     <string name="onboarding_step_packing">整理入门列表</string>
-    <string name="onboarding_words_a_day_short">每天 %1$d 个</string>
-    <string name="onboarding_failed_title">无法创建你的列表</string>
     <string name="onboarding_starter_eyebrow">准备就绪</string>
-    <string name="onboarding_starter_title">你的</string>
-    <string name="onboarding_starter_highlight">入门单词</string>
+    <string name="onboarding_starter_title">更多单词</string>
+    <string name="onboarding_starter_highlight">为你准备</string>
     <string name="onboarding_starter_subtitle">按你的水平挑选。之后可以编辑或删除。</string>
     <string name="onboarding_word_count">%1$d 个单词</string>
-    <string name="onboarding_add_words">添加 %1$d 个单词并开始</string>
-    <string name="onboarding_start_empty">从空列表开始</string>
     <string name="tts_expressiveness">表现力</string>
     <string name="tts_expressiveness_hint">调低时单词更平稳清晰，调高时更自然。</string>
     <string name="tts_expressiveness_steady">平稳</string>
@@ -1346,4 +1330,24 @@
     <plurals name="you_streak">
         <item quantity="other">连续 %1$d 天</item>
     </plurals>
+    <string name="first_run_title">接下来两分钟学会 5 个单词</string>
+    <string name="first_run_subtitle">无需账号。Lexicon 会在你快要忘记时再次带回每个单词。</string>
+    <string name="first_run_start">开始</string>
+    <string name="first_run_have_account">我已有账号</string>
+    <string name="first_run_words_title">你的第一批</string>
+    <string name="first_run_words_highlight">单词</string>
+    <string name="first_run_words_subtitle">勾选你想学的单词。五个就是很好的开始。</string>
+    <string name="save_progress_subtitle">登录后，单词和连续记录会保存在你的所有设备上。</string>
+    <string name="onboarding_reminders_title">该复习时</string>
+    <string name="onboarding_reminders_highlight">提醒你</string>
+    <string name="onboarding_reminders_subtitle">单词该复习时我们会通知你。你可以在设置中更改。</string>
+    <string name="onboarding_reminders_allow">开启提醒</string>
+    <string name="onboarding_not_now">暂不</string>
+    <plurals name="first_run_learn_words">
+        <item quantity="other">学习 %1$d 个单词</item>
+    </plurals>
+    <plurals name="save_progress_words">
+        <item quantity="other">个单词已属于你</item>
+    </plurals>
+    <string name="onboarding_reminders_example">5 个单词该复习了。来两分钟？</string>
 </resources>

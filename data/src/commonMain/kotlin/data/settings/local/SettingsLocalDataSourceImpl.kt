@@ -90,6 +90,8 @@ class SettingsLocalDataSourceImpl(
         queries.getWordSyncTimestamp().awaitAsOneOrNull() ?: 0L
 
     override suspend fun setWordSyncTimestamp(timestamp: Long) {
+        // The row exists only once a setting has been saved; without it the update would be lost.
+        if (queries.getSettings().awaitAsOneOrNull() == null) saveSettings(SettingsEntityData())
         queries.setWordSyncTimestamp(timestamp)
     }
 

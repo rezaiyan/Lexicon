@@ -1,22 +1,33 @@
 package feature.onboarding.di
 
 import androidx.compose.ui.text.intl.Locale
+import core.getPlatformName
+import domain.onboarding.model.OnboardingPreferences
 import domain.onboarding.model.SuggestedVocabulary
-import feature.onboarding.DeviceLanguageProvider
+import feature.onboarding.DeviceInfo
 import feature.onboarding.OnboardingViewModel
 import feature.onboarding.VocabularyPreviewViewModel
+import feature.onboarding.model.OnboardingStage
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 fun onboardingModule() = module {
-    single { DeviceLanguageProvider { Locale.current.language } }
-    viewModel {
+    single {
+        DeviceInfo(languageCode = { Locale.current.language }, hasReminders = getPlatformName() != "Web")
+    }
+    viewModel { (stage: OnboardingStage, answers: FirstRunAnswers) ->
         OnboardingViewModel(
+            stage = stage,
+            preferences = answers.preferences,
             submitPreferencesUseCase = get(),
             setDailyGoalWordsUseCase = get(),
+            notificationRepository = get(),
             analyticsTracker = get(),
-            deviceLanguageProvider = get(),
+            device = get(),
         )
     }
     viewModel { (words: List<SuggestedVocabulary>) -> VocabularyPreviewViewModel(words) }
 }
+
+/** Koin parameters can't be null, so the optional answers travel in a holder. */
+class FirstRunAnswers(val preferences: OnboardingPreferences?)

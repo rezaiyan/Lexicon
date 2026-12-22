@@ -394,7 +394,6 @@
     <string name="vocabulary_preview_title">واژگان پیشنهادی</string>
     <string name="import_selected">وارد کردن انتخاب‌شده‌ها</string>
     <string name="skip_import">رد شدن</string>
-    <string name="onboarding_get_started">شروع کنید</string>
     <string name="onboarding_which_language">کدام زبان را</string>
     <string name="onboarding_are_you_learning">یاد می‌گیری؟</string>
     <string name="onboarding_target_language_subtitle">ما مجموعه واژگان شما را بر اساس انتخابتان تنظیم می‌کنیم. بعداً قابل تغییر است.</string>
@@ -535,16 +534,6 @@
     <string name="profile_payment_issue">مشکل پرداخت</string>
     <string name="profile_add_your_name">نام خود را اضافه کنید</string>
     <string name="profile_email_hidden_by_apple">ایمیل توسط اپل پنهان شده</string>
-    <string name="onboarding_welcome_title">بیایید</string>
-    <string name="onboarding_welcome_highlight">فهرست واژه‌هایتان را بسازیم</string>
-    <string name="onboarding_welcome_subtitle">چهار سؤال کوتاه. بعد واژه‌های شروع مناسب شما را انتخاب می‌کنیم.</string>
-    <string name="onboarding_welcome_languages">زبان‌هایتان را انتخاب کنید</string>
-    <string name="onboarding_welcome_languages_desc">زبانی که یاد می‌گیرید و زبانی که بلدید</string>
-    <string name="onboarding_welcome_level">سطح و سرعتتان را تعیین کنید</string>
-    <string name="onboarding_welcome_level_desc">واژه‌هایی متناسب با سطح و هدف روزانه‌تان</string>
-    <string name="onboarding_welcome_starter">یک بستهٔ شروع بگیرید</string>
-    <string name="onboarding_welcome_starter_desc">نگهش دارید یا با فهرست خالی شروع کنید</string>
-    <string name="onboarding_skip_to_empty">رد شدن و شروع با فهرست خالی</string>
     <string name="onboarding_phone_language">زبان گوشی شما</string>
     <string name="onboarding_other_languages">زبان‌های دیگر</string>
     <string name="onboarding_goal_casual">آرام</string>
@@ -552,20 +541,15 @@
     <string name="onboarding_goal_serious">جدی</string>
     <string name="onboarding_goal_intense">فشرده</string>
     <string name="onboarding_monthly_words">یعنی حدود %1$d واژه در ماه.</string>
-    <string name="onboarding_build_word_list">فهرست واژه‌هایم را بساز</string>
     <string name="onboarding_building_title">در حال ساخت واژه‌های شروع شما</string>
     <string name="onboarding_step_choosing">انتخاب واژه‌ها برای سطح شما</string>
     <string name="onboarding_step_translating">نوشتن ترجمه‌ها</string>
     <string name="onboarding_step_packing">آماده‌سازی فهرست شروع</string>
-    <string name="onboarding_words_a_day_short">%1$d در روز</string>
-    <string name="onboarding_failed_title">فهرست شما ساخته نشد</string>
     <string name="onboarding_starter_eyebrow">همه‌چیز آماده است</string>
-    <string name="onboarding_starter_title">واژه‌های</string>
-    <string name="onboarding_starter_highlight">شروع شما</string>
+    <string name="onboarding_starter_title">واژه‌های بیشتر</string>
+    <string name="onboarding_starter_highlight">برای تو</string>
     <string name="onboarding_starter_subtitle">برای سطح شما انتخاب شده‌اند. بعداً می‌توانید ویرایش یا حذفشان کنید.</string>
     <string name="onboarding_word_count">%1$d واژه</string>
-    <string name="onboarding_add_words">افزودن %1$d واژه و شروع</string>
-    <string name="onboarding_start_empty">شروع با فهرست خالی</string>
     <string name="tts_expressiveness">حالت بیان</string>
     <string name="tts_expressiveness_hint">کمتر برای تک‌واژه‌ها یکنواخت‌تر و واضح‌تر است. بیشتر طبیعی‌تر شنیده می‌شود.</string>
     <string name="tts_expressiveness_steady">یکنواخت</string>
@@ -1371,4 +1355,26 @@
         <item quantity="one">%1$d روز پشت سر هم</item>
         <item quantity="other">%1$d روز پشت سر هم</item>
     </plurals>
+    <string name="first_run_title">در دو دقیقهٔ آینده ۵ واژه یاد بگیر</string>
+    <string name="first_run_subtitle">نیازی به حساب نیست. Lexicon هر واژه را درست پیش از فراموشی برمی‌گرداند.</string>
+    <string name="first_run_start">شروع</string>
+    <string name="first_run_have_account">حساب دارم</string>
+    <string name="first_run_words_title">اولین</string>
+    <string name="first_run_words_highlight">واژه‌های تو</string>
+    <string name="first_run_words_subtitle">هرچه می‌خواهی یاد بگیری را علامت بزن. پنج تا شروع خوبی است.</string>
+    <string name="save_progress_subtitle">وارد شو تا واژه‌ها و زنجیره‌ات روی همهٔ دستگاه‌ها بمانند.</string>
+    <string name="onboarding_reminders_title">یک یادآوری وقتی</string>
+    <string name="onboarding_reminders_highlight">نوبت واژه‌هاست</string>
+    <string name="onboarding_reminders_subtitle">وقتی زمان مرور واژه‌هایت برسد خبرت می‌کنیم. می‌توانی این را در تنظیمات تغییر دهی.</string>
+    <string name="onboarding_reminders_allow">روشن کردن یادآورها</string>
+    <string name="onboarding_not_now">حالا نه</string>
+    <plurals name="first_run_learn_words">
+        <item quantity="one">یادگیری %1$d واژه</item>
+        <item quantity="other">یادگیری %1$d واژه</item>
+    </plurals>
+    <plurals name="save_progress_words">
+        <item quantity="one">واژه حالا مال توست</item>
+        <item quantity="other">واژه حالا مال توست</item>
+    </plurals>
+    <string name="onboarding_reminders_example">۵ واژه آماده است. دو دقیقه وقت داری؟</string>
 </resources>

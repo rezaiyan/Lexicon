@@ -5,6 +5,7 @@ import domain.notifications.repository.INotificationRepository
 
 class FakeNotificationRepository : INotificationRepository {
     var permissionGranted = true
+    var notificationsEnabled = true
     var shouldThrow = false
     var scheduledReminder = false
     var lastScheduledDueCount: Int? = null
@@ -18,7 +19,7 @@ class FakeNotificationRepository : INotificationRepository {
         return Try.success(permissionGranted)
     }
 
-    override suspend fun areNotificationsEnabled(): Try<Boolean> = Try.success(true)
+    override suspend fun areNotificationsEnabled(): Try<Boolean> = Try.success(notificationsEnabled)
     override suspend fun wasNotificationPermissionDenied(): Try<Boolean> = Try.success(false)
 
     override suspend fun scheduleReviewReminder(

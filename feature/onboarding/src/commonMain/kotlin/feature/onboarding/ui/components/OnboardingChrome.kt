@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -31,11 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import components.PrimaryButton
 import components.sheet.SheetTitle
 import components.sheet.StepProgressBar
-import feature.onboarding.model.OnboardingStep
+import feature.onboarding.model.OnboardingUiState
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.back
 import lexicon.resources.generated.resources.skip_preferences
-import lexicon.resources.generated.resources.step_of
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
@@ -51,10 +52,10 @@ internal fun Modifier.onboardingContentWidth(): Modifier = this
     .fillMaxWidth()
     .padding(horizontal = Theme.spacing.md)
 
-/** Back arrow, segmented progress and Skip, shown above every question. */
+/** Back arrow, segmented progress and Skip, each only where it leads somewhere. */
 @Composable
 internal fun OnboardingTopBar(
-    step: OnboardingStep,
+    state: OnboardingUiState,
     onBack: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
@@ -69,32 +70,39 @@ internal fun OnboardingTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
     ) {
-        IconButton(
-            onClick = onBack,
-            colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-        ) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.back))
+        if (state.canGoBack) {
+            IconButton(
+                onClick = onBack,
+                colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.back))
+            }
+        } else {
+            Spacer(Modifier.width(Theme.spacing.sm))
         }
         StepProgressBar(
-            current = step.questionNumber,
-            total = OnboardingStep.QuestionCount,
+            current = state.questionNumber,
+            total = state.questionCount,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = Theme.dimensions.touchTarget)) {
-            Text(
-                stringResource(Res.string.skip_preferences),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (state.canSkip) {
+            TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = Theme.dimensions.touchTarget)) {
+                Text(
+                    stringResource(Res.string.skip_preferences),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            Spacer(Modifier.width(Theme.spacing.sm))
         }
     }
 }
 
-/** Scrollable page for one question: "Step N of 4", title with accent [highlight], subtitle, then [content]. */
+/** Scrollable page for one question: title with accent [highlight], subtitle, then [content]. */
 @Composable
 internal fun OnboardingQuestionPage(
-    step: OnboardingStep,
     title: String,
     highlight: String,
     subtitle: String,
@@ -110,12 +118,6 @@ internal fun OnboardingQuestionPage(
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.textGap)) {
-                Text(
-                    stringResource(Res.string.step_of, step.questionNumber, OnboardingStep.QuestionCount),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
                 SheetTitle(title = title, highlight = highlight)
                 Text(
                     subtitle,

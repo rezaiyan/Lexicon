@@ -3,10 +3,11 @@ package feature.onboarding.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import domain.onboarding.model.ProficiencyLevel
+import domain.onboarding.model.StarterPack
 import domain.onboarding.model.SuggestedVocabulary
 import feature.onboarding.model.DailyGoalOption
+import feature.onboarding.model.OnboardingStage
 import feature.onboarding.model.OnboardingStep
-import feature.onboarding.model.OnboardingSubmission
 import feature.onboarding.model.OnboardingUiState
 import feature.onboarding.model.VocabularyPreviewUiState
 import theme.LexiconTheme
@@ -25,21 +26,18 @@ private fun Onboarding(state: OnboardingUiState) {
     LexiconTheme {
         OnboardingScreen(
             state = state,
-            onTargetLanguageSelected = {},
-            onNativeLanguageSelected = {},
-            onLevelSelected = {},
-            onDailyGoalSelected = {},
-            onNext = {},
-            onBack = {},
-            onRetry = {},
-            onSkip = {},
+            actions = OnboardingActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
         )
     }
 }
 
 @Preview(name = "Welcome", showSystemUi = true)
 @Composable
-private fun WelcomePreview() = Onboarding(OnboardingUiState())
+private fun WelcomePreview() = Onboarding(
+    OnboardingUiState(
+        welcomeWords = StarterPack.words(Language.GERMAN, Language.ENGLISH, ProficiencyLevel.BEGINNER).take(2),
+    )
+)
 
 @Preview(name = "1 Language to learn", showSystemUi = true)
 @Composable
@@ -55,21 +53,29 @@ private fun LevelPreview() = Onboarding(Answered.copy(step = OnboardingStep.Leve
 
 @Preview(name = "4 Daily goal", showSystemUi = true)
 @Composable
-private fun DailyGoalPreview() = Onboarding(Answered.copy(step = OnboardingStep.DailyGoal))
+private fun DailyGoalPreview() =
+    Onboarding(Answered.copy(stage = OnboardingStage.Setup, step = OnboardingStep.DailyGoal))
 
-@Preview(name = "Building starter words", showSystemUi = true)
+@Preview(name = "First words", showSystemUi = true)
 @Composable
-private fun BuildingPreview() = Onboarding(
-    Answered.copy(step = OnboardingStep.DailyGoal, submission = OnboardingSubmission.InProgress)
+private fun FirstWordsPreview() = Onboarding(
+    Answered.copy(
+        step = OnboardingStep.Words,
+        words = StarterPack.words(Language.GERMAN, Language.ENGLISH, ProficiencyLevel.INTERMEDIATE),
+        selectedWords = setOf(0, 1, 2, 3, 4),
+    )
 )
 
-@Preview(name = "Building failed", showSystemUi = true)
+@Preview(name = "Reminders", showSystemUi = true)
 @Composable
-private fun BuildFailedPreview() = Onboarding(
-    Answered.copy(
-        step = OnboardingStep.DailyGoal,
-        submission = OnboardingSubmission.Failed("No internet connection. Check your network and try again."),
-    )
+private fun RemindersPreview() = Onboarding(
+    Answered.copy(stage = OnboardingStage.Setup, step = OnboardingStep.Reminders, isReminderAsked = true)
+)
+
+@Preview(name = "Building more words", showSystemUi = true)
+@Composable
+private fun BuildingPreview() = Onboarding(
+    Answered.copy(stage = OnboardingStage.Setup, step = OnboardingStep.DailyGoal, isBuilding = true)
 )
 
 @Preview(name = "Starter words", showSystemUi = true)
@@ -83,9 +89,11 @@ private fun StarterWordsPreview() {
                     SuggestedVocabulary("sich bewerben", "to apply", "", Language.ENGLISH, Language.GERMAN),
                     SuggestedVocabulary("zuverlässig", "reliable", "", Language.ENGLISH, Language.GERMAN),
                 ),
+                selectedWords = setOf(0, 1),
                 learningLanguage = Language.GERMAN,
                 nativeLanguage = Language.ENGLISH,
             ),
+            onToggleWord = {},
             onAddWords = {},
             onStartEmpty = {},
         )

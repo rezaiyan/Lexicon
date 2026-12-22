@@ -7,20 +7,22 @@ import data.settings.local.ISettingsLocalDataSource
 import data.word.local.IWordLocalDataSource
 import data.word.remote.model.RemoteWord
 import data.word.sync.IWordConflictResolver
-import data.word.sync.ResolvedWords
 import data.word.sync.IWordRemoteSyncHandler
+import data.word.sync.ResolvedWords
 import domain.auth.session.ISessionManager
 import domain.word.add.model.AddWordsOutcome
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import utils.Language
+
 internal class FakeWordLocalDataSource : IWordLocalDataSource {
     val insertedWords = mutableListOf<Word>()
     val updatedWords = mutableListOf<Word>()
@@ -61,6 +63,8 @@ internal class FakeWordLocalDataSource : IWordLocalDataSource {
 
     override suspend fun deleteWords(ids: List<Int>): Int {
         deletedIds.addAll(ids)
+        storedWords.removeAll { it.id in ids }
+        pendingUploadIds.removeAll(ids)
         return ids.size
     }
 
@@ -261,6 +265,7 @@ internal fun makeWordEntityData(
 )
 
 internal class FakeSettingsLocalDataSource : ISettingsLocalDataSource {
+    /** 0 until the first sync. */
     var wordSyncTimestamp: Long = 0L
 
     override suspend fun getSettings() = null
@@ -283,6 +288,11 @@ internal class FakeSessionManager(
     override suspend fun isAuthenticated(): Boolean = _flow.value
     override suspend fun setAuthenticated(isAuthenticated: Boolean) { _flow.value = isAuthenticated }
     override fun initialize(scope: CoroutineScope) {}
+}
+
+/** A device that has synced before, an hour ago. */
+internal fun syncedSettings() = FakeSettingsLocalDataSource().apply {
+    wordSyncTimestamp = Clock.System.now().toEpochMilliseconds() - 60 * 60_000L
 }
 
 internal fun makeRepository(

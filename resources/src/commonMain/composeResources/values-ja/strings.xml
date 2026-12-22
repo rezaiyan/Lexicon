@@ -501,7 +501,6 @@
     <string name="vocabulary_preview_title">おすすめの語彙</string>
     <string name="import_selected">選択をインポート</string>
     <string name="skip_import">スキップ</string>
-    <string name="onboarding_get_started">はじめる</string>
     <string name="onboarding_which_language">どの言語を</string>
     <string name="onboarding_are_you_learning">学んでいますか？</string>
     <string name="onboarding_target_language_subtitle">選択に基づいて語彙セットをカスタマイズします。後で変更できます。</string>
@@ -667,16 +666,6 @@
     <string name="profile_payment_issue">支払いの問題</string>
     <string name="profile_add_your_name">名前を追加</string>
     <string name="profile_email_hidden_by_apple">メールはAppleにより非公開</string>
-    <string name="onboarding_welcome_title">さあ、</string>
-    <string name="onboarding_welcome_highlight">単語リストを準備しましょう</string>
-    <string name="onboarding_welcome_subtitle">4つの簡単な質問に答えると、あなたに合ったスターター単語を選びます。</string>
-    <string name="onboarding_welcome_languages">言語を選ぶ</string>
-    <string name="onboarding_welcome_languages_desc">学ぶ言語と話せる言語</string>
-    <string name="onboarding_welcome_level">レベルとペースを設定</string>
-    <string name="onboarding_welcome_level_desc">レベルと1日の目標に合わせた単語</string>
-    <string name="onboarding_welcome_starter">スターターパックを受け取る</string>
-    <string name="onboarding_welcome_starter_desc">そのまま使うか、空のリストで始める</string>
-    <string name="onboarding_skip_to_empty">スキップして空のリストで始める</string>
     <string name="onboarding_phone_language">端末の言語</string>
     <string name="onboarding_other_languages">その他の言語</string>
     <string name="onboarding_goal_casual">気軽に</string>
@@ -684,20 +673,15 @@
     <string name="onboarding_goal_serious">本気</string>
     <string name="onboarding_goal_intense">集中</string>
     <string name="onboarding_monthly_words">1か月で約%1$d語になります。</string>
-    <string name="onboarding_build_word_list">単語リストを作成</string>
     <string name="onboarding_building_title">スターター単語を作成中</string>
     <string name="onboarding_step_choosing">レベルに合う単語を選択中</string>
     <string name="onboarding_step_translating">翻訳を作成中</string>
     <string name="onboarding_step_packing">スターターリストをまとめ中</string>
-    <string name="onboarding_words_a_day_short">1日%1$d語</string>
-    <string name="onboarding_failed_title">リストを作成できませんでした</string>
     <string name="onboarding_starter_eyebrow">準備完了</string>
-    <string name="onboarding_starter_title">あなたの</string>
-    <string name="onboarding_starter_highlight">スターター単語</string>
+    <string name="onboarding_starter_title">あなたへの</string>
+    <string name="onboarding_starter_highlight">追加の単語</string>
     <string name="onboarding_starter_subtitle">あなたのレベルに合わせて選びました。あとで編集・削除できます。</string>
     <string name="onboarding_word_count">%1$d語</string>
-    <string name="onboarding_add_words">%1$d語を追加して始める</string>
-    <string name="onboarding_start_empty">空のリストで始める</string>
 
     <!-- Word Rush -->
     <string name="word_rush_add_words">プレイするには4語以上追加してください</string>
@@ -1361,4 +1345,24 @@
     <plurals name="you_streak">
         <item quantity="other">%1$d日連続</item>
     </plurals>
+    <string name="first_run_title">これからの2分で5語を覚えよう</string>
+    <string name="first_run_subtitle">アカウントは不要です。Lexiconは忘れる直前に単語をもう一度出します。</string>
+    <string name="first_run_start">始める</string>
+    <string name="first_run_have_account">アカウントを持っています</string>
+    <string name="first_run_words_title">最初の</string>
+    <string name="first_run_words_highlight">単語</string>
+    <string name="first_run_words_subtitle">覚えたい単語を選びましょう。まずは5語がおすすめです。</string>
+    <string name="save_progress_subtitle">サインインすると、単語と連続記録をどの端末でも使えます。</string>
+    <string name="onboarding_reminders_title">復習の時間を</string>
+    <string name="onboarding_reminders_highlight">お知らせします</string>
+    <string name="onboarding_reminders_subtitle">単語の復習時期になったらお知らせします。設定でいつでも変更できます。</string>
+    <string name="onboarding_reminders_allow">リマインダーをオンにする</string>
+    <string name="onboarding_not_now">今はしない</string>
+    <plurals name="first_run_learn_words">
+        <item quantity="other">%1$d語を学ぶ</item>
+    </plurals>
+    <plurals name="save_progress_words">
+        <item quantity="other">語があなたのものになりました</item>
+    </plurals>
+    <string name="onboarding_reminders_example">5語の復習時間です。2分だけどうですか？</string>
 </resources>

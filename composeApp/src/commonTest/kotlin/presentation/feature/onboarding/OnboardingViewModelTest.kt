@@ -3,6 +3,7 @@ package presentation.feature.onboarding
 import core.common.Try
 import domain.onboarding.model.OnboardingPreferences
 import domain.onboarding.model.ProficiencyLevel
+import domain.onboarding.model.StarterPack
 import domain.onboarding.model.SuggestedVocabulary
 import domain.onboarding.repository.IOnboardingRepository
 import domain.onboarding.usecase.SubmitPreferencesUseCase
@@ -10,12 +11,19 @@ import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.settings.usecase.SetDailyGoalWordsUseCase
 import fakes.FakeAnalyticsTracker
-import feature.onboarding.DeviceLanguageProvider
+import fakes.FakeNotificationRepository
+import feature.onboarding.DeviceInfo
 import feature.onboarding.OnboardingViewModel
 import feature.onboarding.model.DailyGoalOption
 import feature.onboarding.model.OnboardingEffect
+import feature.onboarding.model.OnboardingStage
 import feature.onboarding.model.OnboardingStep
-import feature.onboarding.model.OnboardingSubmission
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -24,12 +32,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import presentation.ViewModelTestBase
 import utils.Language
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class OnboardingViewModelTest : ViewModelTestBase() {
 
@@ -40,7 +42,7 @@ class OnboardingViewModelTest : ViewModelTestBase() {
     private var dailyGoalSet: Int? = null
 
     private fun testResponse() = listOf(
-        SuggestedVocabulary("Hallo", "hello", "greeting", Language.ENGLISH, Language.GERMAN),
+        SuggestedVocabulary("der Bahnhof", "station", "place", Language.ENGLISH, Language.GERMAN),
     )
 
     private val onboardingRepository = object : IOnboardingRepository {
@@ -77,125 +79,88 @@ class OnboardingViewModelTest : ViewModelTestBase() {
         override suspend fun setMinimumDueCards(count: Int): Try<Unit> = Try.success(Unit)
     }
 
-    private fun createViewModel(deviceLanguage: String? = "en") = OnboardingViewModel(
+    private val notifications = FakeNotificationRepository()
+
+    private val answers = OnboardingPreferences(Language.GERMAN, Language.ENGLISH, ProficiencyLevel.INTERMEDIATE)
+
+    private fun createViewModel(
+        deviceLanguage: String? = "en",
+        stage: OnboardingStage = OnboardingStage.Guest,
+        preferences: OnboardingPreferences? = null,
+        hasReminders: Boolean = true,
+    ) = OnboardingViewModel(
+        stage = stage,
+        preferences = preferences,
         submitPreferencesUseCase = SubmitPreferencesUseCase(onboardingRepository),
         setDailyGoalWordsUseCase = SetDailyGoalWordsUseCase(settingsRepository),
+        notificationRepository = notifications,
         analyticsTracker = FakeAnalyticsTracker(),
-        deviceLanguageProvider = DeviceLanguageProvider { deviceLanguage },
+        device = DeviceInfo(languageCode = { deviceLanguage }, hasReminders = hasReminders),
     )
 
-    /** Walks Welcome → DailyGoal answering German / English / Intermediate. */
+    /** Walks Welcome → Words answering German / Intermediate. */
     private fun OnboardingViewModel.answerAll() {
         next()
         selectTargetLanguage(Language.GERMAN)
-        next()
-        selectNativeLanguage(Language.ENGLISH)
         next()
         selectLevel(ProficiencyLevel.INTERMEDIATE)
         next()
     }
 
-    // Initial state
+    // Before sign-in
 
     @Test
-    fun `init when device language is supported starts on welcome with native prefilled`() {
+    fun `a guest starts on welcome with the phone language as native`() {
         val vm = createViewModel(deviceLanguage = "en")
 
         assertEquals(OnboardingStep.Welcome, vm.currentState.step)
         assertNull(vm.currentState.targetLanguage)
-        assertEquals(Language.ENGLISH, vm.currentState.deviceLanguage)
         assertEquals(Language.ENGLISH, vm.currentState.nativeLanguage)
-        assertEquals(DailyGoalOption.Regular, vm.currentState.dailyGoal)
-        assertEquals(OnboardingSubmission.Idle, vm.currentState.submission)
+        assertFalse(vm.currentState.canSkip)
     }
 
     @Test
-    fun `init when device language is unsupported leaves native empty`() {
+    fun `welcome cards never show the phone language`() {
+        val vm = createViewModel(deviceLanguage = "de")
+
+        val cards = vm.currentState.welcomeWords
+        assertEquals(4, cards.size)
+        assertTrue(cards.none { it.targetLanguage == Language.GERMAN })
+        assertTrue(cards.all { it.sourceLanguage == Language.GERMAN })
+    }
+
+    @Test
+    fun `three questions are enough when the phone language is known`() {
+        val vm = createViewModel()
+
+        vm.answerAll()
+
+        assertEquals(OnboardingStep.Words, vm.currentState.step)
+        assertEquals(3, vm.currentState.questionNumber)
+        assertEquals(3, vm.currentState.questionCount)
+    }
+
+    @Test
+    fun `an unsupported phone language asks for the native language`() {
         val vm = createViewModel(deviceLanguage = "hi")
-
-        assertNull(vm.currentState.deviceLanguage)
-        assertNull(vm.currentState.nativeLanguage)
-    }
-
-    @Test
-    fun `init when device language is unknown leaves native empty`() {
-        val vm = createViewModel(deviceLanguage = null)
-
-        assertNull(vm.currentState.nativeLanguage)
-    }
-
-    // Navigation
-
-    @Test
-    fun `next from welcome shows the target language question`() {
-        val vm = createViewModel()
+        vm.next()
+        vm.selectTargetLanguage(Language.GERMAN)
 
         vm.next()
 
-        assertEquals(OnboardingStep.TargetLanguage, vm.currentState.step)
-    }
-
-    @Test
-    fun `next when the question is unanswered stays on the step`() {
-        val vm = createViewModel()
-        vm.next()
-
-        vm.next()
-
-        assertEquals(OnboardingStep.TargetLanguage, vm.currentState.step)
+        assertEquals(OnboardingStep.NativeLanguage, vm.currentState.step)
         assertFalse(vm.currentState.canContinue)
     }
 
     @Test
-    fun `next walks every question in order`() {
-        val vm = createViewModel()
-
-        vm.answerAll()
-
-        assertEquals(OnboardingStep.DailyGoal, vm.currentState.step)
-        assertEquals(OnboardingStep.DailyGoal.questionNumber, OnboardingStep.QuestionCount)
-    }
-
-    @Test
-    fun `back from the first question returns to welcome`() {
-        val vm = createViewModel()
-        vm.next()
-
-        vm.back()
-
-        assertEquals(OnboardingStep.Welcome, vm.currentState.step)
-    }
-
-    @Test
-    fun `back on welcome does nothing`() {
-        val vm = createViewModel()
-
-        vm.back()
-
-        assertEquals(OnboardingStep.Welcome, vm.currentState.step)
-    }
-
-    @Test
-    fun `back keeps earlier answers`() {
-        val vm = createViewModel()
-        vm.answerAll()
-
-        vm.back()
-        vm.back()
-
-        assertEquals(OnboardingStep.NativeLanguage, vm.currentState.step)
-        assertEquals(Language.GERMAN, vm.currentState.targetLanguage)
-        assertEquals(ProficiencyLevel.INTERMEDIATE, vm.currentState.level)
-    }
-
-    // Language rules
-
-    @Test
-    fun `selectTargetLanguage when it equals the native language clears native`() {
+    fun `learning the phone language asks for the native language`() {
         val vm = createViewModel(deviceLanguage = "en")
-
+        vm.next()
         vm.selectTargetLanguage(Language.ENGLISH)
 
+        vm.next()
+
+        assertEquals(OnboardingStep.NativeLanguage, vm.currentState.step)
         assertNull(vm.currentState.nativeLanguage)
         assertNull(vm.currentState.nativeSuggestion)
     }
@@ -211,16 +176,6 @@ class OnboardingViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `selectTargetLanguage keeps a native language the user picked`() {
-        val vm = createViewModel(deviceLanguage = "en")
-        vm.selectNativeLanguage(Language.PERSIAN)
-
-        vm.selectTargetLanguage(Language.GERMAN)
-
-        assertEquals(Language.PERSIAN, vm.currentState.nativeLanguage)
-    }
-
-    @Test
     fun `otherNativeLanguages excludes the target and the suggestion`() {
         val vm = createViewModel(deviceLanguage = "en")
 
@@ -229,131 +184,187 @@ class OnboardingViewModelTest : ViewModelTestBase() {
         val others = vm.currentState.otherNativeLanguages
         assertFalse(Language.GERMAN in others)
         assertFalse(Language.ENGLISH in others)
-        assertEquals(vm.currentState.languages.size - 2, others.size)
     }
 
-    // Daily goal
-
     @Test
-    fun `selectDailyGoal updates goal and monthly estimate`() {
+    fun `next when the question is unanswered stays on the step`() {
         val vm = createViewModel()
-
-        vm.selectDailyGoal(DailyGoalOption.Serious)
-
-        assertEquals(DailyGoalOption.Serious, vm.currentState.dailyGoal)
-        assertEquals(600, vm.currentState.monthlyWords)
-    }
-
-    // Submission
-
-    @Test
-    fun `next on the last question submits the typed answers`() = runTest(UnconfinedTestDispatcher()) {
-        val vm = createViewModel()
-        vm.answerAll()
-        vm.selectDailyGoal(DailyGoalOption.Serious)
+        vm.next()
 
         vm.next()
 
-        val effect = assertIs<OnboardingEffect.NavigateToPreview>(vm.effects.first())
-        assertEquals(testResponse(), effect.words)
-        assertEquals(
-            OnboardingPreferences(Language.GERMAN, Language.ENGLISH, ProficiencyLevel.INTERMEDIATE),
-            submittedPreferences,
-        )
-        assertEquals(20, dailyGoalSet)
+        assertEquals(OnboardingStep.TargetLanguage, vm.currentState.step)
     }
 
     @Test
-    fun `submission success keeps the progress screen until navigation`() = runTest(UnconfinedTestDispatcher()) {
+    fun `back walks to welcome and stops there`() {
         val vm = createViewModel()
         vm.answerAll()
 
-        vm.next()
+        repeat(5) { vm.back() }
 
-        assertEquals(OnboardingSubmission.InProgress, vm.currentState.submission)
+        assertEquals(OnboardingStep.Welcome, vm.currentState.step)
+        assertEquals(Language.GERMAN, vm.currentState.targetLanguage)
     }
 
     @Test
-    fun `submission failure shows the error`() = runTest {
-        submitResult = Try.failure(RuntimeException("Network error"))
+    fun `the words come from the starter pack with five ticked`() {
         val vm = createViewModel()
+
         vm.answerAll()
 
-        vm.next()
-
-        assertEquals(OnboardingSubmission.Failed("Network error"), vm.currentState.submission)
-        assertNull(dailyGoalSet)
+        assertEquals(StarterPack.words(answers), vm.currentState.words)
+        assertEquals(setOf(0, 1, 2, 3, 4), vm.currentState.selectedWords)
     }
 
     @Test
-    fun `back after a failure returns to the last question`() = runTest {
-        submitResult = Try.failure(RuntimeException("Network error"))
+    fun `ticks survive going back and forth but not another level`() {
         val vm = createViewModel()
         vm.answerAll()
-        vm.next()
-
-        vm.back()
-
-        assertEquals(OnboardingSubmission.Idle, vm.currentState.submission)
-        assertEquals(OnboardingStep.DailyGoal, vm.currentState.step)
-    }
-
-    @Test
-    fun `retry after a failure submits again`() = runTest(UnconfinedTestDispatcher()) {
-        submitResult = Try.failure(RuntimeException("Network error"))
-        val vm = createViewModel()
-        vm.answerAll()
-        vm.next()
-        submitResult = Try.success(testResponse())
-
-        vm.retry()
-
-        assertIs<OnboardingEffect.NavigateToPreview>(vm.effects.first())
-        assertEquals(2, submitCount)
-    }
-
-    @Test
-    fun `while submitting back and next are ignored`() = runTest {
-        submitGate = CompletableDeferred()
-        val vm = createViewModel()
-        vm.answerAll()
-        vm.next()
+        vm.toggleWord(0)
 
         vm.back()
         vm.next()
+        assertEquals(setOf(1, 2, 3, 4), vm.currentState.selectedWords)
 
-        assertEquals(OnboardingSubmission.InProgress, vm.currentState.submission)
-        assertEquals(OnboardingStep.DailyGoal, vm.currentState.step)
-        assertEquals(1, submitCount)
-        submitGate?.complete(Unit)
+        vm.back()
+        vm.selectLevel(ProficiencyLevel.BEGINNER)
+        vm.next()
+        assertEquals(setOf(0, 1, 2, 3, 4), vm.currentState.selectedWords)
     }
 
     @Test
-    fun `retry without answers does not submit`() = runTest {
+    fun `changing the native language translates the words again`() {
         val vm = createViewModel()
+        vm.answerAll()
 
-        vm.retry()
+        vm.changeNativeLanguage()
+        assertEquals(OnboardingStep.NativeLanguage, vm.currentState.step)
+        vm.selectNativeLanguage(Language.PERSIAN)
+        vm.next()
+        vm.next()
 
+        assertEquals(OnboardingStep.Words, vm.currentState.step)
+        assertTrue(vm.currentState.words.all { it.sourceLanguage == Language.PERSIAN })
+    }
+
+    @Test
+    fun `the ticked words start the first session`() = runTest(UnconfinedTestDispatcher()) {
+        val vm = createViewModel()
+        vm.answerAll()
+        vm.toggleWord(1)
+
+        vm.next()
+
+        val effect = assertIs<OnboardingEffect.StartFirstSession>(vm.effects.first())
+        val pack = StarterPack.words(answers)
+        assertEquals(listOf(pack[0], pack[2], pack[3], pack[4]), effect.words)
+        assertEquals(answers, effect.preferences)
         assertEquals(0, submitCount)
-        assertEquals(OnboardingSubmission.Idle, vm.currentState.submission)
     }
 
     @Test
-    fun `skip emits NavigateToMain`() = runTest(UnconfinedTestDispatcher()) {
+    fun `no ticked word can not start a session`() {
         val vm = createViewModel()
+        vm.answerAll()
+
+        repeat(5, vm::toggleWord)
+
+        assertFalse(vm.currentState.canContinue)
+    }
+
+    @Test
+    fun `haveAccount goes to sign-in`() = runTest(UnconfinedTestDispatcher()) {
+        val vm = createViewModel()
+
+        vm.haveAccount()
+
+        assertEquals(OnboardingEffect.SignIn, vm.effects.first())
+    }
+
+    // Signed in with an empty library
+
+    @Test
+    fun `signed in starts with the language and can skip to the app`() = runTest(UnconfinedTestDispatcher()) {
+        val vm = createViewModel(stage = OnboardingStage.SignedIn)
+        assertEquals(OnboardingStep.TargetLanguage, vm.currentState.step)
+        assertFalse(vm.currentState.canGoBack)
 
         vm.skip()
 
-        assertIs<OnboardingEffect.NavigateToMain>(vm.effects.first())
+        assertEquals(OnboardingEffect.NavigateToMain, vm.effects.first())
+    }
+
+    // After the first session
+
+    @Test
+    fun `setup asks for pace then reminders and offers the extra words`() = runTest(UnconfinedTestDispatcher()) {
+        notifications.notificationsEnabled = false
+        val vm = createViewModel(stage = OnboardingStage.Setup, preferences = answers)
+        assertEquals(OnboardingStep.DailyGoal, vm.currentState.step)
+        vm.selectDailyGoal(DailyGoalOption.Serious)
+
+        vm.next()
+        assertEquals(20, dailyGoalSet)
+        assertEquals(OnboardingStep.Reminders, vm.currentState.step)
+        vm.remindersAnswered(allowed = true)
+
+        val effect = assertIs<OnboardingEffect.NavigateToPreview>(vm.effects.first())
+        assertEquals(testResponse(), effect.words)
+        assertEquals(answers, submittedPreferences)
+        assertTrue(vm.currentState.isBuilding)
     }
 
     @Test
-    fun `canContinue on welcome and daily goal needs no answer`() {
-        val vm = createViewModel()
-        assertTrue(vm.currentState.canContinue)
+    fun `skip in setup passes one question without saving it`() {
+        notifications.notificationsEnabled = false
+        val vm = createViewModel(stage = OnboardingStage.Setup)
 
-        vm.answerAll()
+        vm.skip()
 
-        assertTrue(vm.currentState.canContinue)
+        assertNull(dailyGoalSet)
+        assertEquals(OnboardingStep.Reminders, vm.currentState.step)
+    }
+
+    @Test
+    fun `reminders are not asked when already allowed or impossible`() {
+        notifications.notificationsEnabled = true
+        assertEquals(1, createViewModel(stage = OnboardingStage.Setup).currentState.questionCount)
+
+        notifications.notificationsEnabled = false
+        val web = createViewModel(stage = OnboardingStage.Setup, hasReminders = false)
+        assertEquals(1, web.currentState.questionCount)
+    }
+
+    @Test
+    fun `failed extra words go straight to the app`() = runTest(UnconfinedTestDispatcher()) {
+        notifications.notificationsEnabled = true
+        submitResult = Try.failure(RuntimeException("Network error"))
+        val vm = createViewModel(stage = OnboardingStage.Setup, preferences = answers)
+
+        vm.next()
+
+        assertEquals(OnboardingEffect.NavigateToMain, vm.effects.first())
+    }
+
+    @Test
+    fun `extra words leave out the ones the starter pack offered`() = runTest(UnconfinedTestDispatcher()) {
+        notifications.notificationsEnabled = true
+        val offered = StarterPack.words(answers).first()
+        submitResult = Try.success(listOf(offered.copy(translation = "expertise")) + testResponse())
+        val vm = createViewModel(stage = OnboardingStage.Setup, preferences = answers)
+
+        vm.next()
+
+        assertEquals(testResponse(), assertIs<OnboardingEffect.NavigateToPreview>(vm.effects.first()).words)
+    }
+
+    @Test
+    fun `selectDailyGoal updates goal and monthly estimate`() {
+        val vm = createViewModel(stage = OnboardingStage.Setup)
+
+        vm.selectDailyGoal(DailyGoalOption.Serious)
+
+        assertEquals(600, vm.currentState.monthlyWords)
     }
 }

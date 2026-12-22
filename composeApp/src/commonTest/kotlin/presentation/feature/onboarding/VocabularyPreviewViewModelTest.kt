@@ -3,15 +3,15 @@ package presentation.feature.onboarding
 import domain.onboarding.model.SuggestedVocabulary
 import feature.onboarding.VocabularyPreviewViewModel
 import feature.onboarding.model.VocabularyPreviewEffect
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import presentation.ViewModelTestBase
 import utils.Language
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNull
 
 class VocabularyPreviewViewModelTest : ViewModelTestBase() {
 
@@ -51,6 +51,17 @@ class VocabularyPreviewViewModelTest : ViewModelTestBase() {
         val effect = vm.effects.first()
         assertIs<VocabularyPreviewEffect.AddWords>(effect)
         assertEquals(words, effect.words)
+    }
+
+    @Test
+    fun `addWords leaves out unticked words`() = runTest(UnconfinedTestDispatcher()) {
+        val words = testWords()
+        val vm = VocabularyPreviewViewModel(words)
+        vm.toggleWord(1)
+
+        vm.addWords()
+
+        assertEquals(listOf(words[0], words[2]), assertIs<VocabularyPreviewEffect.AddWords>(vm.effects.first()).words)
     }
 
     @Test

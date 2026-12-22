@@ -501,7 +501,6 @@
     <string name="vocabulary_preview_title">추천 어휘</string>
     <string name="import_selected">선택 가져오기</string>
     <string name="skip_import">건너뛰기</string>
-    <string name="onboarding_get_started">시작하기</string>
     <string name="onboarding_which_language">어떤 언어를</string>
     <string name="onboarding_are_you_learning">배우고 있나요?</string>
     <string name="onboarding_target_language_subtitle">선택에 따라 어휘 세트를 맞춤 설정합니다. 나중에 변경할 수 있어요.</string>
@@ -667,16 +666,6 @@
     <string name="profile_payment_issue">결제 문제</string>
     <string name="profile_add_your_name">이름 추가</string>
     <string name="profile_email_hidden_by_apple">Apple에서 이메일 숨김</string>
-    <string name="onboarding_welcome_title">이제</string>
-    <string name="onboarding_welcome_highlight">단어 목록을 만들어 볼까요</string>
-    <string name="onboarding_welcome_subtitle">간단한 질문 네 개에 답하면 맞춤 시작 단어를 골라 드려요.</string>
-    <string name="onboarding_welcome_languages">언어 선택</string>
-    <string name="onboarding_welcome_languages_desc">배우는 언어와 이미 하는 언어</string>
-    <string name="onboarding_welcome_level">수준과 속도 설정</string>
-    <string name="onboarding_welcome_level_desc">실력과 하루 목표에 맞춘 단어</string>
-    <string name="onboarding_welcome_starter">시작 단어 묶음 받기</string>
-    <string name="onboarding_welcome_starter_desc">그대로 쓰거나 빈 목록으로 시작</string>
-    <string name="onboarding_skip_to_empty">건너뛰고 빈 목록으로 시작</string>
     <string name="onboarding_phone_language">휴대폰 언어</string>
     <string name="onboarding_other_languages">다른 언어</string>
     <string name="onboarding_goal_casual">가볍게</string>
@@ -684,20 +673,15 @@
     <string name="onboarding_goal_serious">진지하게</string>
     <string name="onboarding_goal_intense">집중</string>
     <string name="onboarding_monthly_words">한 달에 약 %1$d개 단어예요.</string>
-    <string name="onboarding_build_word_list">단어 목록 만들기</string>
     <string name="onboarding_building_title">시작 단어를 만드는 중</string>
     <string name="onboarding_step_choosing">수준에 맞는 단어 고르는 중</string>
     <string name="onboarding_step_translating">번역 작성 중</string>
     <string name="onboarding_step_packing">시작 목록 정리 중</string>
-    <string name="onboarding_words_a_day_short">하루 %1$d개</string>
-    <string name="onboarding_failed_title">목록을 만들지 못했어요</string>
     <string name="onboarding_starter_eyebrow">준비 완료</string>
-    <string name="onboarding_starter_title">나의</string>
-    <string name="onboarding_starter_highlight">시작 단어</string>
+    <string name="onboarding_starter_title">나를 위한</string>
+    <string name="onboarding_starter_highlight">추가 단어</string>
     <string name="onboarding_starter_subtitle">수준에 맞춰 골랐어요. 나중에 수정하거나 삭제할 수 있어요.</string>
     <string name="onboarding_word_count">%1$d개 단어</string>
-    <string name="onboarding_add_words">%1$d개 단어 추가하고 시작</string>
-    <string name="onboarding_start_empty">빈 목록으로 시작</string>
 
     <!-- Word Rush -->
     <string name="word_rush_add_words">플레이하려면 단어를 4개 이상 추가하세요</string>
@@ -1361,4 +1345,24 @@
     <plurals name="you_streak">
         <item quantity="other">%1$d일 연속</item>
     </plurals>
+    <string name="first_run_title">앞으로 2분 동안 단어 5개를 배워요</string>
+    <string name="first_run_subtitle">계정이 필요 없어요. Lexicon이 잊기 직전에 단어를 다시 보여 줘요.</string>
+    <string name="first_run_start">시작</string>
+    <string name="first_run_have_account">계정이 있어요</string>
+    <string name="first_run_words_title">나의 첫</string>
+    <string name="first_run_words_highlight">단어</string>
+    <string name="first_run_words_subtitle">배우고 싶은 단어를 선택하세요. 다섯 개면 좋은 시작이에요.</string>
+    <string name="save_progress_subtitle">로그인하면 단어와 연속 기록을 모든 기기에서 이어 갈 수 있어요.</string>
+    <string name="onboarding_reminders_title">복습할 때</string>
+    <string name="onboarding_reminders_highlight">알려 드려요</string>
+    <string name="onboarding_reminders_subtitle">단어를 복습할 때가 되면 알려 드릴게요. 설정에서 바꿀 수 있어요.</string>
+    <string name="onboarding_reminders_allow">알림 켜기</string>
+    <string name="onboarding_not_now">나중에</string>
+    <plurals name="first_run_learn_words">
+        <item quantity="other">단어 %1$d개 배우기</item>
+    </plurals>
+    <plurals name="save_progress_words">
+        <item quantity="other">개의 단어가 내 것이 됐어요</item>
+    </plurals>
+    <string name="onboarding_reminders_example">단어 5개가 준비됐어요. 2분만 해 볼까요?</string>
 </resources>

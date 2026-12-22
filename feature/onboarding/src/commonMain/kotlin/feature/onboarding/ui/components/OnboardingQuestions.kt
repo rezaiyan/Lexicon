@@ -34,7 +34,6 @@ import components.sheet.SelectableCard
 import components.sheet.SheetSectionLabel
 import domain.onboarding.model.ProficiencyLevel
 import feature.onboarding.model.DailyGoalOption
-import feature.onboarding.model.OnboardingStep
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.advanced
 import lexicon.resources.generated.resources.beginner
@@ -65,6 +64,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
+import utils.localizedName
 
 // Font-scaled width below which two-column grids collapse to one column
 private val TwoColumnMinWidth = 300.dp
@@ -76,7 +76,6 @@ internal fun TargetLanguageQuestion(
     onSelected: (Language) -> Unit,
 ) {
     OnboardingQuestionPage(
-        step = OnboardingStep.TargetLanguage,
         title = stringResource(Res.string.onboarding_which_language),
         highlight = stringResource(Res.string.onboarding_are_you_learning),
         subtitle = stringResource(Res.string.onboarding_target_language_subtitle),
@@ -92,14 +91,14 @@ internal fun TargetLanguageQuestion(
                 LanguageCodeTile(code = language.code, selected = isSelected)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        language.displayName,
+                        language.localizedName,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        language.nativeName,
+                        language.greeting,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -111,6 +110,26 @@ internal fun TargetLanguageQuestion(
     }
 }
 
+/** Hello in every language someone can start with. */
+private val Language.greeting: String
+    get() = when (this) {
+        Language.ENGLISH -> "Hello"
+        Language.GERMAN -> "Hallo"
+        Language.FRENCH -> "Bonjour"
+        Language.SPANISH -> "Hola"
+        Language.ITALIAN -> "Ciao"
+        Language.PORTUGUESE -> "Olá"
+        Language.DUTCH -> "Hoi"
+        Language.RUSSIAN -> "Привет"
+        Language.CHINESE -> "你好"
+        Language.JAPANESE -> "こんにちは"
+        Language.KOREAN -> "안녕하세요"
+        Language.ARABIC -> "مرحبا"
+        Language.TURKISH -> "Merhaba"
+        Language.PERSIAN -> "سلام"
+        Language.HINDI -> nativeName
+    }
+
 /** The phone's language is offered first (preselected); the rest follow as a plain list. */
 @Composable
 internal fun NativeLanguageQuestion(
@@ -120,7 +139,6 @@ internal fun NativeLanguageQuestion(
     onSelected: (Language) -> Unit,
 ) {
     OnboardingQuestionPage(
-        step = OnboardingStep.NativeLanguage,
         title = stringResource(Res.string.onboarding_whats_your),
         highlight = stringResource(Res.string.onboarding_native_language_question),
         subtitle = stringResource(Res.string.onboarding_native_language_subtitle),
@@ -141,7 +159,7 @@ internal fun NativeLanguageQuestion(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        suggestion.displayName,
+                        suggestion.localizedName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -163,7 +181,7 @@ internal fun NativeLanguageQuestion(
             others.forEachIndexed { index, language ->
                 LanguageListRow(
                     code = language.code,
-                    name = language.displayName,
+                    name = language.localizedName,
                     nativeName = language.nativeName,
                     selected = language == selected,
                     showDivider = index < others.lastIndex,
@@ -194,7 +212,6 @@ internal fun LevelQuestion(
     onSelected: (ProficiencyLevel) -> Unit,
 ) {
     OnboardingQuestionPage(
-        step = OnboardingStep.Level,
         title = stringResource(Res.string.onboarding_whats_your),
         highlight = stringResource(Res.string.onboarding_current_level),
         subtitle = stringResource(Res.string.onboarding_level_subtitle),
@@ -246,7 +263,6 @@ internal fun DailyGoalQuestion(
     onSelected: (DailyGoalOption) -> Unit,
 ) {
     OnboardingQuestionPage(
-        step = OnboardingStep.DailyGoal,
         title = stringResource(Res.string.onboarding_daily_goal_title1),
         highlight = stringResource(Res.string.onboarding_daily_goal_title2),
         subtitle = stringResource(Res.string.onboarding_daily_goal_subtitle),

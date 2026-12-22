@@ -1,8 +1,11 @@
 package domain.startup.usecase
 
+import core.common.Try
 import core.common.UseCase
 import core.common.getOrDefault
+import core.common.getOrNull
 import domain.onboarding.repository.IOnboardingRepository
+import domain.onboarding.usecase.GetGuestProgressUseCase
 import domain.startup.model.AppStartupDestination
 
 /**
@@ -13,16 +16,17 @@ import domain.startup.model.AppStartupDestination
  */
 class DetermineAppStartupStateUseCase(
     private val onboardingRepository: IOnboardingRepository,
+    private val getGuestProgress: GetGuestProgressUseCase,
 ) : UseCase<Boolean, AppStartupDestination> {
 
-    override suspend fun invoke(params: Boolean): core.common.Try<AppStartupDestination> {
+    override suspend fun invoke(params: Boolean): Try<AppStartupDestination> {
         val isAuthenticated = params
         val onboardingCompleted = onboardingRepository.hasCompletedOnboarding().getOrDefault(false)
 
         val destination = when {
             onboardingCompleted && isAuthenticated -> AppStartupDestination.Ready
 
-            onboardingCompleted -> AppStartupDestination.RequiresAuth(needsOnboardingCheck = false)
+            onboardingCompleted -> AppStartupDestination.RequiresAuth
 
             isAuthenticated -> {
                 // Authenticated but no onboarding flag — returning user after reinstall.
@@ -32,12 +36,15 @@ class DetermineAppStartupStateUseCase(
             }
 
             else -> {
-                // Not authenticated, no onboarding flag — new user.
-                // After login we need to check whether they have existing data.
-                AppStartupDestination.RequiresAuth(needsOnboardingCheck = true)
+                val progress = getGuestProgress(Unit).getOrNull()
+                if (progress == null || progress.words.isEmpty()) {
+                    AppStartupDestination.FirstRun
+                } else {
+                    AppStartupDestination.SaveProgress(progress)
+                }
             }
         }
 
-        return core.common.Try.success(destination)
+        return Try.success(destination)
     }
 }

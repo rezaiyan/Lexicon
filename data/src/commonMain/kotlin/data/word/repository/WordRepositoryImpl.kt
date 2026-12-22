@@ -1,22 +1,19 @@
 package data.word.repository
 
+import core.common.Try
+import core.common.flatMap
+import core.common.fold
+import core.common.getOrThrow
+import core.common.map
+import core.common.onSuccess
 import data.settings.local.ISettingsLocalDataSource
 import data.word.local.IWordLocalDataSource
 import data.word.mapper.toDomain
 import data.word.remote.model.RemoteWord
 import data.word.sync.IWordConflictResolver
 import data.word.sync.IWordRemoteSyncHandler
-import core.common.Try
-import core.common.getOrThrow
-import core.common.flatMap
-import core.common.fold
-import core.common.map
-import core.common.onSuccess
 import domain.auth.session.ISessionManager
 import domain.word.add.model.AddWordsOutcome
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
@@ -24,14 +21,17 @@ import domain.word.repository.DeleteWordsProgress
 import domain.word.repository.IWordRepository
 import domain.word.repository.UpdateWordsLanguagesProgress
 import kotlin.time.Clock
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flatMapConcat
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class WordRepositoryImpl(
     private val localDataSource: IWordLocalDataSource,
@@ -79,7 +79,12 @@ class WordRepositoryImpl(
     }
 
     override suspend fun uploadPendingWords(): Try<Int> = uploadMutex.withLock {
-        if (!sessionManager.isAuthenticated()) return@withLock Try.success(0)
+        if (!sessionManager.isAuthenticated() || isNeverSynced()) return@withLock Try.success(0)
+        sendPendingWords()
+    }
+
+    /** Caller holds [uploadMutex]. */
+    private suspend fun sendPendingWords(): Try<Int> =
         Try { localDataSource.getPendingUploads() }.flatMap { pending ->
             if (pending.isEmpty()) return@flatMap Try.success(0)
             // Local ids mean nothing to the server; it matches new words by content.
@@ -90,7 +95,9 @@ class WordRepositoryImpl(
                 }
                 .map { pending.size }
         }
-    }
+
+    /** Nothing may be pushed before the first pull: see [firstSync]. */
+    private suspend fun isNeverSynced(): Boolean = settingsLocalDataSource.getWordSyncTimestamp() == 0L
 
     override suspend fun getWordById(id: Int): Word? {
         return localDataSource.getWordById(id)
@@ -109,6 +116,7 @@ class WordRepositoryImpl(
 
     override suspend fun batchSyncWords(words: List<Word>): Try<Unit> {
         if (words.isEmpty()) return Try.success(Unit)
+        if (isNeverSynced()) return Try.failure(IllegalStateException("Reviews wait for the first sync"))
         return remoteSyncHandler.syncWordsToRemote(words).map { }
     }
 
@@ -193,42 +201,55 @@ class WordRepositoryImpl(
 
     override suspend fun syncWithRemote(): Try<Unit> {
         if (!sessionManager.isAuthenticated()) return Try.success(Unit)
+        val lastSyncedAt = settingsLocalDataSource.getWordSyncTimestamp()
+        if (lastSyncedAt == 0L) return firstSync()
         // Push before pull: words added offline reach the server even when the pull is skipped as fresh.
         uploadPendingWords()
-        val lastSyncedAt = settingsLocalDataSource.getWordSyncTimestamp()
         val syncStartedAt = Clock.System.now().toEpochMilliseconds()
         if (syncStartedAt - lastSyncedAt < SYNC_FRESH_THRESHOLD_MS) return Try.success(Unit)
         return Try {
-            val updatedAfter = if (lastSyncedAt > 0) (lastSyncedAt - SYNC_CLOCK_SKEW_MS).coerceAtLeast(1) else 0L
-            val remoteWordsResult = remoteSyncHandler.syncFromRemote(updatedAfter = updatedAfter)
+            val updatedAfter = (lastSyncedAt - SYNC_CLOCK_SKEW_MS).coerceAtLeast(1)
+            storePulledWords(remoteSyncHandler.syncFromRemote(updatedAfter = updatedAfter).getOrThrow())
+            // A failure skips the timestamp, so the next sync asks again instead of missing these
+            // deletions for good.
+            removeWordsDeletedElsewhere(since = updatedAfter)
+            settingsLocalDataSource.setWordSyncTimestamp(syncStartedAt)
+        }
+    }
 
-            remoteWordsResult.fold(
-                onSuccess = { remoteWords ->
-                    val localWords = localDataSource.getAllWordsOnce()
+    /**
+     * The first sync after signing in pulls before it pushes. The server overwrites the progress of a
+     * word it already has with whatever is uploaded, so a returning learner who tried the app as a guest
+     * would lose what they knew. Words the account already has are dropped here; only the rest go up.
+     */
+    private suspend fun firstSync(): Try<Unit> = uploadMutex.withLock {
+        if (!isNeverSynced()) return@withLock Try.success(Unit)
+        val syncStartedAt = Clock.System.now().toEpochMilliseconds()
+        Try {
+            val remoteWords = remoteSyncHandler.syncFromRemote(updatedAfter = 0L).getOrThrow()
+            val known = remoteWords.mapTo(mutableSetOf()) { it.contentKey }
+            val duplicates = localDataSource.getPendingUploads().filter { it.contentKey in known }
+            if (duplicates.isNotEmpty()) localDataSource.deleteWords(duplicates.map { it.id })
+            val upload = sendPendingWords()
+            // After a failed upload the unsent words still sit on local ids, which a pulled word may
+            // share. Those pulled words wait: the timestamp stays unset, so the next sync starts over.
+            val unsentIds = localDataSource.getPendingUploads().mapTo(mutableSetOf()) { it.id.toLong() }
+            storePulledWords(remoteWords.filterNot { it.id in unsentIds })
+            upload.getOrThrow()
+            settingsLocalDataSource.setWordSyncTimestamp(syncStartedAt)
+        }
+    }
 
-                    val resolved = conflictResolver.resolveConflicts(
-                        localWords = localWords,
-                        remoteWords = remoteWords
-                    )
-                    if (resolved.localIdMoves.isNotEmpty()) {
-                        localDataSource.completeUpload(uploaded = emptyList(), serverIds = resolved.localIdMoves)
-                    }
-
-                    if (resolved.entities.isNotEmpty()) {
-                        val resolvedWords = resolved.entities.map { entity ->
-                            entity.toDomain()
-                        }
-                        localDataSource.insertWords(resolvedWords)
-                    }
-                    // A first (full) pull has nothing stale to drop. A failure skips the timestamp, so
-                    // the next sync asks again instead of missing these deletions for good.
-                    if (updatedAfter > 0) removeWordsDeletedElsewhere(since = updatedAfter)
-                    settingsLocalDataSource.setWordSyncTimestamp(syncStartedAt)
-                },
-                onFailure = { error ->
-                    throw error
-                }
-            )
+    private suspend fun storePulledWords(remoteWords: List<RemoteWord>) {
+        val resolved = conflictResolver.resolveConflicts(
+            localWords = localDataSource.getAllWordsOnce(),
+            remoteWords = remoteWords,
+        )
+        if (resolved.localIdMoves.isNotEmpty()) {
+            localDataSource.completeUpload(uploaded = emptyList(), serverIds = resolved.localIdMoves)
+        }
+        if (resolved.entities.isNotEmpty()) {
+            localDataSource.insertWords(resolved.entities.map { it.toDomain() })
         }
     }
 
@@ -282,14 +303,18 @@ class WordRepositoryImpl(
     }
 }
 
-/** Local id → server id for each uploaded word, paired by the same identity adding words uses. */
+/** What makes two words the same: the identity adding words uses. */
+private typealias WordContentKey = Triple<String, String, String>
+
+private fun contentKey(term: String, translation: String, learningLanguage: String): WordContentKey =
+    Triple(term.trim().lowercase(), translation.trim().lowercase(), learningLanguage)
+
+private val Word.contentKey: WordContentKey get() = contentKey(originalWord, translation, targetLanguage.code)
+
+private val RemoteWord.contentKey: WordContentKey get() = contentKey(originalWord, translation, targetLanguage)
+
+/** Local id → server id for each uploaded word, paired by content. */
 private fun serverIdsOf(pending: List<Word>, saved: List<RemoteWord>): Map<Int, Int> {
-    fun key(term: String, translation: String, learningLanguage: String) =
-        Triple(term.trim().lowercase(), translation.trim().lowercase(), learningLanguage)
-    val serverIdByKey = saved.mapNotNull { remote ->
-        remote.id?.let { key(remote.originalWord, remote.translation, remote.targetLanguage) to it.toInt() }
-    }.toMap()
-    return pending.mapNotNull { word ->
-        serverIdByKey[key(word.originalWord, word.translation, word.targetLanguage.code)]?.let { word.id to it }
-    }.toMap()
+    val serverIdByKey = saved.mapNotNull { remote -> remote.id?.let { remote.contentKey to it.toInt() } }.toMap()
+    return pending.mapNotNull { word -> serverIdByKey[word.contentKey]?.let { word.id to it } }.toMap()
 }

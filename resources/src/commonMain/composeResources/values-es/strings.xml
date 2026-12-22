@@ -395,7 +395,6 @@
     <string name="vocabulary_preview_title">Vocabulario sugerido</string>
     <string name="import_selected">Importar seleccionados</string>
     <string name="skip_import">Omitir</string>
-    <string name="onboarding_get_started">Empezar</string>
     <string name="onboarding_which_language">¿Qué idioma</string>
     <string name="onboarding_are_you_learning">estás aprendiendo?</string>
     <string name="onboarding_target_language_subtitle">Adaptaremos tus conjuntos de vocabulario según tu elección. Puedes cambiarlo más tarde.</string>
@@ -536,16 +535,6 @@
     <string name="profile_payment_issue">Problema de pago</string>
     <string name="profile_add_your_name">Añade tu nombre</string>
     <string name="profile_email_hidden_by_apple">Correo oculto por Apple</string>
-    <string name="onboarding_welcome_title">Configuremos tu</string>
-    <string name="onboarding_welcome_highlight">lista de palabras</string>
-    <string name="onboarding_welcome_subtitle">Cuatro preguntas rápidas. Luego elegiremos palabras iniciales para ti.</string>
-    <string name="onboarding_welcome_languages">Elige tus idiomas</string>
-    <string name="onboarding_welcome_languages_desc">Lo que aprendes y lo que ya hablas</string>
-    <string name="onboarding_welcome_level">Define tu nivel y ritmo</string>
-    <string name="onboarding_welcome_level_desc">Palabras según tu nivel y meta diaria</string>
-    <string name="onboarding_welcome_starter">Obtén un paquete inicial</string>
-    <string name="onboarding_welcome_starter_desc">Quédatelo o empieza con una lista vacía</string>
-    <string name="onboarding_skip_to_empty">Omitir y empezar con una lista vacía</string>
     <string name="onboarding_phone_language">Idioma de tu teléfono</string>
     <string name="onboarding_other_languages">Otros idiomas</string>
     <string name="onboarding_goal_casual">Relajado</string>
@@ -553,20 +542,15 @@
     <string name="onboarding_goal_serious">En serio</string>
     <string name="onboarding_goal_intense">Intenso</string>
     <string name="onboarding_monthly_words">Son unas %1$d palabras al mes.</string>
-    <string name="onboarding_build_word_list">Crear mi lista de palabras</string>
     <string name="onboarding_building_title">Creando tus palabras iniciales</string>
     <string name="onboarding_step_choosing">Eligiendo palabras para tu nivel</string>
     <string name="onboarding_step_translating">Escribiendo traducciones</string>
     <string name="onboarding_step_packing">Preparando tu lista inicial</string>
-    <string name="onboarding_words_a_day_short">%1$d al día</string>
-    <string name="onboarding_failed_title">No pudimos crear tu lista</string>
     <string name="onboarding_starter_eyebrow">Todo listo</string>
-    <string name="onboarding_starter_title">Tus</string>
-    <string name="onboarding_starter_highlight">palabras iniciales</string>
+    <string name="onboarding_starter_title">Más palabras</string>
+    <string name="onboarding_starter_highlight">para ti</string>
     <string name="onboarding_starter_subtitle">Elegidas para tu nivel. Puedes editarlas o eliminarlas más tarde.</string>
     <string name="onboarding_word_count">%1$d palabras</string>
-    <string name="onboarding_add_words">Añadir %1$d palabras y empezar</string>
-    <string name="onboarding_start_empty">Empezar con una lista vacía</string>
     <string name="tts_expressiveness">Expresividad</string>
     <string name="tts_expressiveness_hint">Más bajo suena más estable y claro en palabras sueltas. Más alto suena más natural.</string>
     <string name="tts_expressiveness_steady">Estable</string>
@@ -1371,4 +1355,26 @@
         <item quantity="one">%1$d día seguido</item>
         <item quantity="other">%1$d días seguidos</item>
     </plurals>
+    <string name="first_run_title">Aprende 5 palabras en los próximos dos minutos</string>
+    <string name="first_run_subtitle">No necesitas cuenta. Lexicon te trae cada palabra justo antes de que la olvides.</string>
+    <string name="first_run_start">Empezar</string>
+    <string name="first_run_have_account">Ya tengo una cuenta</string>
+    <string name="first_run_words_title">Tus primeras</string>
+    <string name="first_run_words_highlight">palabras</string>
+    <string name="first_run_words_subtitle">Marca lo que quieras aprender. Cinco es un buen comienzo.</string>
+    <string name="save_progress_subtitle">Inicia sesión para conservarlas, con tu racha, en todos tus dispositivos.</string>
+    <string name="onboarding_reminders_title">Un aviso cuando</string>
+    <string name="onboarding_reminders_highlight">toque repasar</string>
+    <string name="onboarding_reminders_subtitle">Te avisaremos cuando tus palabras deban volver. Puedes cambiarlo en Ajustes.</string>
+    <string name="onboarding_reminders_allow">Activar recordatorios</string>
+    <string name="onboarding_not_now">Ahora no</string>
+    <plurals name="first_run_learn_words">
+        <item quantity="one">Aprender %1$d palabra</item>
+        <item quantity="other">Aprender %1$d palabras</item>
+    </plurals>
+    <plurals name="save_progress_words">
+        <item quantity="one">palabra ya es tuya</item>
+        <item quantity="other">palabras ya son tuyas</item>
+    </plurals>
+    <string name="onboarding_reminders_example">5 palabras están listas. ¿Dos minutos?</string>
 </resources>

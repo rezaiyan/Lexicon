@@ -42,6 +42,8 @@ import overlay.bottomsheet.showSizeToFitBottomSheet
 fun ReviewScreen(
     viewModel: ReviewViewModel,
     onDismiss: () -> Unit,
+    /** The first session before sign-in: no editing and no AI examples, both need an account. */
+    isGuest: Boolean = false,
 ) {
     val state by viewModel.state()
     val reviewState = state.review
@@ -104,7 +106,7 @@ fun ReviewScreen(
                     onMeetNext = viewModel::meetNext,
                     onNavigateBack = viewModel::navigateBack,
                     onNavigateForward = viewModel::navigateForward,
-                    onEdit = {
+                    onEdit = if (isGuest) null else ({
                         overlayHost.showSizeToFitBottomSheet(tag = "edit-word") { nav ->
                             EditWordSheetContent(
                                 word = reviewState.currentWord,
@@ -113,7 +115,7 @@ fun ReviewScreen(
                                 onDelete = { viewModel.deleteWord(reviewState.currentWord.id) },
                             )
                         }
-                    },
+                    }),
                     onSpeak = viewModel::speakWord,
                     onSkipListening = viewModel::skipListening,
                     onAutoPlayToggle = viewModel::setAutoPlay,
@@ -141,7 +143,7 @@ fun ReviewScreen(
                         failed = status == CardExample.Status.Failed,
                         onAdd = viewModel::addExample,
                     )
-                },
+                }.takeUnless { isGuest },
                 ttsState = state.ttsState,
                 speechRate = state.speechRate,
             )
