@@ -7,6 +7,11 @@ import data.settings.local.ISettingsLocalDataSource
 import data.settings.remote.ISettingsRemoteDataSource
 import data.settings.remote.SettingsSyncDto
 import domain.settings.model.ThemeMode
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,11 +20,6 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class SettingsRepositoryImplTest {
 
@@ -178,34 +178,48 @@ class SettingsRepositoryImplTest {
         assertFalse(localDataSource.settings!!.motivationalMessages)
     }
 
-    // --- Daily Reminder Time ---
+    // --- Reminder hour ---
 
     @Test
-    fun `getDailyReminderTime returns default when no settings exist`() = runTest {
-        val repo = createRepo()
+    fun `a picked reminder hour is stored and sent and automatic takes it back`() = runTest {
+        val remote = FakeSettingsRemoteDataSource()
+        val repo = createRepo(remote = remote)
+        assertNull(repo.observeReminderHour().first())
 
-        val time = repo.getDailyReminderTime().getOrThrow()
+        repo.setReminderHour(8)
+        advanceUntilIdle()
+        assertEquals(8, repo.observeReminderHour().first())
+        assertEquals("08:00" to true, remote.lastSyncedDto?.let { it.dailyReminderTime to it.reminderTimeChosen })
 
-        assertEquals("18:00", time)
+        repo.setReminderHour(null)
+        advanceUntilIdle()
+        assertNull(repo.observeReminderHour().first())
+        assertEquals(false, remote.lastSyncedDto?.reminderTimeChosen)
     }
 
     @Test
-    fun `getDailyReminderTime returns stored value`() = runTest {
-        localDataSource.settings = SettingsEntityData(dailyReminderTime = "09:30")
-        val repo = createRepo()
+    fun `other settings leave a time picked on another device alone`() = runTest {
+        val remote = FakeSettingsRemoteDataSource()
+        createRepo(remote = remote).setReviewRemindersEnabled(false)
+        advanceUntilIdle()
 
-        val time = repo.getDailyReminderTime().getOrThrow()
-
-        assertEquals("09:30", time)
+        assertNull(remote.lastSyncedDto?.reminderTimeChosen)
     }
 
     @Test
-    fun `setDailyReminderTime saves value`() = runTest {
-        val repo = createRepo()
+    fun `refresh brings in a time picked elsewhere and resends one the server missed`() = runTest {
+        val remote = FakeSettingsRemoteDataSource()
+        val repo = createRepo(remote = remote)
 
-        repo.setDailyReminderTime("07:00")
+        remote.stored = remote.stored.copy(dailyReminderTime = "21:00", reminderTimeChosen = true)
+        repo.refreshReminderHour()
+        assertEquals(21, repo.observeReminderHour().first())
+        assertNull(remote.lastSyncedDto)
 
-        assertEquals("07:00", localDataSource.settings?.dailyReminderTime)
+        remote.stored = remote.stored.copy(reminderTimeChosen = false)
+        repo.refreshReminderHour()
+        assertEquals(21, repo.observeReminderHour().first())
+        assertEquals("21:00", remote.lastSyncedDto?.dailyReminderTime)
     }
 
     // --- Minimum Due Cards ---
@@ -340,6 +354,9 @@ class SettingsRepositoryImplTest {
     ) : ISettingsRemoteDataSource {
         var syncCallCount = 0
         var lastSyncedDto: SettingsSyncDto? = null
+        var stored = SettingsSyncDto("en", "AUTO", true, "18:00", true, reminderTimeChosen = false)
+
+        override suspend fun getSettings(): Try<SettingsSyncDto> = Try.success(stored)
 
         override suspend fun syncSettings(settings: SettingsSyncDto): Try<Unit> {
             syncCallCount++

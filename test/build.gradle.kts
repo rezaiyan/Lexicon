@@ -11,6 +11,7 @@ kotlin {
             implementation(project(":platforms"))
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.turbine)
         }
     }

@@ -1373,4 +1373,40 @@
     <string name="word_not_started">아직 시작하지 않았어요. 곧 오늘의 단어에 추가돼요.</string>
     <string name="word_languages_added">%1$s → %2$s, %3$s 추가</string>
     <string name="word_hear">단어 듣기</string>
+    <!-- Reasons to come back: milestones, weekly recap, reminder time, widget -->
+    <string name="streak_day_covered">하루를 쉬었어요. 일주일에 하루는 연속 기록이 끊기지 않아요.</string>
+    <string name="reminder_time_title">알림 시간</string>
+    <string name="reminder_time_auto">자동</string>
+    <string name="reminder_time_auto_hint">평소 공부하는 시간을 Lexicon이 골라요.</string>
+    <string name="reminder_time_hint">단어가 기다리는 날 %1$s쯤.</string>
+    <string name="reminder_time_pick">알림 시간 정하기</string>
+    <string name="celebrations_title">이정표와 주간 요약</string>
+    <string name="celebrations_subtitle">목표에 닿았을 때와 일요일</string>
+    <string name="milestone_label">개 단어를 익혔어요</string>
+    <string name="milestone_body">외워질 때까지 거듭 복습했어요.</string>
+    <string name="keep_going">계속하기</string>
+    <string name="recap_title">단어로 보는 이번 주</string>
+    <string name="recap_card_body">무엇이 남았는지 확인해 보세요.</string>
+    <string name="recap_none_known">아직 완전히 익힌 새 단어는 없어요. 몇 주가 걸리고, 이 복습이 그 길이에요.</string>
+    <string name="recap_best_day">최고의 날</string>
+    <string name="recap_hardest">이겨 낸 가장 어려운 단어</string>
+    <string name="recap_page">카드 %1$d / %2$d</string>
+    <string name="widget_hint">눌러서 뜻 보기</string>
+    <string name="widget_empty">Lexicon을 열고 첫 단어를 추가하세요</string>
+    <string name="weekday_1">월요일</string>
+    <string name="weekday_2">화요일</string>
+    <string name="weekday_3">수요일</string>
+    <string name="weekday_4">목요일</string>
+    <string name="weekday_5">금요일</string>
+    <string name="weekday_6">토요일</string>
+    <string name="weekday_7">일요일</string>
+    <plurals name="recap_known">
+        <item quantity="other">새로 익힌 단어 %1$d개</item>
+    </plurals>
+    <plurals name="recap_reviews">
+        <item quantity="other">복습 %1$d번</item>
+    </plurals>
+    <plurals name="recap_misses">
+        <item quantity="other">%1$d번 틀리고 마침내 익혔어요</item>
+    </plurals>
 </resources>

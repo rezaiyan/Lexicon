@@ -11,17 +11,20 @@ import data.streak.repository.StreakRepositoryImpl
 import domain.settings.repository.ISettingsRepository
 import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.settings.usecase.GetReviewSettingsUseCase
-import domain.settings.usecase.ObserveSpeechRateUseCase
 import domain.settings.usecase.GetSkipTagSelectorUseCase
+import domain.settings.usecase.ObserveReminderHourUseCase
+import domain.settings.usecase.ObserveSpeechRateUseCase
+import domain.settings.usecase.RefreshReminderHourUseCase
+import domain.settings.usecase.SetDailyGoalWordsUseCase
 import domain.settings.usecase.SetNotificationsEnabledUseCase
+import domain.settings.usecase.SetReminderHourUseCase
 import domain.settings.usecase.SetReviewRemindersEnabledUseCase
 import domain.settings.usecase.SetSkipTagSelectorUseCase
-import domain.settings.usecase.SyncDeviceTimezoneUseCase
 import domain.settings.usecase.SetThemeModeUseCase
-import domain.settings.usecase.SetDailyGoalWordsUseCase
-import domain.settings.usecase.SetTtsVoiceUseCase
 import domain.settings.usecase.SetTtsExpressivenessUseCase
 import domain.settings.usecase.SetTtsSpeechRateUseCase
+import domain.settings.usecase.SetTtsVoiceUseCase
+import domain.settings.usecase.SyncDeviceTimezoneUseCase
 import domain.streak.repository.IStreakRepository
 import domain.streak.usecase.GetStreakUseCase
 import domain.streak.usecase.RecordStreakActivityUseCase
@@ -62,6 +65,9 @@ fun settingsModule() = module {
 
     // Use Cases - Settings Write
     singleOf(::SetDailyGoalWordsUseCase)
+    factoryOf(::ObserveReminderHourUseCase)
+    factoryOf(::SetReminderHourUseCase)
+    factoryOf(::RefreshReminderHourUseCase)
     singleOf(::SetThemeModeUseCase)
     singleOf(::SetNotificationsEnabledUseCase)
     singleOf(::SetReviewRemindersEnabledUseCase)

@@ -1,7 +1,6 @@
 package com.alirezaiyan.vokab.widget
 
 import android.content.Context
-import androidx.glance.appwidget.updateAll
 import domain.widget.IWidgetRefresher
 import domain.widget.model.DailyWidgetData
 
@@ -20,11 +19,10 @@ class AndroidWidgetRefresher(
             .putString(DailyWordWidget.KEY_WORD, data.word)
             .putString(DailyWordWidget.KEY_TRANSLATION, data.translation)
             .putInt(DailyWordWidget.KEY_STREAK, data.streakCount)
-            .putInt(DailyWordWidget.KEY_DUE_COUNT, data.dueCardCount)
+            .putInt(DailyWordWidget.KEY_WORDS_LEFT, data.wordsLeft)
             .apply()
-        DailyWordWidget().updateAll(context)
+        DailyWordWidget().refresh(context)
     }
 
-    private fun prefs() =
-        context.getSharedPreferences(DailyWordWidget.PREFS_NAME, Context.MODE_PRIVATE)
+    private fun prefs() = widgetPrefs(context)
 }

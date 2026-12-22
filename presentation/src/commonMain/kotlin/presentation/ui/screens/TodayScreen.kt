@@ -32,6 +32,8 @@ import core.common.UiState
 import domain.focus.model.LearningFocus
 import feature.study.StudyProgressState
 import feature.study.StudyProgressViewModel
+import feature.study.celebration.CelebrationViewModel
+import feature.study.ui.celebration.WeeklyRecapCard
 import feature.study.ui.focus.FocusIntroCard
 import feature.study.ui.focus.FocusLanguageIcon
 import feature.study.ui.focus.FocusNudgeCard
@@ -68,6 +70,7 @@ fun TodayScreen(owner: ViewModelStoreOwner, sessions: StudySessions) {
     val wordRushViewModel = koinViewModel<WordRushViewModel>(viewModelStoreOwner = owner)
     val overlayHost = LocalOverlayHost.current
     val state by progressViewModel.state()
+    val celebrationViewModel = koinViewModel<CelebrationViewModel>(viewModelStoreOwner = owner)
     val wordRush = wordRushViewModel.state()
     val canPlay by remember { derivedStateOf { wordRush.value.hasEnoughWords } }
 
@@ -123,7 +126,7 @@ fun TodayScreen(owner: ViewModelStoreOwner, sessions: StudySessions) {
                 is UiState.Error -> LoadError(progress.message, onRetry = progressViewModel::refreshStats)
 
                 is UiState.Loaded -> {
-                    TodayNotice(state, progressViewModel)
+                    TodayNotice(state, progressViewModel, celebrationViewModel)
                     val path = state.path
                     if (progress.value.totalWords == 0 || path == null) {
                         EmptyLibrary(onAddWords = sessions.addWords)
@@ -131,6 +134,7 @@ fun TodayScreen(owner: ViewModelStoreOwner, sessions: StudySessions) {
                         TodayContent(
                             path = path,
                             streak = state.streak,
+                            coveredDays = state.coveredDays,
                             todaysWords = state.todaysWords,
                             onPlay = sessions.wordRush.takeIf { canPlay },
                             onStudy = sessions.review,
@@ -148,12 +152,22 @@ private val TodaySkeleton = listOf(32.dp, 200.dp, 56.dp, 88.dp)
 
 /** At most one note above the day, so Today never turns into a stack of cards. */
 @Composable
-private fun TodayNotice(state: StudyProgressState, viewModel: StudyProgressViewModel) {
+private fun TodayNotice(
+    state: StudyProgressState,
+    viewModel: StudyProgressViewModel,
+    celebrationViewModel: CelebrationViewModel,
+) {
+    val celebration by celebrationViewModel.state()
     val modifier = Modifier.padding(bottom = Theme.spacing.md)
     val nudge = state.nudge
     when {
         state.showMovedNote && (state.progress as? UiState.Loaded)?.value?.totalWords != 0 ->
             MovedNoteCard(onGotIt = viewModel::dismissMovedNote, modifier = modifier)
+        celebration.recap != null -> WeeklyRecapCard(
+            onOpen = celebrationViewModel::openRecap,
+            onDismiss = celebrationViewModel::dismissRecap,
+            modifier = modifier,
+        )
         state.showFocusSwitcher && state.showIntro -> FocusIntroCard(
             languageCount = state.languages.size,
             onGotIt = viewModel::acknowledgeIntro,

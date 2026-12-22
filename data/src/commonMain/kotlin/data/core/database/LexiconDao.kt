@@ -33,6 +33,8 @@ data class SettingsEntityData(
     val reviewReminders: Boolean = true,
     val motivationalMessages: Boolean = true,
     val dailyReminderTime: String = "18:00",
+    /** The learner picked [dailyReminderTime]; otherwise the server learns the best hour. */
+    val reminderTimeChosen: Boolean = false,
     val minimumDueCards: Int = 5,
     val ttsSpeed: Float = 1.0f,
     val ttsSpeakerId: Int = 0,

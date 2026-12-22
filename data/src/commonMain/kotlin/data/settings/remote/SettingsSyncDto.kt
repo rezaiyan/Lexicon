@@ -9,6 +9,8 @@ data class SettingsSyncDto(
     val notificationsEnabled: Boolean,
     val dailyReminderTime: String,
     val reviewRemindersEnabled: Boolean,
+    /** Null keeps what the server has: another device may have picked a time. */
+    val reminderTimeChosen: Boolean? = null,
 )
 
 @Serializable

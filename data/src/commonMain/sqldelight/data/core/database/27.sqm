@@ -1,0 +1,6 @@
+-- Migration from version 27 to version 28
+-- Reasons to come back: a reminder time the learner picked, milestones and the weekly recap.
+ALTER TABLE SettingsEntity ADD COLUMN reminderTimeChosen INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE LearningFocusEntity ADD COLUMN celebrationsEnabled INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE LearningFocusEntity ADD COLUMN topMilestone INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE LearningFocusEntity ADD COLUMN recapSeenWeek TEXT;

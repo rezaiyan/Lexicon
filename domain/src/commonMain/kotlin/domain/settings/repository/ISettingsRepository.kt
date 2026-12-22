@@ -21,8 +21,14 @@ interface ISettingsRepository {
     suspend fun setReviewRemindersEnabled(enabled: Boolean): Try<Unit>
     fun getMotivationalMessagesEnabled(): Flow<Boolean>
     suspend fun setMotivationalMessagesEnabled(enabled: Boolean): Try<Unit>
-    suspend fun getDailyReminderTime(): Try<String>
-    suspend fun setDailyReminderTime(time: String): Try<Unit>
+
+    /** Local hour (0-23) the learner picked for reminders; null while the server learns the best one. */
+    fun observeReminderHour(): Flow<Int?> = flowOf(null)
+    suspend fun setReminderHour(hour: Int?): Try<Unit> = Try.success(Unit)
+
+    /** Lines the hour up with the server: one picked on another device comes in, an unsent one goes out. */
+    suspend fun refreshReminderHour(): Try<Unit> = Try.success(Unit)
+
     suspend fun getMinimumDueCards(): Try<Int>
     suspend fun setMinimumDueCards(count: Int): Try<Unit>
 

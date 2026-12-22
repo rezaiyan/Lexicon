@@ -11,6 +11,7 @@ import domain.onboarding.model.StarterPack
 import domain.onboarding.model.SuggestedVocabulary
 import domain.onboarding.usecase.SubmitPreferencesUseCase
 import domain.settings.usecase.SetDailyGoalWordsUseCase
+import domain.settings.usecase.SetReminderHourUseCase
 import feature.onboarding.model.DailyGoalOption
 import feature.onboarding.model.OnboardingEffect
 import feature.onboarding.model.OnboardingStage
@@ -32,6 +33,7 @@ class OnboardingViewModel(
     private val preferences: OnboardingPreferences?,
     private val submitPreferencesUseCase: SubmitPreferencesUseCase,
     private val setDailyGoalWordsUseCase: SetDailyGoalWordsUseCase,
+    private val setReminderHourUseCase: SetReminderHourUseCase,
     private val notificationRepository: INotificationRepository,
     private val analyticsTracker: IAnalyticsTracker,
     private val device: DeviceInfo,
@@ -120,6 +122,8 @@ class OnboardingViewModel(
         updateState { copy(dailyGoal = goal) }
     }
 
+    fun selectReminderHour(hour: Int?) = updateState { copy(reminderHour = hour) }
+
     /** Primary action of the current screen. */
     fun next() {
         val state = currentState
@@ -138,6 +142,7 @@ class OnboardingViewModel(
     fun remindersAnswered(allowed: Boolean) {
         if (currentState.step != OnboardingStep.Reminders) return
         analyticsTracker.logEvent("onboarding_reminders", mapOf("allowed" to allowed.toString()))
+        currentState.reminderHour?.let { hour -> viewModelScope.launch { setReminderHourUseCase(hour) } }
         advance()
     }
 

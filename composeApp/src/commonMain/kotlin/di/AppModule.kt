@@ -13,6 +13,7 @@ fun appModule(
         authModule(backendUrl),
         wordModule(),
         focusModule(),
+        celebrationModule(),
         notificationModule(backendUrl, platform),
         ttsModule(),
         listeningModule(),

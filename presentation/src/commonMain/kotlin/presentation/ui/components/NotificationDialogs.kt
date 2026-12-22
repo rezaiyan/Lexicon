@@ -1,12 +1,17 @@
 package presentation.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
+import components.HourPicker
 import components.PrimaryButton
+import components.hourLabel
 import components.sheet.ConfirmSheetContent
 import components.sheet.SheetGroup
 import components.sheet.SheetPage
@@ -25,7 +30,12 @@ import lexicon.resources.generated.resources.notification_settings_title
 import lexicon.resources.generated.resources.notification_stay_motivated
 import lexicon.resources.generated.resources.notification_study_reminders
 import lexicon.resources.generated.resources.notification_study_reminders_subtitle
+import lexicon.resources.generated.resources.reminder_time_auto
+import lexicon.resources.generated.resources.reminder_time_auto_hint
+import lexicon.resources.generated.resources.reminder_time_hint
+import lexicon.resources.generated.resources.reminder_time_title
 import org.jetbrains.compose.resources.stringResource
+import theme.Theme
 
 @Composable
 fun NotificationPermissionContent(
@@ -51,6 +61,8 @@ fun NotificationSettingsContent(
     reviewRemindersEnabled: Boolean,
     onNotificationsToggle: (Boolean) -> Unit,
     onReviewRemindersToggle: (Boolean) -> Unit,
+    reminderHour: Int?,
+    onReminderHourSelected: (Int?) -> Unit,
     onDismiss: () -> Unit
 ) {
     SheetPage(
@@ -86,11 +98,33 @@ fun NotificationSettingsContent(
             )
         }
         if (notificationsEnabled) {
+            ReminderTime(reminderHour, onReminderHourSelected)
             Text(
                 stringResource(Res.string.notification_gentle_reminders),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun ReminderTime(hour: Int?, onSelect: (Int?) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+        Text(
+            stringResource(Res.string.reminder_time_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        HourPicker(hour, automaticLabel = stringResource(Res.string.reminder_time_auto), onSelect = onSelect)
+        Text(
+            text = if (hour == null) {
+                stringResource(Res.string.reminder_time_auto_hint)
+            } else {
+                stringResource(Res.string.reminder_time_hint, hourLabel(hour))
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

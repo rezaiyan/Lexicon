@@ -1,5 +1,6 @@
 package di
 
+import core.common.getOrDefault
 import data.ai.remote.AiRemoteDataSource
 import data.ai.remote.IAiRemoteDataSource
 import data.ai.repository.AiRepositoryImpl
@@ -20,6 +21,7 @@ import data.word.sync.WordConflictResolver
 import data.word.sync.WordRemoteSyncHandler
 import domain.ai.repository.IAiRepository
 import domain.ai.usecase.IsAiAvailableUseCase
+import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.tag.repository.ITagRepository
 import domain.tag.usecase.AssignWordTagsUseCase
 import domain.tag.usecase.BatchAssignTagsUseCase
@@ -31,6 +33,7 @@ import domain.tag.usecase.GetTagsUseCase
 import domain.tag.usecase.RenameTagUseCase
 import domain.tag.usecase.SyncTagsFromRemoteUseCase
 import domain.widget.usecase.GetDailyWidgetDataUseCase
+import domain.word.model.DailyPlan
 import domain.word.repository.IReviewSyncRepository
 import domain.word.repository.IWordRepository
 import domain.word.usecase.BatchUpdateLanguagesUseCase
@@ -128,5 +131,12 @@ fun wordModule() = module {
 
     // Use Cases - Widget
     // Explicit lambda: the `nowMillis` default param can't be resolved by singleOf.
-    single { GetDailyWidgetDataUseCase(get(), get(), get(), observeLearningFocus = get()) }
+    single {
+        val getDailyGoal = get<GetDailyGoalWordsUseCase>()
+        GetDailyWidgetDataUseCase(
+            get(), get(), get(),
+            observeLearningFocus = get(),
+            getDailyGoal = { getDailyGoal().getOrDefault(DailyPlan.DEFAULT_PACE) },
+        )
+    }
 }

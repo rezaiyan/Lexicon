@@ -60,6 +60,7 @@ class OnboardingActions(
     val onLevelSelected: (ProficiencyLevel) -> Unit,
     val onToggleWord: (Int) -> Unit,
     val onDailyGoalSelected: (DailyGoalOption) -> Unit,
+    val onReminderHourSelected: (Int?) -> Unit,
     /** Opens the system's permission question. */
     val onAllowReminders: () -> Unit,
     val onNext: () -> Unit,
@@ -160,7 +161,7 @@ private fun Question(step: OnboardingStep, state: OnboardingUiState, actions: On
             monthlyWords = state.monthlyWords,
             onSelected = actions.onDailyGoalSelected,
         )
-        OnboardingStep.Reminders -> RemindersQuestion()
+        OnboardingStep.Reminders -> RemindersQuestion(state.reminderHour, actions.onReminderHourSelected)
         // Welcome has its own layout and never reaches this content
         OnboardingStep.Welcome -> Unit
     }

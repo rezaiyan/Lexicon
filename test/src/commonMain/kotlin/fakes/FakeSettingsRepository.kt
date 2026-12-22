@@ -4,6 +4,7 @@ import core.common.Try
 import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 
 class FakeSettingsRepository : ISettingsRepository {
@@ -12,7 +13,7 @@ class FakeSettingsRepository : ISettingsRepository {
     var reviewRemindersEnabled = true
     var failSetReviewReminders = false
     var motivationalMessagesEnabled = true
-    var dailyReminderTime = "09:00"
+    val reminderHour = MutableStateFlow<Int?>(null)
     var minimumDueCards = 5
     var clearSettingsCalled = false
 
@@ -35,9 +36,9 @@ class FakeSettingsRepository : ISettingsRepository {
         motivationalMessagesEnabled = enabled
         return Try.success(Unit)
     }
-    override suspend fun getDailyReminderTime(): Try<String> = Try.success(dailyReminderTime)
-    override suspend fun setDailyReminderTime(time: String): Try<Unit> {
-        dailyReminderTime = time
+    override fun observeReminderHour(): Flow<Int?> = reminderHour
+    override suspend fun setReminderHour(hour: Int?): Try<Unit> {
+        reminderHour.value = hour
         return Try.success(Unit)
     }
     override suspend fun getMinimumDueCards(): Try<Int> = Try.success(minimumDueCards)

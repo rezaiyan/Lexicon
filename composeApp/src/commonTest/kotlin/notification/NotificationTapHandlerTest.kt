@@ -142,9 +142,18 @@ class NotificationTapHandlerTest {
             handler().onNotificationTapped(mapOf(NotificationTapHandler.DEEP_LINK_KEY to "vokab://insights"))
             assertEquals(NotificationDestination.You, awaitItem())
 
-            handler().onNotificationTapped(mapOf(NotificationTapHandler.DEEP_LINK_KEY to "vokab://stats/weekly"))
+            handler().onNotificationTapped(mapOf(NotificationTapHandler.DEEP_LINK_KEY to "vokab://stats/accuracy"))
             assertEquals(NotificationDestination.You, awaitItem())
         }
+    }
+
+    @Test
+    fun `the weekly push shows the recap over Today`() = runTest {
+        navigator.recapRequests.test {
+            handler().onNotificationTapped(mapOf(NotificationTapHandler.DEEP_LINK_KEY to "vokab://stats/weekly"))
+            awaitItem()
+        }
+        navigator.destinations.test { assertEquals(NotificationDestination.Today, awaitItem()) }
     }
 
     @Test

@@ -12,35 +12,35 @@ import domain.settings.usecase.SetDailyGoalWordsUseCase
 import domain.settings.usecase.SetNotificationsEnabledUseCase
 import domain.settings.usecase.SetReviewRemindersEnabledUseCase
 import domain.settings.usecase.SetThemeModeUseCase
-import domain.tts.model.TtsModelInfo
-import domain.tts.repository.ITtsRepository
-import domain.tts.model.TtsState
 import domain.settings.usecase.SetTtsExpressivenessUseCase
-import domain.settings.usecase.SetTtsVoiceUseCase
 import domain.settings.usecase.SetTtsSpeechRateUseCase
+import domain.settings.usecase.SetTtsVoiceUseCase
+import domain.tts.model.TtsModelInfo
 import domain.tts.model.TtsSettings
+import domain.tts.model.TtsState
 import domain.tts.model.TtsVoice
+import domain.tts.repository.ITtsRepository
 import domain.tts.usecase.DeleteTtsModelUseCase
 import domain.tts.usecase.DownloadTtsModelUseCase
 import domain.tts.usecase.GetTtsModelsInfoUseCase
 import domain.tts.usecase.SelectTtsVoiceUseCase
 import domain.tts.usecase.SpeakWordUseCase
 import domain.tts.usecase.StopSpeakingUseCase
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
-import platform.IAppVersionProvider
 import feature.settings.NotificationPermissionMonitor
 import feature.settings.SettingsViewModel
-import presentation.ViewModelTestBase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import platform.IAppVersionProvider
+import presentation.ViewModelTestBase
 
 class SettingsViewModelTest : ViewModelTestBase() {
 
@@ -87,9 +87,7 @@ class SettingsViewModelTest : ViewModelTestBase() {
         }
         override fun getMotivationalMessagesEnabled(): Flow<Boolean> = flowOf(true)
         override suspend fun setMotivationalMessagesEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
-        override suspend fun getDailyReminderTime(): Try<String> = Try.success("09:00")
-        override suspend fun setDailyReminderTime(time: String): Try<Unit> = Try.success(Unit)
-        override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
+                override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
         override suspend fun setMinimumDueCards(count: Int): Try<Unit> = Try.success(Unit)
         override suspend fun getDailyGoalWords(): Try<Int> = Try.success(storedDailyGoalWords)
         override suspend fun setDailyGoalWords(count: Int): Try<Unit> {

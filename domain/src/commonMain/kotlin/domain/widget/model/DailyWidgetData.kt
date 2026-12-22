@@ -1,13 +1,10 @@
 package domain.widget.model
 
-/**
- * Data model for the daily word widget.
- * Contains the word to display and the user's current streak.
- */
+/** @param wordsLeft words today's plan still holds; 0 once the day is done. */
 data class DailyWidgetData(
     val wordId: Int,
     val word: String,
     val translation: String,
     val streakCount: Int,
-    val dueCardCount: Int
+    val wordsLeft: Int,
 )

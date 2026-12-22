@@ -18,7 +18,7 @@ object IosWidgetDataWriter {
         defaults.setObject(data.word, forKey = KEY_WORD)
         defaults.setObject(data.translation, forKey = KEY_TRANSLATION)
         defaults.setInteger(data.streakCount.toLong(), forKey = KEY_STREAK)
-        defaults.setInteger(data.dueCardCount.toLong(), forKey = KEY_DUE_COUNT)
+        defaults.setInteger(data.wordsLeft.toLong(), forKey = KEY_DUE_COUNT)
         defaults.synchronize()
     }
 

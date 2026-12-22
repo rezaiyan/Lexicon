@@ -1,5 +1,6 @@
 package data.analytics.remote.model
 
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
 // === Sync (client -> server) ===
@@ -199,11 +200,18 @@ data class WeeklyReportRemoteResponse(
     val bestDay: BestDayRemoteResponse? = null,
     val weekStartDate: String = "",
     val weekEndDate: String = "",
+    val knownWords: List<String> = emptyList(),
+    val hardestWordBeaten: BeatenWordRemoteResponse? = null,
 )
+
+@Serializable
+data class BeatenWordRemoteResponse(val wordText: String, val wordTranslation: String, val misses: Int)
 
 @Serializable
 data class BestDayRemoteResponse(
     val dayName: String = "",
     val cardsReviewed: Int = 0,
     val accuracyPercent: Double = 0.0,
+    /** Absent on older servers. */
+    val date: LocalDate? = null,
 )

@@ -78,9 +78,9 @@
     <string name="notification_enable_button">بزن بریم!</string>
     <string name="notification_maybe_later">شاید بعدا</string>
     <string name="notification_settings_title">تنظیمات اعلان‌ها</string>
-    <string name="notification_settings_subtitle">یادآورهای یادگیری را سفارشی کن</string>
+    <string name="notification_settings_subtitle">یادآورهای یادگیری را سفارشی کنید</string>
     <string name="notification_enable_notifications">فعال‌سازی اعلان‌ها</string>
-    <string name="notification_stay_motivated">با یادآورهای دوستانه انگیزه‌دار بمان</string>
+    <string name="notification_stay_motivated">با یادآورهای دوستانه انگیزه‌دار بمانید</string>
     <string name="notification_missing_nudges">از دست دادن یادآورهای یادگیری</string>
     <string name="notification_gentle_reminders">وقتی کلمات آماده مرور هستند، یادآوری‌های ملایم ارسال می‌کنیم. زمان‌بندی عالی، بدون اسپم!</string>
     
@@ -770,11 +770,11 @@
     <string name="upgrade">ارتقا</string>
     <string name="version_format">نسخه %1$s</string>
     <string name="notification_study_reminders">یادآورهای مطالعه</string>
-    <string name="notification_study_reminders_subtitle">در بهترین زمان مطالعه‌ات یادآوری بگیر</string>
+    <string name="notification_study_reminders_subtitle">در بهترین زمان مطالعه‌تان یادآوری بگیرید</string>
     <string name="words">%1$d واژه</string>
     <string name="weekly_activity">فعالیت هفتگی</string>
     <string name="total_reviews_format">%1$d مرور</string>
-    <string name="review_reminders_enabled">یادآور برای بهترین زمان مطالعه‌ات تنظیم شد</string>
+    <string name="review_reminders_enabled">یادآور برای بهترین زمان مطالعه‌تان تنظیم شد</string>
     <string name="languages">زبان‌ها</string>
     <string name="member_since">عضو از %1$s</string>
     <string name="due_count">%1$s آماده</string>
@@ -1386,4 +1386,43 @@
     <string name="word_not_started">هنوز شروع نشده. به‌زودی به واژه‌های روزانهٔ شما اضافه می‌شود.</string>
     <string name="word_languages_added">%1$s به %2$s، افزوده شده در %3$s</string>
     <string name="word_hear">شنیدن واژه</string>
+    <!-- Reasons to come back: milestones, weekly recap, reminder time, widget -->
+    <string name="streak_day_covered">یک روز را از دست دادید. هفته‌ای یک روز، زنجیره‌ی شما را قطع نمی‌کند.</string>
+    <string name="reminder_time_title">زمان یادآوری</string>
+    <string name="reminder_time_auto">خودکار</string>
+    <string name="reminder_time_auto_hint">لکسیکون ساعتی را انتخاب می‌کند که معمولاً مطالعه می‌کنید.</string>
+    <string name="reminder_time_hint">حدود ساعت %1$s، در روزهایی که واژه‌ای منتظر شماست.</string>
+    <string name="reminder_time_pick">انتخاب زمان یادآوری</string>
+    <string name="celebrations_title">نقاط عطف و مرور هفته</string>
+    <string name="celebrations_subtitle">هنگام رسیدن به یک هدف، و یکشنبه‌ها</string>
+    <string name="milestone_label">واژه‌ی آموخته‌شده</string>
+    <string name="milestone_body">آن‌قدر برگشتند تا در ذهن ماندند.</string>
+    <string name="keep_going">ادامه</string>
+    <string name="recap_title">هفته‌ی شما در واژه‌ها</string>
+    <string name="recap_card_body">ببینید چه چیزی در ذهنتان مانده است.</string>
+    <string name="recap_none_known">هنوز واژه‌ی تازه‌ای کاملاً یاد گرفته نشده است. این کار چند هفته طول می‌کشد و همین مرورها شما را به آن می‌رسانند.</string>
+    <string name="recap_best_day">بهترین روز</string>
+    <string name="recap_hardest">سخت‌ترین واژه‌ای که از پس آن برآمدید</string>
+    <string name="recap_page">کارت %1$d از %2$d</string>
+    <string name="widget_hint">برای دیدن معنی ضربه بزنید</string>
+    <string name="widget_empty">لکسیکون را باز کنید و اولین واژه‌ها را اضافه کنید</string>
+    <string name="weekday_1">دوشنبه</string>
+    <string name="weekday_2">سه‌شنبه</string>
+    <string name="weekday_3">چهارشنبه</string>
+    <string name="weekday_4">پنجشنبه</string>
+    <string name="weekday_5">جمعه</string>
+    <string name="weekday_6">شنبه</string>
+    <string name="weekday_7">یکشنبه</string>
+    <plurals name="recap_known">
+        <item quantity="one">%1$d واژه‌ی دیگر که بلدید</item>
+        <item quantity="other">%1$d واژه‌ی دیگر که بلدید</item>
+    </plurals>
+    <plurals name="recap_reviews">
+        <item quantity="one">%1$d مرور</item>
+        <item quantity="other">%1$d مرور</item>
+    </plurals>
+    <plurals name="recap_misses">
+        <item quantity="one">%1$d بار اشتباه، و بعد درست</item>
+        <item quantity="other">%1$d بار اشتباه، و بعد درست</item>
+    </plurals>
 </resources>

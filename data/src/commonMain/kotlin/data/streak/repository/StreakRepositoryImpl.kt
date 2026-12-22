@@ -1,8 +1,9 @@
 package data.streak.repository
 
-import data.streak.remote.IStreakRemoteDataSource
 import core.common.Try
-import core.common.fold
+import core.common.map
+import data.streak.remote.IStreakRemoteDataSource
+import data.streak.remote.model.StreakResponse
 import domain.streak.model.StreakData
 import domain.streak.repository.IStreakRepository
 
@@ -10,32 +11,10 @@ class StreakRepositoryImpl(
     private val streakRemoteDataSource: IStreakRemoteDataSource
 ) : IStreakRepository {
 
-    override suspend fun getStreak(): Try<StreakData> {
-        return streakRemoteDataSource.getStreak().fold(
-            onSuccess = { streakResponse ->
-                val streakData = StreakData(
-                    currentStreak = streakResponse.currentStreak
-                )
-                Try.success(streakData)
-            },
-            onFailure = { error ->
-                Try.failure(error)
-            }
-        )
-    }
+    override suspend fun getStreak(): Try<StreakData> = streakRemoteDataSource.getStreak().map { it.toDomain() }
 
-    override suspend fun recordActivity(count: Int): Try<StreakData> {
-        return streakRemoteDataSource.recordActivity(count).fold(
-            onSuccess = { streakResponse ->
-                val streakData = StreakData(
-                    currentStreak = streakResponse.currentStreak
-                )
-                Try.success(streakData)
-            },
-            onFailure = { error ->
-                Try.failure(error)
-            }
-        )
-    }
+    override suspend fun recordActivity(count: Int): Try<StreakData> =
+        streakRemoteDataSource.recordActivity(count).map { it.toDomain() }
+
+    private fun StreakResponse.toDomain() = StreakData(currentStreak, coveredDays)
 }
-

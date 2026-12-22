@@ -1,6 +1,7 @@
 package data.settings.repository
 
 import core.common.Try
+import core.common.getOrThrow
 import core.common.onSuccess
 import data.core.database.SettingsEntityData
 import data.settings.local.ISettingsLocalDataSource
@@ -71,15 +72,29 @@ class SettingsRepositoryImpl(
         localDataSource.saveSettings(updated)
     }
 
-    override suspend fun getDailyReminderTime(): Try<String> = Try {
-        localDataSource.getSettings()?.dailyReminderTime ?: "18:00"
+    override fun observeReminderHour(): Flow<Int?> =
+        localDataSource.observeSettings().map { it?.pickedReminderHour }.distinctUntilChanged()
+
+    override suspend fun setReminderHour(hour: Int?): Try<Unit> = Try {
+        val updated = (localDataSource.getSettings() ?: SettingsEntityData()).withReminderHour(hour)
+        localDataSource.saveSettings(updated)
+        scope.launch { pushReminderHour(updated) }
     }
 
-    override suspend fun setDailyReminderTime(time: String): Try<Unit> = Try {
-        val current = localDataSource.getSettings() ?: SettingsEntityData()
-        val updated = current.copy(dailyReminderTime = time)
-        localDataSource.saveSettings(updated)
+    override suspend fun refreshReminderHour(): Try<Unit> = Try {
+        val remote = remoteDataSource.getSettings().getOrThrow()
+        val local = localDataSource.getSettings() ?: SettingsEntityData()
+        val remoteHour = remote.dailyReminderTime.takeIf { remote.reminderTimeChosen == true }?.toHour()
+        when {
+            remoteHour == local.pickedReminderHour -> Unit
+            // Picked here while offline, or by a request that got lost
+            local.reminderTimeChosen -> pushReminderHour(local)
+            else -> localDataSource.saveSettings(local.withReminderHour(remoteHour))
+        }
     }
+
+    private suspend fun pushReminderHour(settings: SettingsEntityData) =
+        remoteDataSource.syncSettings(settings.toSyncDto().copy(reminderTimeChosen = settings.reminderTimeChosen))
 
     override suspend fun getMinimumDueCards(): Try<Int> = Try {
         localDataSource.getSettings()?.minimumDueCards ?: 5
@@ -172,4 +187,15 @@ private fun SettingsEntityData.toSyncDto() = SettingsSyncDto(
     notificationsEnabled = notificationsEnabled,
     dailyReminderTime = dailyReminderTime,
     reviewRemindersEnabled = reviewReminders,
+    reminderTimeChosen = true.takeIf { reminderTimeChosen },
 )
+
+private val SettingsEntityData.pickedReminderHour: Int?
+    get() = if (reminderTimeChosen) dailyReminderTime.toHour() else null
+
+private fun SettingsEntityData.withReminderHour(hour: Int?) = copy(
+    dailyReminderTime = hour?.let { "${it.toString().padStart(2, '0')}:00" } ?: dailyReminderTime,
+    reminderTimeChosen = hour != null,
+)
+
+private fun String.toHour(): Int? = substringBefore(':').toIntOrNull()

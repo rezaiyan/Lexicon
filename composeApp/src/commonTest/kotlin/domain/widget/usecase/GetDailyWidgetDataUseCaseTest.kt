@@ -9,13 +9,13 @@ import fakes.FakeLearningFocusRepository
 import fakes.FakeWidgetRefresher
 import fakes.FakeWordRepository
 import fakes.fakeGetDailyWidgetDataUseCase
-import kotlinx.coroutines.test.runTest
-import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import utils.Language
 
 class GetDailyWidgetDataUseCaseTest {
 
@@ -83,7 +83,7 @@ class GetDailyWidgetDataUseCaseTest {
     }
 
     @Test
-    fun `widget with Single focus picks focused word and counts focused due cards`() = runTest {
+    fun `widget with Single focus picks focused word and counts the focused plan`() = runTest {
         val now = 1_000_000_000L
         val german = Word(
             id = 1,
@@ -101,41 +101,35 @@ class GetDailyWidgetDataUseCaseTest {
             noOpStreakRepo(),
             FakeWidgetRefresher(),
             ObserveLearningFocusUseCase(repo, FakeLearningFocusRepository(LearningFocus.Single(Language.GERMAN))),
-        ) { now }
+            nowMillis = { now },
+        )
 
         val data = useCase(Unit).getOrNull()
 
         assertEquals("Hund", data?.word)
-        assertEquals(1, data?.dueCardCount)
+        assertEquals(1, data?.wordsLeft)
     }
 
     @Test
-    fun `same word is selected on same day - deterministic selection`() = runTest {
-        val words = (1..10).map { testWord(it) }
-        val repo = FakeWordRepository().apply { storedWords.addAll(words) }
-        val useCase = fakeGetDailyWidgetDataUseCase(repo)
+    fun `shows the first word of the plan and how many it holds`() = runTest {
+        val repo = FakeWordRepository().apply { storedWords.addAll((1..30).map { testWord(it) }) }
 
-        val result1 = useCase(Unit)
-        val result2 = useCase(Unit)
+        val data = fakeGetDailyWidgetDataUseCase(repo)(Unit).getOrNull()!!
 
-        assertTrue(result1.isSuccess)
-        assertTrue(result2.isSuccess)
-        assertEquals(result1.getOrNull()!!.wordId, result2.getOrNull()!!.wordId)
+        assertEquals(1, data.wordId)
+        assertEquals(10, data.wordsLeft)
     }
 
     @Test
-    fun `widget data includes correct dueCardCount`() = runTest {
-        val word = testWord(3)
-        val repo = FakeWordRepository().apply {
-            storedWords.add(word)
-            dueCountResult = core.common.Try.success(5)
-        }
-        val useCase = fakeGetDailyWidgetDataUseCase(repo)
+    fun `a finished day keeps one word until midnight`() = runTest {
+        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        val done = (1..10).map { testWord(it).copy(lastReviewDate = now, nextReviewDate = Long.MAX_VALUE, repetitions = 2) }
+        val useCase = fakeGetDailyWidgetDataUseCase(FakeWordRepository().apply { storedWords.addAll(done) })
 
-        val result = useCase(Unit)
+        val first = useCase(Unit).getOrNull()!!
 
-        assertTrue(result.isSuccess)
-        assertEquals(5, result.getOrNull()!!.dueCardCount)
+        assertEquals(0, first.wordsLeft)
+        assertEquals(first.wordId, useCase(Unit).getOrNull()!!.wordId)
     }
 
     // ─────────────────────────────────────────────────────────────────────────

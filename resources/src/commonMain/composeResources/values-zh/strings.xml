@@ -1358,4 +1358,40 @@
     <string name="word_not_started">尚未开始。很快会加入你的每日单词。</string>
     <string name="word_languages_added">%1$s → %2$s，添加于 %3$s</string>
     <string name="word_hear">听单词</string>
+    <!-- Reasons to come back: milestones, weekly recap, reminder time, widget -->
+    <string name="streak_day_covered">你漏了一天。每周漏一天不会中断连续记录。</string>
+    <string name="reminder_time_title">提醒时间</string>
+    <string name="reminder_time_auto">自动</string>
+    <string name="reminder_time_auto_hint">Lexicon 会选择你通常学习的时间。</string>
+    <string name="reminder_time_hint">在有单词等你的日子，%1$s 左右。</string>
+    <string name="reminder_time_pick">选择提醒时间</string>
+    <string name="celebrations_title">里程碑和周回顾</string>
+    <string name="celebrations_subtitle">达成目标时和每周日</string>
+    <string name="milestone_label">个单词已掌握</string>
+    <string name="milestone_body">反复复习，直到记住。</string>
+    <string name="keep_going">继续</string>
+    <string name="recap_title">你的单词周报</string>
+    <string name="recap_card_body">看看你记住了什么。</string>
+    <string name="recap_none_known">还没有完全掌握的新单词。这需要几周时间，而这些复习正是必经之路。</string>
+    <string name="recap_best_day">最佳的一天</string>
+    <string name="recap_hardest">你攻克的最难单词</string>
+    <string name="recap_page">第 %1$d 张，共 %2$d 张</string>
+    <string name="widget_hint">点按查看含义</string>
+    <string name="widget_empty">打开 Lexicon 添加第一批单词</string>
+    <string name="weekday_1">星期一</string>
+    <string name="weekday_2">星期二</string>
+    <string name="weekday_3">星期三</string>
+    <string name="weekday_4">星期四</string>
+    <string name="weekday_5">星期五</string>
+    <string name="weekday_6">星期六</string>
+    <string name="weekday_7">星期日</string>
+    <plurals name="recap_known">
+        <item quantity="other">新掌握 %1$d 个单词</item>
+    </plurals>
+    <plurals name="recap_reviews">
+        <item quantity="other">复习 %1$d 次</item>
+    </plurals>
+    <plurals name="recap_misses">
+        <item quantity="other">错了 %1$d 次，终于记住了</item>
+    </plurals>
 </resources>

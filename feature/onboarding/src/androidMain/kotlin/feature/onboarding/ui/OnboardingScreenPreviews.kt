@@ -26,7 +26,7 @@ private fun Onboarding(state: OnboardingUiState) {
     LexiconTheme {
         OnboardingScreen(
             state = state,
-            actions = OnboardingActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
+            actions = OnboardingActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
         )
     }
 }

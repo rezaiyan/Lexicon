@@ -39,8 +39,8 @@ class AnalyticsStatsRemoteDataSource(
     override suspend fun getDailyStats(start: String, end: String): Try<List<DailyStatsRemoteResponse>> =
         apiClient.getNotNull("/analytics/daily-stats?start=$start&end=$end")
 
-    override suspend fun getWeeklyReport(): Try<WeeklyReportRemoteResponse> =
-        apiClient.getNotNull("/analytics/weekly-report")
+    override suspend fun getWeeklyReport(day: String): Try<WeeklyReportRemoteResponse> =
+        apiClient.getNotNull("/analytics/weekly-report?day=$day")
 
     override suspend fun getResponseTimeTrend(): Try<List<ResponseTimeTrendRemoteResponse>> =
         apiClient.getNotNull("/analytics/response-time-trend")

@@ -1373,4 +1373,40 @@
     <string name="word_not_started">まだ始めていません。もうすぐ毎日の単語に加わります。</string>
     <string name="word_languages_added">%1$s→%2$s、追加日 %3$s</string>
     <string name="word_hear">単語を聞く</string>
+    <!-- Reasons to come back: milestones, weekly recap, reminder time, widget -->
+    <string name="streak_day_covered">1日お休みしました。週に1日なら連続記録は途切れません。</string>
+    <string name="reminder_time_title">リマインダーの時刻</string>
+    <string name="reminder_time_auto">自動</string>
+    <string name="reminder_time_auto_hint">いつも学習している時間をLexiconが選びます。</string>
+    <string name="reminder_time_hint">単語が待っている日の%1$sごろ。</string>
+    <string name="reminder_time_pick">リマインダーの時刻を選ぶ</string>
+    <string name="celebrations_title">節目と週のまとめ</string>
+    <string name="celebrations_subtitle">節目に届いたときと日曜日</string>
+    <string name="milestone_label">語を習得</string>
+    <string name="milestone_body">覚えるまで、何度も復習しました。</string>
+    <string name="keep_going">続ける</string>
+    <string name="recap_title">今週の単語</string>
+    <string name="recap_card_body">何が身についたか見てみましょう。</string>
+    <string name="recap_none_known">まだ完全に覚えた単語はありません。数週間かかりますが、この復習が近道です。</string>
+    <string name="recap_best_day">一番がんばった日</string>
+    <string name="recap_hardest">乗り越えた一番の難単語</string>
+    <string name="recap_page">カード %1$d / %2$d</string>
+    <string name="widget_hint">タップして意味を見る</string>
+    <string name="widget_empty">Lexiconを開いて最初の単語を追加しましょう</string>
+    <string name="weekday_1">月曜日</string>
+    <string name="weekday_2">火曜日</string>
+    <string name="weekday_3">水曜日</string>
+    <string name="weekday_4">木曜日</string>
+    <string name="weekday_5">金曜日</string>
+    <string name="weekday_6">土曜日</string>
+    <string name="weekday_7">日曜日</string>
+    <plurals name="recap_known">
+        <item quantity="other">新しく覚えた単語 %1$d語</item>
+    </plurals>
+    <plurals name="recap_reviews">
+        <item quantity="other">復習 %1$d回</item>
+    </plurals>
+    <plurals name="recap_misses">
+        <item quantity="other">%1$d回まちがえて、覚えました</item>
+    </plurals>
 </resources>

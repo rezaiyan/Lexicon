@@ -78,9 +78,9 @@
     <string name="notification_open_settings">Aktivieren</string>
     <string name="notification_enable_button">Los geht's!</string>
     <string name="notification_maybe_later">Vielleicht Später</string>
-    <string name="notification_settings_title">Benachrichtigungseinstellungen</string>
+    <string name="notification_settings_title">Benachrichtigungen</string>
     <string name="notification_settings_subtitle">Passe deine Lernerinnerungen an</string>
-    <string name="notification_enable_notifications">Benachrichtigungen Aktivieren</string>
+    <string name="notification_enable_notifications">Benachrichtigungen aktivieren</string>
     <string name="notification_stay_motivated">Bleib motiviert mit freundlichen Erinnerungen</string>
     <string name="notification_missing_nudges">Lern-Erinnerungen verpassen</string>
     <string name="notification_gentle_reminders">Wir senden dir sanfte Erinnerungen, wenn Wörter zum Wiederholen bereit sind. Perfektes Timing, kein Spam!</string>
@@ -1386,4 +1386,43 @@
     <string name="word_not_started">Noch nicht begonnen. Es kommt bald zu deinen täglichen Wörtern.</string>
     <string name="word_languages_added">%1$s–%2$s, hinzugefügt am %3$s</string>
     <string name="word_hear">Wort anhören</string>
+    <!-- Reasons to come back: milestones, weekly recap, reminder time, widget -->
+    <string name="streak_day_covered">Du hast einen Tag verpasst. Einer pro Woche beendet deine Serie nicht.</string>
+    <string name="reminder_time_title">Erinnerungszeit</string>
+    <string name="reminder_time_auto">Automatisch</string>
+    <string name="reminder_time_auto_hint">Lexicon wählt die Stunde, in der du meistens lernst.</string>
+    <string name="reminder_time_hint">Gegen %1$s, an Tagen, an denen Wörter warten.</string>
+    <string name="reminder_time_pick">Erinnerungszeit wählen</string>
+    <string name="celebrations_title">Meilensteine und Rückblick</string>
+    <string name="celebrations_subtitle">Wenn du etwas erreichst, und sonntags</string>
+    <string name="milestone_label">Wörter gelernt</string>
+    <string name="milestone_body">Sie kamen immer wieder, bis sie saßen.</string>
+    <string name="keep_going">Weiter geht's</string>
+    <string name="recap_title">Deine Woche in Wörtern</string>
+    <string name="recap_card_body">Schau, was hängen geblieben ist.</string>
+    <string name="recap_none_known">Noch kein neues Wort sitzt ganz. Das dauert ein paar Wochen, und genau diese Wiederholungen bringen dich hin.</string>
+    <string name="recap_best_day">Bester Tag</string>
+    <string name="recap_hardest">Das schwerste Wort, das du geknackt hast</string>
+    <string name="recap_page">Karte %1$d von %2$d</string>
+    <string name="widget_hint">Tippen für die Bedeutung</string>
+    <string name="widget_empty">Öffne Lexicon und füge deine ersten Wörter hinzu</string>
+    <string name="weekday_1">Montag</string>
+    <string name="weekday_2">Dienstag</string>
+    <string name="weekday_3">Mittwoch</string>
+    <string name="weekday_4">Donnerstag</string>
+    <string name="weekday_5">Freitag</string>
+    <string name="weekday_6">Samstag</string>
+    <string name="weekday_7">Sonntag</string>
+    <plurals name="recap_known">
+        <item quantity="one">%1$d Wort mehr, das du kannst</item>
+        <item quantity="other">%1$d Wörter mehr, die du kannst</item>
+    </plurals>
+    <plurals name="recap_reviews">
+        <item quantity="one">%1$d Wiederholung</item>
+        <item quantity="other">%1$d Wiederholungen</item>
+    </plurals>
+    <plurals name="recap_misses">
+        <item quantity="one">%1$d-mal daneben, dann saß es</item>
+        <item quantity="other">%1$d-mal daneben, dann saß es</item>
+    </plurals>
 </resources>

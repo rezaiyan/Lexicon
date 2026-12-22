@@ -104,9 +104,7 @@ class LoadReviewQueueUseCaseTest {
         override suspend fun setReviewRemindersEnabled(enabled: Boolean) = Try.success(Unit)
         override fun getMotivationalMessagesEnabled(): Flow<Boolean> = flowOf(false)
         override suspend fun setMotivationalMessagesEnabled(enabled: Boolean) = Try.success(Unit)
-        override suspend fun getDailyReminderTime() = Try.success("09:00")
-        override suspend fun setDailyReminderTime(time: String) = Try.success(Unit)
-        override suspend fun getMinimumDueCards() = Try.success(1)
+                override suspend fun getMinimumDueCards() = Try.success(1)
         override suspend fun setMinimumDueCards(count: Int) = Try.success(Unit)
         override suspend fun getDailyGoalWords() = Try.success(dailyGoal)
         override suspend fun setDailyGoalWords(count: Int) = Try.success(Unit)
@@ -233,14 +231,14 @@ class LoadReviewQueueUseCaseTest {
     }
 
     @Test
-    fun `ByWords returns only the requested words in focus and ignores daily goal`() = runTest {
+    fun `ByWords keeps the requested order and ignores the daily goal`() = runTest {
         val words = (1..5).map { testWord(it) }
         val repo = ConfigurableWordRepository(allWords = words)
         val useCase = buildUseCase(repo, dailyGoal = 1)
 
-        val result = useCase(ReviewSource.ByWords(listOf(2L, 4L, 99L)))
+        val result = useCase(ReviewSource.ByWords(listOf(4L, 2L, 99L)))
 
-        assertEquals(listOf(words[1], words[3]), result.getOrNull())
+        assertEquals(listOf(words[3], words[1]), result.getOrNull())
     }
 
     @Test

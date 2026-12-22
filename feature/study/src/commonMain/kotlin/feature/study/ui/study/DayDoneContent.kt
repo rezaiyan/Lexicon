@@ -33,10 +33,12 @@ import components.animation.ConfettiOverlay
 import components.animation.rememberAnimatedCounter
 import components.sheet.SheetTextButton
 import domain.word.model.DailyPlan
+import kotlinx.datetime.LocalDate
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.completion_streak_days
 import lexicon.resources.generated.resources.done
 import lexicon.resources.generated.resources.paywall_after_win
+import lexicon.resources.generated.resources.reminder_time_pick
 import lexicon.resources.generated.resources.today_done_title
 import lexicon.resources.generated.resources.today_tomorrow
 import lexicon.resources.generated.resources.today_words_known
@@ -51,15 +53,17 @@ private val BadgeIconSize = 36.dp
 /**
  * The moment a day's path is finished, shown once a day: what was done, the last seven days as a
  * strip (the streak's days filled), and what tomorrow holds, so stopping now feels like finishing.
- * [onSeePremium] adds a quiet link to the paywall on milestone days.
+ * One quiet link at most: [onSeePremium] on milestone days, else [onPickReminderTime] until a time is set.
  */
 @Composable
 fun DayDoneContent(
     plan: DailyPlan?,
     streak: Int?,
+    coveredDays: List<LocalDate>,
     knownWords: Int,
     onClose: () -> Unit,
     onSeePremium: (() -> Unit)? = null,
+    onPickReminderTime: (() -> Unit)? = null,
 ) {
     Box {
         Column(
@@ -92,7 +96,7 @@ fun DayDoneContent(
                     color = MaterialTheme.colorScheme.tertiary.legible(),
                 )
             }
-            WeekStrip(streak = streak ?: 1, doneToday = true)
+            WeekStrip(streak = streak ?: 1, coveredDays = coveredDays, doneToday = true)
             if (knownWords > 0) {
                 Text(
                     text = pluralStringResource(Res.plurals.today_words_known, knownWords, knownWords),
@@ -110,7 +114,12 @@ fun DayDoneContent(
                 )
             }
             PrimaryButton(text = stringResource(Res.string.done), onClick = onClose)
-            onSeePremium?.let { SheetTextButton(text = stringResource(Res.string.paywall_after_win), onClick = it) }
+            when {
+                onSeePremium != null ->
+                    SheetTextButton(text = stringResource(Res.string.paywall_after_win), onClick = onSeePremium)
+                onPickReminderTime != null ->
+                    SheetTextButton(text = stringResource(Res.string.reminder_time_pick), onClick = onPickReminderTime)
+            }
         }
         ConfettiOverlay(modifier = Modifier.matchParentSize())
     }

@@ -4,10 +4,12 @@ import core.common.Try
 import core.common.getOrThrow
 import data.streak.remote.IStreakRemoteDataSource
 import data.streak.remote.model.StreakResponse
-import kotlinx.coroutines.test.runTest
+import domain.streak.model.StreakData
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 
 class StreakRepositoryImplTest {
 
@@ -17,13 +19,13 @@ class StreakRepositoryImplTest {
 
     @Test
     fun `getStreak maps response to StreakData`() = runTest {
-        remoteDataSource.streakResult = Try.success(StreakResponse(currentStreak = 7))
+        remoteDataSource.streakResult = Try.success(StreakResponse(currentStreak = 7, coveredDays = listOf(LocalDate(2026, 12, 18))))
         val repo = createRepo()
 
         val result = repo.getStreak()
 
         assertTrue(result.isSuccess)
-        assertEquals(7, result.getOrThrow().currentStreak)
+        assertEquals(StreakData(7, listOf(LocalDate(2026, 12, 18))), result.getOrThrow())
     }
 
     @Test

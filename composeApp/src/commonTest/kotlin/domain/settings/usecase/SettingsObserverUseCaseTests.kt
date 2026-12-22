@@ -5,12 +5,12 @@ import core.common.Try
 import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.tts.model.TtsSettings
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 
 // ---------------------------------------------------------------------------
 // Standalone fake that implements ISettingsRepository directly — avoids
@@ -29,8 +29,6 @@ private class EnhancedFakeSettingsRepository : ISettingsRepository {
     override suspend fun setReviewRemindersEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
     override fun getMotivationalMessagesEnabled(): Flow<Boolean> = flowOf(true)
     override suspend fun setMotivationalMessagesEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
-    override suspend fun getDailyReminderTime(): Try<String> = Try.success("09:00")
-    override suspend fun setDailyReminderTime(time: String): Try<Unit> = Try.success(Unit)
     override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
     override suspend fun setMinimumDueCards(count: Int): Try<Unit> = Try.success(Unit)
 

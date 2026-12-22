@@ -3,6 +3,8 @@ package presentation.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -11,47 +13,51 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import components.GroupedRow
 import components.GroupedSection
+import components.scaffold.LexiconColumn
 import components.sheet.SheetTextButton
 import core.isDebugMode
 import feature.profile.navigation.showDeleteAccountSheet
-import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 import feature.settings.ConnectedAppsViewModel
 import feature.settings.PasskeysViewModel
+import feature.settings.ReminderViewModel
 import feature.settings.SettingsViewModel
-import components.scaffold.LexiconColumn
+import feature.support.SupportBadgeViewModel
+import feature.support.navigation.showSupport
+import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.celebrations_subtitle
+import lexicon.resources.generated.resources.celebrations_title
+import lexicon.resources.generated.resources.delete_account
+import lexicon.resources.generated.resources.learning
+import lexicon.resources.generated.resources.navigate_back
+import lexicon.resources.generated.resources.pace_subtitle
+import lexicon.resources.generated.resources.pace_title
+import lexicon.resources.generated.resources.settings
+import lexicon.resources.generated.resources.settings_section_app
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import overlay.LocalOverlayHost
 import overlay.bottomsheet.BottomSheetPages
 import overlay.bottomsheet.rememberBottomSheetPageNavigator
 import overlay.bottomsheet.showSizeToFitBottomSheet
-import presentation.ui.components.ThemeModeContent
 import presentation.ui.components.DailyGoalContent
-import feature.support.SupportBadgeViewModel
-import feature.support.navigation.showSupport
+import presentation.ui.components.ThemeModeContent
 import presentation.ui.components.settings.AboutSettingsCard
 import presentation.ui.components.settings.ConnectedAppsSettingsCard
-import presentation.ui.components.settings.showConnectedAppsSheet
-import presentation.ui.components.settings.PasskeysSettingsCard
-import presentation.ui.components.settings.ServerStatusNotice
-import presentation.ui.components.settings.showPasskeysSheet
 import presentation.ui.components.settings.DailyGoalSettingsCard
 import presentation.ui.components.settings.NotificationSettingsCard
+import presentation.ui.components.settings.PasskeysSettingsCard
+import presentation.ui.components.settings.ServerStatusNotice
 import presentation.ui.components.settings.SupportSettingsCard
 import presentation.ui.components.settings.ThemeSettingsCard
-import presentation.ui.components.settings.TtsModelCacheCard
 import presentation.ui.components.settings.TtsDeleteConfirmationContent
+import presentation.ui.components.settings.TtsModelCacheCard
 import presentation.ui.components.settings.TtsVoiceManagerContent
+import presentation.ui.components.settings.showConnectedAppsSheet
 import presentation.ui.components.settings.showNotificationSettingsSheet
+import presentation.ui.components.settings.showPasskeysSheet
 import theme.Theme
-import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.settings_section_app
-import lexicon.resources.generated.resources.pace_subtitle
-import lexicon.resources.generated.resources.pace_title
-import lexicon.resources.generated.resources.delete_account
-import lexicon.resources.generated.resources.learning
-import lexicon.resources.generated.resources.navigate_back
-import lexicon.resources.generated.resources.settings
 
 @Composable
 fun SettingsScreen(
@@ -118,6 +124,16 @@ private fun SettingsSections() {
                 systemNotificationsEnabled = systemNotificationsEnabled,
                 notificationsEnabled = notificationsEnabled,
                 onEnable = { overlayHost.showNotificationSettingsSheet(viewModel) },
+            )
+
+            val reminders = koinViewModel<ReminderViewModel>()
+            val reminderState by reminders.state()
+            GroupedRow(
+                title = stringResource(Res.string.celebrations_title),
+                subtitle = stringResource(Res.string.celebrations_subtitle),
+                icon = Icons.Rounded.EmojiEvents,
+                checked = reminderState.celebrationsEnabled,
+                onClick = { reminders.setCelebrations(!reminderState.celebrationsEnabled) },
             )
 
             TtsModelCacheCard(

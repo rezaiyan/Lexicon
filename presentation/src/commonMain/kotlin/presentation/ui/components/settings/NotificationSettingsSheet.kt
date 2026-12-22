@@ -1,6 +1,7 @@
 package presentation.ui.components.settings
 
 import androidx.compose.runtime.getValue
+import feature.settings.ReminderViewModel
 import feature.settings.SettingsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import overlay.OverlayHost
@@ -21,20 +22,24 @@ fun OverlayHost.showNotificationSettingsSheet(settingsViewModel: SettingsViewMod
         val currentState by viewModel.state()
         val screen = currentState.screen
         if (screen.systemNotificationsEnabled) {
+            val reminders = koinViewModel<ReminderViewModel>()
+            val reminderState by reminders.state()
             NotificationSettingsContent(
                 notificationsEnabled = screen.notificationsEnabled,
                 systemNotificationsEnabled = screen.systemNotificationsEnabled,
                 reviewRemindersEnabled = screen.reviewRemindersEnabled,
                 onNotificationsToggle = { viewModel.setNotificationsEnabled(it) },
                 onReviewRemindersToggle = { viewModel.setReviewRemindersEnabled(it) },
+                reminderHour = reminderState.hour,
+                onReminderHourSelected = reminders::setHour,
                 onDismiss = { nav.dismiss() },
             )
         } else {
             val deniedPreviously = wasNotificationPermissionDenied()
             val requestPermission = rememberNotificationPermissionRequester { granted ->
-                if (granted) viewModel.setNotificationsEnabled(true)
+                // Allowed: the sheet turns into the settings, where the time can be picked
+                if (granted) viewModel.setNotificationsEnabled(true) else nav.dismiss()
                 viewModel.refreshNotificationPermissionStatus()
-                nav.dismiss()
             }
             NotificationPermissionContent(
                 onDismiss = { nav.dismiss() },

@@ -1,6 +1,5 @@
 package presentation.manager
 
-import domain.word.add.model.AddWordsOutcome
 import core.common.Try
 import domain.auth.model.AuthUser
 import domain.auth.model.FeatureAccessResponse
@@ -11,10 +10,10 @@ import domain.auth.service.AuthenticationService
 import domain.auth.usecase.DeleteAccountUseCase
 import domain.auth.usecase.LogoutUseCase
 import domain.notifications.repository.IPushTokenRepository
+import domain.notifications.usecase.DeactivatePushTokenUseCase
 import domain.onboarding.model.OnboardingPreferences
 import domain.onboarding.model.SuggestedVocabulary
 import domain.onboarding.repository.IOnboardingRepository
-import domain.notifications.usecase.DeactivatePushTokenUseCase
 import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.streak.manager.IStreakManager
@@ -23,21 +22,22 @@ import domain.subscription.ISubscriptionManager
 import domain.subscription.model.SubscriptionCustomerInfo
 import domain.subscription.model.SubscriptionOffering
 import domain.subscription.model.SubscriptionPackage
+import domain.word.add.model.AddWordsOutcome
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import domain.word.model.Word
 import domain.word.repository.DeleteWordsProgress
 import domain.word.repository.IWordRepository
 import domain.word.repository.UpdateWordsLanguagesProgress
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class UserManagerImplTest {
 
@@ -90,9 +90,7 @@ class UserManagerImplTest {
         override suspend fun setReviewRemindersEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
         override fun getMotivationalMessagesEnabled(): Flow<Boolean> = flowOf(true)
         override suspend fun setMotivationalMessagesEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
-        override suspend fun getDailyReminderTime(): Try<String> = Try.success("09:00")
-        override suspend fun setDailyReminderTime(time: String): Try<Unit> = Try.success(Unit)
-        override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
+                override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
         override suspend fun setMinimumDueCards(count: Int): Try<Unit> = Try.success(Unit)
     }
 

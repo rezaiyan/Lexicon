@@ -33,6 +33,7 @@ import feature.study.util.NotificationTextResolver
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import performance.IPerformanceTracer
 
 data class StudyTagUseCases(
@@ -71,6 +72,8 @@ data class StudyProgressState(
     val dailyGoal: Int = DEFAULT_DAILY_GOAL,
     /** Days in a row with a review; null until the server answers (offline keeps it hidden). */
     val streak: Int? = null,
+    /** Missed days the streak survived, newest first. */
+    val coveredDays: List<LocalDate> = emptyList(),
     /** What's left for today, the words in reserve and any catch-up; null until words load. */
     val plan: DailyPlan? = null,
     /** Today's rounds; null until words load. */
@@ -211,7 +214,9 @@ class StudyProgressViewModel(
     private fun loadToday() {
         viewModelScope.launch {
             todayUseCases.getDailyGoal().getOrNull()?.let { goal -> updateState { copy(dailyGoal = goal) } }
-            todayUseCases.getStreak(Unit).getOrNull()?.let { updateState { copy(streak = it.currentStreak) } }
+            todayUseCases.getStreak(Unit).getOrNull()?.let {
+                updateState { copy(streak = it.currentStreak, coveredDays = it.coveredDays) }
+            }
         }
     }
 

@@ -1457,4 +1457,49 @@
     <string name="word_not_started">Jeszcze nie rozpoczęte. Wkrótce dołączy do codziennych słów.</string>
     <string name="word_languages_added">%1$s – %2$s, dodano %3$s</string>
     <string name="word_hear">Posłuchaj słowa</string>
+    <!-- Reasons to come back: milestones, weekly recap, reminder time, widget -->
+    <string name="streak_day_covered">Jeden dzień przepadł. Jeden w tygodniu nie przerywa serii.</string>
+    <string name="reminder_time_title">Godzina przypomnienia</string>
+    <string name="reminder_time_auto">Automatycznie</string>
+    <string name="reminder_time_auto_hint">Lexicon wybiera godzinę, o której zwykle się uczysz.</string>
+    <string name="reminder_time_hint">Około %1$s, w dni, gdy czekają słowa.</string>
+    <string name="reminder_time_pick">Wybierz godzinę przypomnienia</string>
+    <string name="celebrations_title">Kamienie milowe i podsumowanie</string>
+    <string name="celebrations_subtitle">Gdy coś osiągniesz, i w niedziele</string>
+    <string name="milestone_label">poznanych słów</string>
+    <string name="milestone_body">Wracały, aż zostały w głowie.</string>
+    <string name="keep_going">Dalej</string>
+    <string name="recap_title">Twój tydzień w słowach</string>
+    <string name="recap_card_body">Zobacz, co zostało w głowie.</string>
+    <string name="recap_none_known">Żadne nowe słowo nie jest jeszcze w pełni znane. To trwa kilka tygodni, a te powtórki do tego prowadzą.</string>
+    <string name="recap_best_day">Najlepszy dzień</string>
+    <string name="recap_hardest">Najtrudniejsze pokonane słowo</string>
+    <string name="recap_page">Karta %1$d z %2$d</string>
+    <string name="widget_hint">Dotknij, aby zobaczyć znaczenie</string>
+    <string name="widget_empty">Otwórz Lexicon i dodaj pierwsze słowa</string>
+    <string name="weekday_1">Poniedziałek</string>
+    <string name="weekday_2">Wtorek</string>
+    <string name="weekday_3">Środa</string>
+    <string name="weekday_4">Czwartek</string>
+    <string name="weekday_5">Piątek</string>
+    <string name="weekday_6">Sobota</string>
+    <string name="weekday_7">Niedziela</string>
+    <plurals name="recap_known">
+        <item quantity="one">%1$d nowe znane słowo</item>
+        <item quantity="few">%1$d nowe znane słowa</item>
+        <item quantity="many">%1$d nowych znanych słów</item>
+        <item quantity="other">%1$d nowego znanego słowa</item>
+    </plurals>
+    <plurals name="recap_reviews">
+        <item quantity="one">%1$d powtórka</item>
+        <item quantity="few">%1$d powtórki</item>
+        <item quantity="many">%1$d powtórek</item>
+        <item quantity="other">%1$d powtórki</item>
+    </plurals>
+    <plurals name="recap_misses">
+        <item quantity="one">%1$d pomyłka, a potem sukces</item>
+        <item quantity="few">%1$d pomyłki, a potem sukces</item>
+        <item quantity="many">%1$d pomyłek, a potem sukces</item>
+        <item quantity="other">%1$d pomyłki, a potem sukces</item>
+    </plurals>
 </resources>

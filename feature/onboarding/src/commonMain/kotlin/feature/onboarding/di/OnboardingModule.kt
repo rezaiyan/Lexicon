@@ -21,6 +21,7 @@ fun onboardingModule() = module {
             preferences = answers.preferences,
             submitPreferencesUseCase = get(),
             setDailyGoalWordsUseCase = get(),
+            setReminderHourUseCase = get(),
             notificationRepository = get(),
             analyticsTracker = get(),
             device = get(),

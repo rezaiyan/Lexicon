@@ -10,6 +10,7 @@ import domain.onboarding.usecase.SubmitPreferencesUseCase
 import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.settings.usecase.SetDailyGoalWordsUseCase
+import domain.settings.usecase.SetReminderHourUseCase
 import fakes.FakeAnalyticsTracker
 import fakes.FakeNotificationRepository
 import feature.onboarding.DeviceInfo
@@ -59,6 +60,7 @@ class OnboardingViewModelTest : ViewModelTestBase() {
         override suspend fun resetOnboarding(): Try<Unit> = Try.success(Unit)
     }
 
+    private var reminderHour: Int? = null
     private val settingsRepository = object : ISettingsRepository {
         override suspend fun setDailyGoalWords(count: Int): Try<Unit> {
             dailyGoalSet = count
@@ -69,13 +71,15 @@ class OnboardingViewModelTest : ViewModelTestBase() {
         override suspend fun clearSettings(): Try<Unit> = Try.success(Unit)
         override fun getNotificationsEnabled(): Flow<Boolean> = flowOf(false)
         override suspend fun setNotificationsEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
+        override suspend fun setReminderHour(hour: Int?): Try<Unit> {
+            reminderHour = hour
+            return Try.success(Unit)
+        }
         override fun getReviewRemindersEnabled(): Flow<Boolean> = flowOf(false)
         override suspend fun setReviewRemindersEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
         override fun getMotivationalMessagesEnabled(): Flow<Boolean> = flowOf(false)
         override suspend fun setMotivationalMessagesEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
-        override suspend fun getDailyReminderTime(): Try<String> = Try.success("09:00")
-        override suspend fun setDailyReminderTime(time: String): Try<Unit> = Try.success(Unit)
-        override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
+                override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
         override suspend fun setMinimumDueCards(count: Int): Try<Unit> = Try.success(Unit)
     }
 
@@ -93,6 +97,7 @@ class OnboardingViewModelTest : ViewModelTestBase() {
         preferences = preferences,
         submitPreferencesUseCase = SubmitPreferencesUseCase(onboardingRepository),
         setDailyGoalWordsUseCase = SetDailyGoalWordsUseCase(settingsRepository),
+        setReminderHourUseCase = SetReminderHourUseCase(settingsRepository),
         notificationRepository = notifications,
         analyticsTracker = FakeAnalyticsTracker(),
         device = DeviceInfo(languageCode = { deviceLanguage }, hasReminders = hasReminders),
@@ -307,7 +312,9 @@ class OnboardingViewModelTest : ViewModelTestBase() {
         vm.next()
         assertEquals(20, dailyGoalSet)
         assertEquals(OnboardingStep.Reminders, vm.currentState.step)
+        vm.selectReminderHour(8)
         vm.remindersAnswered(allowed = true)
+        assertEquals(8, reminderHour)
 
         val effect = assertIs<OnboardingEffect.NavigateToPreview>(vm.effects.first())
         assertEquals(testResponse(), effect.words)

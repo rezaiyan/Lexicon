@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import components.HourPicker
 import components.LexiconLogo
 import components.sheet.LanguagePairChip
 import components.sheet.WordTickRow
@@ -26,6 +27,8 @@ import lexicon.resources.generated.resources.onboarding_reminders_example
 import lexicon.resources.generated.resources.onboarding_reminders_highlight
 import lexicon.resources.generated.resources.onboarding_reminders_subtitle
 import lexicon.resources.generated.resources.onboarding_reminders_title
+import lexicon.resources.generated.resources.reminder_time_auto
+import lexicon.resources.generated.resources.reminder_time_title
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.localizedName
@@ -62,13 +65,19 @@ internal fun FirstWords(
 
 /** Why reminders help, before the system asks. */
 @Composable
-internal fun RemindersQuestion() {
+internal fun RemindersQuestion(hour: Int?, onHourSelected: (Int?) -> Unit) {
     OnboardingQuestionPage(
         title = stringResource(Res.string.onboarding_reminders_title),
         highlight = stringResource(Res.string.onboarding_reminders_highlight),
         subtitle = stringResource(Res.string.onboarding_reminders_subtitle),
     ) {
         ReminderExample()
+        Text(
+            stringResource(Res.string.reminder_time_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        HourPicker(hour, automaticLabel = stringResource(Res.string.reminder_time_auto), onSelect = onHourSelected)
     }
 }
 

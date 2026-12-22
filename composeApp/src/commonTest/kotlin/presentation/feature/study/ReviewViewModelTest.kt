@@ -200,9 +200,7 @@ class ReviewViewModelTest : ViewModelTestBase() {
         override suspend fun setReviewRemindersEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
         override fun getMotivationalMessagesEnabled(): Flow<Boolean> = flowOf(true)
         override suspend fun setMotivationalMessagesEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
-        override suspend fun getDailyReminderTime(): Try<String> = Try.success("09:00")
-        override suspend fun setDailyReminderTime(time: String): Try<Unit> = Try.success(Unit)
-        override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
+                override suspend fun getMinimumDueCards(): Try<Int> = Try.success(5)
         override suspend fun setMinimumDueCards(count: Int): Try<Unit> = Try.success(Unit)
     }
 

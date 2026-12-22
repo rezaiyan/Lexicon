@@ -53,6 +53,8 @@ data class OnboardingUiState(
     val dailyGoal: DailyGoalOption = DailyGoalOption.Regular,
     /** False when reminders are already allowed, or can't be (web). */
     val isReminderAsked: Boolean = false,
+    /** Hour picked for reminders; null leaves it to the server. */
+    val reminderHour: Int? = null,
     /** The questions are done but the extra words aren't ready yet. */
     val isBuilding: Boolean = false,
     /** Cards the welcome screen turns over. */

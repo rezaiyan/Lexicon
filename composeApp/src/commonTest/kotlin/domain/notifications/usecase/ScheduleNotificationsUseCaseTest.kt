@@ -4,13 +4,13 @@ import core.common.Try
 import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.word.model.ProgressStats
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 
 class ScheduleNotificationsUseCaseTest {
 
@@ -115,8 +115,6 @@ class ScheduleNotificationsUseCaseTest {
         override suspend fun setReviewRemindersEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
         override fun getMotivationalMessagesEnabled(): Flow<Boolean> = flowOf(true)
         override suspend fun setMotivationalMessagesEnabled(enabled: Boolean): Try<Unit> = Try.success(Unit)
-        override suspend fun getDailyReminderTime(): Try<String> = Try.success("09:00")
-        override suspend fun setDailyReminderTime(time: String): Try<Unit> = Try.success(Unit)
-        override suspend fun setMinimumDueCards(count: Int): Try<Unit> = Try.success(Unit)
+                override suspend fun setMinimumDueCards(count: Int): Try<Unit> = Try.success(Unit)
     }
 }

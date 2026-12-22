@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,12 +21,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -71,7 +74,8 @@ fun GroupedSection(
 
 /**
  * One row inside a [GroupedSection]: optional tinted icon, title (+ optional subtitle),
- * optional right-aligned [value] or [trailingContent], and a chevron.
+ * optional right-aligned [value] or [trailingContent], and a chevron. With [checked] the whole row is a
+ * switch instead, and [onClick] flips it.
  */
 @Composable
 fun GroupedRow(
@@ -87,12 +91,18 @@ fun GroupedRow(
     trailingContent: (@Composable () -> Unit)? = null,
     showChevron: Boolean = true,
     showDivider: Boolean = true,
+    checked: Boolean? = null,
 ) {
+    val action = if (checked == null) {
+        Modifier.clickable(onClick = onClick)
+    } else {
+        Modifier.toggleable(value = checked, role = Role.Switch) { onClick() }
+    }
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .then(action)
                 .heightIn(min = Theme.dimensions.inputFieldHeight)
                 .padding(horizontal = Theme.spacing.cardPadding, vertical = Theme.spacing.sm),
             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.inlineGap),
@@ -123,7 +133,7 @@ fun GroupedRow(
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     color = titleColor,
-                    maxLines = 1,
+                    maxLines = if (checked == null) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (subtitle != null) {
@@ -145,7 +155,8 @@ fun GroupedRow(
                 )
             }
             trailingContent?.invoke()
-            if (showChevron) {
+            checked?.let { Switch(checked = it, onCheckedChange = null) }
+            if (showChevron && checked == null) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     contentDescription = null,

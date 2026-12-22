@@ -55,8 +55,9 @@ class LoadReviewQueueUseCase(
                 getDueWordsByTag(params.tagId).first().filterBy(focus).take(limit)
 
             is ReviewSource.ByWords -> {
-                val ids = params.wordIds.toSet()
-                wordRepository.getAllWords().first().filter { it.id.toLong() in ids }.filterBy(focus)
+                // In the order asked for: a push opens on the word it named
+                val byId = wordRepository.getAllWords().first().filterBy(focus).associateBy { it.id.toLong() }
+                params.wordIds.distinct().mapNotNull { byId[it] }
             }
 
             is ReviewSource.ComebackRescue -> {

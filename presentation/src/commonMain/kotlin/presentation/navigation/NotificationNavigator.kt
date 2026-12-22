@@ -19,6 +19,7 @@ class NotificationNavigator {
     private val requests = Channel<NotificationDestination>(Channel.CONFLATED)
     private val reviews = Channel<ReviewSource>(Channel.CONFLATED)
     private val addWords = Channel<Unit>(Channel.CONFLATED)
+    private val recap = Channel<Unit>(Channel.CONFLATED)
     private val listening = Channel<Unit>(Channel.CONFLATED)
 
     /** One-shot destinations; collect with OnEvents. */
@@ -32,6 +33,9 @@ class NotificationNavigator {
 
     /** One-shot requests to open the add-words sheet; collected by the session host. */
     val addWordsRequests: Flow<Unit> = addWords.receiveAsFlow()
+
+    /** One-shot requests to show the weekly recap; collected by the session host. */
+    val recapRequests: Flow<Unit> = recap.receiveAsFlow()
 
     fun open(destination: NotificationDestination) {
         requests.trySend(destination)
@@ -52,6 +56,12 @@ class NotificationNavigator {
      */
     fun openListening() {
         listening.trySend(Unit)
+    }
+
+    /** Switches to Today and shows the weekly recap over it. */
+    fun openWeeklyRecap() {
+        open(NotificationDestination.Today)
+        recap.trySend(Unit)
     }
 
     /** Switches to Words, where the new words land, and opens the add-words sheet there. */

@@ -15,6 +15,8 @@ import feature.study.StudyFocusUseCases
 import feature.study.StudyProgressViewModel
 import feature.study.StudyTagUseCases
 import feature.study.StudyTodayUseCases
+import feature.study.celebration.CelebrationUseCases
+import feature.study.celebration.CelebrationViewModel
 import feature.study.conversation.ConversationViewModel
 import feature.study.listening.ListeningMiniPlayerViewModel
 import feature.study.listening.ListeningViewModel
@@ -70,6 +72,9 @@ fun studyModule() = module {
             ),
         )
     }
+
+    factoryOf(::CelebrationUseCases)
+    viewModelOf(::CelebrationViewModel)
 
     factoryOf(::AddExampleSentenceUseCase)
     factoryOf(::ReviewCardUseCases)

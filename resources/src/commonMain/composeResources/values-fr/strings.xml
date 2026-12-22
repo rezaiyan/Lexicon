@@ -1387,4 +1387,43 @@
     <string name="word_not_started">Pas encore commencé. Il rejoindra bientôt tes mots du jour.</string>
     <string name="word_languages_added">%1$s vers %2$s, ajouté le %3$s</string>
     <string name="word_hear">Écouter le mot</string>
+    <!-- Reasons to come back: milestones, weekly recap, reminder time, widget -->
+    <string name="streak_day_covered">Tu as manqué un jour. Un par semaine n'arrête pas ta série.</string>
+    <string name="reminder_time_title">Heure du rappel</string>
+    <string name="reminder_time_auto">Automatique</string>
+    <string name="reminder_time_auto_hint">Lexicon choisit l'heure à laquelle tu étudies d'habitude.</string>
+    <string name="reminder_time_hint">Vers %1$s, les jours où des mots t'attendent.</string>
+    <string name="reminder_time_pick">Choisir l'heure du rappel</string>
+    <string name="celebrations_title">Étapes et bilan</string>
+    <string name="celebrations_subtitle">Quand tu franchis une étape, et le dimanche</string>
+    <string name="milestone_label">mots acquis</string>
+    <string name="milestone_body">Ils sont revenus jusqu'à ce qu'ils restent.</string>
+    <string name="keep_going">Continuer</string>
+    <string name="recap_title">Ta semaine en mots</string>
+    <string name="recap_card_body">Regarde ce que tu as retenu.</string>
+    <string name="recap_none_known">Aucun nouveau mot n'est encore acquis. Il faut quelques semaines, et ces révisions t'y mènent.</string>
+    <string name="recap_best_day">Meilleur jour</string>
+    <string name="recap_hardest">Le mot le plus dur que tu as vaincu</string>
+    <string name="recap_page">Carte %1$d sur %2$d</string>
+    <string name="widget_hint">Touche pour voir le sens</string>
+    <string name="widget_empty">Ouvre Lexicon pour ajouter tes premiers mots</string>
+    <string name="weekday_1">Lundi</string>
+    <string name="weekday_2">Mardi</string>
+    <string name="weekday_3">Mercredi</string>
+    <string name="weekday_4">Jeudi</string>
+    <string name="weekday_5">Vendredi</string>
+    <string name="weekday_6">Samedi</string>
+    <string name="weekday_7">Dimanche</string>
+    <plurals name="recap_known">
+        <item quantity="one">%1$d mot de plus que tu connais</item>
+        <item quantity="other">%1$d mots de plus que tu connais</item>
+    </plurals>
+    <plurals name="recap_reviews">
+        <item quantity="one">%1$d révision</item>
+        <item quantity="other">%1$d révisions</item>
+    </plurals>
+    <plurals name="recap_misses">
+        <item quantity="one">Raté %1$d fois, puis réussi</item>
+        <item quantity="other">Raté %1$d fois, puis réussi</item>
+    </plurals>
 </resources>

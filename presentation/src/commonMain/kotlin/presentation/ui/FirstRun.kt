@@ -48,6 +48,7 @@ internal fun FirstRunQuestions(onboarding: AppUiState.Onboarding, navigation: Ap
             onLevelSelected = viewModel::selectLevel,
             onToggleWord = viewModel::toggleWord,
             onDailyGoalSelected = viewModel::selectDailyGoal,
+            onReminderHourSelected = viewModel::selectReminderHour,
             onAllowReminders = askForReminders,
             onNext = viewModel::next,
             onBack = viewModel::back,

@@ -20,10 +20,10 @@ import data.analytics.remote.model.StudySessionResponse
 import data.analytics.remote.model.SyncAnalyticsRequest
 import data.analytics.remote.model.SyncAnalyticsResponse
 import data.analytics.remote.model.WeeklyReportRemoteResponse
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class AnalyticsRepositoryImplTest {
 
@@ -36,7 +36,7 @@ class AnalyticsRepositoryImplTest {
         override suspend fun getHeatmap(startMs: Long, endMs: Long) = Try.success(emptyList<HeatmapDayResponse>())
         override suspend fun getMonthlyStats() = Try.success(emptyList<MonthlyStatsResponse>())
         override suspend fun getDailyStats(start: String, end: String) = Try.success(emptyList<DailyStatsRemoteResponse>())
-        override suspend fun getWeeklyReport() = Try.success(WeeklyReportRemoteResponse())
+        override suspend fun getWeeklyReport(day: String) = Try.success(WeeklyReportRemoteResponse())
         override suspend fun getResponseTimeTrend() = Try.success(emptyList<data.analytics.remote.model.ResponseTimeTrendRemoteResponse>())
     }
 

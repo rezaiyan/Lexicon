@@ -37,6 +37,11 @@ tags:
 # The toggle row label must be visible.
 - assertVisible: "Enable Notifications"
 
+# A fixed hour can be picked; "Automatic" lets the server choose.
+- assertVisible:
+    text: "Reminder time"
+    optional: true
+
 # The "Done" dismiss button must be present.
 - assertVisible: "Done"
 

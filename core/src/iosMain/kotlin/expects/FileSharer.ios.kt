@@ -1,8 +1,17 @@
 package expects
 
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Image
 import platform.Foundation.*
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
+import platform.UIKit.popoverPresentationController
 
 actual fun shareTextAsFile(
     title: String,
@@ -39,3 +48,16 @@ actual fun shareTextAsFile(
     }
 }
 
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+actual fun shareImage(image: ImageBitmap, filename: String) {
+    val png = Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)?.bytes ?: return
+    val path = NSTemporaryDirectory() + filename
+    val data = png.usePinned { NSData.dataWithBytes(it.addressOf(0), png.size.toULong()) }
+    if (!data.writeToFile(path, atomically = true)) return
+
+    val root = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
+    val sheet = UIActivityViewController(listOf(NSURL.fileURLWithPath(path)), applicationActivities = null)
+    // An iPad shows the sheet as a popover and crashes without an anchor
+    sheet.popoverPresentationController?.sourceView = root.view
+    root.presentViewController(sheet, animated = true, completion = null)
+}

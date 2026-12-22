@@ -14,11 +14,13 @@ import core.getPlatformName
 import domain.word.model.LearningStage
 import domain.word.model.ReviewSource
 import events.OnEvents
+import feature.settings.ReminderViewModel
 import feature.study.ReviewEffect
 import feature.study.ReviewState
 import feature.study.ReviewViewModel
 import feature.study.StudyProgressEffect
 import feature.study.StudyProgressViewModel
+import feature.study.celebration.CelebrationViewModel
 import feature.study.conversation.ConversationViewModel
 import feature.study.listening.ListeningViewModel
 import feature.study.ui.conversation.ConversationScreen
@@ -38,6 +40,7 @@ import overlay.fullscreen.FullScreenProperties
 import overlay.fullscreen.showFullScreen
 import presentation.navigation.NotificationNavigator
 import presentation.ui.components.imports.AddWordsSheet
+import presentation.ui.components.settings.showNotificationSettingsSheet
 
 /** Non-dismissable sheet configuration reused for import flows. */
 internal val LockedSheetProperties = BottomSheetProperties(
@@ -76,16 +79,20 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
     val wordRushViewModel = koinViewModel<WordRushViewModel>(viewModelStoreOwner = owner)
     val listeningViewModel = koinViewModel<ListeningViewModel>(viewModelStoreOwner = owner)
     val conversationViewModel = koinViewModel<ConversationViewModel>(viewModelStoreOwner = owner)
+    val celebrationViewModel = koinViewModel<CelebrationViewModel>(viewModelStoreOwner = owner)
     val navigator = koinInject<NotificationNavigator>()
     val overlayHost = LocalOverlayHost.current
     val currentOnOpenSubscription by rememberUpdatedState(onOpenSubscription)
     var isReviewing by remember { mutableStateOf(false) }
+    // From a review closing until its milestone, if any, was shown
+    var isSettling by remember { mutableStateOf(false) }
 
     // Single entry point for all review flows.
     val openReviewScreen: (ReviewSource) -> Unit = { source ->
         // Reviews speak words too: don't talk over them.
         listeningViewModel.pauseForOtherAudio()
         reviewViewModel.startSession(source)
+        celebrationViewModel.onReviewOpened()
         overlayHost.showFullScreen(
             tag = "review-${source::class.simpleName}",
             // ReviewScreen paints its background edge to edge and applies the system-bar insets itself.
@@ -98,7 +105,11 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
         ) { navigator ->
             DisposableEffect(Unit) {
                 isReviewing = true
-                onDispose { isReviewing = false }
+                onDispose {
+                    isReviewing = false
+                    isSettling = true
+                    celebrationViewModel.onReviewClosed()
+                }
             }
             OnEvents(reviewViewModel.effects) { effect ->
                 when (effect) {
@@ -228,8 +239,10 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
         }
     }
     OnEvents(navigator.addWordsRequests) { openImportSheet() }
+    OnEvents(navigator.recapRequests) { celebrationViewModel.openRecapFromPush() }
 
-    DayDoneMoment(progressViewModel, canShow = !isReviewing, onOpenSubscription = onOpenSubscription)
+    CelebrationMoments(celebrationViewModel, onSettled = { isSettling = false })
+    DayDoneMoment(progressViewModel, canShow = !isReviewing && !isSettling, onOpenSubscription = onOpenSubscription)
 
     return remember(owner) {
         StudySessions(
@@ -263,16 +276,22 @@ private fun DayDoneMoment(
         isDue = false
         overlayHost.showSizeToFitBottomSheet(tag = "day-done", properties = DismissableSheetProperties) { nav ->
             val sheetState by progressViewModel.state()
+            val reminder by koinViewModel<ReminderViewModel>().state()
             val stats = (sheetState.progress as? UiState.Loaded)?.value
             DayDoneContent(
                 plan = sheetState.plan,
                 streak = sheetState.streak,
+                coveredDays = sheetState.coveredDays,
                 knownWords = stats?.countFor(LearningStage.KNOWN) ?: 0,
                 onClose = { nav.dismiss() },
                 onSeePremium = {
                     nav.dismiss()
                     currentOnOpenSubscription()
                 }.takeIf { sheetState.offerPremium },
+                onPickReminderTime = {
+                    nav.dismiss()
+                    overlayHost.showNotificationSettingsSheet()
+                }.takeIf { reminder.hour == null && getPlatformName() != "Web" },
             )
         }
     }

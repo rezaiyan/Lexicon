@@ -49,6 +49,7 @@ import domain.word.model.ReviewSource
 import domain.word.model.TodayPath
 import domain.word.model.Word
 import feature.study.ui.study.WeekStrip
+import kotlinx.datetime.LocalDate
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.next_round
 import lexicon.resources.generated.resources.review_round
@@ -84,6 +85,7 @@ private val RoundBarHeight = 6.dp
 fun TodayContent(
     path: TodayPath,
     streak: Int?,
+    coveredDays: List<LocalDate>,
     todaysWords: List<Word>,
     /** Null while there are too few words to play. */
     onPlay: (() -> Unit)?,
@@ -102,6 +104,7 @@ fun TodayContent(
             Surface(shape = RoundedCornerShape(Theme.shapes.large), color = MaterialTheme.colorScheme.surface) {
                 WeekStrip(
                     streak = streak,
+                    coveredDays = coveredDays,
                     doneToday = path.plan.doneToday > 0,
                     modifier = Modifier.fillMaxWidth().padding(Theme.spacing.cardPadding),
                 )

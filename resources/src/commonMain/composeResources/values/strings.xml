@@ -1434,4 +1434,43 @@
     <string name="word_not_started">Not started yet. It joins your daily words soon.</string>
     <string name="word_languages_added">%1$s to %2$s, added %3$s</string>
     <string name="word_hear">Hear the word</string>
+    <!-- Reasons to come back: milestones, weekly recap, reminder time, widget -->
+    <string name="streak_day_covered">You missed a day. One a week doesn't end your streak.</string>
+    <string name="reminder_time_title">Reminder time</string>
+    <string name="reminder_time_auto">Automatic</string>
+    <string name="reminder_time_auto_hint">Lexicon picks the hour you usually study.</string>
+    <string name="reminder_time_hint">Around %1$s, on days with words waiting.</string>
+    <string name="reminder_time_pick">Choose a reminder time</string>
+    <string name="celebrations_title">Milestones and recap</string>
+    <string name="celebrations_subtitle">When you get somewhere, and on Sundays</string>
+    <string name="milestone_label">words known</string>
+    <string name="milestone_body">They kept coming back until they stuck.</string>
+    <string name="keep_going">Keep going</string>
+    <string name="recap_title">Your week in words</string>
+    <string name="recap_card_body">See what stuck.</string>
+    <string name="recap_none_known">No new word is fully known yet. That takes a few weeks, and these reviews are how it happens.</string>
+    <string name="recap_best_day">Best day</string>
+    <string name="recap_hardest">The hardest word you beat</string>
+    <string name="recap_page">Card %1$d of %2$d</string>
+    <string name="widget_hint">Tap to see the meaning</string>
+    <string name="widget_empty">Open Lexicon to add your first words</string>
+    <string name="weekday_1">Monday</string>
+    <string name="weekday_2">Tuesday</string>
+    <string name="weekday_3">Wednesday</string>
+    <string name="weekday_4">Thursday</string>
+    <string name="weekday_5">Friday</string>
+    <string name="weekday_6">Saturday</string>
+    <string name="weekday_7">Sunday</string>
+    <plurals name="recap_known">
+        <item quantity="one">%1$d more word known</item>
+        <item quantity="other">%1$d more words known</item>
+    </plurals>
+    <plurals name="recap_reviews">
+        <item quantity="one">%1$d review</item>
+        <item quantity="other">%1$d reviews</item>
+    </plurals>
+    <plurals name="recap_misses">
+        <item quantity="one">Missed %1$d time, then you got it</item>
+        <item quantity="other">Missed %1$d times, then you got it</item>
+    </plurals>
 </resources>

@@ -6,33 +6,30 @@ import core.common.flatMap
 import core.common.getOrDefault
 import core.common.map
 import domain.focus.filterBy
-import domain.focus.isDue
-import domain.focus.model.LearningFocus
 import domain.focus.usecase.ObserveLearningFocusUseCase
 import domain.streak.repository.IStreakRepository
 import domain.widget.IWidgetRefresher
 import domain.widget.model.DailyWidgetData
+import domain.word.model.DailyPlan
 import domain.word.repository.IWordRepository
-import kotlinx.coroutines.flow.first
 import kotlin.random.Random
+import kotlinx.coroutines.flow.first
+import kotlinx.datetime.TimeZone
 
 /**
- * Use case that provides data for the daily word widget.
+ * What the home screen widget shows: the next word of today's plan, how many the plan still holds and
+ * the streak, all scoped to the learning focus. A finished day shows one word that stays until midnight.
  *
- * Selects a word deterministically per day (using the day-of-epoch as seed)
- * so the widget shows the same word throughout the day, and pairs it with
- * the user's current streak count and due-card count. Word and due count
- * are scoped to the user's learning focus.
- *
- * After selecting, pushes the data to the platform widget and records
- * the displayed word ID so the widget can be refreshed when that word
- * is deleted or updated.
+ * Pushes the data to the platform widget, which remembers the word so it can be replaced when that
+ * word is deleted.
  */
 class GetDailyWidgetDataUseCase(
     private val wordRepository: IWordRepository,
     private val streakRepository: IStreakRepository,
     private val widgetRefresher: IWidgetRefresher,
     private val observeLearningFocus: ObserveLearningFocusUseCase,
+    private val getDailyGoal: suspend () -> Int = { DailyPlan.DEFAULT_PACE },
+    private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val nowMillis: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
 ) : NoParamUseCase<DailyWidgetData> {
 
@@ -40,48 +37,25 @@ class GetDailyWidgetDataUseCase(
         val focus = observeLearningFocus().first()
         return wordRepository.getAllWordsAsync().flatMap { allWords ->
             val words = allWords.filterBy(focus)
-            if (words.isEmpty()) {
-                return@flatMap Try.failure(NoWordsAvailableException())
-            }
+            if (words.isEmpty()) return@flatMap Try.failure(NoWordsAvailableException())
 
-            // Pick a word deterministically based on the day so it stays consistent
-            val daysSinceEpoch = currentDaysSinceEpoch()
-            val random = Random(daysSinceEpoch.toLong())
-            val selectedWord = words[random.nextInt(words.size)]
-
-            val streakCount = streakRepository.getStreak()
-                .map { it.currentStreak }
-                .getOrDefault(0)
-
-            val dueCount = when (focus) {
-                LearningFocus.All -> wordRepository.getDueCount().getOrDefault(0)
-                is LearningFocus.Single -> words.count { it.isDue(nowMillis()) }
-            }
-
+            val now = nowMillis()
+            val plan = DailyPlan.today(words, getDailyGoal(), now, timeZone())
+            val word = plan.words.firstOrNull() ?: words.random(Random(now / MILLIS_PER_DAY))
             val data = DailyWidgetData(
-                wordId = selectedWord.id,
-                word = selectedWord.originalWord,
-                translation = selectedWord.translation,
-                streakCount = streakCount,
-                dueCardCount = dueCount
+                wordId = word.id,
+                word = word.originalWord,
+                translation = word.translation,
+                streakCount = streakRepository.getStreak().map { it.currentStreak }.getOrDefault(0),
+                wordsLeft = plan.words.size,
             )
-
             widgetRefresher.push(data)
-
             Try.success(data)
         }
     }
 
-    /**
-     * Returns the number of days since Unix epoch.
-     * Uses pure Kotlin time APIs to avoid platform dependencies.
-     */
-    private fun currentDaysSinceEpoch(): Int {
-        return (nowMillis() / MILLIS_PER_DAY).toInt()
-    }
-
-    companion object {
-        private const val MILLIS_PER_DAY = 86_400_000L
+    private companion object {
+        const val MILLIS_PER_DAY = 86_400_000L
     }
 }
 

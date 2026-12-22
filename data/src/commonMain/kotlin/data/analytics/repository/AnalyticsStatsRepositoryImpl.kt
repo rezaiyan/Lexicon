@@ -12,6 +12,7 @@ import domain.analytics.model.StudyInsights
 import domain.analytics.model.StudySession
 import domain.analytics.model.WeeklyReport
 import domain.analytics.repository.IAnalyticsStatsRepository
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 
@@ -73,8 +74,8 @@ class AnalyticsStatsRepositoryImpl(
             }
         }
 
-    override suspend fun getWeeklyReport(): Try<WeeklyReport> =
-        statsDataSource.getWeeklyReport().map { it.toDomain() }
+    override suspend fun getWeeklyReport(day: LocalDate): Try<WeeklyReport> =
+        statsDataSource.getWeeklyReport(day.toString()).map { it.toDomain() }
 
     override suspend fun getMonthlyStats(): Try<List<MonthlyStats>> =
         statsDataSource.getMonthlyStats().map { list ->

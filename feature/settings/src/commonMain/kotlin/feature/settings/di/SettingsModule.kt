@@ -3,6 +3,7 @@ package feature.settings.di
 import feature.settings.ConnectedAppsViewModel
 import feature.settings.NotificationPermissionMonitor
 import feature.settings.PasskeysViewModel
+import feature.settings.ReminderViewModel
 import feature.settings.ServerStatusViewModel
 import feature.settings.SettingsViewModel
 import org.koin.core.module.dsl.viewModel
@@ -13,6 +14,7 @@ fun settingsModule() = module {
     single { NotificationPermissionMonitor(notificationRepository = get()) }
     viewModelOf(::ConnectedAppsViewModel)
     viewModelOf(::PasskeysViewModel)
+    viewModelOf(::ReminderViewModel)
     viewModelOf(::ServerStatusViewModel)
 
     viewModel {
