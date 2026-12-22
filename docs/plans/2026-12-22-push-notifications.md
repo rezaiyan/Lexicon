@@ -419,8 +419,9 @@ Size: S is up to a day or two of work, M is several.
 
 - [x] 0.1 Real push to a real Android phone and a real iPhone, app closed, in background and open. Tap each and check
       `opened_at`. **If taps are not recorded, fix that before anything else.**
-      **Done 2026-12-22:** taps are recorded on Android (emulator) and iPhone, app closed, in background and open. One iPhone
-      tap was lost while the server restarted, see 0.8.
+      **Done 2026-12-22:** taps are recorded on Android (emulator) with the app closed, in background and open, and on a
+      real iPhone with the app open and not open (fully closed not confirmed). One iPhone tap was lost, probably while
+      the server restarted, see 0.8.
 - [x] 0.2 B1, with a test for each error code.
 - [x] 0.3 Check every active token once with Firebase's dry run and switch off the dead ones. The list of what would
       change is reviewed first. This gives the real number of reachable people.
