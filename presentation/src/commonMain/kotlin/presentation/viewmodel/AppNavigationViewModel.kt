@@ -23,6 +23,7 @@ import domain.word.add.usecase.AddStarterWordsUseCase
 import domain.word.add.usecase.UploadPendingWordsUseCase
 import feature.auth.AuthPhase
 import feature.onboarding.model.OnboardingStage
+import kotlin.time.Clock
 import kotlinx.coroutines.launch
 import presentation.model.AppUiState
 
@@ -54,6 +55,22 @@ class AppNavigationViewModel(
 
     /** Non-composable read for Android splash screen keep-on-screen condition. */
     val isVerifying: Boolean get() = (currentState as? AppUiState.Auth)?.phase == AuthPhase.Verifying
+
+    private var leftAt: Long? = null
+    private var isOpen = false
+
+    /** The app is on screen. A short trip to another app is still the same visit. */
+    fun onAppVisible(now: Long = Clock.System.now().toEpochMilliseconds()) {
+        val awayFor = leftAt?.let { now - it }
+        if (!isOpen || (awayFor != null && awayFor > NEW_VISIT_AFTER_MS)) analytics.logEvent("app_opened")
+        isOpen = true
+        leftAt = null
+    }
+
+    fun onAppHidden(now: Long = Clock.System.now().toEpochMilliseconds()) {
+        leftAt = now
+        analytics.flush()
+    }
 
     fun onSessionVerified(isAuthenticated: Boolean) {
         // Retry what failed to reach the server in a previous run (analytics, words added offline) — fire-and-forget.
@@ -186,5 +203,10 @@ class AppNavigationViewModel(
         AppStartupDestination.Onboarding -> startOnboarding(OnboardingStage.SignedIn)
         AppStartupDestination.RequiresAuth -> updateState { AppUiState.Auth(phase = AuthPhase.LoginRequired) }
         is AppStartupDestination.SaveProgress -> showSaveProgress(destination.progress)
+    }
+
+    private companion object {
+        /** The same limit Google Analytics uses for a new session. */
+        const val NEW_VISIT_AFTER_MS = 30 * 60 * 1000L
     }
 }

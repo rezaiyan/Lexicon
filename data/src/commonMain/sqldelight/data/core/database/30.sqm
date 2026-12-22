@@ -1,0 +1,8 @@
+-- Migration from version 30 to version 31
+-- What the user did in the app, until it is sent to the server.
+CREATE TABLE AppEventQueue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventName TEXT NOT NULL,
+    propertiesJson TEXT NOT NULL,
+    createdAt INTEGER NOT NULL
+);

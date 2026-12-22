@@ -118,7 +118,6 @@ class WordRushViewModel(
     private var stoppedDurationMs: Long = 0L
 
     init {
-        analyticsTracker.logScreenView("WordRush")
         // Availability follows both the learning focus and the local words (which can land after login).
         viewModelScope.launch {
             observeWordRushAvailability().collect { hasEnough -> updateState { copy(hasEnoughWords = hasEnough) } }

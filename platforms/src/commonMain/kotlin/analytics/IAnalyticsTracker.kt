@@ -47,6 +47,9 @@ interface IAnalyticsTracker {
     fun logError(error: Throwable, context: String? = null)
 
     fun logNonFatalError(message: String, additionalInfo: Map<String, Any>? = null)
+
+    /** The app goes to the background: send now what is waiting. */
+    fun flush() = Unit
 }
 
 /**

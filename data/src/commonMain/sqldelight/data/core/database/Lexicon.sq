@@ -260,6 +260,26 @@ SELECT id, requestJson FROM AnalyticsSyncQueue ORDER BY createdAt ASC;
 clearAnalyticsSyncQueue:
 DELETE FROM AnalyticsSyncQueue;
 
+-- What the user did in the app, until it is sent to the server
+CREATE TABLE AppEventQueue (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventName TEXT NOT NULL,
+    propertiesJson TEXT NOT NULL,
+    createdAt INTEGER NOT NULL
+);
+
+insertAppEvent:
+INSERT INTO AppEventQueue(eventName, propertiesJson, createdAt) VALUES (?, ?, ?);
+
+getAppEvents:
+SELECT * FROM AppEventQueue ORDER BY id ASC LIMIT ?;
+
+deleteAppEventsUpTo:
+DELETE FROM AppEventQueue WHERE id <= ?;
+
+keepNewestAppEvents:
+DELETE FROM AppEventQueue WHERE id <= (SELECT MAX(id) FROM AppEventQueue) - ?;
+
 -- Progress stats aggregate query
 
 progressRow:

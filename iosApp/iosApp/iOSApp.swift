@@ -165,6 +165,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         
         // Enable Analytics
         Analytics.setAnalyticsCollectionEnabled(true)
+        MainViewControllerBridgingKt.setAnalyticsSink(sink: FirebaseAnalyticsHelper())
         print(" Firebase Analytics initialized")
         
         // Enable Crashlytics

@@ -12,3 +12,8 @@ fun shouldShowNotification(categoryValue: String?): Boolean =
 
 fun warmup() = com.alirezaiyan.vokab.warmup()
 
+/** Gives the shared code a way to Firebase. Call it once Firebase is configured. */
+fun setAnalyticsSink(sink: analytics.IosAnalyticsSink) {
+    analytics.IosAnalytics.sink = sink
+}
+

@@ -107,6 +107,24 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
         onFirstSessionDone()
     }
 
+    // Visits
+
+    @Test
+    fun `coming back counts as a new visit only after half an hour`() {
+        val viewModel = createViewModel()
+        fun visits() = analytics.events.count { it.first == "app_opened" }
+
+        viewModel.onAppVisible(now = 0)
+        viewModel.onAppVisible(now = 1)
+        viewModel.onAppHidden(now = 1_000)
+        viewModel.onAppVisible(now = 60_000)
+        assertEquals(1, visits())
+
+        viewModel.onAppHidden(now = 61_000)
+        viewModel.onAppVisible(now = 61_000 + 31 * 60_000)
+        assertEquals(2, visits())
+    }
+
     // First run
 
     @Test

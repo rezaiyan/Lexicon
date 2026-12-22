@@ -6,6 +6,50 @@
 
 ---
 
+## How It Works Today (2026-12-22)
+
+The rest of this file is the plan from March 2026. This section is what is built.
+
+Every `IAnalyticsTracker` call goes to two places:
+
+| Where | Android | iOS | Web |
+|---|---|---|---|
+| Firebase Analytics | yes | yes, through `IosAnalytics.sink` (`FirebaseAnalyticsHelper.swift`) | no |
+| `app_events` on our server | yes | yes | yes |
+
+**To our server:** `ServerAnalyticsTracker` (`data/analytics/tracking/`) wraps the platform tracker and stores each event
+in the local table `AppEventQueue`. It sends them to `POST /api/v1/events/batch` (at most 100 at once) 10 seconds after
+the first one, when the app goes to the background and before sign-out. Offline events wait for the next try. Nothing is
+sent until someone is signed in.
+
+**Not sent to our server:** single card reviews (already in `review_events`), errors (Crashlytics) and any `message`
+property, which could hold an email address. Never put personal data or a user's words in an event.
+
+**Added:** `app_opened`, once per visit; coming back after 30 minutes is a new visit.
+
+**Reading it** (Metabase or `ali db`; accounts at `@test.vokab.dev` are left out):
+
+| View | Answers |
+|---|---|
+| `v_event_usage` | Which features are used, per day and platform, by how many people |
+| `v_screen_usage` | Which screens are opened |
+| `v_user_funnel` | One row per person: onboarding, first word, first review, came back in week one, saw the paywall, subscribed |
+
+```sql
+-- Most used features, last 30 days
+SELECT event_name, SUM(events) AS events, MAX(users) AS most_users_in_a_day
+FROM v_event_usage WHERE day > CURRENT_DATE - 30 GROUP BY 1 ORDER BY 2 DESC;
+
+-- Where new people stop, by signup week
+SELECT signup_week, COUNT(*) AS people, AVG(finished_onboarding::int) AS onboarding, AVG(added_a_word::int) AS word,
+       AVG(reviewed_a_word::int) AS review, AVG(back_in_first_week::int) AS came_back, AVG(subscribed::int) AS subscribed
+FROM v_user_funnel GROUP BY 1 ORDER BY 1 DESC;
+```
+
+`finished_onboarding`, `days_opened` and `back_in_first_week` only count from the first app version that sends events.
+
+---
+
 ## Baseline: What Already Works
 
 Before the plan, here is what is already solid and should NOT be changed:

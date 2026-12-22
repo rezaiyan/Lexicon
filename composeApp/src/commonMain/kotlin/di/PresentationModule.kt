@@ -26,15 +26,30 @@ import feature.leaderboard.di.leaderboardModule
 import feature.sharing.di.sharingPresentationModule
 import feature.support.di.supportModule as supportPresentationModule
 import feature.addwords.di.addWordsPresentationModule
+import data.analytics.tracking.AppEventQueue
+import data.analytics.tracking.AppEventRemoteDataSource
+import data.analytics.tracking.ServerAnalyticsTracker
+import data.auth.token.ITokenManager
 import domain.analytics.usecase.RetryAnalyticsSyncUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import domain.startup.usecase.DetermineAppStartupStateUseCase
 import domain.startup.usecase.DeterminePostAuthDestinationUseCase
 import feature.insights.di.insightsModule
 
 fun presentationModule() = module {
 
-    // Analytics Tracker (platform-specific)
-    single<IAnalyticsTracker> { createAnalyticsTracker() }
+    // Analytics Tracker (platform-specific, and our server)
+    single<IAnalyticsTracker> {
+        ServerAnalyticsTracker(
+            platform = createAnalyticsTracker(),
+            queue = AppEventQueue(queries = get()),
+            remote = { AppEventRemoteDataSource(apiClient = get()) },
+            isSignedIn = { get<ITokenManager>().hasTokens() },
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1)),
+        )
+    }
 
     // KAN-15: Performance Tracer (platform-specific)
     single<IPerformanceTracer> { createPerformanceTracer() }

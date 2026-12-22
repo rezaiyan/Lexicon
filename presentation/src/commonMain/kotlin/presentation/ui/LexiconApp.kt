@@ -22,6 +22,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.compose.rememberNavController
 import domain.auth.session.ISessionManager
 import domain.settings.model.ThemeMode
@@ -65,6 +67,9 @@ fun LexiconApp() {
     val vocabularyViewModel = koinViewModel<VocabularyViewModel>()
     val authViewModel = koinViewModel<AuthViewModel>()
     val settingsRepository = koinInject<ISettingsRepository>()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { appNavigationViewModel.onAppVisible() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { appNavigationViewModel.onAppHidden() }
 
     val appUiState by appNavigationViewModel.state()
     val authState by authViewModel.state()
