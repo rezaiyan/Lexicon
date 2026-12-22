@@ -9,9 +9,9 @@ import data.ai.remote.model.ExtractWordsRequest
 import data.ai.remote.model.SuggestWordsRequest
 import data.ai.remote.model.TranslateTextRequest
 import data.ai.remote.model.toDtoOrNull
+import data.onboarding.remote.model.toApiValue
 import domain.ai.model.AiGuidance
 import domain.ai.model.ExampleSentence
-import data.onboarding.remote.model.toApiValue
 import domain.ai.repository.IAiRepository
 import domain.credits.ICreditsRepository
 import domain.onboarding.model.ProficiencyLevel
@@ -51,6 +51,7 @@ class AiRepositoryImpl(
         level: ProficiencyLevel,
         topics: List<String>,
         guidance: AiGuidance,
+        count: Int?,
     ): Try<List<WordDraft>> = aiRemoteDataSource.suggestWords(
         SuggestWordsRequest(
             targetLanguage = languages.learning.displayName,
@@ -60,6 +61,7 @@ class AiRepositoryImpl(
             targetLanguageCode = languages.learning.code,
             focus = guidance.focus.toDtoOrNull(),
             instructions = guidance.instruction?.text,
+            count = count,
         ),
     )
         .also { credits.invalidate() }

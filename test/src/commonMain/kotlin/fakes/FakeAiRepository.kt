@@ -29,15 +29,18 @@ class FakeAiRepository : IAiRepository {
     var suggestions: Try<List<WordDraft>> = Try.success(emptyList())
     var lastSuggestionRequest: Triple<LanguagePair, ProficiencyLevel, List<String>>? = null
     var lastSuggestionGuidance: AiGuidance? = null
+    var lastSuggestionCount: Int? = null
 
     override suspend fun suggestWords(
         languages: LanguagePair,
         level: ProficiencyLevel,
         topics: List<String>,
         guidance: AiGuidance,
+        count: Int?,
     ): Try<List<WordDraft>> {
         lastSuggestionRequest = Triple(languages, level, topics)
         lastSuggestionGuidance = guidance
+        lastSuggestionCount = count
         return suggestions
     }
 

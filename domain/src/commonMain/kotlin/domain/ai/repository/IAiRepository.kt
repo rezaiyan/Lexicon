@@ -25,6 +25,8 @@ interface IAiRepository {
         level: ProficiencyLevel,
         topics: List<String>,
         guidance: AiGuidance = AiGuidance(),
+        /** How many words to ask for; the learner's own number in [guidance] wins. Null leaves it to the server. */
+        count: Int? = null,
     ): Try<List<WordDraft>>
 
     /** [term], in the language [languages] learns, translated into their native language. Costs a credit. */

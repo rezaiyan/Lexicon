@@ -4,29 +4,33 @@ import app.cash.turbine.test
 import core.common.Try
 import core.common.getOrThrow
 import core.error.DomainError
+import domain.ai.model.Register
+import domain.ai.model.WordType
 import domain.onboarding.model.ProficiencyLevel
+import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.word.add.model.LanguagePair
 import domain.word.add.model.WordDraft
 import domain.word.add.usecase.GetSuggestionLevelUseCase
 import domain.word.add.usecase.SuggestWordsUseCase
-import fakes.FakeSuggestionLevelRepository
+import domain.word.usecase.GetTodayPlanUseCase
 import fakes.FakeAiRepository
 import fakes.FakeAnalyticsTracker
+import fakes.FakeSettingsRepository
+import fakes.FakeSuggestionLevelRepository
+import fakes.FakeWordRepository
 import feature.addwords.model.AddWordsProblem
+import feature.addwords.model.InstructionProblem
 import feature.addwords.model.SourceEffect
 import feature.addwords.source.AiSuggestViewModel
-import domain.ai.model.WordType
-import feature.addwords.model.InstructionProblem
-import domain.ai.model.Register
-import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
-import presentation.ViewModelTestBase
-import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import presentation.ViewModelTestBase
+import utils.Language
 
 class AiSuggestViewModelTest : ViewModelTestBase() {
 
@@ -37,9 +41,12 @@ class AiSuggestViewModelTest : ViewModelTestBase() {
 
     private val levels = FakeSuggestionLevelRepository()
 
+    private val settings = FakeSettingsRepository()
+
     private fun createViewModel() = AiSuggestViewModel(
         SuggestWordsUseCase(ai, levels),
         GetSuggestionLevelUseCase(levels),
+        GetTodayPlanUseCase(FakeWordRepository(), GetDailyGoalWordsUseCase(settings)),
         analytics,
     )
 
@@ -86,6 +93,19 @@ class AiSuggestViewModelTest : ViewModelTestBase() {
             assertEquals(listOf("perro"), ready.drafts.map { it.term })
         }
         assertEquals(Triple(languages, ProficiencyLevel.INTERMEDIATE, listOf("Food")), ai.lastSuggestionRequest)
+    }
+
+    @Test
+    fun `the number of words follows the pace until the learner picks one`() = runTest {
+        ai.suggestions = Try.success(listOf(WordDraft.of("perro", "dog").getOrThrow()))
+        val vm = createViewModel()
+
+        vm.generate(languages)
+        assertEquals(10, ai.lastSuggestionCount)
+
+        vm.selectCount(50)
+        vm.generate(languages)
+        assertEquals(50, ai.lastSuggestionCount)
     }
 
     @Test

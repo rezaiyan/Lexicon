@@ -29,10 +29,13 @@ class SuggestWordsUseCase(
         val level: ProficiencyLevel,
         val topics: List<String>,
         val guidance: AiGuidance = AiGuidance(),
+        val count: Int? = null,
     )
 
     override suspend fun invoke(params: Params): Try<List<WordDraft>> =
-        aiRepository.suggestWords(params.languages, params.level, params.topics, params.guidance).flatMap { drafts ->
+        aiRepository.suggestWords(
+            params.languages, params.level, params.topics, params.guidance, params.count,
+        ).flatMap { drafts ->
             if (drafts.isEmpty()) Try.failure(DomainError.AddWords.NothingRecognized) else Try.success(drafts)
         }.onSuccess { levelRepository.saveLastUsed(params.level) }
 }

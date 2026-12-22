@@ -48,6 +48,8 @@ data class SuggestWordsRequest(
     val focus: VocabularyFocusDto? = null,
     /** The learner's own words; screened server-side and charged as guided suggestions. */
     val instructions: String? = null,
+    /** How many words to suggest; the server's own default when null, or on servers that don't know it. */
+    val count: Int? = null,
 )
 
 @Serializable

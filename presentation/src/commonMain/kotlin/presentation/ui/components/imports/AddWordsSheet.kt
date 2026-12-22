@@ -265,9 +265,12 @@ private fun AddWordsSheetContent(
                         onChangeLanguage = changeLanguages,
                         topics = aiState.availableTopics,
                         selectedTopics = aiState.topics,
+                        count = aiState.count,
+                        hasOwnWords = guided,
                         error = aiState.problem.text(),
                         cost = state.credits.costFor(WordOrigin.AiSuggestion, guided),
                         onToggleTopic = ai::toggleTopic,
+                        onCount = ai::selectCount,
                         onGenerate = {
                             state.startPaid(WordOrigin.AiSuggestion, guided, pages::navigateTo) {
                                 ai.generate(state.languages)

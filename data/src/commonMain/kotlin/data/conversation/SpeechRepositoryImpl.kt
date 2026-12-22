@@ -7,6 +7,11 @@ import asr.IMicrophone
 import core.common.Try
 import domain.conversation.model.SpeechEvent
 import domain.conversation.repository.ISpeechRepository
+import kotlin.math.sqrt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -18,9 +23,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 /**
  * Half duplex: the mic is open only while waiting for the learner, never while the partner speaks,
@@ -53,7 +55,7 @@ class SpeechRepositoryImpl(
             while (outcome == null) {
                 engine.resetVad()
                 send(SpeechEvent.Listening)
-                val segment = capture { send(SpeechEvent.Hearing) }
+                val segment = capture { level -> send(SpeechEvent.Hearing(level)) }
                 outcome = if (segment == null) {
                     SpeechEvent.Silence
                 } else {
@@ -72,13 +74,17 @@ class SpeechRepositoryImpl(
     }
 
     /** One speech segment, or null after [silenceTimeout] without anyone talking. */
-    private suspend fun capture(onSpeech: suspend () -> Unit): FloatArray? {
+    private suspend fun capture(onSpeech: suspend (level: Float) -> Unit): FloatArray? {
         var quietSince = TimeSource.Monotonic.markNow()
         var speaking = false
+        var levelSentAt = TimeSource.Monotonic.markNow()
         val result = microphone.audio().map { chunk ->
             val segment = engine.acceptAudio(chunk)
             val nowSpeaking = engine.isSpeechDetected()
-            if (nowSpeaking && !speaking) onSpeech()
+            if (nowSpeaking && (!speaking || levelSentAt.elapsedNow() >= LEVEL_INTERVAL)) {
+                levelSentAt = TimeSource.Monotonic.markNow()
+                onSpeech(VoiceLevel.of(chunk))
+            }
             speaking = nowSpeaking
             if (speaking) quietSince = TimeSource.Monotonic.markNow()
             when {
@@ -97,6 +103,22 @@ class SpeechRepositoryImpl(
 
     private companion object {
         const val TAIL_PAD = ASR_SAMPLE_RATE * 3 / 10
+
+        /** Often enough for a shape to follow the voice; the screen smooths the steps. */
+        val LEVEL_INTERVAL = 80.milliseconds
+    }
+}
+
+/** How loud a chunk of microphone samples (-1..1) sounds, 0 for silence to 1 for a raised voice. */
+object VoiceLevel {
+    /** RMS of someone talking loudly into a phone; normal speech lands around a third of it. */
+    private const val LOUD_RMS = 0.2f
+
+    fun of(samples: FloatArray): Float {
+        if (samples.isEmpty()) return 0f
+        val rms = sqrt(samples.fold(0f) { sum, sample -> sum + sample * sample } / samples.size)
+        // The square root lifts quiet voices, so they move the shape too.
+        return sqrt(rms / LOUD_RMS).coerceIn(0f, 1f)
     }
 }
 

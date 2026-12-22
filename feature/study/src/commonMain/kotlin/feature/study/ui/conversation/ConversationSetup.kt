@@ -27,6 +27,7 @@ import components.sheet.SheetSwitchRow
 import domain.conversation.model.ConversationLevel
 import domain.conversation.model.ConversationScenario
 import feature.study.conversation.ConversationState
+import feature.study.ui.components.FoldedGroup
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.conversation_cost
 import lexicon.resources.generated.resources.conversation_cost_short
@@ -54,6 +55,7 @@ import lexicon.resources.generated.resources.conversation_setup_helpers
 import lexicon.resources.generated.resources.conversation_setup_intro
 import lexicon.resources.generated.resources.conversation_setup_language
 import lexicon.resources.generated.resources.conversation_setup_level
+import lexicon.resources.generated.resources.conversation_setup_options
 import lexicon.resources.generated.resources.conversation_setup_topic
 import lexicon.resources.generated.resources.conversation_start
 import org.jetbrains.compose.resources.StringResource
@@ -82,6 +84,50 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
             // First, not under the options: it is why Start is greyed out until the voices are on the phone.
             // Not offered to a learner who cannot afford a talk: 400 MB would buy them nothing.
             if (state.offersDownload) DownloadCard(state, actions.onDownload)
+            Section(stringResource(Res.string.conversation_setup_topic)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+                    ConversationScenario.entries.forEach { scenario ->
+                        BrandFilterChip(
+                            label = stringResource(scenario.label()),
+                            selected = scenario == state.scenario,
+                            onClick = { actions.onScenario(scenario) },
+                        )
+                    }
+                }
+            }
+            SetupOptions(state, actions)
+        }
+        if (state.microphoneDenied) {
+            Text(
+                text = stringResource(Res.string.conversation_mic_denied),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(bottom = Theme.spacing.xs),
+            )
+        }
+        PrimaryButton(
+            text = stringResource(Res.string.conversation_start),
+            onClick = actions.onStart,
+            enabled = state.modelsReady && state.canAffordBlock,
+            modifier = Modifier.fillMaxWidth().padding(top = Theme.spacing.sm),
+        )
+        CostLine(state)
+    }
+}
+
+/** Good defaults behind one line: the topic is the only thing to choose before talking. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SetupOptions(state: ConversationState, actions: ConversationActions) {
+    FoldedGroup(
+        title = stringResource(Res.string.conversation_setup_options),
+        summary = "${state.language.nativeName} · ${state.level.name}",
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = Theme.spacing.md).padding(bottom = Theme.spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
+        ) {
             Section(stringResource(Res.string.conversation_setup_language)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
                     state.languages.forEach { language ->
@@ -100,17 +146,6 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
                     selectedIndex = levels.indexOf(state.level),
                     onSelect = { actions.onLevel(levels[it]) },
                 )
-            }
-            Section(stringResource(Res.string.conversation_setup_topic)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-                    ConversationScenario.entries.forEach { scenario ->
-                        BrandFilterChip(
-                            label = stringResource(scenario.label()),
-                            selected = scenario == state.scenario,
-                            onClick = { actions.onScenario(scenario) },
-                        )
-                    }
-                }
             }
             Section(stringResource(Res.string.conversation_setup_helpers)) {
                 SheetGroup {
@@ -139,22 +174,6 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
             }
             if (!state.memory.isEmpty) MemorySection(state.memory, actions)
         }
-        if (state.microphoneDenied) {
-            Text(
-                text = stringResource(Res.string.conversation_mic_denied),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = Theme.spacing.xs),
-            )
-        }
-        PrimaryButton(
-            text = stringResource(Res.string.conversation_start),
-            onClick = actions.onStart,
-            enabled = state.modelsReady && state.canAffordBlock,
-            modifier = Modifier.fillMaxWidth().padding(top = Theme.spacing.sm),
-        )
-        CostLine(state)
     }
 }
 

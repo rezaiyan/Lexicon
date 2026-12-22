@@ -9,6 +9,7 @@ import domain.word.add.model.LanguagePair
 import domain.word.add.model.WordOrigin
 import domain.word.add.usecase.GetSuggestionLevelUseCase
 import domain.word.add.usecase.SuggestWordsUseCase
+import domain.word.usecase.GetTodayPlanUseCase
 import feature.addwords.model.AddWordsProblem
 import feature.addwords.model.GuidanceDraft
 import feature.addwords.model.SourceEffect
@@ -22,6 +23,8 @@ data class AiSuggestState(
     val level: ProficiencyLevel? = null,
     val topics: Set<String> = emptySet(),
     val availableTopics: List<String> = DefaultTopics,
+    /** How many words to ask for: the learner's pick, else what their pace can take in ([GetTodayPlanUseCase]). */
+    val count: Int? = null,
     val isGenerating: Boolean = false,
     val problem: AddWordsProblem? = null,
     /** What the learner describes in their own words, plus quick picks. */
@@ -34,6 +37,7 @@ data class AiSuggestState(
     override fun withGuidance(guidance: GuidanceDraft) = copy(guidance = guidance)
 
     companion object {
+        val CountOptions = listOf(5, 10, 20, 50)
         val DefaultTopics = listOf(
             "Daily Life", "Travel", "Business", "Food", "Technology",
             "Sports", "Health", "Arts", "Nature", "Academic",
@@ -48,6 +52,7 @@ data class AiSuggestState(
 class AiSuggestViewModel(
     private val suggestWords: SuggestWordsUseCase,
     getSuggestionLevel: GetSuggestionLevelUseCase,
+    getTodayPlan: GetTodayPlanUseCase,
     private val analytics: IAnalyticsTracker,
 ) : GuidedSourceViewModel<AiSuggestState>(WordOrigin.AiSuggestion, analytics) {
 
@@ -58,9 +63,14 @@ class AiSuggestViewModel(
             // A level the learner already picked while this loaded wins
             getSuggestionLevel(Unit).onSuccess { level -> updateState { copy(level = this.level ?: level) } }
         }
+        viewModelScope.launch {
+            getTodayPlan(Unit).onSuccess { plan -> updateState { copy(count = count ?: plan.suggestionCount) } }
+        }
     }
 
     fun selectLevel(level: ProficiencyLevel) = updateState { copy(level = level, problem = null) }
+
+    fun selectCount(count: Int) = updateState { copy(count = count) }
 
     fun toggleTopic(topic: String) {
         val adding = topic !in currentState.topics
@@ -76,7 +86,9 @@ class AiSuggestViewModel(
 
         logGuidanceSent()
         updateState { copy(isGenerating = true, problem = null) }
-        val params = SuggestWordsUseCase.Params(languages, level, state.topics.toList(), state.guidance.toGuidance())
+        val params = SuggestWordsUseCase.Params(
+            languages, level, state.topics.toList(), state.guidance.toGuidance(), state.count,
+        )
         viewModelScope.launch {
             suggestWords(params).fold(
                 onSuccess = { drafts ->

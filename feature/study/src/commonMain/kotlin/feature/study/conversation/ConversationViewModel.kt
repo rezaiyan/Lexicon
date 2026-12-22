@@ -19,13 +19,13 @@ import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
 import domain.conversation.usecase.CheckConversationModelsUseCase
 import domain.conversation.usecase.ClearPartnerMemoryUseCase
-import domain.conversation.usecase.ForgetParams
-import domain.conversation.usecase.ForgetPartnerMemoryUseCase
-import domain.conversation.usecase.GetPartnerMemoryUseCase
 import domain.conversation.usecase.ConversationTurnParams
 import domain.conversation.usecase.DownloadConversationModelsUseCase
 import domain.conversation.usecase.EndConversationUseCase
+import domain.conversation.usecase.ForgetParams
+import domain.conversation.usecase.ForgetPartnerMemoryUseCase
 import domain.conversation.usecase.GetConversationDefaultsUseCase
+import domain.conversation.usecase.GetPartnerMemoryUseCase
 import domain.conversation.usecase.ListenForUtteranceUseCase
 import domain.conversation.usecase.PrepareSpeechUseCase
 import domain.conversation.usecase.ReleaseSpeechUseCase
@@ -41,6 +41,8 @@ import domain.credits.usecase.RefreshCreditsUseCase
 import domain.tts.usecase.SpeakWordUseCase
 import domain.tts.usecase.StopSpeakingUseCase
 import domain.word.add.model.LanguagePair
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
@@ -48,8 +50,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import utils.Language
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 sealed interface ConversationPhase {
     data object Loading : ConversationPhase
@@ -101,6 +101,8 @@ data class ConversationState(
     val lines: List<ConversationLine> = emptyList(),
     val focusWords: List<String> = emptyList(),
     val talk: TalkState = TalkState.PartnerThinking,
+    /** How loud the learner is right now, 0..1; only while [TalkState.Hearing]. */
+    val voiceLevel: Float = 0f,
     /** What the partner remembers about the learner in [language]; erasable from setup. */
     val memory: PartnerMemory = PartnerMemory(),
     /** Paid turns left in the current block; null until the server says. */
@@ -379,7 +381,8 @@ class ConversationViewModel(
             .collect { event ->
                 when (event) {
                     SpeechEvent.Listening -> updateState { copy(talk = TalkState.Listening) }
-                    SpeechEvent.Hearing -> updateState { copy(talk = TalkState.Hearing) }
+                    is SpeechEvent.Hearing ->
+                        updateState { copy(talk = TalkState.Hearing, voiceLevel = event.level) }
                     SpeechEvent.Transcribing -> updateState { copy(talk = TalkState.Transcribing) }
                     is SpeechEvent.Heard -> heard = event.text
                     SpeechEvent.Silence -> Unit

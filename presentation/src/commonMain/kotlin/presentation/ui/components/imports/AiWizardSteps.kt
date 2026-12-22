@@ -25,18 +25,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import components.BrandFilterChip
+import components.BrandSegmentedRow
 import components.GeneratingProgress
 import components.PrimaryButton
 import components.sheet.SheetPage
 import components.sheet.SheetSectionLabel
 import domain.onboarding.model.ProficiencyLevel
+import feature.addwords.source.AiSuggestState
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.advanced
 import lexicon.resources.generated.resources.ai_generating_request
 import lexicon.resources.generated.resources.ai_wizard_describe_highlight
 import lexicon.resources.generated.resources.ai_wizard_describe_subtitle
 import lexicon.resources.generated.resources.ai_wizard_describe_title
+import lexicon.resources.generated.resources.ai_wizard_generate_count
 import lexicon.resources.generated.resources.ai_wizard_generate_words
+import lexicon.resources.generated.resources.ai_wizard_how_many
 import lexicon.resources.generated.resources.ai_wizard_or_topics
 import lexicon.resources.generated.resources.beginner
 import lexicon.resources.generated.resources.generating_step_1
@@ -97,9 +101,13 @@ internal fun AiTopicsStep(
     onChangeLanguage: () -> Unit,
     topics: List<String>,
     selectedTopics: Set<String>,
+    count: Int?,
+    /** The learner wrote what they want, maybe with a number of their own: the button names none then. */
+    hasOwnWords: Boolean,
     error: String?,
     cost: Int?,
     onToggleTopic: (String) -> Unit,
+    onCount: (Int) -> Unit,
     onGenerate: () -> Unit,
     generateEnabled: Boolean = true,
     guidance: @Composable (topics: @Composable () -> Unit) -> Unit = { it() },
@@ -124,7 +132,7 @@ internal fun AiTopicsStep(
                 )
             }
             PrimaryButton(
-                text = actionWithCost(stringResource(Res.string.ai_wizard_generate_words), cost),
+                text = actionWithCost(generateLabel(count.takeUnless { hasOwnWords }), cost),
                 onClick = onGenerate,
                 enabled = generateEnabled,
                 icon = Icons.Rounded.AutoAwesome,
@@ -132,8 +140,21 @@ internal fun AiTopicsStep(
         },
     ) {
         guidance { TopicChips(topics, selectedTopics, onToggleTopic) }
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+            SheetSectionLabel(stringResource(Res.string.ai_wizard_how_many))
+            BrandSegmentedRow(
+                labels = AiSuggestState.CountOptions.map(Int::toString),
+                selectedIndex = AiSuggestState.CountOptions.indexOf(count),
+                onSelect = { onCount(AiSuggestState.CountOptions[it]) },
+            )
+        }
     }
 }
+
+@Composable
+private fun generateLabel(count: Int?): String =
+    count?.let { stringResource(Res.string.ai_wizard_generate_count, it) }
+        ?: stringResource(Res.string.ai_wizard_generate_words)
 
 /** Topics as compact chips that wrap: another way to say what to learn, not the page's centrepiece. */
 @Composable

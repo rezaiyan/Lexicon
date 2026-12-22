@@ -1,10 +1,10 @@
 package domain.word.model
 
-import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import utils.Language
 
 class DailyPlanTest {
 
@@ -40,6 +40,15 @@ class DailyPlanTest {
         assertEquals(490, plan.waiting)
         assertEquals((1..10).toList(), plan.words.map { it.id })
         assertEquals(49, plan.daysToStartWaiting)
+    }
+
+    @Test
+    fun `suggestions follow the pace and shrink while catching up`() {
+        fun suggested(words: List<Word>, pace: Int) = DailyPlan.of(words, pace, now, midnight).suggestionCount
+
+        assertEquals(10, suggested(newWords(3), pace = 5))
+        assertEquals(20, suggested(newWords(3), pace = 30))
+        assertEquals(5, suggested((1..100).map { learned(it, interval = 3) }, pace = 30))
     }
 
     @Test

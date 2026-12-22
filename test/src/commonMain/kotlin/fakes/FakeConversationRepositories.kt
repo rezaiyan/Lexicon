@@ -80,7 +80,7 @@ class FakeSpeechRepository : ISpeechRepository {
     var released = 0
 
     fun say(text: String) {
-        utterances += listOf(SpeechEvent.Listening, SpeechEvent.Hearing, SpeechEvent.Transcribing, SpeechEvent.Heard(text))
+        utterances += listOf(SpeechEvent.Listening, SpeechEvent.Hearing(), SpeechEvent.Transcribing, SpeechEvent.Heard(text))
     }
 
     override suspend fun isModelReady(): Boolean = modelReady

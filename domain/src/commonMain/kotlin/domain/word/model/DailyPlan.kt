@@ -47,6 +47,14 @@ data class DailyPlan(
 
     val isCatchingUp: Boolean get() = catchUpDays > 0
 
+    /** How many words to suggest at once: about what the learner starts soon, a handful while catching up. */
+    val suggestionCount: Int
+        get() = when {
+            isCatchingUp -> SUGGESTIONS_CATCHING_UP
+            pace <= SUGGESTIONS_MIN -> SUGGESTIONS_MIN
+            else -> SUGGESTIONS_MAX
+        }
+
     /** Days until every waiting word has started: catch-up first (new words pause), then [pace] a day. */
     val daysToStartWaiting: Int get() = if (pace <= 0) 0 else catchUpDays + (waiting + pace - 1) / pace
 
@@ -57,6 +65,10 @@ data class DailyPlan(
 
         /** Paces a learner can pick, words a day. */
         val PACE_OPTIONS = listOf(5, 10, 20, 30)
+
+        private const val SUGGESTIONS_CATCHING_UP = 5
+        private const val SUGGESTIONS_MIN = 10
+        private const val SUGGESTIONS_MAX = 20
 
         /** Pace when the daily goal can't be read; the onboarding default. */
         const val DEFAULT_PACE = 10

@@ -63,8 +63,8 @@ sealed interface SpeechEvent {
     /** Mic open, nobody talking yet. */
     data object Listening : SpeechEvent
 
-    /** Voice detected; the learner is talking. */
-    data object Hearing : SpeechEvent
+    /** Voice detected; the learner is talking, this loud ([level] 0..1). Repeats while they do. */
+    data class Hearing(val level: Float = 0f) : SpeechEvent
 
     /** Learner stopped; speech is being turned into text. */
     data object Transcribing : SpeechEvent

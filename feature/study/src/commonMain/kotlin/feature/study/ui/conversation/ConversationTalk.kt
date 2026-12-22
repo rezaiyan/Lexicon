@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,13 +23,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import components.PrimaryButton
-import components.animation.animateLoop
 import components.sheet.SheetTextButton
 import feature.study.conversation.ConversationLine
 import feature.study.conversation.ConversationState
@@ -153,17 +151,13 @@ private fun TalkControls(state: ConversationState, actions: ConversationActions)
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
-        ) {
-            StatusDot(talk)
-            Text(
-                text = stringResource(talk.label()),
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center,
-            )
-        }
+        TurnShape(talk, state.voiceLevel)
+        Text(
+            text = stringResource(talk.label()),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
         state.turnsLeft?.takeIf { it in 1..FEW_TURNS_LEFT }?.let { left ->
             Text(
                 text = stringResource(Res.string.conversation_turns_left, left),
@@ -198,29 +192,6 @@ private fun TalkControls(state: ConversationState, actions: ConversationActions)
     }
 }
 
-/** Breathes while the mic is open, so the learner knows it's their turn. */
-@Composable
-private fun StatusDot(talk: TalkState) {
-    val color: Color = when (talk) {
-        TalkState.Listening, TalkState.Hearing -> MaterialTheme.colorScheme.primary
-        TalkState.TurnFailed -> MaterialTheme.colorScheme.error
-        TalkState.Paused, TalkState.BlockUsedUp, TalkState.OutOfCredits -> MaterialTheme.colorScheme.outline
-        else -> MaterialTheme.colorScheme.outline
-    }
-    val pulse by animateLoop(
-        from = 1f,
-        to = if (talk == TalkState.Hearing) PULSE_HEARING else PULSE_LISTENING,
-        durationMillis = PULSE_MS,
-    )
-    val open = talk == TalkState.Listening || talk == TalkState.Hearing
-    Box(
-        modifier = Modifier
-            .size(DOT_SIZE)
-            .scale(if (open) pulse else 1f)
-            .background(color, CircleShape),
-    )
-}
-
 private fun TalkState.label() = when (this) {
     TalkState.PartnerThinking -> Res.string.conversation_partner_thinking
     TalkState.PartnerSpeaking -> Res.string.conversation_partner_speaking
@@ -234,10 +205,6 @@ private fun TalkState.label() = when (this) {
 }
 
 private val BUBBLE_MAX_WIDTH = 300.dp
-private val DOT_SIZE = 14.dp
-private const val PULSE_MS = 700
 
 /** The turns-left counter appears only near the end of a block. */
 private const val FEW_TURNS_LEFT = 5
-private const val PULSE_LISTENING = 1.25f
-private const val PULSE_HEARING = 1.6f
