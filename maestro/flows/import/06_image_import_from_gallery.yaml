@@ -118,7 +118,7 @@ tags:
 # 13. VERIFY GERMAN SOURCE LANGUAGE ON WORD CARDS
 # ─────────────────────────────────────────────
 # Word cards no longer show language pills, so the source language isn't
-# asserted here (see the note at the end of step 14).
+# asserted here; step 14 checks it on the word page.
 
 - takeScreenshot: maestro/recordings/image_import_gallery_04_word_list_de
 
@@ -143,17 +143,14 @@ tags:
     text: "Depression"
     index: 1
 
+# One line says which languages and when: "German to English, added Oct 12, 2026".
 - extendedWaitUntil:
-    visible: "Languages"
+    visible: "German to .*added.*"
     timeout: 5000
 
-- assertVisible: "Depression"
-- assertVisible: "Languages"
+# The headword carries its article once word details arrive ("Depression, die").
+- assertVisible: "Depression.*"
 - assertVisible: "Practise this word"
-- assertVisible: "Added"
-# Note: "German → English" is visible in the Languages row but Compose merges
-# the accessibility nodes in a way that makes substring-matching the value text
-# unreliable, so the source language is not asserted.
 
 - takeScreenshot: maestro/recordings/image_import_gallery_05_word_detail_depression
 
