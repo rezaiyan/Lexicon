@@ -128,7 +128,7 @@ class WordRepositoryAddWordsTest {
 
     @Test
     fun `addWords does not move the remote sync timestamp`() = runTest {
-        val settings = FakeSettingsLocalDataSource()
+        val settings = FakeSettingsLocalDataSource().apply { wordSyncTimestamp = 1_000L }
         val repository = makeRepository(settings = settings)
         val before = settings.getWordSyncTimestamp()
 
@@ -147,15 +147,23 @@ class WordRepositoryAddWordsTest {
     // First sync after trying the app as a guest
 
     @Test
-    fun `uploadPendingWords waits for the first sync`() = runTest {
+    fun `uploadPendingWords runs a first sync that was cut short`() = runTest {
         val local = FakeWordLocalDataSource()
-        val remote = FakeWordRemoteSyncHandler()
-        val repository = makeRepository(local = local, remote = remote)
-
-        repository.addWords(listOf(newWord("Hund", "dog")))
-
+        val remote = FakeWordRemoteSyncHandler().apply { shouldFailSyncFromRemote = true }
+        val settings = FakeSettingsLocalDataSource()
+        val repository = makeRepository(local = local, remote = remote, settings = settings)
+        repository.addWords(listOf(newWord("Hund", "dog"), newWord("Katze", "cat")))
+        // Nothing goes up before the account's words came down
         assertEquals(0, remote.syncWordsToRemoteCallCount)
-        assertEquals(1, local.pendingUploadIds.size)
+
+        remote.shouldFailSyncFromRemote = false
+        remote.remoteWordsToReturn = listOf(
+            makeRemoteWord(id = 50L, originalWord = "Hund", translation = "dog", targetLanguage = "de"),
+        )
+
+        assertEquals(1, repository.uploadPendingWords().getOrThrow())
+        assertEquals(listOf("Katze"), remote.syncedWords.map { it.originalWord })
+        assertTrue(settings.wordSyncTimestamp > 0)
     }
 
     @Test

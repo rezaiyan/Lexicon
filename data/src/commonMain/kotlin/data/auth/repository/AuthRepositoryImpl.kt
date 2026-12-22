@@ -1,6 +1,7 @@
 package data.auth.repository
 
 import data.core.error.toDomainError
+import data.core.network.error.AuthenticationException
 import core.common.mapFailure
 import auth.IAppleAuthStateProvider
 import auth.IGoogleAuthStateProvider
@@ -74,7 +75,8 @@ class AuthRepositoryImpl(
                 Try.success(user)
             },
             onFailure = { error ->
-                Try.failure(error)
+                // A refusal keeps the server's own message; everything else gets one a person can read
+                Try.failure(if (error is AuthenticationException) error else error.toDomainError())
             }
         )
     }

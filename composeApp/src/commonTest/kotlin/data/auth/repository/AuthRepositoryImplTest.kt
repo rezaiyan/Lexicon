@@ -6,6 +6,7 @@ import core.error.DomainError
 import auth.IAppleAuthStateProvider
 import auth.IGoogleAuthStateProvider
 import core.common.Try
+import core.common.exceptionOrNull
 import core.common.getOrThrow
 import data.auth.remote.IAuthDataSource
 import data.auth.remote.IFeatureAccessRemoteDataSource
@@ -25,9 +26,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class AuthRepositoryImplTest {
@@ -116,6 +119,13 @@ class AuthRepositoryImplTest {
         val result = repo.loginWithGoogle("id-token")
 
         assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun `loginWithGoogle without a connection returns a typed error`() = runTest {
+        authDataSource.googleResult = Try.failure(IOException("Unable to resolve host"))
+
+        assertIs<DomainError.Network.NoConnection>(createRepo().loginWithGoogle("id").exceptionOrNull())
     }
 
     // --- loginWithApple ---

@@ -351,7 +351,9 @@ class OnboardingViewModelTest : ViewModelTestBase() {
     fun `extra words leave out the ones the starter pack offered`() = runTest(UnconfinedTestDispatcher()) {
         notifications.notificationsEnabled = true
         val offered = StarterPack.words(answers).first()
-        submitResult = Try.success(listOf(offered.copy(translation = "expertise")) + testResponse())
+        val sameWord = offered.copy(translation = "expertise")
+        val sameMeaning = offered.copy(originalWord = "without the article")
+        submitResult = Try.success(listOf(sameWord, sameMeaning) + testResponse())
         val vm = createViewModel(stage = OnboardingStage.Setup, preferences = answers)
 
         vm.next()

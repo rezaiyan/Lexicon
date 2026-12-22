@@ -78,9 +78,11 @@ class WordRepositoryImpl(
             .onSuccess { outcome -> if (outcome.added > 0) scope.launch { uploadPendingWords() } }
     }
 
-    override suspend fun uploadPendingWords(): Try<Int> = uploadMutex.withLock {
-        if (!sessionManager.isAuthenticated() || isNeverSynced()) return@withLock Try.success(0)
-        sendPendingWords()
+    override suspend fun uploadPendingWords(): Try<Int> {
+        if (!sessionManager.isAuthenticated()) return Try.success(0)
+        // The first sync sends them too. This also repeats one that was cut short after signing in.
+        if (isNeverSynced()) return firstSync()
+        return uploadMutex.withLock { sendPendingWords() }
     }
 
     /** Caller holds [uploadMutex]. */
@@ -202,7 +204,7 @@ class WordRepositoryImpl(
     override suspend fun syncWithRemote(): Try<Unit> {
         if (!sessionManager.isAuthenticated()) return Try.success(Unit)
         val lastSyncedAt = settingsLocalDataSource.getWordSyncTimestamp()
-        if (lastSyncedAt == 0L) return firstSync()
+        if (lastSyncedAt == 0L) return firstSync().map { }
         // Push before pull: words added offline reach the server even when the pull is skipped as fresh.
         uploadPendingWords()
         val syncStartedAt = Clock.System.now().toEpochMilliseconds()
@@ -222,8 +224,8 @@ class WordRepositoryImpl(
      * word it already has with whatever is uploaded, so a returning learner who tried the app as a guest
      * would lose what they knew. Words the account already has are dropped here; only the rest go up.
      */
-    private suspend fun firstSync(): Try<Unit> = uploadMutex.withLock {
-        if (!isNeverSynced()) return@withLock Try.success(Unit)
+    private suspend fun firstSync(): Try<Int> = uploadMutex.withLock {
+        if (!isNeverSynced()) return@withLock Try.success(0)
         val syncStartedAt = Clock.System.now().toEpochMilliseconds()
         Try {
             val remoteWords = remoteSyncHandler.syncFromRemote(updatedAfter = 0L).getOrThrow()
@@ -235,8 +237,9 @@ class WordRepositoryImpl(
             // share. Those pulled words wait: the timestamp stays unset, so the next sync starts over.
             val unsentIds = localDataSource.getPendingUploads().mapTo(mutableSetOf()) { it.id.toLong() }
             storePulledWords(remoteWords.filterNot { it.id in unsentIds })
-            upload.getOrThrow()
+            val sent = upload.getOrThrow()
             settingsLocalDataSource.setWordSyncTimestamp(syncStartedAt)
+            sent
         }
     }
 

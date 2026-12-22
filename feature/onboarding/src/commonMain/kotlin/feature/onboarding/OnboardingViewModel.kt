@@ -70,9 +70,13 @@ class OnboardingViewModel(
 
     /** AI words for the answers, without the ones the starter pack already offered. Empty when that fails. */
     private suspend fun suggestMoreWords(preferences: OnboardingPreferences): List<SuggestedVocabulary> {
-        val offered = StarterPack.words(preferences).map { it.originalWord.lowercase() }.toSet()
-        return submitPreferencesUseCase(preferences).getOrDefault(emptyList())
-            .filterNot { it.originalWord.trim().lowercase() in offered }
+        val pack = StarterPack.words(preferences)
+        val offered = pack.map { it.originalWord.lowercase() }.toSet()
+        // By meaning too: the pack has "das Wasser" where the AI may write "Wasser".
+        val meanings = pack.map { it.translation.lowercase() }.toSet()
+        return submitPreferencesUseCase(preferences).getOrDefault(emptyList()).filterNot {
+            it.originalWord.trim().lowercase() in offered || it.translation.trim().lowercase() in meanings
+        }
     }
 
     fun haveAccount() {
