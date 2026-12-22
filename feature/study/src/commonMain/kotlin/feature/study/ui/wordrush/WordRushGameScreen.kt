@@ -2,6 +2,7 @@ package feature.study.ui.wordrush
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -34,6 +35,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +61,7 @@ import lexicon.resources.generated.resources.word_rush_paused
 import lexicon.resources.generated.resources.word_rush_paused_body
 import lexicon.resources.generated.resources.word_rush_resume
 import org.jetbrains.compose.resources.stringResource
+import theme.AppColors
 import theme.Theme
 
 @Composable
@@ -67,6 +72,7 @@ fun WordRushGameScreen(
     onPlayAgain: () -> Unit,
     onPause: () -> Unit,
     onResume: () -> Unit,
+    onReviewMissed: (List<Long>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     // The timer must not cost lives while the app is in the background.
@@ -81,9 +87,29 @@ fun WordRushGameScreen(
         if (stateHolder.value.phase is WordRushPhase.Playing && !isPaused) onPause() else onDismiss()
     }
 
+    val multiplier by remember {
+        derivedStateOf { (stateHolder.value.phase as? WordRushPhase.Playing)?.multiplier ?: 1 }
+    }
+    val warmth = animateFloatAsState(
+        targetValue = COMBO_WARMTH * (multiplier - 1),
+        animationSpec = tween(Theme.motion.durationMedium),
+        label = "combo-warmth",
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
+            // The room warms up with the combo; it fades out before the edges, so no seam at the bars.
+            .drawBehind {
+                if (warmth.value > 0f) {
+                    drawRect(
+                        Brush.radialGradient(
+                            listOf(AppColors.accentAmber.copy(alpha = warmth.value), Color.Transparent),
+                            radius = size.minDimension.coerceAtLeast(1f),
+                        ),
+                    )
+                }
+            }
             .pointerInput(Unit) { detectTapGestures { } },
     ) {
         Column(
@@ -91,14 +117,14 @@ fun WordRushGameScreen(
                 .fillMaxSize()
                 .padding(Theme.spacing.md),
         ) {
-            WordRushTopBar(onDismiss = onDismiss)
+            WordRushTopBar(stateHolder = stateHolder, onDismiss = onDismiss)
             Spacer(Modifier.height(Theme.spacing.md))
             WordRushPhaseContent(
                 stateHolder = stateHolder,
                 onSelectAnswer = onSelectAnswer,
                 onUsePowerUp = onUsePowerUp,
                 onPlayAgain = onPlayAgain,
-                onDismiss = onDismiss,
+                onReviewMissed = onReviewMissed,
             )
         }
 
@@ -127,6 +153,9 @@ fun WordRushGameScreen(
         }
     }
 }
+
+/** Amber added per combo step (the top combo is x5). */
+private const val COMBO_WARMTH = 0.05f
 
 private data class FloaterData(
     val points: Int?,
@@ -180,18 +209,31 @@ private fun PausedOverlay(onResume: () -> Unit) {
     }
 }
 
+/** During a round: hearts and score. Otherwise the name of the game. */
 @Composable
-private fun WordRushTopBar(onDismiss: () -> Unit) {
+private fun WordRushTopBar(stateHolder: State<WordRushState>, onDismiss: () -> Unit) {
+    val hud by remember {
+        derivedStateOf {
+            (stateHolder.value.phase as? WordRushPhase.Playing)?.let { Hud(it.lives, it.score, it.multiplier) }
+        }
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(Res.string.word_rush),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-        )
+        when (val playing = hud) {
+            null -> Text(
+                text = stringResource(Res.string.word_rush),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            else -> {
+                LivesRow(lives = playing.lives, totalLives = WordRushViewModel.INITIAL_LIVES)
+                ScoreRow(score = playing.score, multiplier = playing.multiplier, modifier = Modifier.weight(1f))
+            }
+        }
         IconButton(onClick = onDismiss) {
             Icon(
                 imageVector = Icons.Rounded.Close,
@@ -201,6 +243,8 @@ private fun WordRushTopBar(onDismiss: () -> Unit) {
     }
 }
 
+private data class Hud(val lives: Int, val score: Int, val multiplier: Int)
+
 private enum class PhaseKey { Idle, Loading, Playing, Result, Error }
 
 @Composable
@@ -209,7 +253,7 @@ private fun WordRushPhaseContent(
     onSelectAnswer: (Int) -> Unit,
     onUsePowerUp: (WordRushPowerUp) -> Unit,
     onPlayAgain: () -> Unit,
-    onDismiss: () -> Unit,
+    onReviewMissed: (List<Long>) -> Unit,
 ) {
     val motion = Theme.motion
     val phaseKey by remember {
@@ -262,7 +306,7 @@ private fun WordRushPhaseContent(
                 ResultContent(
                     phase = phase,
                     onPlayAgain = onPlayAgain,
-                    onDismiss = onDismiss,
+                    onReviewMissed = onReviewMissed,
                 )
             }
             PhaseKey.Error -> ErrorScreen(

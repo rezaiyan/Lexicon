@@ -16,16 +16,16 @@ import domain.wordrush.usecase.RecordWordRushGameUseCase
 import fakes.FakeAnalyticsTracker
 import fakes.FakeLearningFocusRepository
 import fakes.FakeWordRepository
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runTest
-import presentation.ViewModelTestBase
-import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
+import presentation.ViewModelTestBase
+import utils.Language
 
 /** Timer, pause and round-end behaviour of [WordRushViewModel]. */
 class WordRushRoundLifecycleTest : ViewModelTestBase() {
@@ -182,7 +182,7 @@ class WordRushRoundLifecycleTest : ViewModelTestBase() {
             val wrongIndex = question.options.indices.first { it != question.correctIndex }
             vm.selectAnswer(wrongIndex)
             advanceTimeBy(WordRushViewModel.ANSWER_REVEAL_MS + 100)
-            WordRushMiss(question.prompt, question.answer, question.options[wrongIndex])
+            WordRushMiss(question.word.id.toLong(), question.prompt, question.answer, question.options[wrongIndex])
         }
 
         val result = assertIs<WordRushPhase.Result>(vm.currentState.phase)

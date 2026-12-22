@@ -17,6 +17,7 @@ import domain.listening.usecase.CheckListeningVoicesUseCase
 import domain.listening.usecase.ObserveListeningOptionsUseCase
 import domain.listening.usecase.SaveListeningSettingsUseCase
 import domain.tag.model.Tag
+import domain.word.model.DailyPlan
 import domain.word.model.LearningStage
 import domain.word.model.Word
 import fakes.FakeLearningFocusRepository
@@ -60,7 +61,7 @@ class ListeningUseCasesTest {
         ObserveLearningFocusUseCase(repo, FakeLearningFocusRepository(focus))
 
     private fun buildQueue(repo: FakeWordRepository, focus: LearningFocus? = LearningFocus.All) =
-        BuildListeningQueueUseCase(repo, observeFocus(repo, focus), Random(SEED))
+        BuildListeningQueueUseCase(repo, observeFocus(repo, focus), random = Random(SEED))
 
     private fun observeOptions(
         repo: FakeWordRepository,
@@ -81,7 +82,7 @@ class ListeningUseCasesTest {
     }
 
     @Test
-    fun `options count due and all words plus each level and tag within the focus`() = runTest {
+    fun `options count today and all words plus each level and tag within the focus`() = runTest {
         val repo = FakeWordRepository().apply {
             storedWords = mutableListOf(
                 word(1, level = 0, tagIds = listOf(10L)),
@@ -89,13 +90,12 @@ class ListeningUseCasesTest {
                 word(3, level = 3),
                 word(4, level = 3, target = Language.SPANISH, tagIds = listOf(30L)),
             )
-            dueWords = listOf(word(1), word(4, target = Language.SPANISH))
         }
         val tags = listOf(tag(20L, "verbs"), tag(10L, "Animals"), tag(30L, "spanish only"), tag(40L, "empty"))
 
         val options = observeOptions(repo, tags, LearningFocus.Single(Language.GERMAN))(Unit).first()
 
-        assertEquals(1, options.dueCount)
+        assertEquals(3, options.todayCount)
         assertEquals(3, options.allCount)
         assertEquals(
             listOf(
@@ -113,13 +113,13 @@ class ListeningUseCasesTest {
 
     @Test
     fun `resolve keeps a source with words and falls back to every word otherwise`() {
-        val options = ListeningOptions(dueCount = 0, allCount = 5, tags = listOf(ListeningTagOption(1L, "a", 2)))
+        val options = ListeningOptions(todayCount = 0, allCount = 5, tags = listOf(ListeningTagOption(1L, "a", 2)))
         val tagged = ListeningSelection(ListeningSource.Tag(1L), limit = 10, shuffle = true)
 
         assertEquals(tagged, options.resolve(tagged))
         assertEquals(
             ListeningSelection(ListeningSource.All, limit = 10),
-            options.resolve(ListeningSelection(ListeningSource.Due, limit = 10)),
+            options.resolve(ListeningSelection(ListeningSource.Today, limit = 10)),
         )
         assertEquals(ListeningSource.All, options.resolve(ListeningSelection(ListeningSource.Tag(99L))).source)
     }
@@ -127,14 +127,24 @@ class ListeningUseCasesTest {
     // --- BuildListeningQueueUseCase ---
 
     @Test
-    fun `due source plays due words in the focus capped at the limit`() = runTest {
+    fun `today source plays the words of the plan in the focus and matches the count shown`() = runTest {
         val repo = FakeWordRepository().apply {
-            dueWords = (1..30).map { word(it) } + word(99, target = Language.SPANISH)
+            storedWords = ((1..30).map { word(it) } + word(99, target = Language.SPANISH, dateAdded = 0)).toMutableList()
         }
+        val focus = LearningFocus.Single(Language.GERMAN)
 
-        val words = buildQueue(repo, LearningFocus.Single(Language.GERMAN))(ListeningSelection()).getOrThrow()
+        val words = buildQueue(repo, focus)(ListeningSelection()).getOrThrow()
 
-        assertEquals((1..ListeningSelection.DEFAULT_LIMIT).toList(), words.map { it.id })
+        // All new words: the plan starts the oldest ones at the learner's pace.
+        assertEquals((1..DailyPlan.DEFAULT_PACE).toList(), words.map { it.id })
+        assertEquals(words.size, observeOptions(repo, focus = focus)(Unit).first().todayCount)
+    }
+
+    @Test
+    fun `an uncapped selection falls back to a capped library when today is done`() {
+        val resolved = ListeningOptions(todayCount = 0, allCount = 500).resolve(ListeningSelection())
+
+        assertEquals(ListeningSelection(ListeningSource.All, ListeningSelection.FALLBACK_LIMIT), resolved)
     }
 
     @Test

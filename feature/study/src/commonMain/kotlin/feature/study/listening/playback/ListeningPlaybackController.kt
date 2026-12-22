@@ -18,6 +18,7 @@ import domain.study.usecase.GenerateSessionIdUseCase
 import domain.tts.usecase.SpeakWordUseCase
 import domain.tts.usecase.StopSpeakingUseCase
 import domain.word.model.Word
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -30,7 +31,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import utils.Language
-import kotlin.time.Clock
 
 /** What listening playback is doing right now; every surface (screen, mini player, notification) renders this. */
 sealed interface ListeningPlayback {
@@ -287,7 +287,7 @@ class ListeningPlaybackController(
 
     private val ListeningSource.analyticsName: String
         get() = when (this) {
-            ListeningSource.Due -> "due"
+            ListeningSource.Today -> "due"
             ListeningSource.All -> "all"
             is ListeningSource.Level -> "level"
             is ListeningSource.Tag -> "tag"

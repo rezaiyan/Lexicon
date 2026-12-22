@@ -43,7 +43,7 @@ class ListeningRecorderImplTest {
     private val dataSource = FakeDataSource()
     private val recorder = ListeningRecorderImpl(dataSource, queue)
 
-    private fun record(id: String, source: ListeningSource = ListeningSource.Due) = ListeningSessionRecord(
+    private fun record(id: String, source: ListeningSource = ListeningSource.Today) = ListeningSessionRecord(
         clientSessionId = id,
         selection = ListeningSelection(source = source),
         order = ListeningOrder.TRANSLATION_FIRST,

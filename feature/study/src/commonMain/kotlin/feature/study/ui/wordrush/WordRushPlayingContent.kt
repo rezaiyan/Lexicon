@@ -5,15 +5,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -26,6 +23,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,8 +41,9 @@ import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -60,31 +59,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import components.animation.animateLoop
 import components.haptics.Haptic
 import components.haptics.rememberHaptics
 import domain.wordrush.model.WordRushDirection
 import domain.wordrush.model.WordRushQuestion
 import feature.study.wordrush.WordRushPhase
 import feature.study.wordrush.WordRushPowerUp
-import feature.study.wordrush.WordRushViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import lexicon.resources.generated.resources.Res
@@ -102,7 +95,6 @@ import lexicon.resources.generated.resources.language_portuguese
 import lexicon.resources.generated.resources.language_russian
 import lexicon.resources.generated.resources.language_spanish
 import lexicon.resources.generated.resources.language_turkish
-import lexicon.resources.generated.resources.word_rush_combo
 import lexicon.resources.generated.resources.word_rush_lives_left
 import lexicon.resources.generated.resources.word_rush_points_earned
 import lexicon.resources.generated.resources.word_rush_powerup_fifty
@@ -114,8 +106,8 @@ import lexicon.resources.generated.resources.word_rush_powerup_peek_desc
 import lexicon.resources.generated.resources.word_rush_powerup_unlocked
 import lexicon.resources.generated.resources.word_rush_prompt_recall
 import lexicon.resources.generated.resources.word_rush_prompt_recognize
+import lexicon.resources.generated.resources.word_rush_question_counter
 import lexicon.resources.generated.resources.word_rush_score
-import lexicon.resources.generated.resources.word_rush_streak
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
@@ -153,18 +145,6 @@ internal fun PlayingContent(
         label = "timer-color",
     )
 
-    val animatedScore by animateIntAsState(
-        targetValue = phase.score,
-        animationSpec = tween(durationMillis = motion.durationMedium),
-        label = "score-counter",
-    )
-
-    // All infinite transition State<Float>s are kept as State (not `by`) so their values
-    // are only read inside graphicsLayer/drawBehind (draw phase) — no 60fps recompositions
-    val timerPulseScaleState = animateLoop(from = 1f, to = 1.08f, durationMillis = 500)
-    val shimmerOffsetState = animateLoop(0f, 1f, durationMillis = 900, LinearEasing, RepeatMode.Restart)
-    val comboBorderAlphaState = animateLoop(from = 0.4f, to = 1f, durationMillis = 800)
-
     val haptics = rememberHaptics()
     LaunchedEffect(phase.questionIndex, phase.isCorrect) {
         when (phase.isCorrect) {
@@ -174,170 +154,18 @@ internal fun PlayingContent(
         }
     }
 
-    val shouldPulse by remember(phase.selectedIndex) {
-        derivedStateOf {
-            phase.selectedIndex == null && !isTimerFrozenProvider() && timerProgressProvider() <= 0.25f
-        }
-    }
-
     Column(modifier = Modifier.fillMaxSize()) {
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            LivesRow(lives = phase.lives, totalLives = WordRushViewModel.INITIAL_LIVES)
-
-            AnimatedVisibility(
-                visible = phase.multiplier > 1,
-                enter = fadeIn(tween(motion.durationShort2)) + scaleIn(
-                    initialScale = 0.5f,
-                    animationSpec = spring(dampingRatio = 0.6f),
-                ),
-                exit = fadeOut(tween(motion.durationXShort)),
-                label = "combo-badge",
-            ) {
-                val isHighCombo = phase.multiplier >= 3
-                Box(
-                    modifier = Modifier
-                        .drawBehind {
-                            if (isHighCombo) {
-                                drawRoundRect(
-                                    color = AppColors.accentAmber.copy(alpha = comboBorderAlphaState.value),
-                                    cornerRadius = CornerRadius(100f),
-                                    style = Stroke(width = 2.dp.toPx()),
-                                )
-                            }
-                        }
-                        .background(
-                            brush = if (isHighCombo)
-                                Brush.linearGradient(
-                                    listOf(
-                                        AppColors.accentAmber.copy(alpha = 0.3f),
-                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f),
-                                    )
-                                )
-                            else
-                                Brush.linearGradient(
-                                    listOf(
-                                        AppColors.accentAmber.copy(alpha = 0.15f),
-                                        AppColors.accentAmber.copy(alpha = 0.15f),
-                                    )
-                                ),
-                            shape = RoundedCornerShape(Theme.shapes.pill),
-                        )
-                        .padding(horizontal = Theme.spacing.sm, vertical = Theme.spacing.xxs),
-                ) {
-                    Text(
-                        text = stringResource(Res.string.word_rush_combo, phase.multiplier),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = AppColors.accentAmber.legible(),
-                    )
-                }
-            }
-
-            PowerUpsRow(
-                powerUps = phase.powerUps,
-                enabled = phase.selectedIndex == null,
-                onUsePowerUp = onUsePowerUp,
-            )
-        }
-
-        Spacer(Modifier.height(Theme.spacing.xs))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            StatChip(
-                label = stringResource(Res.string.word_rush_score),
-                value = animatedScore.toString(),
-                color = MaterialTheme.colorScheme.primary,
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AnimatedVisibility(
-                    visible = phase.streak >= 3,
-                    enter = fadeIn(tween(motion.durationShort2)) + scaleIn(
-                        initialScale = 0.5f,
-                        animationSpec = spring(dampingRatio = 0.6f),
-                    ),
-                    exit = fadeOut(tween(motion.durationXShort)),
-                    label = "streak-fire",
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.LocalFireDepartment,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-                Spacer(Modifier.width(2.dp))
-                StatChip(
-                    label = stringResource(Res.string.word_rush_streak),
-                    value = phase.streak.toString(),
-                    color = with(MaterialTheme.colorScheme) { if (phase.streak >= 3) tertiary else primary },
-                )
-            }
-        }
-
-        Spacer(Modifier.height(Theme.spacing.xs))
-
-        ProgressDots(
-            currentIndex = phase.questionIndex,
-            totalCount = phase.totalQuestions,
-            hasAnswered = phase.selectedIndex != null,
-            isCorrect = phase.isCorrect,
-        )
-
-        Spacer(Modifier.height(Theme.spacing.sm))
-
-        Box(
+        LinearProgressIndicator(
+            progress = { timerProgressProvider() },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(12.dp)
-                .clip(RoundedCornerShape(Theme.shapes.pill))
-                .graphicsLayer {
-                    if (shouldPulse) {
-                        val s = timerPulseScaleState.value
-                        scaleX = s
-                        scaleY = s
-                    }
-                },
-        ) {
-            LinearProgressIndicator(
-                progress = { timerProgressProvider() },
-                modifier = Modifier.fillMaxSize(),
-                color = timerColor,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-            )
-            val lowTimeColor = MaterialTheme.colorScheme.error
-            // Shimmer reads shimmerOffsetState.value in draw phase only — no recomposition on timer ticks
-            Box(
-                modifier = Modifier.fillMaxSize().drawBehind {
-                    val p = timerProgressProvider()
-                    val frozen = isTimerFrozenProvider()
-                    if (p <= 0.25f || frozen) {
-                        val sweep = shimmerOffsetState.value
-                        val tint = if (frozen) IceBlue else lowTimeColor
-                        drawRect(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    tint.copy(alpha = 0.55f),
-                                    Color.Transparent,
-                                ),
-                                start = Offset(size.width * (sweep - 0.35f), 0f),
-                                end = Offset(size.width * (sweep + 0.35f), size.height),
-                            ),
-                        )
-                    }
-                },
-            )
-        }
+                .height(8.dp)
+                .clip(RoundedCornerShape(Theme.shapes.pill)),
+            color = timerColor,
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            gapSize = 0.dp,
+            drawStopIndicator = {},
+        )
 
         Spacer(Modifier.height(Theme.spacing.md))
 
@@ -397,6 +225,15 @@ internal fun PlayingContent(
                         ),
                     ) {
                         Text(
+                            text = stringResource(
+                                Res.string.word_rush_question_counter,
+                                phase.questionIndex + 1,
+                                phase.totalQuestions,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = scheme.onPrimaryContainer.copy(alpha = 0.7f),
+                        )
+                        Text(
                             text = promptCaption(phase.question),
                             style = MaterialTheme.typography.labelLarge,
                             color = scheme.onPrimaryContainer.copy(alpha = 0.7f),
@@ -425,6 +262,12 @@ internal fun PlayingContent(
                 }
             }
         }
+
+        PowerUpsRow(
+            powerUps = phase.powerUps,
+            enabled = phase.selectedIndex == null,
+            onUsePowerUp = onUsePowerUp,
+        )
 
         Spacer(Modifier.height(Theme.spacing.md))
 
@@ -521,14 +364,14 @@ internal fun PointsFloater(
                         color = MaterialTheme.colorScheme.surface,
                         shape = RoundedCornerShape(Theme.shapes.pill),
                     )
-                    .border(1.dp, info.color, RoundedCornerShape(Theme.shapes.pill))
+                    .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(Theme.shapes.pill))
                     .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = info.icon,
                     contentDescription = null,
-                    tint = info.color,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp),
                 )
                 Spacer(Modifier.width(Theme.spacing.xs))
@@ -549,23 +392,21 @@ internal fun PointsFloater(
 
 private data class PowerUpInfo(
     val icon: ImageVector,
-    val color: Color,
     val nameRes: StringResource,
     val descriptionRes: StringResource,
 )
 
-@Composable
 private fun powerUpInfo(powerUp: WordRushPowerUp): PowerUpInfo = when (powerUp) {
     WordRushPowerUp.Freeze -> PowerUpInfo(
-        Icons.Rounded.AcUnit, IceBlue,
+        Icons.Rounded.AcUnit,
         Res.string.word_rush_powerup_freeze, Res.string.word_rush_powerup_freeze_desc,
     )
     WordRushPowerUp.FiftyFifty -> PowerUpInfo(
-        Icons.Rounded.ContentCut, AppColors.accentAmber,
+        Icons.Rounded.ContentCut,
         Res.string.word_rush_powerup_fifty, Res.string.word_rush_powerup_fifty_desc,
     )
     WordRushPowerUp.Peek -> PowerUpInfo(
-        Icons.Rounded.Visibility, MaterialTheme.colorScheme.tertiary,
+        Icons.Rounded.Visibility,
         Res.string.word_rush_powerup_peek, Res.string.word_rush_powerup_peek_desc,
     )
 }
@@ -729,7 +570,7 @@ private fun OptionsColumn(
 }
 
 @Composable
-private fun LivesRow(lives: Int, totalLives: Int) {
+internal fun LivesRow(lives: Int, totalLives: Int) {
     val livesLabel = stringResource(Res.string.word_rush_lives_left, lives)
     Row(
         modifier = Modifier.clearAndSetSemantics { contentDescription = livesLabel },
@@ -759,159 +600,81 @@ private fun LivesRow(lives: Int, totalLives: Int) {
     }
 }
 
+/** Only the power-ups earned so far, named; each gives its room back once used. */
 @Composable
 private fun PowerUpsRow(
     powerUps: List<WordRushPowerUp>,
     enabled: Boolean,
     onUsePowerUp: (WordRushPowerUp) -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-        PowerUpButton(
-            powerUp = WordRushPowerUp.Freeze,
-            available = enabled && powerUps.contains(WordRushPowerUp.Freeze),
-            onUsePowerUp = onUsePowerUp,
-        )
-        PowerUpButton(
-            powerUp = WordRushPowerUp.FiftyFifty,
-            available = enabled && powerUps.contains(WordRushPowerUp.FiftyFifty),
-            onUsePowerUp = onUsePowerUp,
-        )
-        PowerUpButton(
-            powerUp = WordRushPowerUp.Peek,
-            available = enabled && powerUps.contains(WordRushPowerUp.Peek),
-            onUsePowerUp = onUsePowerUp,
-        )
-    }
-}
-
-@Composable
-private fun PowerUpButton(
-    powerUp: WordRushPowerUp,
-    available: Boolean,
-    onUsePowerUp: (WordRushPowerUp) -> Unit,
-) {
-    val info = powerUpInfo(powerUp)
-    val icon = info.icon
-    val color = info.color
-    val label = "${stringResource(info.nameRes)}: ${stringResource(info.descriptionRes)}"
-
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val buttonScale by animateFloatAsState(
-        targetValue = if (isPressed && available) 0.90f else 1f,
-        animationSpec = spring(stiffness = 600f),
-        label = "powerup-scale",
-    )
-
-    Box(
-        modifier = Modifier
-            .size(40.dp)
-            .graphicsLayer {
-                scaleX = buttonScale
-                scaleY = buttonScale
-                alpha = if (available) 1f else 0.25f
+    AnimatedVisibility(visible = powerUps.isNotEmpty(), label = "power-ups") {
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = Theme.spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs, Alignment.CenterHorizontally),
+        ) {
+            powerUps.forEach { powerUp ->
+                val info = powerUpInfo(powerUp)
+                val description = stringResource(info.descriptionRes)
+                AssistChip(
+                    onClick = { onUsePowerUp(powerUp) },
+                    enabled = enabled,
+                    label = { Text(stringResource(info.nameRes)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = info.icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(AssistChipDefaults.IconSize),
+                        )
+                    },
+                    shape = RoundedCornerShape(Theme.shapes.pill),
+                    modifier = Modifier.semantics { onClick(label = description, action = null) },
+                )
             }
-            .background(
-                color = if (available) color.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(Theme.shapes.small),
-            )
-            .clickable(
-                enabled = available,
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Button,
-            ) { onUsePowerUp(powerUp) }
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (available) color else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
+        }
     }
 }
 
+/** The score ticks up; the combo beside it grows with the run. */
 @Composable
-private fun ProgressDots(
-    currentIndex: Int,
-    totalCount: Int,
-    hasAnswered: Boolean,
-    isCorrect: Boolean?,
-) {
-    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        ProgressDotsRow(currentIndex, totalCount, hasAnswered, isCorrect)
-        Text(
-            text = "${currentIndex + 1} / $totalCount",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.CenterEnd),
-        )
-    }
-}
-
-@Composable
-private fun ProgressDotsRow(
-    currentIndex: Int,
-    totalCount: Int,
-    hasAnswered: Boolean,
-    isCorrect: Boolean?,
-) {
+internal fun ScoreRow(score: Int, multiplier: Int, modifier: Modifier = Modifier) {
+    val motion = Theme.motion
+    val shownScore by animateIntAsState(score, tween(motion.durationMedium), label = "score")
     Row(
-        horizontalArrangement = Arrangement.Center,
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        repeat(totalCount) { index ->
-            val dotColor by animateColorAsState(
-                targetValue = when {
-                    index < currentIndex -> MaterialTheme.colorScheme.secondary
-                    index == currentIndex && hasAnswered && isCorrect == true -> MaterialTheme.colorScheme.secondary
-                    index == currentIndex && hasAnswered && isCorrect == false -> MaterialTheme.colorScheme.error
-                    index == currentIndex -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.outlineVariant
+        Text(
+            text = stringResource(Res.string.word_rush_score),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = shownScore.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        if (multiplier > 1) {
+            val scale = remember { Animatable(1f) }
+            LaunchedEffect(multiplier) {
+                if (motion.reduced) return@LaunchedEffect
+                scale.snapTo(COMBO_POP)
+                scale.animateTo(1f, spring(dampingRatio = 0.6f))
+            }
+            Text(
+                text = "×$multiplier",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = AppColors.accentAmber.legible(),
+                modifier = Modifier.graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
                 },
-                label = "dot-color-$index",
-            )
-            val dotScaleState = animateFloatAsState(
-                targetValue = if (index == currentIndex) 1f else 0.6f,
-                animationSpec = spring(dampingRatio = 0.7f),
-                label = "dot-scale-$index",
-            )
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 3.dp)
-                    .size(10.dp)
-                    .graphicsLayer { scaleX = dotScaleState.value; scaleY = dotScaleState.value }
-                    .background(color = dotColor, shape = CircleShape),
             )
         }
     }
 }
 
-@Composable
-private fun StatChip(label: String, value: String, color: Color) {
-    // Single line (value + label side by side) keeps the HUD short so the question card gets the height.
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
-        modifier = Modifier
-            .background(
-                color = color.copy(alpha = 0.08f),
-                shape = RoundedCornerShape(Theme.shapes.small),
-            )
-            .padding(horizontal = Theme.spacing.sm, vertical = Theme.spacing.xxs),
-    ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = color.legible(),
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+private const val COMBO_POP = 1.4f

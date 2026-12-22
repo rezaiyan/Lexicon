@@ -47,7 +47,7 @@ class ListeningSettingsRepositoryImplTest {
 
     @Test
     fun `every listening source round-trips through its stored key`() {
-        val sources = listOf(ListeningSource.Due, ListeningSource.All, ListeningSource.Tag(7L)) +
+        val sources = listOf(ListeningSource.Today, ListeningSource.All, ListeningSource.Tag(7L)) +
             LearningStage.entries.map(ListeningSource::Level)
 
         sources.forEach { assertEquals(it, it.toKey().toListeningSource()) }
@@ -62,7 +62,7 @@ class ListeningSettingsRepositoryImplTest {
     @Test
     fun `malformed stored source falls back to due words`() {
         listOf("", "NOPE", "LEVEL:x", "LEVEL:99", "TAG:", "TAG:abc").forEach {
-            assertEquals(ListeningSource.Due, it.toListeningSource())
+            assertEquals(ListeningSource.Today, it.toListeningSource())
         }
     }
 

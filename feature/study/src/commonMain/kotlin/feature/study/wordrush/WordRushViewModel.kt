@@ -13,10 +13,10 @@ import domain.wordrush.usecase.GetWordRushInsightsUseCase
 import domain.wordrush.usecase.GetWordRushRoundUseCase
 import domain.wordrush.usecase.ObserveWordRushAvailabilityUseCase
 import domain.wordrush.usecase.RecordWordRushGameUseCase
+import kotlin.time.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.time.Clock
 
 sealed interface WordRushPowerUp {
     data object Freeze : WordRushPowerUp      // Pause timer for 3 s
@@ -470,7 +470,7 @@ class WordRushViewModel(
     private fun now(): Long = Clock.System.now().toEpochMilliseconds()
 
     private fun WordRushQuestion.toMiss(chosenAnswer: String?) =
-        WordRushMiss(prompt = prompt, correctAnswer = answer, chosenAnswer = chosenAnswer)
+        WordRushMiss(word.id.toLong(), prompt = prompt, correctAnswer = answer, chosenAnswer = chosenAnswer)
 
     companion object {
         const val ROUND_COUNT = 10

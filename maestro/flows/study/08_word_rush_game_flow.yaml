@@ -32,8 +32,8 @@ tags:
     visible: "Score"
     timeout: 8000
 
-# The Streak label should be visible in the game header.
-- assertVisible: "Streak"
+# The score is always visible in the game header.
+- assertVisible: "Score"
 
 # Take screenshot of the game in progress with a question displayed.
 - takeScreenshot: screenshots/word_rush_playing

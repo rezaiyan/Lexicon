@@ -72,7 +72,7 @@ class ListeningSettingsRepositoryImpl(
     }
 }
 
-private const val SOURCE_DUE = "DUE"
+private const val SOURCE_TODAY = "DUE"
 private const val SOURCE_ALL = "ALL"
 private const val SOURCE_LEVEL = "LEVEL:"
 private const val SOURCE_TAG = "TAG:"
@@ -98,21 +98,21 @@ internal fun ListeningSettings.toRecord() = ListeningSettingsRecord(
 )
 
 fun ListeningSource.toKey(): String = when (this) {
-    ListeningSource.Due -> SOURCE_DUE
+    ListeningSource.Today -> SOURCE_TODAY
     ListeningSource.All -> SOURCE_ALL
     is ListeningSource.Level -> SOURCE_LEVEL + stage.levels.first
     is ListeningSource.Tag -> SOURCE_TAG + tagId
 }
 
-/** Unknown or malformed keys fall back to due words, the default source. */
+/** Unknown or malformed keys fall back to today's words, the default source. */
 fun String.toListeningSource(): ListeningSource = when {
     this == SOURCE_ALL -> ListeningSource.All
     startsWith(SOURCE_LEVEL) -> removePrefix(SOURCE_LEVEL).toIntOrNull()
         ?.let { level -> LearningStage.entries.firstOrNull { level in it.levels } }
         ?.let(ListeningSource::Level)
-        ?: ListeningSource.Due
+        ?: ListeningSource.Today
     startsWith(SOURCE_TAG) -> removePrefix(SOURCE_TAG).toLongOrNull()
         ?.let(ListeningSource::Tag)
-        ?: ListeningSource.Due
-    else -> ListeningSource.Due
+        ?: ListeningSource.Today
+    else -> ListeningSource.Today
 }

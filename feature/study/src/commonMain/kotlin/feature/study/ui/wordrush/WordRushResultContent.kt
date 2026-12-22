@@ -27,17 +27,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.ThumbUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -47,7 +42,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -57,10 +51,8 @@ import components.animation.animateLoop
 import domain.wordrush.model.WordRushGrade
 import domain.wordrush.model.WordRushMiss
 import feature.study.wordrush.WordRushPhase
-import feature.study.wordrush.WordRushViewModel
 import kotlinx.coroutines.launch
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.close
 import lexicon.resources.generated.resources.word_rush_accuracy
 import lexicon.resources.generated.resources.word_rush_avg_speed
 import lexicon.resources.generated.resources.word_rush_best_streak_result
@@ -77,33 +69,33 @@ import lexicon.resources.generated.resources.word_rush_perfect_round
 import lexicon.resources.generated.resources.word_rush_play_again
 import lexicon.resources.generated.resources.word_rush_points
 import lexicon.resources.generated.resources.word_rush_result_score
+import lexicon.resources.generated.resources.word_rush_review_missed
 import lexicon.resources.generated.resources.word_rush_review_timed_out
 import lexicon.resources.generated.resources.word_rush_review_title
 import lexicon.resources.generated.resources.word_rush_review_you_picked
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.AppColors
 import theme.Theme
 import theme.legible
 import utils.LexiconFormatters
 
-private enum class ResultTier { Excellent, Average, Poor }
-
 private data class GradeStyle(
     val color: Color,
     val messageRes: StringResource,
-    val tier: ResultTier,
+    val isExcellent: Boolean = false,
 )
 
 @Composable
 private fun gradeStyleOf(grade: WordRushGrade): GradeStyle {
     val scheme = MaterialTheme.colorScheme
     return when (grade) {
-        WordRushGrade.S -> GradeStyle(AppColors.accentAmber, Res.string.word_rush_grade_s, ResultTier.Excellent)
-        WordRushGrade.A -> GradeStyle(scheme.secondary, Res.string.word_rush_grade_a, ResultTier.Excellent)
-        WordRushGrade.B -> GradeStyle(scheme.primary, Res.string.word_rush_grade_b, ResultTier.Average)
-        WordRushGrade.C -> GradeStyle(scheme.tertiary, Res.string.word_rush_grade_c, ResultTier.Average)
-        WordRushGrade.D -> GradeStyle(scheme.error, Res.string.word_rush_grade_d, ResultTier.Poor)
+        WordRushGrade.S -> GradeStyle(AppColors.accentAmber, Res.string.word_rush_grade_s, isExcellent = true)
+        WordRushGrade.A -> GradeStyle(scheme.secondary, Res.string.word_rush_grade_a, isExcellent = true)
+        WordRushGrade.B -> GradeStyle(scheme.primary, Res.string.word_rush_grade_b)
+        WordRushGrade.C -> GradeStyle(scheme.tertiary, Res.string.word_rush_grade_c)
+        WordRushGrade.D -> GradeStyle(scheme.primary, Res.string.word_rush_grade_d)
     }
 }
 
@@ -111,7 +103,7 @@ private fun gradeStyleOf(grade: WordRushGrade): GradeStyle {
 internal fun ResultContent(
     phase: WordRushPhase.Result,
     onPlayAgain: () -> Unit,
-    onDismiss: () -> Unit,
+    onReviewMissed: (List<Long>) -> Unit,
 ) {
     val style = gradeStyleOf(phase.grade)
 
@@ -122,10 +114,7 @@ internal fun ResultContent(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ResultGradeBadge(grade = phase.grade, style = style)
-                ResultReaction(tier = style.tier)
-            }
+            ResultGradeBadge(grade = phase.grade, style = style)
             Spacer(Modifier.height(Theme.spacing.sm))
             Text(
                 text = stringResource(
@@ -146,13 +135,7 @@ internal fun ResultContent(
             Spacer(Modifier.height(Theme.spacing.md))
             ResultStatsRow(phase = phase)
             Spacer(Modifier.height(Theme.spacing.sm))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Theme.spacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ResultLivesRow(livesRemaining = phase.livesRemaining)
-                ResultStreakRow(bestStreak = phase.bestStreak)
-            }
+            ResultStreakRow(bestStreak = phase.bestStreak)
             Spacer(Modifier.height(Theme.spacing.md))
             Box(
                 modifier = Modifier
@@ -166,18 +149,18 @@ internal fun ResultContent(
                 )
             }
             Spacer(Modifier.height(Theme.spacing.md))
-            ResultActions(onPlayAgain = onPlayAgain, onDismiss = onDismiss)
+            ResultActions(phase.missedWords, onPlayAgain, onReviewMissed)
         }
 
         // Confetti-only overlay: decorative particles that don't block any UI elements
-        ResultConfettiOverlay(isNewBest = phase.isNewBest, tier = style.tier)
+        if (phase.isNewBest || style.isExcellent) ConfettiOverlay(modifier = Modifier.fillMaxSize())
     }
 }
 
 @Composable
 private fun ResultGradeBadge(grade: WordRushGrade, style: GradeStyle) {
     Box(contentAlignment = Alignment.Center) {
-        if (style.tier == ResultTier.Excellent) {
+        if (style.isExcellent) {
             ExcellentGlowRing(color = style.color)
         }
         Box(
@@ -223,27 +206,6 @@ private fun ExcellentGlowRing(color: Color) {
 }
 
 @Composable
-private fun ResultLivesRow(livesRemaining: Int) {
-    Row(
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        repeat(WordRushViewModel.INITIAL_LIVES) { index ->
-            val isAlive = index < livesRemaining
-            Icon(
-                imageVector = if (isAlive) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                contentDescription = null,
-                tint = if (isAlive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier
-                    .size(20.dp)
-                    .graphicsLayer { alpha = if (isAlive) 1f else 0.35f },
-            )
-            if (index < WordRushViewModel.INITIAL_LIVES - 1) Spacer(Modifier.width(4.dp))
-        }
-    }
-}
-
-@Composable
 private fun ResultStatsRow(phase: WordRushPhase.Result) {
     val motion = Theme.motion
     val scoreAnim = remember { Animatable(0f) }
@@ -264,7 +226,6 @@ private fun ResultStatsRow(phase: WordRushPhase.Result) {
         ResultStatColumn(
             value = scoreAnim.value.toInt().toString(),
             label = stringResource(Res.string.word_rush_points),
-            color = MaterialTheme.colorScheme.primary,
         )
         ResultStatColumn(
             value = stringResource(
@@ -273,17 +234,14 @@ private fun ResultStatsRow(phase: WordRushPhase.Result) {
                 phase.totalQuestions,
             ),
             label = stringResource(Res.string.word_rush_correct_label),
-            color = AppColors.accentAmber,
         )
         ResultStatColumn(
             value = "${(accuracyAnim.value * 100).toInt()}%",
             label = stringResource(Res.string.word_rush_accuracy),
-            color = MaterialTheme.colorScheme.secondary,
         )
         ResultStatColumn(
             value = LexiconFormatters.secondsOneDecimal(speedAnim.value.toLong()),
             label = stringResource(Res.string.word_rush_avg_speed),
-            color = MaterialTheme.colorScheme.tertiary,
         )
     }
 }
@@ -353,69 +311,30 @@ private fun ResultNewBestBadge(isNewBest: Boolean) {
     }
 }
 
+/** The words just missed are the best next step; without any, another round is. */
 @Composable
-private fun ResultActions(onPlayAgain: () -> Unit, onDismiss: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
-    ) {
-        Button(
-            onClick = onDismiss,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-            shape = RoundedCornerShape(Theme.shapes.pill),
-            modifier = Modifier.weight(1f),
-        ) {
-            Text(
-                text = stringResource(Res.string.close),
-                maxLines = 1,
-                modifier = Modifier.padding(vertical = Theme.spacing.xs),
-            )
-        }
+private fun ResultActions(
+    misses: List<WordRushMiss>,
+    onPlayAgain: () -> Unit,
+    onReviewMissed: (List<Long>) -> Unit,
+) {
+    val missedIds = remember(misses) { misses.map(WordRushMiss::wordId).distinct() }
+    if (missedIds.isEmpty()) {
         PrimaryButton(
             text = stringResource(Res.string.word_rush_play_again),
             onClick = onPlayAgain,
-            modifier = Modifier.weight(1.5f),
+            modifier = Modifier.fillMaxWidth(),
         )
+        return
     }
-}
-
-/**
- * Reaction shown inline in the layout (takes space, never overlaps stats below).
- * Excellent tier is celebrated by confetti particles — no inline reaction needed.
- */
-@Composable
-private fun ResultReaction(tier: ResultTier) {
-    val icon = when (tier) {
-        ResultTier.Excellent -> return
-        ResultTier.Average -> Icons.Rounded.ThumbUp
-        ResultTier.Poor -> Icons.Rounded.FitnessCenter
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        PrimaryButton(
+            text = pluralStringResource(Res.plurals.word_rush_review_missed, missedIds.size, missedIds.size),
+            onClick = { onReviewMissed(missedIds) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(onClick = onPlayAgain) { Text(stringResource(Res.string.word_rush_play_again)) }
     }
-    val scale = remember { Animatable(0.4f) }
-    LaunchedEffect(Unit) { scale.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 300f)) }
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(start = Theme.spacing.md)
-            .size(40.dp)
-            .graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-            },
-    )
-}
-
-/**
- * Confetti-only overlay. Particle/full-screen animations that are purely decorative:
- * they draw over content but don't visually block legibility or intercept touch events.
- */
-@Composable
-private fun ResultConfettiOverlay(isNewBest: Boolean, tier: ResultTier) {
-    if (isNewBest || tier == ResultTier.Excellent) ConfettiOverlay(modifier = Modifier.fillMaxSize())
 }
 
 @Composable
@@ -502,13 +421,12 @@ private fun MissedWordRow(miss: WordRushMiss) {
 }
 
 @Composable
-private fun ResultStatColumn(value: String, label: String, color: Color) {
+private fun ResultStatColumn(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = color.legible(),
         )
         Spacer(Modifier.height(Theme.spacing.xxs))
         Text(

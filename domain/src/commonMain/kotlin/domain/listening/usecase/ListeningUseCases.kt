@@ -19,15 +19,19 @@ import domain.listening.model.VoiceStatus
 import domain.listening.repository.IListeningSettingsRepository
 import domain.tag.repository.ITagRepository
 import domain.tts.repository.ITtsRepository
+import domain.word.model.DailyPlan
 import domain.word.model.LearningStage
 import domain.word.model.Word
 import domain.word.repository.IWordRepository
+import kotlin.random.Random
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.TimeZone
 import utils.Language
-import kotlin.random.Random
 
 class ObserveListeningSettingsUseCase(
     private val repository: IListeningSettingsRepository,
@@ -58,18 +62,20 @@ class ObserveListeningOptionsUseCase(
     private val wordRepository: IWordRepository,
     private val tagRepository: ITagRepository,
     private val observeLearningFocus: ObserveLearningFocusUseCase,
+    /** The learner's pace: today's words depend on it. */
+    private val dailyGoal: Flow<Int> = flowOf(DailyPlan.DEFAULT_PACE),
 ) : NoParamFlowUseCase<ListeningOptions> {
     override fun invoke(params: Unit): Flow<ListeningOptions> = combine(
         wordRepository.getAllWords(),
-        wordRepository.getDueCards(),
+        dailyGoal,
         tagRepository.getTags(),
         observeLearningFocus(),
-    ) { all, due, tags, focus ->
+    ) { all, pace, tags, focus ->
         val words = all.filterBy(focus)
         val byStage = words.groupingBy { LearningStage.fromLevel(it.level) }.eachCount()
         val byTag = words.flatMap(Word::tagIds).groupingBy { it }.eachCount()
         ListeningOptions(
-            dueCount = due.filterBy(focus).size,
+            todayCount = todaysWords(words, pace).size,
             allCount = words.size,
             levels = LearningStage.entries.mapNotNull { stage ->
                 byStage[stage]?.let { ListeningLevelOption(stage, it) }
@@ -83,18 +89,20 @@ class ObserveListeningOptionsUseCase(
 
 /**
  * Picks the words for a session from [ListeningSelection]: the source's words in the learning
- * focus (due ones most overdue first, the rest newest first), optionally shuffled, then capped.
+ * focus (today's in session order, the rest newest first), optionally shuffled, then capped.
  */
 class BuildListeningQueueUseCase(
     private val wordRepository: IWordRepository,
     private val observeLearningFocus: ObserveLearningFocusUseCase,
+    private val dailyGoal: Flow<Int> = flowOf(DailyPlan.DEFAULT_PACE),
     private val random: Random = Random.Default,
 ) : UseCase<ListeningSelection, List<Word>> {
 
     override suspend fun invoke(params: ListeningSelection): Try<List<Word>> = Try {
         val focus = observeLearningFocus().first()
         val words = when (val source = params.source) {
-            ListeningSource.Due -> wordRepository.getDueCards().first().filterBy(focus)
+            ListeningSource.Today ->
+                todaysWords(wordRepository.getAllWords().first().filterBy(focus), dailyGoal.first())
             ListeningSource.All -> newestFirst(focus)
             is ListeningSource.Level -> newestFirst(focus).filter { LearningStage.fromLevel(it.level) == source.stage }
             is ListeningSource.Tag -> newestFirst(focus).filter { source.tagId in it.tagIds }
@@ -106,6 +114,9 @@ class BuildListeningQueueUseCase(
     private suspend fun newestFirst(focus: LearningFocus): List<Word> =
         wordRepository.getAllWords().first().filterBy(focus).sortedByDescending(Word::dateAdded)
 }
+
+private fun todaysWords(words: List<Word>, pace: Int): List<Word> =
+    DailyPlan.today(words, pace, Clock.System.now().toEpochMilliseconds(), TimeZone.currentSystemDefault()).words
 
 /** Reports, per language in [words], whether a voice model is ready, downloadable, or unavailable. */
 class CheckListeningVoicesUseCase(

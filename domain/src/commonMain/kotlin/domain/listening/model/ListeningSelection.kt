@@ -4,8 +4,8 @@ import domain.word.model.LearningStage
 
 /** Which words a listening session plays. */
 sealed interface ListeningSource {
-    /** Words due for review now, most overdue first. */
-    data object Due : ListeningSource
+    /** What today's plan still holds, in session order: the same words, and number, Today shows. */
+    data object Today : ListeningSource
 
     /** Every word in the learning focus, newest first. */
     data object All : ListeningSource
@@ -17,8 +17,8 @@ sealed interface ListeningSource {
 
 /** What to listen to: [source], capped at [limit] words ([LIMIT_ALL] for no cap), optionally shuffled. */
 data class ListeningSelection(
-    val source: ListeningSource = ListeningSource.Due,
-    val limit: Int = DEFAULT_LIMIT,
+    val source: ListeningSource = ListeningSource.Today,
+    val limit: Int = LIMIT_ALL,
     val shuffle: Boolean = false,
 ) {
     /** How many words a session plays when [available] words match the source. */
@@ -26,7 +26,9 @@ data class ListeningSelection(
 
     companion object {
         const val LIMIT_ALL = 0
-        const val DEFAULT_LIMIT = 20
+
+        /** Cap when an uncapped selection falls back to the whole library. */
+        const val FALLBACK_LIMIT = 20
         val LIMIT_OPTIONS = listOf(10, 20, 30, 50)
     }
 }
@@ -37,7 +39,7 @@ data class ListeningTagOption(val tagId: Long, val name: String, val count: Int)
 
 /** Word counts per source within the learning focus; levels and tags without words are left out. */
 data class ListeningOptions(
-    val dueCount: Int = 0,
+    val todayCount: Int = 0,
     val allCount: Int = 0,
     val levels: List<ListeningLevelOption> = emptyList(),
     val tags: List<ListeningTagOption> = emptyList(),
@@ -45,7 +47,7 @@ data class ListeningOptions(
     val hasWords: Boolean get() = allCount > 0
 
     fun count(source: ListeningSource): Int = when (source) {
-        ListeningSource.Due -> dueCount
+        ListeningSource.Today -> todayCount
         ListeningSource.All -> allCount
         is ListeningSource.Level -> levels.firstOrNull { it.stage == source.stage }?.count ?: 0
         is ListeningSource.Tag -> tags.firstOrNull { it.tagId == source.tagId }?.count ?: 0
@@ -53,8 +55,19 @@ data class ListeningOptions(
 
     /**
      * The selection to offer: [selection] as saved, unless its source has no words right now
-     * (nothing due today, a deleted tag) — then every word, so the start button always works.
+     * (today is done, a deleted tag) — then some of every word, so the start button always works.
      */
     fun resolve(selection: ListeningSelection): ListeningSelection =
-        if (count(selection.source) > 0) selection else selection.copy(source = ListeningSource.All)
+        if (count(selection.source) > 0) {
+            selection
+        } else {
+            selection.copy(
+                source = ListeningSource.All,
+                limit = if (selection.limit == ListeningSelection.LIMIT_ALL) {
+                    ListeningSelection.FALLBACK_LIMIT
+                } else {
+                    selection.limit
+                },
+            )
+        }
 }

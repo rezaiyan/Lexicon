@@ -29,6 +29,7 @@ data class WordRushQuestion(
 
 /** A question the player got wrong or ran out of time on. [chosenAnswer] is null on time-out. */
 data class WordRushMiss(
+    val wordId: Long,
     val prompt: String,
     val correctAnswer: String,
     val chosenAnswer: String?,

@@ -161,6 +161,7 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
             properties = FullScreenProperties(
                 dismissOnBackPress = false,
                 isNavigationBarsPaddingEnabled = true,
+                container = FullScreenContainer.Background,
             ),
         ) { navigator ->
             // No `by` — stateHolder is passed directly to WordRushGameScreen,
@@ -181,6 +182,11 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
                 onPlayAgain = wordRushViewModel::startGame,
                 onPause = wordRushViewModel::pause,
                 onResume = wordRushViewModel::resume,
+                onReviewMissed = { wordIds ->
+                    wordRushViewModel.dismiss()
+                    navigator.dismiss()
+                    openReviewScreen(ReviewSource.ByWords(wordIds))
+                },
                 onDismiss = {
                     wordRushViewModel.dismiss()
                     navigator.dismiss()

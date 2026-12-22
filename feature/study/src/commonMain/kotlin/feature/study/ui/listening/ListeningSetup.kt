@@ -1,12 +1,5 @@
 package feature.study.ui.listening
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -20,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.FilterChipDefaults
@@ -29,21 +21,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import components.BrandFilterChip
 import components.BrandSegmentedRow
 import components.PrimaryButton
 import components.WordStage
-import components.sheet.SheetGroup
 import components.sheet.SheetSectionLabel
 import domain.listening.model.ListeningOptions
 import domain.listening.model.ListeningOrder
@@ -51,9 +36,9 @@ import domain.listening.model.ListeningSelection
 import domain.listening.model.ListeningSettings
 import domain.listening.model.ListeningSource
 import feature.study.listening.ListeningState
+import feature.study.ui.components.FoldedGroup
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.listening_all_summary
-import lexicon.resources.generated.resources.listening_due_summary
 import lexicon.resources.generated.resources.listening_estimate
 import lexicon.resources.generated.resources.listening_order_translation_first
 import lexicon.resources.generated.resources.listening_order_word_first
@@ -64,22 +49,22 @@ import lexicon.resources.generated.resources.listening_setup_playback
 import lexicon.resources.generated.resources.listening_setup_words
 import lexicon.resources.generated.resources.listening_shuffle
 import lexicon.resources.generated.resources.listening_source_all
-import lexicon.resources.generated.resources.listening_source_due
 import lexicon.resources.generated.resources.listening_source_level
 import lexicon.resources.generated.resources.listening_source_tag
+import lexicon.resources.generated.resources.listening_source_today
 import lexicon.resources.generated.resources.listening_start
 import lexicon.resources.generated.resources.listening_times
+import lexicon.resources.generated.resources.listening_today_summary
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
 private const val MS_PER_MINUTE = 60_000L
 private const val MS_PER_SECOND = 1_000L
-private const val CHEVRON_EXPANDED_DEGREES = 180f
 
 /** The four kinds of source, one segment each; the specific level or tag is picked with chips below. */
 private enum class SourceKind(val label: StringResource) {
-    DUE(Res.string.listening_source_due),
+    TODAY(Res.string.listening_source_today),
     ALL(Res.string.listening_source_all),
     LEVEL(Res.string.listening_source_level),
     TAG(Res.string.listening_source_tag),
@@ -87,7 +72,7 @@ private enum class SourceKind(val label: StringResource) {
 
 private val ListeningSource.kind: SourceKind
     get() = when (this) {
-        ListeningSource.Due -> SourceKind.DUE
+        ListeningSource.Today -> SourceKind.TODAY
         ListeningSource.All -> SourceKind.ALL
         is ListeningSource.Level -> SourceKind.LEVEL
         is ListeningSource.Tag -> SourceKind.TAG
@@ -144,7 +129,7 @@ private fun SourcePicker(
 ) {
     val kinds = SourceKind.entries.filter { kind ->
         when (kind) {
-            SourceKind.DUE, SourceKind.ALL -> true
+            SourceKind.TODAY, SourceKind.ALL -> true
             SourceKind.LEVEL -> options.levels.isNotEmpty()
             SourceKind.TAG -> options.tags.isNotEmpty()
         }
@@ -152,11 +137,11 @@ private fun SourcePicker(
     BrandSegmentedRow(
         labels = kinds.map { stringResource(it.label) },
         selectedIndex = kinds.indexOf(source.kind),
-        enabled = { index -> kinds[index] != SourceKind.DUE || options.dueCount > 0 },
+        enabled = { index -> kinds[index] != SourceKind.TODAY || options.todayCount > 0 },
         onSelect = { index ->
             // Switching kind lands on its first option (levels lowest first, tags alphabetical).
             when (kinds[index]) {
-                SourceKind.DUE -> onSourceSelected(ListeningSource.Due)
+                SourceKind.TODAY -> onSourceSelected(ListeningSource.Today)
                 SourceKind.ALL -> onSourceSelected(ListeningSource.All)
                 SourceKind.LEVEL -> if (source !is ListeningSource.Level) {
                     options.levels.firstOrNull()?.let { onSourceSelected(ListeningSource.Level(it.stage)) }
@@ -169,7 +154,7 @@ private fun SourcePicker(
     )
 
     when (source) {
-        ListeningSource.Due -> SourceHint(stringResource(Res.string.listening_due_summary, options.dueCount))
+        ListeningSource.Today -> SourceHint(stringResource(Res.string.listening_today_summary, options.todayCount))
         ListeningSource.All -> SourceHint(stringResource(Res.string.listening_all_summary, options.allCount))
         is ListeningSource.Level -> ChipFlow {
             options.levels.forEach { level ->
@@ -241,55 +226,20 @@ private fun ShuffleToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit) 
 // Playback
 // ---------------------------------------------------------------------------
 
-/** Collapsed to a one-line summary: these are set once and rarely touched again. */
 @Composable
 private fun PlaybackSection(settings: ListeningSettings, speechRate: Float, actions: ListeningActions) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    val chevronRotation by animateFloatAsState(if (expanded) CHEVRON_EXPANDED_DEGREES else 0f)
-    SheetGroup {
-        Row(
+    FoldedGroup(
+        title = stringResource(Res.string.listening_setup_playback),
+        summary = playbackSummary(settings, speechRate),
+    ) {
+        ListeningSettingsRows(
+            settings = settings,
+            speechRate = speechRate,
+            actions = actions,
             modifier = Modifier
-                .fillMaxWidth()
-                .clickable(role = Role.Button) { expanded = !expanded }
-                .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(Res.string.listening_setup_playback),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = playbackSummary(settings, speechRate),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Icon(
-                Icons.Rounded.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.rotate(chevronRotation),
-            )
-        }
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut(),
-        ) {
-            ListeningSettingsRows(
-                settings = settings,
-                speechRate = speechRate,
-                actions = actions,
-                modifier = Modifier
-                    .padding(horizontal = Theme.spacing.sm)
-                    .padding(bottom = Theme.spacing.sm),
-            )
-        }
+                .padding(horizontal = Theme.spacing.sm)
+                .padding(bottom = Theme.spacing.sm),
+        )
     }
 }
 

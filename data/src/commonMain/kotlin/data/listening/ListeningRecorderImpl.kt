@@ -63,7 +63,7 @@ class ListeningRecorderImpl(
 fun ListeningSessionRecord.toSyncRequest() = SyncListeningSessionRequest(
     clientSessionId = clientSessionId,
     source = when (selection.source) {
-        ListeningSource.Due -> "due"
+        ListeningSource.Today -> "due"
         ListeningSource.All -> "all"
         is ListeningSource.Level -> "level"
         is ListeningSource.Tag -> "tag"
@@ -71,7 +71,7 @@ fun ListeningSessionRecord.toSyncRequest() = SyncListeningSessionRequest(
     sourceDetail = when (val source = selection.source) {
         is ListeningSource.Level -> source.stage.name
         is ListeningSource.Tag -> source.tagId.toString()
-        ListeningSource.Due, ListeningSource.All -> null
+        ListeningSource.Today, ListeningSource.All -> null
     },
     order = order.name.lowercase(),
     repeatCount = repeatCount,

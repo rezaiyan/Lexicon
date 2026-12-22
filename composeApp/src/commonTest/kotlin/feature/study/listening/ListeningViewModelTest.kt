@@ -15,13 +15,12 @@ import domain.listening.usecase.SaveListeningSettingsUseCase
 import domain.settings.usecase.ObserveSpeechRateUseCase
 import domain.settings.usecase.SetTtsSpeechRateUseCase
 import domain.study.usecase.GenerateSessionIdUseCase
+import domain.tag.model.Tag
 import domain.tts.usecase.DownloadTtsModelUseCase
 import domain.tts.usecase.SpeakWordUseCase
 import domain.tts.usecase.StopSpeakingUseCase
-import domain.tag.model.Tag
+import domain.word.model.DailyPlan
 import domain.word.model.Word
-import feature.study.listening.playback.ListeningPlaybackController
-import feature.study.listening.playback.ListeningPlayerVisibility
 import fakes.FakeAnalyticsTracker
 import fakes.FakeLearningFocusRepository
 import fakes.FakeListeningRecorder
@@ -30,6 +29,16 @@ import fakes.FakeSettingsRepository
 import fakes.FakeTagRepository
 import fakes.FakeTtsRepository
 import fakes.FakeWordRepository
+import feature.study.listening.playback.ListeningPlaybackController
+import feature.study.listening.playback.ListeningPlayerVisibility
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,14 +52,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import utils.Language
-import kotlin.random.Random
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 class ListeningViewModelTest {
 
@@ -114,7 +115,7 @@ class ListeningViewModelTest {
         val settings = FakeSettingsRepository()
         val observeFocus = ObserveLearningFocusUseCase(wordRepository, FakeLearningFocusRepository(LearningFocus.All))
         return ListeningViewModel(
-            buildQueue = BuildListeningQueueUseCase(wordRepository, observeFocus, Random(1)),
+            buildQueue = BuildListeningQueueUseCase(wordRepository, observeFocus, random = Random(1)),
             checkVoices = CheckListeningVoicesUseCase(ttsRepository),
             downloadVoice = DownloadTtsModelUseCase(ttsRepository),
             playback = createController(),
@@ -436,11 +437,11 @@ class ListeningViewModelTest {
     }
 
     @Test
-    fun `default session is not capped at the daily goal`() = runTest(dispatcher) {
+    fun `default session is exactly the words of today`() = runTest(dispatcher) {
         givenDueWords(*(1..25).toList().toIntArray())
         val viewModel = startedViewModel()
 
-        assertEquals(ListeningSelection.DEFAULT_LIMIT, viewModel.active.session.words.size)
+        assertEquals(DailyPlan.DEFAULT_PACE, viewModel.active.session.words.size)
     }
 
     @Test
@@ -449,6 +450,7 @@ class ListeningViewModelTest {
         val viewModel = createViewModel()
         runCurrent()
 
+        viewModel.selectSource(ListeningSource.All)
         viewModel.setWordLimit(50)
         runCurrent()
         assertEquals(50, viewModel.currentState.sessionSize)
@@ -479,8 +481,9 @@ class ListeningViewModelTest {
     }
 
     @Test
-    fun `nothing due falls back to every word`() = runTest(dispatcher) {
+    fun `a finished day falls back to every word`() = runTest(dispatcher) {
         wordRepository.storedWords = mutableListOf(word(1), word(2))
+            .mapTo(mutableListOf()) { it.copy(lastReviewDate = 1L, nextReviewDate = Long.MAX_VALUE) }
         val viewModel = createViewModel()
         runCurrent()
 
@@ -531,7 +534,7 @@ class ListeningViewModelTest {
         assertEquals(listOf(1, 2), record.heardWords.map { it.wordId })
         assertEquals(listOf("en" to "de", "en" to "de"), record.heardWords.map { it.sourceLanguage to it.targetLanguage })
         assertEquals(2, record.plannedWords)
-        assertEquals(ListeningSource.Due, record.selection.source)
+        assertEquals(ListeningSource.Today, record.selection.source)
         assertEquals(0, record.wordsSkipped)
         assertEquals(0, record.pauseCount)
     }
