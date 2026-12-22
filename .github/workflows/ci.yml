@@ -61,6 +61,8 @@ env:
   REVENUECAT_ANDROID_KEY: ${{ secrets.REVENUECAT_ANDROID_KEY }}
   REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
   FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+  # Google's sign-in prompt shows this domain. Caddy proxies /__/auth/* on it to Firebase.
+  FIREBASE_AUTH_DOMAIN: lexicon.alirezaiyan.com
 
 jobs:
   changes:
