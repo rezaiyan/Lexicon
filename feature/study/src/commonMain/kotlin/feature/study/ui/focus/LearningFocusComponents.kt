@@ -41,6 +41,7 @@ import lexicon.resources.generated.resources.focus_language_counts
 import lexicon.resources.generated.resources.focus_nudge_message
 import lexicon.resources.generated.resources.focus_nudge_switch
 import lexicon.resources.generated.resources.focus_on
+import lexicon.resources.generated.resources.moved_note
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
@@ -182,7 +183,15 @@ fun FocusIntroCard(
     languageCount: Int,
     onGotIt: () -> Unit,
     modifier: Modifier = Modifier,
-) {
+) = NoteCard(stringResource(Res.string.focus_intro_message, languageCount), onGotIt, modifier)
+
+/** Tells an existing learner once where things went when the tabs changed. */
+@Composable
+fun MovedNoteCard(onGotIt: () -> Unit, modifier: Modifier = Modifier) =
+    NoteCard(stringResource(Res.string.moved_note), onGotIt, modifier)
+
+@Composable
+private fun NoteCard(text: String, onGotIt: () -> Unit, modifier: Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -192,7 +201,7 @@ fun FocusIntroCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = stringResource(Res.string.focus_intro_message, languageCount),
+            text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),

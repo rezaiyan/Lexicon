@@ -6,11 +6,9 @@
     <string name="version">Version %1$d</string>
     
     <!-- Time-based Greetings -->
-    <string name="greeting_midnight">Brûler l'huile de minuit?</string>
-    <string name="greeting_morning">Bonjour!</string>
-    <string name="greeting_afternoon">Bon après-midi!</string>
-    <string name="greeting_evening">Bonsoir!</string>
-    <string name="greeting_night">Bonne nuit!</string>
+    <string name="greeting_morning">Bonjour</string>
+    <string name="greeting_afternoon">Bon après-midi</string>
+    <string name="greeting_evening">Bonsoir</string>
     
     <!-- Common -->
     <string name="cancel">Annuler</string>
@@ -21,8 +19,6 @@
     <string name="logout">Déconnexion</string>
     
     <!-- Navigation -->
-    <string name="profile">Profil</string>
-    <string name="study">Étude</string>
     <string name="settings">Paramètres</string>
     
     <!-- Settings Screen -->
@@ -93,7 +89,6 @@
     <string name="total_words">Total de mots</string>
     <string name="cards_due_for_review">%1$d cartes à réviser</string>
     <string name="start_review">Commencer la révision</string>
-    <string name="learning_stages">Étapes d'apprentissage</string>
     <string name="import_words">Importer des mots</string>
     <string name="choose_import_method">Comment veux-tu ajouter des mots ?</string>
     <string name="generating_daily_insight">Génération de ton aperçu quotidien...</string>
@@ -582,7 +577,6 @@
     <string name="tts_voice_switch_hint">Choisir une autre voix la télécharge et remplace la voix actuelle.</string>
 
     <!-- Word Rush -->
-    <string name="word_rush_best_streak">Meilleure série : %1$d</string>
     <string name="word_rush_add_words">Ajoute au moins 4 mots pour jouer</string>
     <string name="word_rush_score">Score</string>
     <string name="word_rush_streak">Série</string>
@@ -598,7 +592,6 @@
     <string name="word_rush_grade_b">Bon travail !</string>
     <string name="word_rush_grade_c">Continue à pratiquer !</string>
     <string name="word_rush_grade_d">N'abandonne pas !</string>
-    <string name="word_rush_combo_hint">Jusqu'à x5 de bonus combo !</string>
     <string name="word_rush_loading">Mélange de tes mots…</string>
     <string name="word_rush_error_title">Impossible de lancer Word Rush</string>
     <string name="word_rush_error_body">Il te faut au moins 4 mots différents dans ton objectif d'apprentissage pour jouer.</string>
@@ -667,7 +660,6 @@
     <string name="ask_tag_before_review_subtitle">Choisir une étiquette à chaque début de révision</string>
     <string name="search_tags">Rechercher des étiquettes</string>
     <string name="no_tags_match">Aucune étiquette ne correspond à « %1$s »</string>
-    <string name="insights_tab">Statistiques</string>
     <plurals name="word_count_label">
         <item quantity="one">%1$d mot</item>
         <item quantity="other">%1$d mots</item>
@@ -679,9 +671,6 @@
     <string name="insights_forecast_tomorrow">Demain %1$d</string>
     <string name="insights_forecast_busiest">Jour le plus chargé %1$d</string>
     <string name="insights_forecast_review_now">Réviser</string>
-    <string name="insights_hardest_right">%1$d% justes</string>
-    <string name="insights_review_hardest">Réviser ces %1$d</string>
-    <string name="insights_coach_this_week">Cette semaine</string>
     <string name="insights_coach_reviews">Révisions</string>
     <string name="insights_coach_accuracy">Précision</string>
     <string name="insights_coach_leveled_up">Mots montés de niveau</string>
@@ -691,14 +680,10 @@
     <string name="insights_coach_change_points_up">▲ %1$d points de plus que la semaine dernière</string>
     <string name="insights_coach_change_points_down">▼ %1$d points de moins que la semaine dernière</string>
     <string name="insights_coach_change_same">Comme la semaine dernière</string>
-    <string name="insights_coach_streak">Série de %1$d jours</string>
-    <string name="insights_coach_next_steps">Tes prochaines étapes</string>
     <string name="insights_coach_dismiss">Masquer pour aujourd'hui</string>
     <string name="insights_coach_more_words">+%1$d de plus</string>
     <string name="insights_coach_reminder_at">Chaque jour à %1$s</string>
     <string name="insights_coach_reminder_on">Rappel quotidien activé</string>
-    <string name="insights_coach_section_words">Tes mots</string>
-    <string name="insights_coach_hardest">Les plus difficiles en ce moment</string>
     <string name="insights_coach_updated_just_now">Mis à jour à l'instant</string>
     <string name="insights_coach_updated_minutes">Mis à jour il y a %1$d min</string>
     <string name="insights_coach_updated_hours">Mis à jour il y a %1$d h</string>
@@ -750,7 +735,6 @@
         <item quantity="one">Voir un exemple · %1$d crédit</item>
         <item quantity="other">Voir un exemple · %1$d crédits</item>
     </plurals>
-    <string name="study_today_count">%1$s aujourd’hui</string>
     <string name="study_change_pace">Changer le rythme</string>
     <string name="pace_title">Ton rythme</string>
     <string name="pace_subtitle">Nombre de nouveaux mots par jour. Les révisions passent toujours en premier : rien ne s’accumule après une pause.</string>
@@ -758,10 +742,6 @@
     <plurals name="study_reserve">
         <item quantity="one">%1$d nouveau mot en attente · %2$d par jour</item>
         <item quantity="other">%1$d nouveaux mots en attente · %2$d par jour</item>
-    </plurals>
-    <plurals name="study_catch_up">
-        <item quantity="one">Rattrapage · encore environ %1$d jour. Les nouveaux mots attendent jusque-là.</item>
-        <item quantity="other">Rattrapage · encore environ %1$d jours. Les nouveaux mots attendent jusque-là.</item>
     </plurals>
     <string name="import_pace_today">Ils commencent tous aujourd’hui.</string>
     <string name="import_pace_label">Mots par jour</string>
@@ -772,30 +752,13 @@
     <string name="today_title">Aujourd'hui</string>
     <string name="today_first_subtitle">Environ deux minutes. Découvre chaque mot, puis essaie de le retrouver.</string>
     <string name="today_start">Commencer</string>
-    <string name="today_step_review_done">Révisions faites</string>
-    <string name="today_step_meet_done">Nouveaux mots du jour faits</string>
     <string name="today_step_meet_paused">Les nouveaux mots attendent que tu rattrapes ton retard</string>
-    <string name="today_step_use">Utilise-les dans un jeu rapide</string>
-    <string name="today_step_use_done">Mots utilisés aujourd'hui</string>
     <string name="today_minutes">env. %1$d min</string>
-    <string name="today_skip">Passer aujourd'hui</string>
-    <string name="today_play">Jouer une partie</string>
     <string name="today_done_title">C'est fait pour aujourd'hui</string>
     <string name="today_tomorrow">Demain : %1$d à réviser · %2$d nouveaux</string>
-    <string name="today_catch_up_title">Rattrapage en quelques jours légers</string>
-    <string name="today_day_today">Aujourd'hui</string>
-    <string name="today_day_n">Jour %1$d</string>
     <plurals name="today_first_title">
         <item quantity="one">Apprenons ton premier mot</item>
         <item quantity="other">Apprenons tes %1$d premiers mots</item>
-    </plurals>
-    <plurals name="today_step_review">
-        <item quantity="one">Réviser %1$d mot</item>
-        <item quantity="other">Réviser %1$d mots</item>
-    </plurals>
-    <plurals name="today_step_meet">
-        <item quantity="one">Découvrir %1$d nouveau mot</item>
-        <item quantity="other">Découvrir %1$d nouveaux mots</item>
     </plurals>
     <string name="review_meet_next">Compris, mot suivant</string>
     <plurals name="settings_pace_subtitle">
@@ -824,30 +787,11 @@
     <string name="review_reminders_enabled">Rappel prévu à ton meilleur moment pour étudier</string>
     <string name="languages">Langues</string>
     <string name="member_since">Membre depuis %1$s</string>
-    <string name="words_label">mots</string>
     <string name="due_count">%1$s prêts</string>
     <string name="skip_tag_selector_label">Ne plus demander, toujours réviser tous les mots</string>
     <string name="cards_waiting">%1$d cartes t'attendent</string>
-    <string name="all_caught_up">Tout est à jour ! Bravo.</string>
     <string name="greeting_subtitle">Prêt à maîtriser plus de mots ?</string>
-    <string name="making_great_progress">Sur ta lancée !</string>
-    <string name="progress_subtitle">Ton vocabulaire se renforce à chaque session.</string>
     <string name="view_stats">Voir les stats</string>
-    <string name="ready_to_learn">Prêt à apprendre ?</string>
-    <string name="ready_to_learn_subtitle">Importe au moins 5 mots pour débloquer ta première révision !</string>
-    <string name="lets_go">C'est parti !</string>
-    <string name="almost_a_master">Tout près !</string>
-    <string name="almost_a_master_subtitle">Encore quelques mots pour une maîtrise complète !</string>
-    <string name="getting_started">Bien parti !</string>
-    <string name="getting_started_subtitle">Le plus dur, c'est de commencer, et c'est fait !</string>
-    <string name="building_foundation">Ça prend de l'élan !</string>
-    <string name="building_foundation_subtitle">Ta pratique paie. Les mots commencent à rester !</string>
-    <string name="over_halfway">À mi-chemin !</string>
-    <string name="over_halfway_subtitle">Plus de la moitié maîtrisée. Le meilleur reste à venir !</string>
-    <string name="strong_knowledge">Tu assures !</string>
-    <string name="strong_knowledge_subtitle">Dernière ligne droite : la maîtrise est à portée de main !</string>
-    <string name="fully_mastered">Maître des mots !</string>
-    <string name="fully_mastered_subtitle">Chaque mot est maîtrisé. Tu l'as bien mérité !</string>
     <string name="queue_is_empty">File vide</string>
     <string name="everything_reviewed">Tout est révisé !</string>
     <string name="refresh">Actualiser</string>
@@ -873,8 +817,6 @@
     <string name="word_added_count_singular">1 mot ajouté</string>
     <string name="error_with_message">Erreur : %1$d</string>
     <string name="tag_manager">Gestion des étiquettes</string>
-    <string name="tag_manager_subtitle">Organise tes mots avec des étiquettes</string>
-    <string name="tags">Étiquettes</string>
     <string name="new_tag">Nouvelle étiquette</string>
     <string name="tag_name_hint">Nom de l'étiquette</string>
     <string name="create_tag">Créer l'étiquette</string>
@@ -926,8 +868,6 @@
     <string name="sort_level_desc">Étape ↓</string>
     <string name="filter_language">Langue</string>
     <string name="filter_all_languages">Toutes les langues</string>
-    <string name="filter_level">Étape</string>
-    <string name="filter_all_levels">Toutes les étapes</string>
     <string name="word_count_format">%1$d mots</string>
     <string name="word_count_filtered_format">%1$d mots sur %2$d</string>
     <string name="selected_format">%1$d sélectionnés</string>
@@ -1086,9 +1026,7 @@
     <string name="paywall_feature_ai_credits_desc">Scanne des pages avec ton appareil photo et obtiens des listes de mots sur n'importe quel sujet. Rechargés chaque mois.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Mode écoute</string>
-    <string name="listening_card_subtitle">Écoute mains libres, par étape ou étiquette</string>
     <string name="listening_card_action">Écouter</string>
-    <string name="listening_card_add_words">Ajoute quelques mots pour commencer à écouter</string>
     <string name="listening_loading">Préparation de tes mots…</string>
     <string name="listening_empty_title">Rien à écouter pour l'instant</string>
     <string name="listening_empty_subtitle">Ajoute quelques mots et reviens.</string>
@@ -1267,7 +1205,6 @@
     <string name="ai_wizard_or_topics">Ou choisis des sujets</string>
     <string name="ai_action_with_cost">%1$s · %2$s</string>
     <string name="conversation_title">Parler avec un partenaire</string>
-    <string name="conversation_card_subtitle">Pratique de conversation en mains libres</string>
     <string name="conversation_setup_intro">Parle à voix haute dans la langue que tu apprends. Ton partenaire écoute, répond et fait vivre la discussion.</string>
     <string name="conversation_setup_language">Langue</string>
     <string name="conversation_setup_level">Ton niveau</string>
@@ -1381,5 +1318,57 @@
     <plurals name="today_words_known">
         <item quantity="one">%1$d mot acquis</item>
         <item quantity="other">%1$d mots acquis</item>
+    </plurals>
+    <string name="today_day_done">Journée finie</string>
+    <string name="today_start_streak">Lance une série aujourd'hui</string>
+    <string name="today_nothing_due">Rien à réviser aujourd'hui</string>
+    <string name="today_play_title">Encore envie de jouer ?</string>
+    <string name="today_play_body">Word Rush, 2 min. Juste pour le plaisir.</string>
+    <string name="today_empty_title">Ajoute tes premiers mots</string>
+    <string name="today_empty_body">Cinq suffisent pour commencer. On en fait de courtes séries que tu peux finir.</string>
+    <string name="moved_note">Du changement : les jeux et l'écoute sont dans Pratique. Tes progrès, le classement et les réglages sont dans Toi.</string>
+    <string name="you_tab">Toi</string>
+    <string name="practice_listening">Écoute</string>
+    <string name="practice_partner">Partenaire</string>
+    <string name="practice_word_rush_line">Un jeu rapide</string>
+    <string name="practice_word_rush_reason">Deux minutes, tes mots, contre la montre.</string>
+    <string name="practice_listening_line">Mains libres, partout</string>
+    <string name="practice_partner_line">Parle à voix haute, 5 min</string>
+    <string name="practice_partner_reason">Tes mots sont solides. Utilise-les cinq minutes à voix haute.</string>
+    <string name="practice_by_tag">Étudier par étiquette</string>
+    <string name="practice_by_stage">Étudier par étape</string>
+    <string name="you_next_milestone">Encore %1$d pour atteindre %2$d</string>
+    <string name="you_leaderboard_line">Vois où tu en es</string>
+    <plurals name="today_words_today">
+        <item quantity="one">%1$d mot aujourd'hui</item>
+        <item quantity="other">%1$d mots aujourd'hui</item>
+    </plurals>
+    <plurals name="today_words_left">
+        <item quantity="one">Encore %1$d mot</item>
+        <item quantity="other">Encore %1$d mots</item>
+    </plurals>
+    <plurals name="today_words_done">
+        <item quantity="one">%1$d mot fait aujourd'hui</item>
+        <item quantity="other">%1$d mots faits aujourd'hui</item>
+    </plurals>
+    <plurals name="practice_shaky">
+        <item quantity="one">%1$d de tes mots est fragile. Une série de deux minutes le consolidera.</item>
+        <item quantity="other">%1$d de tes mots sont fragiles. Une série de deux minutes les consolidera.</item>
+    </plurals>
+    <plurals name="practice_hardest">
+        <item quantity="one">Ton mot le plus dur</item>
+        <item quantity="other">Tes %1$d plus durs</item>
+    </plurals>
+    <plurals name="you_words_known">
+        <item quantity="one">mot acquis</item>
+        <item quantity="other">mots acquis</item>
+    </plurals>
+    <plurals name="you_all_words">
+        <item quantity="one">Ton seul mot</item>
+        <item quantity="other">Tes %1$d mots</item>
+    </plurals>
+    <plurals name="you_streak">
+        <item quantity="one">%1$d jour de suite</item>
+        <item quantity="other">%1$d jours de suite</item>
     </plurals>
 </resources>

@@ -321,9 +321,12 @@ CREATE TABLE LearningFocusEntity (
     focusCode TEXT,
     nudgeDismissedDay INTEGER,
     introAcknowledged INTEGER NOT NULL DEFAULT 0,
-    -- Local midnight (epoch millis) of the day the learner last used today's words / saw the day-done screen.
+    -- Unused since the four tabs: a day no longer needs a game to be done.
     usedDay INTEGER,
-    celebratedDay INTEGER
+    -- Local midnight (epoch millis) of the day the learner last saw the day-done screen.
+    celebratedDay INTEGER,
+    -- The "things moved" note about the four tabs was read, or the learner is too new to need it.
+    movedNoteSeen INTEGER NOT NULL DEFAULT 0
 );
 
 getLearningFocus:
@@ -341,8 +344,8 @@ UPDATE LearningFocusEntity SET nudgeDismissedDay = ? WHERE id = 1;
 setLearningFocusIntroAcknowledged:
 UPDATE LearningFocusEntity SET introAcknowledged = 1 WHERE id = 1;
 
-setTodayUsedDay:
-UPDATE LearningFocusEntity SET usedDay = ? WHERE id = 1;
+setMovedNoteSeen:
+UPDATE LearningFocusEntity SET movedNoteSeen = 1 WHERE id = 1;
 
 setTodayCelebratedDay:
 UPDATE LearningFocusEntity SET celebratedDay = ? WHERE id = 1;

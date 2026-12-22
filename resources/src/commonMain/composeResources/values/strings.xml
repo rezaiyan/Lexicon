@@ -6,11 +6,9 @@
     <string name="version">Version %1$d</string>
 
     <!-- Time-based Greetings -->
-    <string name="greeting_midnight">Burning the midnight oil?</string>
-    <string name="greeting_morning">Good morning!</string>
-    <string name="greeting_afternoon">Good afternoon!</string>
-    <string name="greeting_evening">Good evening!</string>
-    <string name="greeting_night">Good night!</string>
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
 
     <!-- Common -->
     <string name="cancel">Cancel</string>
@@ -23,9 +21,7 @@
     <string name="logout">Logout</string>
 
     <!-- Navigation -->
-    <string name="profile">Profile</string>
     <string name="dashboard">Dashboard</string>
-    <string name="study">Study</string>
     <string name="words_tab">Words</string>
     <string name="settings">Settings</string>
 
@@ -113,37 +109,17 @@
 
     <!-- Progress Screen -->
     <string name="total_words">Total Words</string>
-    <string name="words_label">words</string>
     <string name="due_count">%1$s due</string>
     <string name="cards_due_for_review">%1$d cards due for review</string>
     <string name="start_review">Start Review</string>
     <string name="skip_tag_selector_label">Don't ask again, always review all words</string>
-    <string name="learning_stages">Learning Stages</string>
     <string name="import_words">Import Words</string>
     <string name="choose_import_method">How would you like to add words?</string>
     <string name="original_language_question">What language are the original words?</string>
     <string name="generating_daily_insight">Generating your daily insight...</string>
     <string name="cards_waiting">%1$d cards waiting for you</string>
-    <string name="all_caught_up">All caught up! Well done.</string>
     <string name="greeting_subtitle">Ready to master more words?</string>
-    <string name="making_great_progress">On a Roll!</string>
-    <string name="progress_subtitle">Your vocabulary is growing stronger every session.</string>
     <string name="view_stats">View Stats</string>
-    <string name="ready_to_learn">Ready to Learn?</string>
-    <string name="ready_to_learn_subtitle">Import 5+ words to unlock your first review session!</string>
-    <string name="lets_go">Let's Go!</string>
-    <string name="almost_a_master">So Close!</string>
-    <string name="almost_a_master_subtitle">Just a few more words to unlock full mastery!</string>
-    <string name="getting_started">Off to a Great Start!</string>
-    <string name="getting_started_subtitle">The hardest part is starting — and you've done it!</string>
-    <string name="building_foundation">Gaining Momentum!</string>
-    <string name="building_foundation_subtitle">Your practice is paying off. Words are starting to stick!</string>
-    <string name="over_halfway">Halfway There!</string>
-    <string name="over_halfway_subtitle">More than half mastered. The best is yet to come!</string>
-    <string name="strong_knowledge">Crushing It!</string>
-    <string name="strong_knowledge_subtitle">You're in the home stretch — mastery is within reach!</string>
-    <string name="fully_mastered">Word Master!</string>
-    <string name="fully_mastered_subtitle">Every single word mastered. You've earned this!</string>
     <string name="queue_is_empty">Queue is Empty</string>
     <string name="everything_reviewed">Everything is reviewed!</string>
     <string name="refresh">Refresh</string>
@@ -281,8 +257,6 @@
 
     <!-- Tag Manager -->
     <string name="tag_manager">Tag Manager</string>
-    <string name="tag_manager_subtitle">Organize words with tags</string>
-    <string name="tags">Tags</string>
     <string name="new_tag">New Tag</string>
     <string name="tag_name_hint">Tag name</string>
     <string name="create_tag">Create Tag</string>
@@ -294,7 +268,6 @@
     <string name="filter_tag">Tag</string>
     <string name="filter_all_tags">All Tags</string>
     <string name="assign_tags">Assign Tag</string>
-    <string name="insights_tab">Insights</string>
     <plurals name="word_count_label">
         <item quantity="one">%1$d word</item>
         <item quantity="other">%1$d words</item>
@@ -326,7 +299,7 @@
     <string name="no_connection">No connection</string>
     <string name="no_words_match">No words match "%1$d"</string>
     <string name="empty_library">Your word library is empty</string>
-    <string name="start_by_importing">Tap the + button on the Study screen to add words via text, file, or AI assistant.</string>
+    <string name="start_by_importing">Type them, import a file, scan a photo or let AI suggest some.</string>
     <string name="total_words_count">%1$d words in your library</string>
     <string name="edit_word">Edit Word</string>
     <string name="original_word">Original Word</string>
@@ -384,8 +357,6 @@
     <string name="sort_level_desc">Stage ↓</string>
     <string name="filter_language">Language</string>
     <string name="filter_all_languages">All languages</string>
-    <string name="filter_level">Stage</string>
-    <string name="filter_all_levels">All stages</string>
     <string name="word_count_format">%1$d words</string>
     <string name="word_count_filtered_format">%1$d of %2$d words</string>
     <string name="selected_format">%1$d selected</string>
@@ -692,7 +663,6 @@
     <string name="word_rush">Word Rush</string>
     <string name="word_rush_subtitle">Quick-fire vocabulary challenge</string>
     <string name="word_rush_play">Play</string>
-    <string name="word_rush_best_streak">Best streak: %1$d</string>
     <string name="word_rush_add_words">Add at least 4 words to play</string>
     <string name="word_rush_score">Score</string>
     <string name="word_rush_streak">Streak</string>
@@ -713,7 +683,6 @@
     <string name="word_rush_grade_b">Good Work!</string>
     <string name="word_rush_grade_c">Keep Practicing!</string>
     <string name="word_rush_grade_d">Don't Give Up!</string>
-    <string name="word_rush_combo_hint">Earn up to 5x combo bonus!</string>
     <string name="word_rush_loading">Shuffling your words…</string>
     <string name="word_rush_error_title">Couldn't start Word Rush</string>
     <string name="word_rush_error_body">You need at least 4 different words in your learning focus to play.</string>
@@ -944,9 +913,7 @@
 
     <!-- Listening mode -->
     <string name="listening_title">Listening mode</string>
-    <string name="listening_card_subtitle">Listen hands-free, by stage or tag</string>
     <string name="listening_card_action">Listen</string>
-    <string name="listening_card_add_words">Add a few words to start listening</string>
     <string name="listening_loading">Preparing your words…</string>
     <string name="listening_empty_title">Nothing to listen to yet</string>
     <string name="listening_empty_subtitle">Add a few words and come back.</string>
@@ -1077,7 +1044,6 @@
     </plurals>
 
     <!-- Insights coach -->
-    <string name="insights_coach_this_week">This week</string>
     <string name="insights_coach_reviews">Reviews</string>
     <string name="insights_coach_accuracy">Accuracy</string>
     <string name="insights_coach_leveled_up">Words leveled up</string>
@@ -1087,13 +1053,9 @@
     <string name="insights_coach_change_points_up">▲ %1$d points vs last week</string>
     <string name="insights_coach_change_points_down">▼ %1$d points vs last week</string>
     <string name="insights_coach_change_same">Same as last week</string>
-    <string name="insights_coach_streak">%1$d-day streak</string>
-    <string name="insights_coach_next_steps">Your next steps</string>
     <string name="insights_coach_dismiss">Hide for today</string>
     <string name="insights_coach_more_words">+%1$d more</string>
     <string name="insights_coach_reminder_at">Daily at %1$s</string>
-    <string name="insights_coach_section_words">Your words</string>
-    <string name="insights_coach_hardest">Hardest right now</string>
     <string name="insights_coach_updated_just_now">Updated just now</string>
     <string name="insights_coach_updated_minutes">Updated %1$dm ago</string>
     <string name="insights_coach_updated_hours">Updated %1$dh ago</string>
@@ -1214,8 +1176,6 @@
     <string name="insights_forecast_tomorrow">Tomorrow %1$d</string>
     <string name="insights_forecast_busiest">Busiest day %1$d</string>
     <string name="insights_forecast_review_now">Review now</string>
-    <string name="insights_hardest_right">%1$d% right</string>
-    <string name="insights_review_hardest">Review these %1$d</string>
     <!-- Words list -->
     <string name="word_due_now">Ready</string>
     <string name="word_due_in_hours">in %1$dh</string>
@@ -1246,7 +1206,6 @@
     <string name="server_status_works_offline">Words and reviews still work. Sync and AI resume automatically.</string>
     <string name="server_status_retry">Retry</string>
     <string name="conversation_title">Speak with a partner</string>
-    <string name="conversation_card_subtitle">Hands-free conversation practice</string>
     <string name="conversation_setup_intro">Talk out loud in the language you're learning. Your partner listens, answers and keeps the chat going.</string>
     <string name="conversation_setup_language">Language</string>
     <string name="conversation_setup_level">Your level</string>
@@ -1333,7 +1292,6 @@
         <item quantity="one">Show an example · %1$d credit</item>
         <item quantity="other">Show an example · %1$d credits</item>
     </plurals>
-    <string name="study_today_count">%1$s today</string>
     <string name="study_change_pace">Change pace</string>
     <string name="pace_title">Your pace</string>
     <string name="pace_subtitle">How many new words start each day. Reviews always come first, so a break never piles up.</string>
@@ -1341,10 +1299,6 @@
     <plurals name="study_reserve">
         <item quantity="one">%1$d new word lined up · %2$d a day</item>
         <item quantity="other">%1$d new words lined up · %2$d a day</item>
-    </plurals>
-    <plurals name="study_catch_up">
-        <item quantity="one">Catching up · about %1$d day to go. New words wait till then.</item>
-        <item quantity="other">Catching up · about %1$d days to go. New words wait till then.</item>
     </plurals>
     <string name="import_pace_today">They all start today.</string>
     <string name="import_pace_label">Words a day</string>
@@ -1355,30 +1309,13 @@
     <string name="today_title">Today</string>
     <string name="today_first_subtitle">About two minutes. See each word, then try to recall it.</string>
     <string name="today_start">Start</string>
-    <string name="today_step_review_done">Reviews done</string>
-    <string name="today_step_meet_done">Today's new words done</string>
     <string name="today_step_meet_paused">New words wait while you catch up</string>
-    <string name="today_step_use">Use them in a quick game</string>
-    <string name="today_step_use_done">Words used today</string>
     <string name="today_minutes">about %1$d min</string>
-    <string name="today_skip">Skip today</string>
-    <string name="today_play">Play a round</string>
     <string name="today_done_title">Today is done</string>
     <string name="today_tomorrow">Tomorrow: %1$d to review · %2$d new</string>
-    <string name="today_catch_up_title">Catching up, a few light days</string>
-    <string name="today_day_today">Today</string>
-    <string name="today_day_n">Day %1$d</string>
     <plurals name="today_first_title">
         <item quantity="one">Let's learn your first %1$d word</item>
         <item quantity="other">Let's learn your first %1$d words</item>
-    </plurals>
-    <plurals name="today_step_review">
-        <item quantity="one">Review %1$d word</item>
-        <item quantity="other">Review %1$d words</item>
-    </plurals>
-    <plurals name="today_step_meet">
-        <item quantity="one">Meet %1$d new word</item>
-        <item quantity="other">Meet %1$d new words</item>
     </plurals>
     <string name="review_meet_next">Got it, next word</string>
     <plurals name="settings_pace_subtitle">
@@ -1429,5 +1366,57 @@
     <plurals name="today_words_known">
         <item quantity="one">%1$d word known</item>
         <item quantity="other">%1$d words known</item>
+    </plurals>
+    <string name="today_day_done">Day done</string>
+    <string name="today_start_streak">Start a streak today</string>
+    <string name="today_nothing_due">Nothing to review today</string>
+    <string name="today_play_title">Still in the mood?</string>
+    <string name="today_play_body">Word Rush, 2 min. Just for fun.</string>
+    <string name="today_empty_title">Add your first words</string>
+    <string name="today_empty_body">Five are enough to start. We turn them into short rounds you can finish.</string>
+    <string name="moved_note">Things moved: games and listening are in Practice. Your progress, leaderboard and settings are in You.</string>
+    <string name="you_tab">You</string>
+    <string name="practice_listening">Listening</string>
+    <string name="practice_partner">Partner</string>
+    <string name="practice_word_rush_line">A quick game</string>
+    <string name="practice_word_rush_reason">Two minutes, your words, against the clock.</string>
+    <string name="practice_listening_line">Hands-free, on the go</string>
+    <string name="practice_partner_line">Talk out loud, 5 min</string>
+    <string name="practice_partner_reason">Your words are steady. Try them out loud for five minutes.</string>
+    <string name="practice_by_tag">Study by tag</string>
+    <string name="practice_by_stage">Study by stage</string>
+    <string name="you_next_milestone">%1$d more to reach %2$d</string>
+    <string name="you_leaderboard_line">See how you compare</string>
+    <plurals name="today_words_today">
+        <item quantity="one">%1$d word today</item>
+        <item quantity="other">%1$d words today</item>
+    </plurals>
+    <plurals name="today_words_left">
+        <item quantity="one">%1$d word left</item>
+        <item quantity="other">%1$d words left</item>
+    </plurals>
+    <plurals name="today_words_done">
+        <item quantity="one">%1$d word done today</item>
+        <item quantity="other">%1$d words done today</item>
+    </plurals>
+    <plurals name="practice_shaky">
+        <item quantity="one">%1$d of your words is shaky. A two-minute round will firm it up.</item>
+        <item quantity="other">%1$d of your words are shaky. A two-minute round will firm them up.</item>
+    </plurals>
+    <plurals name="practice_hardest">
+        <item quantity="one">Your hardest word</item>
+        <item quantity="other">Your hardest %1$d</item>
+    </plurals>
+    <plurals name="you_words_known">
+        <item quantity="one">word known</item>
+        <item quantity="other">words known</item>
+    </plurals>
+    <plurals name="you_all_words">
+        <item quantity="one">Your one word</item>
+        <item quantity="other">All %1$d words</item>
+    </plurals>
+    <plurals name="you_streak">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
     </plurals>
 </resources>

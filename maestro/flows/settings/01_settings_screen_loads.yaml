@@ -5,15 +5,14 @@ tags:
 ---
 # Test: Settings screen loads with its cards.
 #
-# Settings opens from the Study screen's top bar. Word Manager is the Words tab
-# and Subscription lives on the Profile tab, so neither card is here.
+# Settings opens from the gear on the You tab. Word Manager and Tag Manager live on the
+# Words tab and Subscription on Account, so none of those cards is here.
 
 - runFlow: ../utils/navigate_to_settings.yaml
 
 - assertVisible: "Settings"
 - assertVisible: "Your pace"
 - assertVisible: "Notifications"
-- assertVisible: "Tag Manager"
 - assertVisible: "Voices"
 - assertVisible: "Theme"
 
@@ -29,3 +28,4 @@ tags:
     timeout: 3000
 
 - assertNotVisible: "Word Manager"
+- assertNotVisible: "Tag Manager"

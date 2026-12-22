@@ -1,8 +1,8 @@
 package fakes
 
 import core.common.Try
+import domain.focus.model.FocusNotes
 import domain.focus.model.LearningFocus
-import domain.focus.model.TodayMarks
 import domain.focus.repository.ILearningFocusRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,8 +12,8 @@ class FakeLearningFocusRepository(
 ) : ILearningFocusRepository {
     val preference = MutableStateFlow(initialPreference)
     val nudgeDismissedDay = MutableStateFlow<Long?>(null)
-    val introAcknowledged = MutableStateFlow(false)
-    val todayMarks = MutableStateFlow(TodayMarks())
+    val notes = MutableStateFlow(FocusNotes())
+    val celebratedDay = MutableStateFlow<Long?>(null)
 
     override fun observePreference(): Flow<LearningFocus?> = preference
     override suspend fun setPreference(focus: LearningFocus): Try<Unit> {
@@ -27,20 +27,20 @@ class FakeLearningFocusRepository(
         return Try.success(Unit)
     }
 
-    override fun observeIntroAcknowledged(): Flow<Boolean> = introAcknowledged
+    override fun observeNotes(): Flow<FocusNotes> = notes
     override suspend fun acknowledgeIntro(): Try<Unit> {
-        introAcknowledged.value = true
+        notes.value = notes.value.copy(introAcknowledged = true)
         return Try.success(Unit)
     }
 
-    override fun observeTodayMarks(): Flow<TodayMarks> = todayMarks
-    override suspend fun markUsed(day: Long): Try<Unit> {
-        todayMarks.value = todayMarks.value.copy(usedDay = day)
+    override suspend fun markMovedNoteSeen(): Try<Unit> {
+        notes.value = notes.value.copy(movedNoteSeen = true)
         return Try.success(Unit)
     }
 
+    override fun observeCelebratedDay(): Flow<Long?> = celebratedDay
     override suspend fun markCelebrated(day: Long): Try<Unit> {
-        todayMarks.value = todayMarks.value.copy(celebratedDay = day)
+        celebratedDay.value = day
         return Try.success(Unit)
     }
 }

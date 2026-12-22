@@ -19,6 +19,7 @@ import feature.insights.coach.model.CoachCardUi
 import feature.insights.coach.model.ForecastUi
 import feature.insights.coach.model.InsightsUiModel
 import feature.insights.coach.model.StagesUi
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -26,7 +27,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 data class InsightsCoachState(
     val content: InsightsUiModel? = null,
@@ -126,13 +126,6 @@ class InsightsCoachViewModel(
     fun reviewDueNow() {
         analyticsTracker.logEvent("insights_review_due", emptyMap())
         emitEffect(InsightsCoachEffect.StartReview(ReviewSource.DueCards))
-    }
-
-    fun reviewHardest() {
-        val ids = currentState.content?.hardest?.map { it.id }.orEmpty()
-        if (ids.isEmpty()) return
-        analyticsTracker.logEvent("insights_review_hardest", mapOf("count" to ids.size.toString()))
-        emitEffect(InsightsCoachEffect.StartReview(ReviewSource.ByWords(ids)))
     }
 
     private fun enableReminders(card: CoachCardUi) {

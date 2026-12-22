@@ -15,7 +15,7 @@ import components.animation.staggeredFadeSlide
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.learning_stages
+import lexicon.resources.generated.resources.practice_by_stage
 import lexicon.resources.generated.resources.total_words_count
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
@@ -39,7 +39,7 @@ fun LearningStagesSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionHeader(title = stringResource(Res.string.learning_stages))
+            SectionHeader(title = stringResource(Res.string.practice_by_stage))
             if (stats.totalWords > 0) {
                 Text(
                     text = stringResource(Res.string.total_words_count, stats.totalWords),

@@ -21,10 +21,8 @@ tags:
     optional: true
 
 # --- Tab round-trip ---
-- tapOn: "Study"
-- extendedWaitUntil:
-    visible: "Import Words"
-    timeout: 5000
+- tapOn: "(?-i)Today"
+- waitForAnimationToEnd
 - assertNotVisible: "Search words..."
 
 - tapOn:

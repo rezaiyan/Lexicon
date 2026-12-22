@@ -19,13 +19,16 @@ import feature.insights.coach.model.StagesUi
 import feature.insights.coach.model.StatUi
 import feature.insights.coach.model.Trend
 import kotlin.math.abs
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
 /** Domain → UI. Every spec §6 display rule that is not wording lives here. */
 object InsightsUiMapper {
 
-    /** Hardest words listed on screen; the review button covers the same set. */
-    const val HARDEST_SHOWN = 5
+    private val MILESTONES = listOf(10, 25, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000)
+
+    /** The next round number of known words to reach; null past the last one. */
+    fun nextMilestone(known: Int): Int? = MILESTONES.firstOrNull { it > known }
 
     fun map(screen: InsightsScreen, dismissed: Set<String>, today: LocalDate, use24Hour: Boolean) = InsightsUiModel(
         hero = screen.hero.toUi(today),
@@ -33,7 +36,6 @@ object InsightsUiMapper {
         coach = screen.coach
             .filterNot { it.id in dismissed || it.action == CoachAction.None }
             .map { it.toUi(use24Hour) },
-        hardest = screen.words?.hardest.orEmpty().take(HARDEST_SHOWN),
         isNewUser = screen.totalReviews == 0L,
     )
 
@@ -65,10 +67,9 @@ object InsightsUiMapper {
     ).takeIf { it.total > 0 }
 
     private fun WeeklyHero.toUi(today: LocalDate) = HeroUi(
-        headline = headline,
-        reviews = reviews.toStat(InsightsFormatter.compactCount(reviews.value), ChangeUnit.COUNT),
-        accuracy = accuracyPct?.let { it.toStat("${it.value}%", ChangeUnit.POINTS) },
-        leveledUp = leveledUp.toStat(InsightsFormatter.compactCount(leveledUp.value), ChangeUnit.COUNT),
+        reviews = reviews.toStat(InsightsFormatter.compactCount(reviews.value), ChangeUnit.COUNT, today),
+        accuracy = accuracyPct?.let { it.toStat("${it.value}%", ChangeUnit.POINTS, today) },
+        leveledUp = leveledUp.toStat(InsightsFormatter.compactCount(leveledUp.value), ChangeUnit.COUNT, today),
         streak = currentStreak,
         week = week.map { day ->
             DayDotUi(
@@ -80,8 +81,10 @@ object InsightsUiMapper {
         },
     )
 
-    private fun Metric.toStat(display: String, unit: ChangeUnit): StatUi {
-        val delta = change
+    /** Three days in, "fewer than last week" says nothing yet, so a drop only shows from Thursday on. */
+    private fun Metric.toStat(display: String, unit: ChangeUnit, today: LocalDate): StatUi {
+        val isEarly = today.dayOfWeek <= DayOfWeek.WEDNESDAY
+        val delta = change?.takeUnless { it < 0 && isEarly }
         return StatUi(
             value = display,
             trend = when {

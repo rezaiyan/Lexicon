@@ -5,16 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -27,10 +24,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import components.GroupedRow
+import components.GroupedSection
 import components.SectionHeader
 import components.scaffold.ActionIconConfig
 import components.scaffold.LexiconColumn
-import components.scaffold.TopBarColor
 import domain.word.model.ReviewSource
 import events.OnEvents
 import feature.insights.coach.InsightsCoachEffect
@@ -38,9 +36,8 @@ import feature.insights.coach.InsightsCoachState
 import feature.insights.coach.InsightsCoachViewModel
 import feature.insights.coach.UpdatedAgo
 import feature.insights.coach.model.CoachCardUi
+import feature.support.SupportBadgeViewModel
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.insights_coach_next_steps
-import lexicon.resources.generated.resources.insights_coach_section_words
 import lexicon.resources.generated.resources.insights_coach_updated_days
 import lexicon.resources.generated.resources.insights_coach_updated_hours
 import lexicon.resources.generated.resources.insights_coach_updated_just_now
@@ -50,28 +47,34 @@ import lexicon.resources.generated.resources.insights_coach_welcome_body
 import lexicon.resources.generated.resources.insights_coach_welcome_title
 import lexicon.resources.generated.resources.insights_coming_up
 import lexicon.resources.generated.resources.insights_offline
-import lexicon.resources.generated.resources.insights_tab
 import lexicon.resources.generated.resources.leaderboard
 import lexicon.resources.generated.resources.retry
+import lexicon.resources.generated.resources.settings
+import lexicon.resources.generated.resources.you_leaderboard_line
+import lexicon.resources.generated.resources.you_tab
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import theme.Theme
 
 /**
- * Insights tab. Answers three questions, each with something to tap: how this week went (hero),
- * what to do next (coach cards), and whether the learner keeps up and retains words (forecast and
- * library, both from local words so they show offline).
+ * You tab: words known as the headline, then the streak and week, one tip worth acting on, what is
+ * coming up, and the ways to the leaderboard and the account. Words and forecast are local, so they
+ * show offline.
  */
 @Composable
-fun InsightsCoachScreen(
-    onShowLeaderboard: () -> Unit,
+internal fun YouScreen(
     onStartReview: (ReviewSource) -> Unit,
     onStartWordRush: () -> Unit,
+    onShowLeaderboard: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onReminderEnabled: () -> Unit,
+    connectionNotice: @Composable () -> Unit,
+    account: @Composable () -> Unit,
 ) {
     val viewModel = koinViewModel<InsightsCoachViewModel>()
     val state by viewModel.state()
+    val supportUnread by koinViewModel<SupportBadgeViewModel>().state()
 
     // Refresh every time the tab is shown; cached content renders immediately.
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -85,72 +88,58 @@ fun InsightsCoachScreen(
         }
     }
 
-    InsightsCoachContent(
-        state = state,
-        onShowLeaderboard = onShowLeaderboard,
-        onRetry = viewModel::refresh,
-        onAction = viewModel::onCoachAction,
-        onDismiss = viewModel::dismissCard,
-        onReviewDueNow = viewModel::reviewDueNow,
-        onReviewHardest = viewModel::reviewHardest,
-    )
-}
-
-@Composable
-internal fun InsightsCoachContent(
-    state: InsightsCoachState,
-    onShowLeaderboard: () -> Unit,
-    onRetry: () -> Unit,
-    onAction: (CoachCardUi) -> Unit,
-    onDismiss: (CoachCardUi) -> Unit,
-    onReviewDueNow: () -> Unit,
-    onReviewHardest: () -> Unit,
-) {
     LexiconColumn(
-        title = stringResource(Res.string.insights_tab),
-        scrollable = false,
-        topBarColor = TopBarColor.Background,
+        title = stringResource(Res.string.you_tab),
         actionIcon1 = ActionIconConfig(
-            icon = Icons.Rounded.EmojiEvents,
-            contentDescription = stringResource(Res.string.leaderboard),
-            onClick = onShowLeaderboard,
+            icon = Icons.Rounded.Settings,
+            contentDescription = stringResource(Res.string.settings),
+            onClick = onOpenSettings,
             size = Theme.dimensions.iconSize,
+            showBadge = supportUnread.onSettings,
         ),
     ) {
-        LoadedContent(state, onRetry, onAction, onDismiss, onReviewDueNow, onReviewHardest)
+        YouContent(
+            state = state,
+            onRetry = viewModel::refresh,
+            onAction = viewModel::onCoachAction,
+            onDismiss = viewModel::dismissCard,
+            onReviewDueNow = viewModel::reviewDueNow,
+            onShowLeaderboard = onShowLeaderboard,
+            connectionNotice = connectionNotice,
+            account = account,
+        )
     }
 }
 
 @Composable
-private fun LoadedContent(
+internal fun YouContent(
     state: InsightsCoachState,
     onRetry: () -> Unit,
     onAction: (CoachCardUi) -> Unit,
     onDismiss: (CoachCardUi) -> Unit,
     onReviewDueNow: () -> Unit,
-    onReviewHardest: () -> Unit,
+    onShowLeaderboard: () -> Unit,
+    connectionNotice: @Composable () -> Unit,
+    account: @Composable () -> Unit,
 ) {
     val content = state.content
     Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(top = Theme.spacing.xs),
+        modifier = Modifier.padding(top = Theme.spacing.xs, bottom = Theme.spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
     ) {
+        connectionNotice()
+        state.stages?.let { WordsKnownCard(it) }
         state.updatedAgo?.takeIf { state.isStale }?.let { UpdatedAgoLabel(it) }
         when {
-            // No reviews yet: nothing to summarise, but the forecast and words below already apply.
+            // No reviews yet: nothing to summarise, but the words and forecast already apply.
             content?.isNewUser == true -> WelcomeCard(onReviewDueNow)
-            content != null -> HeroSection(content.hero)
+            content != null -> WeekCard(content.hero)
             state.error != null -> OfflineNotice(onRetry)
             else -> HeroPlaceholder()
         }
-        // A new learner's only next step is the welcome card's first review
-        if (content != null && !content.isNewUser && content.coach.isNotEmpty()) {
-            Section(stringResource(Res.string.insights_coach_next_steps)) {
-                content.coach.forEach { card -> CoachCardItem(card, onAction, onDismiss) }
-            }
+        // One tip at a time; hiding it brings up the next. A new learner's step is the welcome card.
+        content?.takeUnless { it.isNewUser }?.coach?.firstOrNull()?.let { card ->
+            CoachCardItem(card, onAction, onDismiss)
         }
         state.forecast?.takeIf { state.stages != null }?.let { forecast ->
             Section(stringResource(Res.string.insights_coming_up)) {
@@ -158,12 +147,15 @@ private fun LoadedContent(
                 ForecastSection(forecast, onReviewDueNow, showReviewNow = content?.isNewUser != true)
             }
         }
-        state.stages?.let { stages ->
-            Section(stringResource(Res.string.insights_coach_section_words)) {
-                LibrarySection(stages, content?.hardest.orEmpty(), onReviewHardest)
-            }
+        GroupedSection(title = null) {
+            GroupedRow(
+                title = stringResource(Res.string.leaderboard),
+                subtitle = stringResource(Res.string.you_leaderboard_line),
+                icon = Icons.Rounded.EmojiEvents,
+                onClick = onShowLeaderboard,
+            )
+            account()
         }
-        Spacer(Modifier.height(Theme.spacing.xl))
     }
 }
 
@@ -185,7 +177,6 @@ internal fun InsightsPanel(modifier: Modifier = Modifier, content: @Composable C
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(Theme.shapes.large),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = Theme.elevation.low,
     ) {
         Column(
             modifier = Modifier.padding(Theme.spacing.cardPadding),

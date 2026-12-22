@@ -11,7 +11,7 @@ tags:
 #
 # Requires: At least one word exists in the library.
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 # Add a test word so we have something to review.
 - runFlow: ../utils/add_test_word.yaml
@@ -56,7 +56,7 @@ tags:
 # Wait for the exit animation and navigation to complete.
 - waitForAnimationToEnd
 
-# We should be back on the Study screen (wait for the + icon to render).
+# We should be back on the Today screen.
 - extendedWaitUntil:
-    visible: "Import Words"
+    visible: "Start|Next round"
     timeout: 8000

@@ -30,7 +30,7 @@ tags:
 - waitForAnimationToEnd
 - waitForAnimationToEnd
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 # Add a test word to ensure we have something to review.
 - runFlow: ../utils/add_test_word.yaml
@@ -177,7 +177,7 @@ tags:
     end: "50%,50%"
     duration: 3000
 
-# Tap Done to return to Study screen.
+# Tap Done to return to Today screen.
 - tapOn:
     text: "Done"
     optional: true
@@ -195,15 +195,15 @@ tags:
 - waitForAnimationToEnd
 
 # ─────────────────────────────────────────────
-# 8. FINAL — Back on Study screen
+# 8. FINAL — Back on Today screen
 # ─────────────────────────────────────────────
 - stopApp
 - launchApp:
     clearState: false
 - waitForAnimationToEnd
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
-# Final pause on Study screen.
+# Final pause on Today screen.
 - swipe:
     start: "50%,50%"
     end: "50%,50%"

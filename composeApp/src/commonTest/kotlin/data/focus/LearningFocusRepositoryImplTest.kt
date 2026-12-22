@@ -4,17 +4,16 @@ import core.common.getOrThrow
 import data.focus.local.ILearningFocusLocalDataSource
 import data.focus.local.LearningFocusRecord
 import data.focus.repository.LearningFocusRepositoryImpl
+import domain.focus.model.FocusNotes
 import domain.focus.model.LearningFocus
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import utils.Language
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class LearningFocusRepositoryImplTest {
 
@@ -31,8 +30,8 @@ class LearningFocusRepositoryImplTest {
         override suspend fun setIntroAcknowledged() {
             record.value = current().copy(introAcknowledged = true)
         }
-        override suspend fun setUsedDay(day: Long) {
-            record.value = current().copy(usedDay = day)
+        override suspend fun setMovedNoteSeen() {
+            record.value = current().copy(movedNoteSeen = true)
         }
         override suspend fun setCelebratedDay(day: Long) {
             record.value = current().copy(celebratedDay = day)
@@ -46,7 +45,7 @@ class LearningFocusRepositoryImplTest {
     fun `preference is null and intro not acknowledged when nothing stored`() = runTest {
         assertNull(repo.observePreference().first())
         assertNull(repo.observeNudgeDismissedDay().first())
-        assertFalse(repo.observeIntroAcknowledged().first())
+        assertEquals(FocusNotes(), repo.observeNotes().first())
     }
 
     @Test
@@ -67,6 +66,8 @@ class LearningFocusRepositoryImplTest {
         repo.dismissNudge(20_000L).getOrThrow()
         repo.acknowledgeIntro().getOrThrow()
         assertEquals(20_000L, repo.observeNudgeDismissedDay().first())
-        assertTrue(repo.observeIntroAcknowledged().first())
+        assertEquals(FocusNotes(introAcknowledged = true), repo.observeNotes().first())
+        repo.markMovedNoteSeen().getOrThrow()
+        assertEquals(FocusNotes(introAcknowledged = true, movedNoteSeen = true), repo.observeNotes().first())
     }
 }

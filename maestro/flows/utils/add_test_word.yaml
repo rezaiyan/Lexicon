@@ -6,7 +6,7 @@
 # Each invocation uses a unique word (Date.now()), so the word is always new and
 # immediately due for review.
 #
-# Assumes the app is on the Study screen and the add-words sheet is closed.
+# Assumes the bottom tabs are on screen and the add-words sheet is closed. Ends on Today.
 appId: com.alirezaiyan.vokab
 ---
 - evalScript: ${output.word = 'Test' + Date.now()}
@@ -48,3 +48,5 @@ appId: com.alirezaiyan.vokab
 - extendedWaitUntil:
     visible: "Import Words"
     timeout: 5000
+- tapOn: "(?-i)Today"
+- waitForAnimationToEnd

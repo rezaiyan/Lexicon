@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,9 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import components.StageBar
 import components.WordStage
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
@@ -67,34 +65,14 @@ fun LearningStagesList(
             .background(MaterialTheme.colorScheme.surface)
             .padding(vertical = Theme.spacing.sm),
     ) {
-        if (stats.totalWords > 0) StageBar(stats)
+        if (stats.totalWords > 0) {
+            StageBar(
+                counts = LearningStage.entries.map(stats::countFor),
+                modifier = Modifier.padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xs),
+            )
+        }
         LearningStage.entries.forEach { stage ->
             StageRow(stage, stats.countFor(stage), onStageClick, onStageLongClick)
-        }
-    }
-}
-
-@Composable
-private fun StageBar(stats: ProgressStats) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.xs)
-            .height(StageBarHeight)
-            .clip(RoundedCornerShape(Theme.shapes.pill))
-            .clearAndSetSemantics { },
-        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs),
-    ) {
-        LearningStage.entries.forEach { stage ->
-            val count = stats.countFor(stage)
-            if (count > 0) {
-                Box(
-                    Modifier
-                        .weight(count.toFloat() / stats.totalWords)
-                        .fillMaxHeight()
-                        .background(stage.look.color),
-                )
-            }
         }
     }
 }
@@ -161,6 +139,5 @@ private fun StageRow(
     }
 }
 
-private val StageBarHeight = 10.dp
 private val StageIconSize = 20.dp
 private val StageDotSize = 12.dp

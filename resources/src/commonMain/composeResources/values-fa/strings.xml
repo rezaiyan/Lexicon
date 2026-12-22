@@ -6,11 +6,9 @@
     <string name="version">نسخه %1$d</string>
     
     <!-- Time-based Greetings -->
-    <string name="greeting_midnight">شب زنده‌داری؟</string>
-    <string name="greeting_morning">صبح بخیر!</string>
-    <string name="greeting_afternoon">عصر بخیر!</string>
-    <string name="greeting_evening">غروب بخیر!</string>
-    <string name="greeting_night">شب بخیر!</string>
+    <string name="greeting_morning">صبح بخیر</string>
+    <string name="greeting_afternoon">عصر بخیر</string>
+    <string name="greeting_evening">شب بخیر</string>
     
     <!-- Common -->
     <string name="cancel">لغو</string>
@@ -20,8 +18,6 @@
     <string name="change">تغییر</string>
     
     <!-- Navigation -->
-    <string name="profile">پروفایل</string>
-    <string name="study">مطالعه</string>
     <string name="settings">تنظیمات</string>
     
     <!-- Settings Screen -->
@@ -92,7 +88,6 @@
     <string name="total_words">مجموع کلمات</string>
     <string name="cards_due_for_review">%1$d کارت برای مرور</string>
     <string name="start_review">شروع مرور</string>
-    <string name="learning_stages">مراحل یادگیری</string>
     <string name="import_words">وارد کردن کلمات</string>
     <string name="choose_import_method">چگونه می‌خواهید کلمات اضافه کنید؟</string>
     <string name="generating_daily_insight">در حال ایجاد بینش روزانه شما...</string>
@@ -581,7 +576,6 @@
     <string name="tts_voice_switch_hint">انتخاب صدای دیگر آن را دانلود می‌کند و جایگزین صدای فعلی می‌شود.</string>
 
     <!-- Word Rush -->
-    <string name="word_rush_best_streak">بهترین زنجیره: %1$d</string>
     <string name="word_rush_add_words">برای بازی حداقل ۴ واژه اضافه کنید</string>
     <string name="word_rush_score">امتیاز</string>
     <string name="word_rush_streak">زنجیره</string>
@@ -597,7 +591,6 @@
     <string name="word_rush_grade_b">آفرین!</string>
     <string name="word_rush_grade_c">به تمرین ادامه بده!</string>
     <string name="word_rush_grade_d">ناامید نشو!</string>
-    <string name="word_rush_combo_hint">تا ۵ برابر پاداش کامبو بگیر!</string>
     <string name="word_rush_loading">در حال بُر زدن واژه‌ها…</string>
     <string name="word_rush_error_title">Word Rush شروع نشد</string>
     <string name="word_rush_error_body">برای بازی حداقل ۴ واژهٔ متفاوت در تمرکز یادگیری‌تان لازم است.</string>
@@ -666,7 +659,6 @@
     <string name="ask_tag_before_review_subtitle">هر بار پیش از شروع مرور یک برچسب انتخاب کن</string>
     <string name="search_tags">جستجوی برچسب‌ها</string>
     <string name="no_tags_match">هیچ برچسبی با «%1$s» مطابقت ندارد</string>
-    <string name="insights_tab">آمار</string>
     <plurals name="word_count_label">
         <item quantity="one">%1$d واژه</item>
         <item quantity="other">%1$d واژه</item>
@@ -678,9 +670,6 @@
     <string name="insights_forecast_tomorrow">فردا %1$d</string>
     <string name="insights_forecast_busiest">شلوغ‌ترین روز %1$d</string>
     <string name="insights_forecast_review_now">مرور کن</string>
-    <string name="insights_hardest_right">%1$d% درست</string>
-    <string name="insights_review_hardest">مرور این %1$d</string>
-    <string name="insights_coach_this_week">این هفته</string>
     <string name="insights_coach_reviews">مرورها</string>
     <string name="insights_coach_accuracy">دقت</string>
     <string name="insights_coach_leveled_up">واژه‌های ارتقایافته</string>
@@ -690,14 +679,10 @@
     <string name="insights_coach_change_points_up">▲ %1$d امتیاز بیشتر از هفتهٔ پیش</string>
     <string name="insights_coach_change_points_down">▼ %1$d امتیاز کمتر از هفتهٔ پیش</string>
     <string name="insights_coach_change_same">مانند هفتهٔ پیش</string>
-    <string name="insights_coach_streak">%1$d روز پیاپی</string>
-    <string name="insights_coach_next_steps">گام‌های بعدی</string>
     <string name="insights_coach_dismiss">پنهان برای امروز</string>
     <string name="insights_coach_more_words">+%1$d دیگر</string>
     <string name="insights_coach_reminder_at">هر روز ساعت %1$s</string>
     <string name="insights_coach_reminder_on">یادآور روزانه روشن شد</string>
-    <string name="insights_coach_section_words">واژه‌های شما</string>
-    <string name="insights_coach_hardest">سخت‌ترین‌ها در حال حاضر</string>
     <string name="insights_coach_updated_just_now">همین حالا به‌روز شد</string>
     <string name="insights_coach_updated_minutes">%1$d دقیقه پیش به‌روز شد</string>
     <string name="insights_coach_updated_hours">%1$d ساعت پیش به‌روز شد</string>
@@ -749,7 +734,6 @@
         <item quantity="one">نمایش یک مثال · %1$d اعتبار</item>
         <item quantity="other">نمایش یک مثال · %1$d اعتبار</item>
     </plurals>
-    <string name="study_today_count">%1$s امروز</string>
     <string name="study_change_pace">تغییر سرعت</string>
     <string name="pace_title">سرعت شما</string>
     <string name="pace_subtitle">تعداد واژه‌های تازه‌ای که هر روز شروع می‌شوند. مرور همیشه اول است، پس بعد از وقفه چیزی تلنبار نمی‌شود.</string>
@@ -757,10 +741,6 @@
     <plurals name="study_reserve">
         <item quantity="one">%1$d واژهٔ تازه در انتظار · روزی %2$d</item>
         <item quantity="other">%1$d واژهٔ تازه در انتظار · روزی %2$d</item>
-    </plurals>
-    <plurals name="study_catch_up">
-        <item quantity="one">در حال جبران · حدود %1$d روز مانده. واژه‌های تازه تا آن موقع صبر می‌کنند.</item>
-        <item quantity="other">در حال جبران · حدود %1$d روز مانده. واژه‌های تازه تا آن موقع صبر می‌کنند.</item>
     </plurals>
     <string name="import_pace_today">همه از امروز شروع می‌شوند.</string>
     <string name="import_pace_label">واژه در روز</string>
@@ -771,30 +751,13 @@
     <string name="today_title">امروز</string>
     <string name="today_first_subtitle">حدود دو دقیقه. هر واژه را ببین، بعد سعی کن به یادش بیاوری.</string>
     <string name="today_start">شروع</string>
-    <string name="today_step_review_done">مرورها انجام شد</string>
-    <string name="today_step_meet_done">واژه‌های تازهٔ امروز انجام شد</string>
     <string name="today_step_meet_paused">واژه‌های تازه تا جبران عقب‌ماندگی صبر می‌کنند</string>
-    <string name="today_step_use">در یک بازی کوتاه به کارشان ببر</string>
-    <string name="today_step_use_done">واژه‌ها امروز به کار رفتند</string>
     <string name="today_minutes">حدود %1$d دقیقه</string>
-    <string name="today_skip">امروز رد کن</string>
-    <string name="today_play">یک دور بازی</string>
     <string name="today_done_title">امروز تمام شد</string>
     <string name="today_tomorrow">فردا: %1$d مرور · %2$d تازه</string>
-    <string name="today_catch_up_title">جبران در چند روز سبک</string>
-    <string name="today_day_today">امروز</string>
-    <string name="today_day_n">روز %1$d</string>
     <plurals name="today_first_title">
         <item quantity="one">بیا اولین %1$d واژه‌ات را یاد بگیریم</item>
         <item quantity="other">بیا اولین %1$d واژه‌ات را یاد بگیریم</item>
-    </plurals>
-    <plurals name="today_step_review">
-        <item quantity="one">مرور %1$d واژه</item>
-        <item quantity="other">مرور %1$d واژه</item>
-    </plurals>
-    <plurals name="today_step_meet">
-        <item quantity="one">آشنایی با %1$d واژهٔ تازه</item>
-        <item quantity="other">آشنایی با %1$d واژهٔ تازه</item>
     </plurals>
     <string name="review_meet_next">فهمیدم، واژهٔ بعدی</string>
     <plurals name="settings_pace_subtitle">
@@ -824,30 +787,11 @@
     <string name="review_reminders_enabled">یادآور برای بهترین زمان مطالعه‌ات تنظیم شد</string>
     <string name="languages">زبان‌ها</string>
     <string name="member_since">عضو از %1$s</string>
-    <string name="words_label">واژه</string>
     <string name="due_count">%1$s آماده</string>
     <string name="skip_tag_selector_label">دیگر نپرس، همیشه همهٔ واژه‌ها را مرور کن</string>
     <string name="cards_waiting">%1$d کارت منتظر توست</string>
-    <string name="all_caught_up">همه را انجام دادی! آفرین.</string>
     <string name="greeting_subtitle">آماده‌ای واژه‌های بیشتری یاد بگیری؟</string>
-    <string name="making_great_progress">عالی پیش می‌روی!</string>
-    <string name="progress_subtitle">واژگانت با هر جلسه قوی‌تر می‌شود.</string>
     <string name="view_stats">دیدن آمار</string>
-    <string name="ready_to_learn">آمادهٔ یادگیری هستی؟</string>
-    <string name="ready_to_learn_subtitle">حداقل 5 واژه وارد کن تا اولین جلسهٔ مرورت باز شود!</string>
-    <string name="lets_go">بزن بریم!</string>
-    <string name="almost_a_master">خیلی نزدیکی!</string>
-    <string name="almost_a_master_subtitle">فقط چند واژهٔ دیگر تا تسلط کامل!</string>
-    <string name="getting_started">شروع فوق‌العاده‌ای بود!</string>
-    <string name="getting_started_subtitle">سخت‌ترین بخش، شروع کردن است — و تو انجامش دادی!</string>
-    <string name="building_foundation">داری سرعت می‌گیری!</string>
-    <string name="building_foundation_subtitle">تمرینت نتیجه می‌دهد. واژه‌ها دارند در ذهنت می‌مانند!</string>
-    <string name="over_halfway">نیمی از راه را رفتی!</string>
-    <string name="over_halfway_subtitle">بر بیش از نیمی از واژه‌ها مسلط شدی. بهترین‌ها هنوز در راه است!</string>
-    <string name="strong_knowledge">محشری!</string>
-    <string name="strong_knowledge_subtitle">به خط پایان نزدیکی — تسلط کامل در دسترس است!</string>
-    <string name="fully_mastered">استاد واژه‌ها!</string>
-    <string name="fully_mastered_subtitle">بر تک‌تک واژه‌ها مسلط شدی. حقت است!</string>
     <string name="queue_is_empty">صف خالی است</string>
     <string name="everything_reviewed">همه چیز مرور شد!</string>
     <string name="refresh">تازه‌سازی</string>
@@ -873,8 +817,6 @@
     <string name="word_added_count_singular">یک واژه اضافه شد</string>
     <string name="error_with_message">خطا: %1$d</string>
     <string name="tag_manager">مدیریت برچسب‌ها</string>
-    <string name="tag_manager_subtitle">واژه‌ها را با برچسب مرتب کن</string>
-    <string name="tags">برچسب‌ها</string>
     <string name="new_tag">برچسب جدید</string>
     <string name="tag_name_hint">نام برچسب</string>
     <string name="create_tag">ساخت برچسب</string>
@@ -926,8 +868,6 @@
     <string name="sort_level_desc">مرحله ↓</string>
     <string name="filter_language">زبان</string>
     <string name="filter_all_languages">همهٔ زبان‌ها</string>
-    <string name="filter_level">مرحله</string>
-    <string name="filter_all_levels">همهٔ مرحله‌ها</string>
     <string name="word_count_format">%1$d واژه</string>
     <string name="word_count_filtered_format">%1$d از %2$d واژه</string>
     <string name="selected_format">%1$d انتخاب شده</string>
@@ -1086,9 +1026,7 @@
     <string name="paywall_feature_ai_credits_desc">با دوربین صفحه‌ها را اسکن کن و دربارهٔ هر موضوعی فهرست واژه بگیر. هر ماه دوباره شارژ می‌شود.</string>
     <string name="sub_plan_generic">پریمیوم</string>
     <string name="listening_title">حالت شنیداری</string>
-    <string name="listening_card_subtitle">گوش دادن بدون لمس، بر اساس مرحله یا برچسب</string>
     <string name="listening_card_action">گوش بده</string>
-    <string name="listening_card_add_words">چند واژه اضافه کن تا گوش دادن را شروع کنی</string>
     <string name="listening_loading">در حال آماده‌سازی واژه‌هایت…</string>
     <string name="listening_empty_title">هنوز چیزی برای گوش دادن نیست</string>
     <string name="listening_empty_subtitle">چند واژه اضافه کن و برگرد.</string>
@@ -1267,7 +1205,6 @@
     <string name="ai_wizard_or_topics">یا موضوع انتخاب کن</string>
     <string name="ai_action_with_cost">%1$s · %2$s</string>
     <string name="conversation_title">گفتگو با هم‌صحبت</string>
-    <string name="conversation_card_subtitle">تمرین مکالمه، بدون لمس گوشی</string>
     <string name="conversation_setup_intro">به زبانی که یاد می‌گیری بلند حرف بزن. هم‌صحبتت گوش می‌دهد، جواب می‌دهد و گفتگو را ادامه می‌دهد.</string>
     <string name="conversation_setup_language">زبان</string>
     <string name="conversation_setup_level">سطح تو</string>
@@ -1381,5 +1318,57 @@
     <plurals name="today_words_known">
         <item quantity="one">%1$d واژه بلدی</item>
         <item quantity="other">%1$d واژه بلدی</item>
+    </plurals>
+    <string name="today_day_done">امروز تمام شد</string>
+    <string name="today_start_streak">امروز یک زنجیره شروع کن</string>
+    <string name="today_nothing_due">امروز چیزی برای مرور نیست</string>
+    <string name="today_play_title">هنوز حوصله داری؟</string>
+    <string name="today_play_body">Word Rush، ۲ دقیقه. فقط برای تفریح.</string>
+    <string name="today_empty_title">اولین واژه‌هایت را اضافه کن</string>
+    <string name="today_empty_body">برای شروع پنج واژه کافی است. آن‌ها را به دورهای کوتاهی تبدیل می‌کنیم که تمام می‌شوند.</string>
+    <string name="moved_note">جای چیزها عوض شد: بازی‌ها و شنیدن در «تمرین» هستند. پیشرفت، جدول رده‌بندی و تنظیمات در «من».</string>
+    <string name="you_tab">من</string>
+    <string name="practice_listening">شنیدن</string>
+    <string name="practice_partner">هم‌صحبت</string>
+    <string name="practice_word_rush_line">یک بازی سریع</string>
+    <string name="practice_word_rush_reason">دو دقیقه، واژه‌های خودت، در برابر زمان.</string>
+    <string name="practice_listening_line">بدون دست، در راه</string>
+    <string name="practice_partner_line">بلند حرف بزن، ۵ دقیقه</string>
+    <string name="practice_partner_reason">واژه‌هایت محکم شده‌اند. پنج دقیقه بلند به کارشان ببر.</string>
+    <string name="practice_by_tag">مرور بر اساس برچسب</string>
+    <string name="practice_by_stage">مرور بر اساس مرحله</string>
+    <string name="you_next_milestone">%1$d تا رسیدن به %2$d</string>
+    <string name="you_leaderboard_line">ببین کجای کار هستی</string>
+    <plurals name="today_words_today">
+        <item quantity="one">%1$d واژه برای امروز</item>
+        <item quantity="other">%1$d واژه برای امروز</item>
+    </plurals>
+    <plurals name="today_words_left">
+        <item quantity="one">%1$d واژه مانده</item>
+        <item quantity="other">%1$d واژه مانده</item>
+    </plurals>
+    <plurals name="today_words_done">
+        <item quantity="one">%1$d واژه امروز انجام شد</item>
+        <item quantity="other">%1$d واژه امروز انجام شد</item>
+    </plurals>
+    <plurals name="practice_shaky">
+        <item quantity="one">%1$d واژه‌ات هنوز لرزان است. یک دور دو دقیقه‌ای محکمش می‌کند.</item>
+        <item quantity="other">%1$d واژه‌ات هنوز لرزان‌اند. یک دور دو دقیقه‌ای محکمشان می‌کند.</item>
+    </plurals>
+    <plurals name="practice_hardest">
+        <item quantity="one">سخت‌ترین واژه‌ات</item>
+        <item quantity="other">%1$d واژه سخت تو</item>
+    </plurals>
+    <plurals name="you_words_known">
+        <item quantity="one">واژه بلدی</item>
+        <item quantity="other">واژه بلدی</item>
+    </plurals>
+    <plurals name="you_all_words">
+        <item quantity="one">تنها واژه‌ات</item>
+        <item quantity="other">همه %1$d واژه</item>
+    </plurals>
+    <plurals name="you_streak">
+        <item quantity="one">%1$d روز پشت سر هم</item>
+        <item quantity="other">%1$d روز پشت سر هم</item>
     </plurals>
 </resources>

@@ -36,7 +36,6 @@ import domain.word.repository.IWordRepository
 import domain.word.usecase.BatchUpdateLanguagesUseCase
 import domain.word.usecase.DeleteWordUseCase
 import domain.word.usecase.DeleteWordsUseCase
-import domain.word.usecase.EvaluateProgressUseCase
 import domain.word.usecase.ExportWordsUseCase
 import domain.word.usecase.FlushReviewSyncQueueUseCase
 import domain.word.usecase.GetAllWordsUseCase
@@ -108,7 +107,6 @@ fun wordModule() = module {
     factoryOf(::UndoReviewUseCase)
     factory { GetReviewRoundUseCase(get(), get(), get()) }
     singleOf(::GetProgressStatsUseCase)
-    singleOf(::EvaluateProgressUseCase)
     singleOf(::GetWordsByStageUseCase)
     singleOf(::GetDueWordsUseCase)
     single { LoadReviewQueueUseCase(get(), get(), get(), get(), get()) }

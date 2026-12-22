@@ -13,7 +13,7 @@ tags:
 # Setup:    add a unique test word.
 # Test:     word detail → Assign Tag → New Tag → create → Assign Tag → the tag
 #           shows on the detail sheet.
-# Teardown: delete the created tag via Settings → Tag Manager.
+# Teardown: delete the created tag via Words → Tag Manager.
 
 # Tags are listed by name: the '0test' + countdown prefix puts the newest test tag
 # first, above any left over from aborted runs.
@@ -21,7 +21,7 @@ tags:
 
 # ── Setup: Add a test word ────────────────────────────────────────────────────
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/add_test_word.yaml
 
 - runFlow: ../utils/navigate_to_word_manager.yaml
@@ -90,14 +90,7 @@ tags:
 
 # ── Teardown: Delete the created tag ─────────────────────────────────────────
 
-- runFlow: ../utils/navigate_to_settings.yaml
-
-- scrollUntilVisible:
-    element: "Tag Manager"
-    direction: DOWN
-    timeout: 5000
-
-- tapOn: "Tag Manager"
+- runFlow: ../utils/open_tag_manager.yaml
 
 - extendedWaitUntil:
     visible: "${output.tag}"
@@ -113,6 +106,7 @@ tags:
 # pressKey: back does NOT work — Tag Manager uses dismissOnBackPress=false.
 - tapOn: "Close"
 
+# Back on the Words tab.
 - extendedWaitUntil:
-    visible: "Theme"
+    visible: "Search words\\.\\.\\.|Your word library is empty"
     timeout: 5000

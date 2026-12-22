@@ -17,12 +17,13 @@ import androidx.navigation.compose.composable
 import catalogue.DesignCatalogue
 import components.snackbar.showSuccess
 import core.isDebugMode
-import domain.word.model.ReviewSource
 import events.OnEvents
-import feature.insights.navigation.InsightsRoute
-import feature.insights.navigation.insightsGraph
+import feature.insights.navigation.YouRoute
+import feature.insights.navigation.youGraph
 import feature.leaderboard.navigation.showLeaderboard
+import feature.profile.navigation.ProfileRoute
 import feature.profile.navigation.profileGraph
+import feature.profile.ui.AccountRow
 import feature.subscription.navigation.SubscriptionRoute
 import feature.subscription.navigation.subscriptionGraph
 import feature.support.navigation.showSupport
@@ -35,12 +36,16 @@ import overlay.LocalOverlayHost
 import presentation.model.DesignCatalogueRoute
 import presentation.model.SettingsRoute
 import presentation.model.TabDestination
+import presentation.model.screenName
 import presentation.navigation.NotificationDestination
 import presentation.navigation.NotificationNavigator
+import presentation.ui.components.rememberScopedViewModelStoreOwner
 import presentation.ui.components.settings.ServerStatusNotice
 import presentation.ui.components.settings.showNotificationSettingsSheet
+import presentation.ui.screens.PracticeScreen
 import presentation.ui.screens.SettingsScreen
-import presentation.ui.screens.StudyScreen
+import presentation.ui.screens.TodayScreen
+import presentation.ui.screens.rememberStudySessions
 import presentation.ui.screens.settings.WordManagerScreen
 import theme.Theme
 
@@ -58,11 +63,7 @@ internal fun NavigationGraph(
 
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
-            val screenName = destination.route
-                ?.substringAfterLast('.')
-                ?.substringBefore('/')
-                ?: "unknown"
-            analyticsTracker.logScreenView(screenName)
+            analyticsTracker.logScreenView(screenName(destination.route))
         }
         navController.addOnDestinationChangedListener(listener)
         onDispose { navController.removeOnDestinationChangedListener(listener) }
@@ -75,16 +76,21 @@ internal fun NavigationGraph(
             NotificationDestination.Subscription -> navController.navigate(SubscriptionRoute) {
                 launchSingleTop = true
             }
-            NotificationDestination.Study -> navController.navigateToTab(TabDestination.Study)
-            NotificationDestination.Insights -> navController.navigateToTab(InsightsRoute)
+            NotificationDestination.Today -> navController.navigateToTab(TabDestination.Today)
+            NotificationDestination.You -> navController.navigateToTab(YouRoute)
             NotificationDestination.Words -> navController.navigateToTab(TabDestination.Words)
             NotificationDestination.Support -> overlayHost.showSupport()
         }
     }
 
+    // Shared by Today, Practice and every session; gone with the signed-in app.
+    val studyOwner = rememberScopedViewModelStoreOwner()
+    val openSubscription = { navController.navigate(SubscriptionRoute) { launchSingleTop = true } }
+    val sessions = rememberStudySessions(studyOwner, onOpenSubscription = openSubscription)
+
     NavHost(
         navController = navController,
-        startDestination = TabDestination.Study,
+        startDestination = TabDestination.Today,
         modifier = modifier.fillMaxSize(),
         enterTransition = { fadeIn(animationSpec = tween(motion.durationMedium)) },
         exitTransition = { fadeOut(animationSpec = tween(motion.durationMedium)) },
@@ -94,9 +100,8 @@ internal fun NavigationGraph(
         // Feature-owned subgraphs
         profileGraph(
             snackbarHostState = snackbarHostState,
-            onOpenSubscription = { navController.navigate(SubscriptionRoute) },
-            onOpenSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
-            connectionNotice = { ServerStatusNotice() },
+            onNavigateBack = { navController.navigateUp() },
+            onOpenSubscription = openSubscription,
         )
 
         subscriptionGraph(
@@ -104,27 +109,24 @@ internal fun NavigationGraph(
             onNavigateBack = { navController.navigateUp() },
         )
 
-        insightsGraph(
+        youGraph(
+            onStartReview = sessions.review,
+            onStartWordRush = sessions.wordRush,
             onShowLeaderboard = { overlayHost.showLeaderboard() },
-            onStartReview = notificationNavigator::openReview,
-            onStartWordRush = notificationNavigator::openWordRush,
+            onOpenSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
             onNavigateToNotificationSettings = { overlayHost.showNotificationSettingsSheet() },
             onReminderEnabled = { scope.launch { snackbarHostState.showSuccess(reminderOnMessage) } },
+            connectionNotice = { ServerStatusNotice() },
+            account = { AccountRow(onClick = { navController.navigate(ProfileRoute) { launchSingleTop = true } }) },
         )
 
         // Presentation-owned routes (screens still in :presentation)
-        composable<TabDestination.Study> {
-            StudyScreen(
-                onNavigateToSettings = { navController.navigate(SettingsRoute) },
-                onOpenSubscription = { navController.navigate(SubscriptionRoute) { launchSingleTop = true } },
-            )
-        }
+        composable<TabDestination.Today> { TodayScreen(studyOwner, sessions) }
+
+        composable<TabDestination.Practice> { PracticeScreen(studyOwner, sessions) }
 
         composable<TabDestination.Words> {
-            WordManagerScreen(
-                onStartReview = { notificationNavigator.openReview(ReviewSource.DueCards) },
-                onOpenSubscription = { navController.navigate(SubscriptionRoute) { launchSingleTop = true } },
-            )
+            WordManagerScreen(onAddWords = sessions.addWords)
         }
 
         composable<SettingsRoute> {

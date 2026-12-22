@@ -7,6 +7,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":platforms"))
+            implementation(project(":feature:support"))
             implementation(project(":utils"))
             implementation(libs.kotlinx.datetime)
         }

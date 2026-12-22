@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import components.Pill
 import feature.insights.coach.model.DayDotUi
 import feature.insights.coach.model.HeroUi
 import feature.insights.coach.model.StatUi
@@ -28,41 +25,26 @@ import lexicon.resources.generated.resources.insights_coach_accuracy
 import lexicon.resources.generated.resources.insights_coach_accuracy_locked
 import lexicon.resources.generated.resources.insights_coach_leveled_up
 import lexicon.resources.generated.resources.insights_coach_reviews
-import lexicon.resources.generated.resources.insights_coach_streak
-import lexicon.resources.generated.resources.insights_coach_this_week
+import lexicon.resources.generated.resources.today_start_streak
+import lexicon.resources.generated.resources.you_streak
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
-/** This-week hero: headline, three big numbers with their change, and the week's activity dots. */
+/** The streak and this week: a dot per day, then the week's three numbers with their change. */
 @Composable
-internal fun HeroSection(hero: HeroUi, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Theme.shapes.large))
-            .background(Theme.gradients.primaryWash)
-            .padding(Theme.spacing.md),
-        verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(Res.string.insights_coach_this_week).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            if (hero.streak > 0) {
-                Pill(
-                    text = stringResource(Res.string.insights_coach_streak, hero.streak),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
+internal fun WeekCard(hero: HeroUi) {
+    InsightsPanel {
         Text(
-            text = hero.headline,
-            style = MaterialTheme.typography.headlineSmall,
+            text = if (hero.streak > 0) {
+                pluralStringResource(Res.plurals.you_streak, hero.streak, hero.streak)
+            } else {
+                stringResource(Res.string.today_start_streak)
+            },
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
         )
+        WeekDots(hero.week)
         Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
             HeroStat(stringResource(Res.string.insights_coach_reviews), hero.reviews, Modifier.weight(1f))
             val accuracy = hero.accuracy
@@ -73,7 +55,6 @@ internal fun HeroSection(hero: HeroUi, modifier: Modifier = Modifier) {
             }
             HeroStat(stringResource(Res.string.insights_coach_leveled_up), hero.leveledUp, Modifier.weight(1f))
         }
-        WeekDots(hero.week)
     }
 }
 
@@ -82,7 +63,7 @@ private fun HeroStat(label: String, stat: StatUi, modifier: Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs)) {
         Text(
             text = stat.value,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -96,7 +77,7 @@ private fun LockedStat(label: String, modifier: Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs)) {
         Text(
             text = "—",
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

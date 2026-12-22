@@ -5,15 +5,14 @@ import androidx.lifecycle.viewModelScope
 import core.base.BaseViewModel
 import core.common.UiState
 import core.common.getOrNull
-import core.common.getOrThrow
 import domain.focus.model.LanguageSummary
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
-import domain.focus.usecase.MarkTodayUseCase
+import domain.focus.usecase.MarkCelebratedUseCase
+import domain.focus.usecase.MarkMovedNoteSeenUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
-import domain.focus.usecase.TodayMark
 import domain.notifications.usecase.ScheduleNotificationsUseCase
 import domain.settings.usecase.GetDailyGoalWordsUseCase
 import domain.settings.usecase.GetSkipTagSelectorUseCase
@@ -23,9 +22,10 @@ import domain.streak.usecase.GetStreakUseCase
 import domain.tag.model.Tag
 import domain.word.model.DailyPlan
 import domain.word.model.LearningStage
+import domain.word.model.PracticePicks
+import domain.word.model.ProgressStats
 import domain.word.model.TodayPath
-import domain.word.usecase.EvaluateProgressUseCase
-import feature.study.model.ProgressScreenState
+import domain.word.model.Word
 import feature.study.util.ComposeNotificationTextResolver
 import feature.study.util.NotificationTextResolver
 import kotlinx.coroutines.Job
@@ -50,11 +50,12 @@ data class StudyFocusUseCases(
     val setLearningFocus: SetLearningFocusUseCase,
     val dismissFocusNudge: DismissFocusNudgeUseCase,
     val acknowledgeFocusIntro: AcknowledgeFocusIntroUseCase,
-    val markToday: MarkTodayUseCase,
+    val markCelebrated: MarkCelebratedUseCase,
+    val markMovedNoteSeen: MarkMovedNoteSeenUseCase,
 )
 
 data class StudyProgressState(
-    val progress: UiState<ProgressScreenState> = UiState.Loading,
+    val progress: UiState<ProgressStats> = UiState.Loading,
     val dueTags: List<Tag> = emptyList(),
     val tags: List<Tag> = emptyList(),
     val skipTagSelector: Boolean = false,
@@ -69,8 +70,13 @@ data class StudyProgressState(
     val streak: Int? = null,
     /** What's left for today, the words in reserve and any catch-up; null until words load. */
     val plan: DailyPlan? = null,
-    /** Today's steps: review, meet new words, use them; null until words load. */
+    /** Today's rounds; null until words load. */
     val path: TodayPath? = null,
+    /** A few of the words done today, for the day-done screen. */
+    val todaysWords: List<Word> = emptyList(),
+    val practice: PracticePicks = PracticePicks(),
+    /** Tell an existing learner once where things moved to. */
+    val showMovedNote: Boolean = false,
     /** The day-done screen was already shown today. */
     val celebratedToday: Boolean = false,
 ) {
@@ -82,12 +88,11 @@ data class StudyProgressState(
 }
 
 sealed interface StudyProgressEffect {
-    /** Today's path was just finished: show the day-done moment (once a day). */
+    /** Today's rounds were just finished: show the day-done moment (once a day). */
     data object DayDone : StudyProgressEffect
 }
 
 class StudyProgressViewModel(
-    private val evaluateProgressUseCase: EvaluateProgressUseCase,
     private val scheduleNotificationsUseCase: ScheduleNotificationsUseCase,
     private val analyticsTracker: IAnalyticsTracker,
     private val performanceTracer: IPerformanceTracer,
@@ -139,15 +144,14 @@ class StudyProgressViewModel(
         }
     }
 
-    /** Today's words were used (a round of Word Rush), or the learner skipped that step. */
-    fun markUsed() {
-        viewModelScope.launch { focusUseCases.markToday(TodayMark.Used) }
+    fun dismissMovedNote() {
+        viewModelScope.launch { focusUseCases.markMovedNoteSeen(Unit) }
     }
 
     /** The day-done screen was shown; it appears once a day. */
     fun markCelebrated() {
         updateState { copy(celebratedToday = true) }
-        viewModelScope.launch { focusUseCases.markToday(TodayMark.Celebrated) }
+        viewModelScope.launch { focusUseCases.markCelebrated(Unit) }
     }
 
     private fun celebrateIfDayDone(isDayDone: Boolean, alreadyCelebrated: Boolean) {
@@ -194,13 +198,9 @@ class StudyProgressViewModel(
             focusUseCases.observeStudyFocus()
                 .collect { overview ->
                     val stats = overview.progressStats
-                    val screenState = ProgressScreenState(
-                        progressStats = stats,
-                        progressEvaluation = evaluateProgressUseCase(stats).getOrThrow(),
-                    )
                     updateState {
                         copy(
-                            progress = UiState.Loaded(screenState),
+                            progress = UiState.Loaded(stats),
                             focus = overview.focus,
                             languages = overview.languages,
                             nudge = overview.nudge,
@@ -211,11 +211,16 @@ class StudyProgressViewModel(
                             reviewedToday = overview.reviewedToday,
                             plan = overview.plan,
                             path = overview.path,
+                            todaysWords = overview.todaysWords,
+                            practice = overview.practice,
+                            showMovedNote = overview.showMovedNote,
                             celebratedToday = overview.celebratedToday,
                             dailyGoal = overview.plan?.pace ?: dailyGoal,
                         )
                     }
-                    celebrateIfDayDone(overview.path?.isDayDone == true, overview.celebratedToday)
+                    // A day with nothing due is quiet, not an achievement.
+                    val finishedToday = overview.path?.let { it.isDayDone && it.plan.doneToday > 0 } == true
+                    celebrateIfDayDone(finishedToday, overview.celebratedToday)
                     performanceTracer.putMetric(trace, "total_words", stats.totalWords.toLong())
                     performanceTracer.putMetric(trace, "due_cards", stats.dueCards.toLong())
                     performanceTracer.stopTrace(trace)

@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -17,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import lexicon.resources.generated.resources.Res
@@ -93,5 +98,27 @@ fun StageBadge(level: Int, stage: WordStage, modifier: Modifier = Modifier) {
             },
             maxLines = 1,
         )
+    }
+}
+
+private val StageBarHeight = 10.dp
+
+/** Where a whole library stands: one bar split by stage. [counts] follows the order of [WordStage]. */
+@Composable
+fun StageBar(counts: List<Int>, modifier: Modifier = Modifier) {
+    val label = WordStage.entries.map { stringResource(it.label) }.zip(counts) { name, count -> "$name $count" }
+        .joinToString()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(StageBarHeight)
+            .clip(RoundedCornerShape(Theme.shapes.pill))
+            .clearAndSetSemantics { contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxxs),
+    ) {
+        WordStage.entries.forEach { stage ->
+            val count = counts.getOrElse(stage.ordinal) { 0 }
+            if (count > 0) Box(Modifier.weight(count.toFloat()).fillMaxHeight().background(stage.color))
+        }
     }
 }

@@ -11,8 +11,8 @@ data class LearningFocusRecord(
     val focusCode: String?,
     val nudgeDismissedDay: Long?,
     val introAcknowledged: Boolean,
-    val usedDay: Long? = null,
     val celebratedDay: Long? = null,
+    val movedNoteSeen: Boolean = false,
 )
 
 interface ILearningFocusLocalDataSource {
@@ -20,8 +20,8 @@ interface ILearningFocusLocalDataSource {
     suspend fun setFocusCode(code: String)
     suspend fun setNudgeDismissedDay(day: Long)
     suspend fun setIntroAcknowledged()
-    suspend fun setUsedDay(day: Long)
     suspend fun setCelebratedDay(day: Long)
+    suspend fun setMovedNoteSeen()
 }
 
 class LearningFocusLocalDataSourceImpl(
@@ -36,8 +36,8 @@ class LearningFocusLocalDataSourceImpl(
                         focusCode = it.focusCode,
                         nudgeDismissedDay = it.nudgeDismissedDay,
                         introAcknowledged = it.introAcknowledged != 0L,
-                        usedDay = it.usedDay,
                         celebratedDay = it.celebratedDay,
+                        movedNoteSeen = it.movedNoteSeen != 0L,
                     )
                 }
             }
@@ -57,9 +57,9 @@ class LearningFocusLocalDataSourceImpl(
         queries.setLearningFocusIntroAcknowledged()
     }
 
-    override suspend fun setUsedDay(day: Long) {
+    override suspend fun setMovedNoteSeen() {
         queries.ensureLearningFocusRow()
-        queries.setTodayUsedDay(day)
+        queries.setMovedNoteSeen()
     }
 
     override suspend fun setCelebratedDay(day: Long) {

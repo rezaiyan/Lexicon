@@ -2,8 +2,8 @@ package data.focus.repository
 
 import core.common.Try
 import data.focus.local.ILearningFocusLocalDataSource
+import domain.focus.model.FocusNotes
 import domain.focus.model.LearningFocus
-import domain.focus.model.TodayMarks
 import domain.focus.repository.ILearningFocusRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -28,17 +28,19 @@ class LearningFocusRepositoryImpl(
         localDataSource.setNudgeDismissedDay(epochDay)
     }
 
-    override fun observeIntroAcknowledged(): Flow<Boolean> =
-        localDataSource.observe().map { it?.introAcknowledged ?: false }.distinctUntilChanged()
+    override fun observeNotes(): Flow<FocusNotes> =
+        localDataSource.observe()
+            .map { FocusNotes(it?.introAcknowledged ?: false, it?.movedNoteSeen ?: false) }
+            .distinctUntilChanged()
 
     override suspend fun acknowledgeIntro(): Try<Unit> = Try {
         localDataSource.setIntroAcknowledged()
     }
 
-    override fun observeTodayMarks(): Flow<TodayMarks> =
-        localDataSource.observe().map { TodayMarks(it?.usedDay, it?.celebratedDay) }.distinctUntilChanged()
+    override suspend fun markMovedNoteSeen(): Try<Unit> = Try { localDataSource.setMovedNoteSeen() }
 
-    override suspend fun markUsed(day: Long): Try<Unit> = Try { localDataSource.setUsedDay(day) }
+    override fun observeCelebratedDay(): Flow<Long?> =
+        localDataSource.observe().map { it?.celebratedDay }.distinctUntilChanged()
 
     override suspend fun markCelebrated(day: Long): Try<Unit> = Try { localDataSource.setCelebratedDay(day) }
 

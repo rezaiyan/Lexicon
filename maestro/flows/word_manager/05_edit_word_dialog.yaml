@@ -8,8 +8,8 @@ tags:
 #
 # Creates a test word first to ensure at least one word exists in the library.
 
-# Navigate to Study screen and add a test word so the library is non-empty.
-- runFlow: ../utils/navigate_to_study.yaml
+# Add a test word so the library is non-empty.
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/add_test_word.yaml
 
 # Now navigate to the Word Manager.

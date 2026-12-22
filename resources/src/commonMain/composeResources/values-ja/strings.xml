@@ -6,11 +6,9 @@
     <string name="version">バージョン %1$d</string>
 
     <!-- Time-based Greetings -->
-    <string name="greeting_midnight">夜更かしですか？</string>
-    <string name="greeting_morning">おはようございます！</string>
-    <string name="greeting_afternoon">こんにちは！</string>
-    <string name="greeting_evening">こんばんは！</string>
-    <string name="greeting_night">おやすみなさい！</string>
+    <string name="greeting_morning">おはようございます</string>
+    <string name="greeting_afternoon">こんにちは</string>
+    <string name="greeting_evening">こんばんは</string>
 
     <!-- Common -->
     <string name="cancel">キャンセル</string>
@@ -23,8 +21,6 @@
     <string name="logout">ログアウト</string>
 
     <!-- Navigation -->
-    <string name="profile">プロフィール</string>
-    <string name="study">学習</string>
     <string name="settings">設定</string>
 
     <!-- Settings Screen -->
@@ -104,32 +100,13 @@
     <string name="total_words">総単語数</string>
     <string name="cards_due_for_review">%1$d 枚のカードが復習待ち</string>
     <string name="start_review">復習を始める</string>
-    <string name="learning_stages">学習ステージ</string>
     <string name="import_words">単語をインポート</string>
     <string name="choose_import_method">単語の追加方法を選んでください</string>
     <string name="original_language_question">元の単語はどの言語ですか？</string>
     <string name="generating_daily_insight">デイリーインサイトを生成中...</string>
     <string name="cards_waiting">%1$d 枚のカードが待っています</string>
-    <string name="all_caught_up">すべて完了！よくできました。</string>
     <string name="greeting_subtitle">もっと単語をマスターしませんか？</string>
-    <string name="making_great_progress">絶好調！</string>
-    <string name="progress_subtitle">語彙力は毎回のセッションで着実に伸びています。</string>
     <string name="view_stats">統計を見る</string>
-    <string name="ready_to_learn">学習の準備はできましたか？</string>
-    <string name="ready_to_learn_subtitle">5語以上インポートして最初の復習セッションを始めましょう！</string>
-    <string name="lets_go">はじめよう！</string>
-    <string name="almost_a_master">もう少し！</string>
-    <string name="almost_a_master_subtitle">あと少しで完全マスターです！</string>
-    <string name="getting_started">好スタート！</string>
-    <string name="getting_started_subtitle">一番難しいのは始めること — もうクリアしました！</string>
-    <string name="building_foundation">勢いがついてきた！</string>
-    <string name="building_foundation_subtitle">練習の成果が出ています。単語が定着し始めています！</string>
-    <string name="over_halfway">半分達成！</string>
-    <string name="over_halfway_subtitle">半分以上マスターしました。最高の結果はこれからです！</string>
-    <string name="strong_knowledge">素晴らしい！</string>
-    <string name="strong_knowledge_subtitle">ラストスパートです — マスターはもう目の前！</string>
-    <string name="fully_mastered">語彙マスター！</string>
-    <string name="fully_mastered_subtitle">すべての単語をマスターしました。お見事です！</string>
     <string name="queue_is_empty">キューが空です</string>
     <string name="everything_reviewed">すべて復習済みです！</string>
     <string name="refresh">更新</string>
@@ -269,7 +246,7 @@
     <string name="no_results_found">結果が見つかりません</string>
     <string name="no_words_match">「%1$d」に一致する単語がありません</string>
     <string name="empty_library">単語ライブラリは空です</string>
-    <string name="start_by_importing">学習画面の＋ボタンをタップして、テキスト、ファイル、またはAIアシスタントで単語を追加しましょう。</string>
+    <string name="start_by_importing">入力、ファイルの取り込み、写真のスキャン、AIの提案から追加できます。</string>
     <string name="total_words_count">ライブラリに%1$d 語</string>
     <string name="edit_word">単語を編集</string>
     <string name="original_word">元の単語</string>
@@ -321,8 +298,6 @@
     <string name="sort_level_desc">ステージ ↓</string>
     <string name="filter_language">言語</string>
     <string name="filter_all_languages">すべての言語</string>
-    <string name="filter_level">ステージ</string>
-    <string name="filter_all_levels">すべてのステージ</string>
     <string name="word_count_format">%1$d 語</string>
     <string name="word_count_filtered_format">%1$d / %2$d 語</string>
     <string name="selected_format">%1$d 件選択中</string>
@@ -725,7 +700,6 @@
     <string name="onboarding_start_empty">空のリストで始める</string>
 
     <!-- Word Rush -->
-    <string name="word_rush_best_streak">最高連続正解: %1$d</string>
     <string name="word_rush_add_words">プレイするには4語以上追加してください</string>
     <string name="word_rush_score">スコア</string>
     <string name="word_rush_streak">連続</string>
@@ -741,7 +715,6 @@
     <string name="word_rush_grade_b">よくできました！</string>
     <string name="word_rush_grade_c">練習を続けよう！</string>
     <string name="word_rush_grade_d">あきらめないで！</string>
-    <string name="word_rush_combo_hint">最大5倍のコンボボーナス！</string>
     <string name="word_rush_loading">単語をシャッフル中…</string>
     <string name="word_rush_error_title">Word Rushを開始できませんでした</string>
     <string name="word_rush_error_body">プレイするには、学習フォーカス内に異なる単語が4語以上必要です。</string>
@@ -810,7 +783,6 @@
     <string name="ask_tag_before_review_subtitle">復習を始めるたびにタグを選びます</string>
     <string name="search_tags">タグを検索</string>
     <string name="no_tags_match">「%1$s」に一致するタグはありません</string>
-    <string name="insights_tab">分析</string>
     <plurals name="word_count_label">
         <item quantity="other">%1$d 語</item>
     </plurals>
@@ -821,9 +793,6 @@
     <string name="insights_forecast_tomorrow">明日 %1$d</string>
     <string name="insights_forecast_busiest">最も多い日 %1$d</string>
     <string name="insights_forecast_review_now">今すぐ復習</string>
-    <string name="insights_hardest_right">正答率 %1$d%</string>
-    <string name="insights_review_hardest">この %1$d 語を復習</string>
-    <string name="insights_coach_this_week">今週</string>
     <string name="insights_coach_reviews">復習</string>
     <string name="insights_coach_accuracy">正答率</string>
     <string name="insights_coach_leveled_up">レベルアップした単語</string>
@@ -833,14 +802,10 @@
     <string name="insights_coach_change_points_up">▲ 先週より %1$d ポイント上昇</string>
     <string name="insights_coach_change_points_down">▼ 先週より %1$d ポイント低下</string>
     <string name="insights_coach_change_same">先週と同じ</string>
-    <string name="insights_coach_streak">%1$d日連続</string>
-    <string name="insights_coach_next_steps">次にやること</string>
     <string name="insights_coach_dismiss">今日は非表示</string>
     <string name="insights_coach_more_words">他 %1$d 語</string>
     <string name="insights_coach_reminder_at">毎日 %1$s</string>
     <string name="insights_coach_reminder_on">毎日のリマインダーをオンにしました</string>
-    <string name="insights_coach_section_words">あなたの単語</string>
-    <string name="insights_coach_hardest">今いちばん難しい単語</string>
     <string name="insights_coach_updated_just_now">たった今更新</string>
     <string name="insights_coach_updated_minutes">%1$d分前に更新</string>
     <string name="insights_coach_updated_hours">%1$d時間前に更新</string>
@@ -891,16 +856,12 @@
     <plurals name="review_example_add_cost">
         <item quantity="other">例文を見る · %1$d クレジット</item>
     </plurals>
-    <string name="study_today_count">今日 %1$s</string>
     <string name="study_change_pace">ペースを変更</string>
     <string name="pace_title">あなたのペース</string>
     <string name="pace_subtitle">1日に始める新しい単語の数です。復習がいつも先なので、休んでも溜まりません。</string>
     <string name="daily_goal_minutes">1日 約 %1$d 分</string>
     <plurals name="study_reserve">
         <item quantity="other">新しい単語 %1$d 語が待機中 · 1日 %2$d 語</item>
-    </plurals>
-    <plurals name="study_catch_up">
-        <item quantity="other">追いつき中 · あと約 %1$d 日。それまで新しい単語はお休みです。</item>
     </plurals>
     <string name="import_pace_today">すべて今日から始まります。</string>
     <string name="import_pace_label">1日の単語数</string>
@@ -910,27 +871,12 @@
     <string name="today_title">今日</string>
     <string name="today_first_subtitle">約2分。単語を見てから、思い出してみましょう。</string>
     <string name="today_start">始める</string>
-    <string name="today_step_review_done">復習完了</string>
-    <string name="today_step_meet_done">今日の新しい単語は完了</string>
     <string name="today_step_meet_paused">追いつくまで新しい単語はお休み</string>
-    <string name="today_step_use">短いゲームで使ってみよう</string>
-    <string name="today_step_use_done">今日の単語を使いました</string>
     <string name="today_minutes">約%1$d分</string>
-    <string name="today_skip">今日はスキップ</string>
-    <string name="today_play">1ラウンド遊ぶ</string>
     <string name="today_done_title">今日は完了</string>
     <string name="today_tomorrow">明日: 復習 %1$d · 新規 %2$d</string>
-    <string name="today_catch_up_title">数日かけて軽く追いつこう</string>
-    <string name="today_day_today">今日</string>
-    <string name="today_day_n">%1$d日目</string>
     <plurals name="today_first_title">
         <item quantity="other">最初の%1$d語を覚えよう</item>
-    </plurals>
-    <plurals name="today_step_review">
-        <item quantity="other">%1$d語を復習</item>
-    </plurals>
-    <plurals name="today_step_meet">
-        <item quantity="other">新しい単語%1$d語に出会う</item>
     </plurals>
     <string name="review_meet_next">わかった、次の単語</string>
     <plurals name="settings_pace_subtitle">
@@ -945,7 +891,6 @@
     <string name="notification_study_reminders">学習リマインダー</string>
     <string name="notification_study_reminders_subtitle">あなたに合った学習時間にお知らせします</string>
     <string name="review_reminders_enabled">あなたに合った学習時間にリマインダーを設定しました</string>
-    <string name="words_label">語</string>
     <string name="due_count">今日の分 %1$s</string>
     <string name="skip_tag_selector_label">今後は確認せず、いつもすべての単語を復習する</string>
     <string name="completion_streak_days">%1$d日連続</string>
@@ -961,8 +906,6 @@
     <string name="no_words_scheduled">よくできました。予定されている復習はまだありません。単語を追加して、さらに伸ばしましょう。</string>
     <string name="stop_review">復習をやめる</string>
     <string name="tag_manager">タグ管理</string>
-    <string name="tag_manager_subtitle">タグで単語を整理</string>
-    <string name="tags">タグ</string>
     <string name="new_tag">新しいタグ</string>
     <string name="tag_name_hint">タグ名</string>
     <string name="create_tag">タグを作成</string>
@@ -1092,9 +1035,7 @@
     <string name="paywall_feature_ai_credits_desc">カメラでページをスキャンしたり、好きなトピックの単語リストを作れます。毎月補充されます。</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">リスニングモード</string>
-    <string name="listening_card_subtitle">ステージやタグで単語を選び、ハンズフリーで聞く</string>
     <string name="listening_card_action">聞く</string>
-    <string name="listening_card_add_words">単語をいくつか追加すると聞けます</string>
     <string name="listening_loading">単語を準備中…</string>
     <string name="listening_empty_title">まだ聞ける単語がありません</string>
     <string name="listening_empty_subtitle">単語をいくつか追加してから戻ってきてください。</string>
@@ -1268,7 +1209,6 @@
     <string name="ai_wizard_or_topics">またはトピックを選ぶ</string>
     <string name="ai_action_with_cost">%1$s · %2$s</string>
     <string name="conversation_title">パートナーと話す</string>
-    <string name="conversation_card_subtitle">ハンズフリーで会話練習</string>
     <string name="conversation_setup_intro">学んでいる言語で声に出して話しましょう。パートナーが聞いて答え、会話を続けてくれます。</string>
     <string name="conversation_setup_language">言語</string>
     <string name="conversation_setup_level">あなたのレベル</string>
@@ -1376,5 +1316,49 @@
     </plurals>
     <plurals name="today_words_known">
         <item quantity="other">%1$d語を習得済み</item>
+    </plurals>
+    <string name="today_day_done">今日は完了</string>
+    <string name="today_start_streak">今日から連続記録を始めよう</string>
+    <string name="today_nothing_due">今日の復習はありません</string>
+    <string name="today_play_title">まだやりたい？</string>
+    <string name="today_play_body">Word Rush、2分。お楽しみです。</string>
+    <string name="today_empty_title">最初の単語を追加しよう</string>
+    <string name="today_empty_body">5語あれば始められます。無理なく終えられる短いラウンドにします。</string>
+    <string name="moved_note">場所が変わりました：ゲームとリスニングは「練習」に、進み具合・ランキング・設定は「あなた」にあります。</string>
+    <string name="you_tab">あなた</string>
+    <string name="practice_listening">リスニング</string>
+    <string name="practice_partner">パートナー</string>
+    <string name="practice_word_rush_line">すぐ遊べるゲーム</string>
+    <string name="practice_word_rush_reason">2分間、自分の単語でタイムアタック。</string>
+    <string name="practice_listening_line">ながら聞きでOK</string>
+    <string name="practice_partner_line">声に出して5分</string>
+    <string name="practice_partner_reason">単語はしっかり定着しています。5分間、声に出して使ってみましょう。</string>
+    <string name="practice_by_tag">タグ別に学習</string>
+    <string name="practice_by_stage">ステージ別に学習</string>
+    <string name="you_next_milestone">%2$d語まであと%1$d語</string>
+    <string name="you_leaderboard_line">みんなと比べてみよう</string>
+    <plurals name="today_words_today">
+        <item quantity="other">今日は%1$d語</item>
+    </plurals>
+    <plurals name="today_words_left">
+        <item quantity="other">残り%1$d語</item>
+    </plurals>
+    <plurals name="today_words_done">
+        <item quantity="other">今日は%1$d語完了</item>
+    </plurals>
+    <plurals name="practice_shaky">
+        <item quantity="other">%1$d語があやふやです。2分のラウンドで固めましょう。</item>
+    </plurals>
+    <plurals name="practice_hardest">
+        <item quantity="other">苦手な%1$d語</item>
+    </plurals>
+    <plurals name="you_words_known">
+        <item quantity="other">語を習得済み</item>
+    </plurals>
+    <plurals name="you_all_words">
+        <item quantity="other">全%1$d語</item>
+    </plurals>
+    <plurals name="you_streak">
+        <item quantity="other">%1$d日連続</item>
     </plurals>
 </resources>

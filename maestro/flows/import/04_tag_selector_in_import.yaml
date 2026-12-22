@@ -4,7 +4,7 @@ tags:
   - tags
 ---
 # Test: the tag row and the create-tag page appear while typing words.
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/open_add_words.yaml
 - tapOn: "Type a word"
 - runFlow: ../utils/pick_add_words_languages.yaml

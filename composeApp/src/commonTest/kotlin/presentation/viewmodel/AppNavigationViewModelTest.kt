@@ -4,10 +4,12 @@ import kotlinx.coroutines.flow.first
 import app.cash.turbine.test
 import domain.word.model.ReviewSource
 import presentation.navigation.NotificationNavigator
+import fakes.FakeLearningFocusRepository
 import fakes.FakeTagRepository
 import domain.word.add.model.AddWordsOutcome
 import core.common.NoParamUseCase
 import core.common.Try
+import domain.focus.usecase.MarkMovedNoteSeenUseCase
 import domain.onboarding.model.OnboardingPreferences
 import domain.onboarding.model.SuggestedVocabulary
 import domain.onboarding.repository.IOnboardingRepository
@@ -36,6 +38,7 @@ import fakes.FakeWordRepository
 import kotlin.test.Test
 import kotlin.test.assertIs
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class AppNavigationViewModelTest : ViewModelTestBase() {
 
@@ -104,6 +107,8 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
 
     private val navigator = NotificationNavigator()
 
+    private val focusRepo = FakeLearningFocusRepository()
+
     private fun createViewModel(
         hasCompleted: Boolean = true,
         totalWordCount: Int = 0,
@@ -118,6 +123,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
             determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, wordRepo),
             addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
             uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
+            markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
             analytics = analytics,
             navigator = navigator,
         )
@@ -177,6 +183,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
             determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, wordRepo),
             addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
             uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
+            markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
             analytics = analytics,
         )
         vm.onSessionVerified(isAuthenticated = true)
@@ -204,6 +211,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
             determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, wordRepo),
             addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
             uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
+            markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
             analytics = analytics,
         )
         vm.onAuthCompleteCheckingData()
@@ -222,6 +230,7 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
             determinePostAuthDestinationUseCase = DeterminePostAuthDestinationUseCase(onboardingRepo, wordRepo),
             addStarterWordsUseCase = AddStarterWordsUseCase(AddWordsUseCase(wordRepo, FakeTagRepository(), Clock.System), FakeAddWordsLanguageRepository()),
             uploadPendingWordsUseCase = UploadPendingWordsUseCase(wordRepo),
+            markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
             analytics = analytics,
         )
         vm.onAuthCompleteCheckingData()
@@ -279,6 +288,9 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
         val vm = createViewModel(hasCompleted = false)
 
         vm.onOnboardingFinished(emptyList())
+
+        // New learners never knew the old tabs
+        assertTrue(focusRepo.notes.value.movedNoteSeen)
 
         assertIs<AppUiState.Ready>(vm.currentState)
         assertEquals(emptyList(), insertedWords)

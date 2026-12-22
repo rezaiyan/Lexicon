@@ -42,9 +42,7 @@ import presentation.ui.components.settings.ThemeSettingsCard
 import presentation.ui.components.settings.TtsModelCacheCard
 import presentation.ui.components.settings.TtsDeleteConfirmationContent
 import presentation.ui.components.settings.TtsVoiceManagerContent
-import presentation.ui.components.settings.TagManagerCard
 import presentation.ui.components.settings.showNotificationSettingsSheet
-import presentation.ui.screens.settings.showTagManagerScreen
 import theme.Theme
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.settings_section_app
@@ -121,8 +119,6 @@ private fun SettingsSections() {
                 notificationsEnabled = notificationsEnabled,
                 onEnable = { overlayHost.showNotificationSettingsSheet(viewModel) },
             )
-
-            TagManagerCard(onClick = { overlayHost.showTagManagerScreen() })
 
             TtsModelCacheCard(
                 showDivider = false,

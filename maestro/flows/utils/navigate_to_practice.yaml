@@ -1,0 +1,15 @@
+# Utility flow: restart the app and open the Practice tab (Word Rush, Listening, Partner, tags).
+#
+# Called by test flows via:
+#   - runFlow: ../utils/navigate_to_practice.yaml
+
+appId: com.alirezaiyan.vokab
+---
+- runFlow: navigate_to_today.yaml
+
+- tapOn: "(?-i)Practice"
+
+# Only the Practice screen has the Listening tile.
+- extendedWaitUntil:
+    visible: "Listening"
+    timeout: 8000

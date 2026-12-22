@@ -11,7 +11,7 @@ tags:
 
 - evalScript: ${output.importWord = 'Import' + Date.now()}
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/open_add_words.yaml
 - tapOn: "Type a word"
 - runFlow: ../utils/pick_add_words_languages.yaml

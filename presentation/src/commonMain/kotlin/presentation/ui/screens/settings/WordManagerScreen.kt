@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Deselect
+import androidx.compose.material.icons.rounded.LocalOffer
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +54,7 @@ import lexicon.resources.generated.resources.select
 import lexicon.resources.generated.resources.select_all
 import lexicon.resources.generated.resources.selected_format
 import lexicon.resources.generated.resources.share_title_format
+import lexicon.resources.generated.resources.tag_manager
 import lexicon.resources.generated.resources.tagging_words_please_wait
 import lexicon.resources.generated.resources.translation_language_label
 import lexicon.resources.generated.resources.updating_words_please_wait
@@ -74,8 +76,6 @@ import presentation.ui.LocalSnackbarHostState
 import presentation.ui.components.LanguageSelectionContent
 import presentation.ui.components.ScopedViewModelStore
 import presentation.ui.components.TagFormContent
-import presentation.ui.components.imports.AddWordsSheet
-import presentation.ui.screens.LockedSheetProperties
 import presentation.util.shareContentAsFile
 import theme.Theme
 import utils.Language
@@ -91,10 +91,7 @@ private sealed interface WordDetailPage {
 }
 
 @Composable
-fun WordManagerScreen(
-    onStartReview: () -> Unit,
-    onOpenSubscription: () -> Unit,
-) {
+fun WordManagerScreen(onAddWords: () -> Unit) {
     val viewModel = koinViewModel<WordManagerViewModel>()
     val state by viewModel.state()
     val snackbarHostState = LocalSnackbarHostState.current
@@ -169,23 +166,6 @@ fun WordManagerScreen(
 
     BackHandler(enabled = state.isSelectionMode, onBack = viewModel::exitSelectionMode)
 
-    val openAddWords: () -> Unit = {
-        overlayHost.showSizeToFitBottomSheet(tag = "import", properties = LockedSheetProperties) { sheetNav ->
-            AddWordsSheet(
-                onClose = { sheetNav.dismiss() },
-                onWordsAdded = {},
-                onStartReview = {
-                    sheetNav.dismiss()
-                    onStartReview()
-                },
-                onOpenSubscription = {
-                    sheetNav.dismiss()
-                    onOpenSubscription()
-                },
-            )
-        }
-    }
-
     val allSelected = state.filteredWords.isNotEmpty() && state.selectedCount == state.filteredWords.size
     LexiconColumn(
         title = if (state.isSelectionMode) {
@@ -209,7 +189,7 @@ fun WordManagerScreen(
             ActionIconConfig(
                 icon = Icons.Rounded.Add,
                 contentDescription = stringResource(Res.string.import_words),
-                onClick = openAddWords,
+                onClick = onAddWords,
                 size = Theme.dimensions.iconSize,
             )
         },
@@ -219,6 +199,16 @@ fun WordManagerScreen(
                 icon = Icons.Rounded.Checklist,
                 contentDescription = stringResource(Res.string.select),
                 onClick = viewModel::enterSelectionMode,
+                size = Theme.dimensions.iconSize,
+            )
+        } else {
+            null
+        },
+        actionIcon3 = if (!state.isSelectionMode && state.words.isNotEmpty()) {
+            ActionIconConfig(
+                icon = Icons.Rounded.LocalOffer,
+                contentDescription = stringResource(Res.string.tag_manager),
+                onClick = { overlayHost.showTagManagerScreen() },
                 size = Theme.dimensions.iconSize,
             )
         } else {
@@ -239,7 +229,7 @@ fun WordManagerScreen(
                 when {
                     loading -> LoadingView()
                     error != null -> ErrorView(message = error, classification = state.errorClassification)
-                    empty -> EmptyLibraryView(onAddWords = openAddWords)
+                    empty -> EmptyLibraryView(onAddWords = onAddWords)
                     else -> WordListContent(
                         state = state,
                         onSearchQueryChange = viewModel::updateSearchQuery,

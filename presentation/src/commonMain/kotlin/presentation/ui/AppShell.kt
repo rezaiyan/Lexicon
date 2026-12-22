@@ -9,12 +9,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.automirrored.rounded.List
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -25,8 +26,12 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaul
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -35,28 +40,28 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import components.snackbar.LexiconSnackbarHost
-import core.getPlatformName
 import domain.credits.usecase.RefreshCreditsUseCase
 import domain.settings.usecase.SyncDeviceTimezoneUseCase
 import domain.subscription.usecase.RefreshFeatureAccessUseCase
 import domain.support.usecase.SyncSupportRepliesUseCase
 import domain.word.usecase.RefreshWordsUseCase
-import feature.insights.navigation.InsightsRoute
-import feature.profile.navigation.ProfileRoute
+import feature.insights.navigation.YouRoute
 import feature.study.listening.ListeningMiniPlayerViewModel
 import feature.study.ui.listening.ListeningMiniPlayer
+import feature.support.SupportBadgeViewModel
 import kotlinx.coroutines.launch
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.insights_tab
-import lexicon.resources.generated.resources.profile
-import lexicon.resources.generated.resources.study
+import lexicon.resources.generated.resources.study_practice
+import lexicon.resources.generated.resources.today_title
 import lexicon.resources.generated.resources.words_tab
+import lexicon.resources.generated.resources.you_tab
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import presentation.model.SettingsRoute
 import presentation.model.TabDestination
 import presentation.navigation.NotificationNavigator
+import presentation.ui.screens.isVoiceSupported
 import theme.Theme
 
 @Composable
@@ -109,6 +114,15 @@ internal fun AppContent(
         ),
     )
 
+    // Settings, Account and Subscription are pushed on top of a tab: keep the tab they were opened from.
+    var activeTab by rememberSaveable { mutableStateOf(TabItem.Today) }
+    LaunchedEffect(currentDestination) {
+        TabItem.entries.firstOrNull { currentDestination?.hasRoute(it.destination::class) == true }
+            ?.let { activeTab = it }
+    }
+    // A support reply waits behind You → Settings; the dot leads there.
+    val supportUnread by koinViewModel<SupportBadgeViewModel>().state()
+
     NavigationSuiteScaffold(
         layoutType = layoutType,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
@@ -116,45 +130,21 @@ internal fun AppContent(
             navigationRailContainerColor = MaterialTheme.colorScheme.surface,
         ),
         navigationSuiteItems = {
-            // Settings is pushed on top of a tab; highlight the tab it was opened from
-            val tabDestination = if (currentDestination?.hasRoute<SettingsRoute>() == true) {
-                navController.previousBackStackEntry?.destination
-            } else {
-                currentDestination
+            TabItem.entries.forEach { tab ->
+                val isSelected = tab == activeTab
+                item(
+                    selected = isSelected,
+                    onClick = { navController.selectTab(tab.destination, isSelected) },
+                    icon = { TabIcon(tab.outlined, tab.filled, isSelected) },
+                    label = { TabLabel(stringResource(tab.label), isSelected) },
+                    badge = if (tab == TabItem.You && supportUnread.onSettings) {
+                        { Badge() }
+                    } else {
+                        null
+                    },
+                    colors = itemColors,
+                )
             }
-            val studySelected = tabDestination?.hasRoute<TabDestination.Study>() == true
-            val insightsSelected = tabDestination?.hasRoute<InsightsRoute>() == true
-            val wordsSelected = tabDestination?.hasRoute<TabDestination.Words>() == true
-            val profileSelected = tabDestination?.hasRoute<ProfileRoute>() == true
-
-            item(
-                selected = studySelected,
-                onClick = { navController.selectTab(TabDestination.Study, studySelected) },
-                icon = { TabIcon(Icons.Outlined.School, Icons.Rounded.School, studySelected) },
-                label = { TabLabel(stringResource(Res.string.study), studySelected) },
-                colors = itemColors,
-            )
-            item(
-                selected = wordsSelected,
-                onClick = { navController.selectTab(TabDestination.Words, wordsSelected) },
-                icon = { TabIcon(Icons.AutoMirrored.Outlined.List, Icons.AutoMirrored.Rounded.List, wordsSelected) },
-                label = { TabLabel(stringResource(Res.string.words_tab), wordsSelected) },
-                colors = itemColors,
-            )
-            item(
-                selected = insightsSelected,
-                onClick = { navController.selectTab(InsightsRoute, insightsSelected) },
-                icon = { TabIcon(Icons.Outlined.BarChart, Icons.Rounded.BarChart, insightsSelected) },
-                label = { TabLabel(stringResource(Res.string.insights_tab), insightsSelected) },
-                colors = itemColors,
-            )
-            item(
-                selected = profileSelected,
-                onClick = { navController.selectTab(ProfileRoute, profileSelected) },
-                icon = { TabIcon(Icons.Outlined.Person, Icons.Rounded.Person, profileSelected) },
-                label = { TabLabel(stringResource(Res.string.profile), profileSelected) },
-                colors = itemColors,
-            )
         }
     ) {
         Scaffold(
@@ -164,7 +154,7 @@ internal fun AppContent(
                 WindowInsets(0)
             },
             // A collapsed listening session keeps playing here, above the bottom bar.
-            bottomBar = { if (isListeningSupported) ListeningMiniPlayerBar() },
+            bottomBar = { if (isVoiceSupported) ListeningMiniPlayerBar() },
             snackbarHost = {
                 LexiconSnackbarHost(
                     hostState = snackbarHostState,
@@ -186,8 +176,28 @@ internal fun AppContent(
     }
 }
 
-/** WasmJs has no on-device TTS engine, so listening mode (and its mini player) is mobile-only. */
-private val isListeningSupported = getPlatformName() != "Web"
+/** The four tabs, in order. */
+private enum class TabItem(
+    val destination: Any,
+    val label: StringResource,
+    val outlined: ImageVector,
+    val filled: ImageVector,
+) {
+    Today(TabDestination.Today, Res.string.today_title, Icons.Outlined.Today, Icons.Rounded.Today),
+    Practice(
+        TabDestination.Practice,
+        Res.string.study_practice,
+        Icons.Outlined.SportsEsports,
+        Icons.Rounded.SportsEsports,
+    ),
+    Words(
+        TabDestination.Words,
+        Res.string.words_tab,
+        Icons.AutoMirrored.Outlined.List,
+        Icons.AutoMirrored.Rounded.List,
+    ),
+    You(YouRoute, Res.string.you_tab, Icons.Outlined.Person, Icons.Rounded.Person),
+}
 
 @Composable
 private fun ListeningMiniPlayerBar() {

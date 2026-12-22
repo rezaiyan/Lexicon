@@ -4,16 +4,15 @@ tags:
   - word-rush
   - smoke
 ---
-# Test: Word Rush card is visible on the Study screen.
+# Test: Word Rush card is visible on the Practice screen.
 #
-# Verifies that the Word Rush card appears above the Learning Stages section
-# with the correct title, subtitle, and Play button. Requires at least 4 words
+# Verifies that the Word Rush card is on the Practice tab
+# and can be played. Requires at least 4 words
 # to exist (import tests run before study tests).
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_practice.yaml
 
 # The Word Rush card title must be visible.
-# Practice sits below the Today card; scroll to it.
 - scrollUntilVisible:
     element: "Word Rush"
     direction: DOWN
@@ -22,5 +21,5 @@ tags:
 # The tile subtitle must show the combo hint or best streak, not the "add words" prompt.
 - assertNotVisible: "Add at least 4 words to play"
 
-# Take a screenshot of the study screen showing the Word Rush card.
+# Take a screenshot of the Practice screen showing the Word Rush card.
 - takeScreenshot: screenshots/word_rush_card_on_study

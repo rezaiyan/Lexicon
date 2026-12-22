@@ -6,11 +6,9 @@
     <string name="version">Version %1$d</string>
     
     <!-- Time-based Greetings -->
-    <string name="greeting_midnight">Nachteule?</string>
-    <string name="greeting_morning">Guten Morgen!</string>
-    <string name="greeting_afternoon">Guten Tag!</string>
-    <string name="greeting_evening">Guten Abend!</string>
-    <string name="greeting_night">Gute Nacht!</string>
+    <string name="greeting_morning">Guten Morgen</string>
+    <string name="greeting_afternoon">Guten Tag</string>
+    <string name="greeting_evening">Guten Abend</string>
     
     <!-- Common -->
     <string name="cancel">Abbrechen</string>
@@ -21,8 +19,6 @@
     <string name="logout">Abmelden</string>
     
     <!-- Navigation -->
-    <string name="profile">Profil</string>
-    <string name="study">Studieren</string>
     <string name="settings">Einstellungen</string>
     
     <!-- Settings Screen -->
@@ -93,7 +89,6 @@
     <string name="total_words">Gesamtwörter</string>
     <string name="cards_due_for_review">%1$d Karten zur Wiederholung</string>
     <string name="start_review">Wiederholung starten</string>
-    <string name="learning_stages">Lernphasen</string>
     <string name="import_words">Wörter importieren</string>
     <string name="choose_import_method">Wie möchtest du Wörter hinzufügen?</string>
     <string name="generating_daily_insight">Deine tägliche Einsicht wird erstellt...</string>
@@ -582,7 +577,6 @@
     <string name="tts_voice_switch_hint">Eine andere Stimme wird heruntergeladen und ersetzt die aktuelle.</string>
 
     <!-- Word Rush -->
-    <string name="word_rush_best_streak">Beste Serie: %1$d</string>
     <string name="word_rush_add_words">Füge mindestens 4 Wörter hinzu, um zu spielen</string>
     <string name="word_rush_score">Punkte</string>
     <string name="word_rush_streak">Serie</string>
@@ -598,7 +592,6 @@
     <string name="word_rush_grade_b">Gut gemacht!</string>
     <string name="word_rush_grade_c">Weiter üben!</string>
     <string name="word_rush_grade_d">Nicht aufgeben!</string>
-    <string name="word_rush_combo_hint">Bis zu 5x Kombo-Bonus!</string>
     <string name="word_rush_loading">Deine Wörter werden gemischt…</string>
     <string name="word_rush_error_title">Word Rush konnte nicht starten</string>
     <string name="word_rush_error_body">Du brauchst mindestens 4 verschiedene Wörter in deinem Lernfokus, um zu spielen.</string>
@@ -667,7 +660,6 @@
     <string name="ask_tag_before_review_subtitle">Vor jeder Wiederholung einen Tag wählen</string>
     <string name="search_tags">Tags suchen</string>
     <string name="no_tags_match">Keine Tags passen zu „%1$s“</string>
-    <string name="insights_tab">Einblicke</string>
     <plurals name="word_count_label">
         <item quantity="one">%1$d Wort</item>
         <item quantity="other">%1$d Wörter</item>
@@ -679,9 +671,6 @@
     <string name="insights_forecast_tomorrow">Morgen %1$d</string>
     <string name="insights_forecast_busiest">Vollster Tag %1$d</string>
     <string name="insights_forecast_review_now">Jetzt üben</string>
-    <string name="insights_hardest_right">%1$d% richtig</string>
-    <string name="insights_review_hardest">Diese %1$d üben</string>
-    <string name="insights_coach_this_week">Diese Woche</string>
     <string name="insights_coach_reviews">Wiederholungen</string>
     <string name="insights_coach_accuracy">Genauigkeit</string>
     <string name="insights_coach_leveled_up">Wörter aufgestiegen</string>
@@ -691,14 +680,10 @@
     <string name="insights_coach_change_points_up">▲ %1$d Punkte mehr als letzte Woche</string>
     <string name="insights_coach_change_points_down">▼ %1$d Punkte weniger als letzte Woche</string>
     <string name="insights_coach_change_same">Wie letzte Woche</string>
-    <string name="insights_coach_streak">%1$d Tage in Folge</string>
-    <string name="insights_coach_next_steps">Deine nächsten Schritte</string>
     <string name="insights_coach_dismiss">Für heute ausblenden</string>
     <string name="insights_coach_more_words">+%1$d weitere</string>
     <string name="insights_coach_reminder_at">Täglich um %1$s</string>
     <string name="insights_coach_reminder_on">Tägliche Erinnerung ist an</string>
-    <string name="insights_coach_section_words">Deine Wörter</string>
-    <string name="insights_coach_hardest">Gerade am schwersten</string>
     <string name="insights_coach_updated_just_now">Gerade aktualisiert</string>
     <string name="insights_coach_updated_minutes">Vor %1$d Min. aktualisiert</string>
     <string name="insights_coach_updated_hours">Vor %1$d Std. aktualisiert</string>
@@ -750,7 +735,6 @@
         <item quantity="one">Beispielsatz zeigen · %1$d Credit</item>
         <item quantity="other">Beispielsatz zeigen · %1$d Credits</item>
     </plurals>
-    <string name="study_today_count">%1$s heute</string>
     <string name="study_change_pace">Tempo ändern</string>
     <string name="pace_title">Dein Tempo</string>
     <string name="pace_subtitle">So viele neue Wörter starten pro Tag. Wiederholungen kommen immer zuerst, so türmt sich nach einer Pause nichts auf.</string>
@@ -758,10 +742,6 @@
     <plurals name="study_reserve">
         <item quantity="one">%1$d neues Wort wartet · %2$d pro Tag</item>
         <item quantity="other">%1$d neue Wörter warten · %2$d pro Tag</item>
-    </plurals>
-    <plurals name="study_catch_up">
-        <item quantity="one">Aufholen · noch etwa %1$d Tag. Neue Wörter warten so lange.</item>
-        <item quantity="other">Aufholen · noch etwa %1$d Tage. Neue Wörter warten so lange.</item>
     </plurals>
     <string name="import_pace_today">Sie starten alle heute.</string>
     <string name="import_pace_label">Wörter pro Tag</string>
@@ -772,30 +752,13 @@
     <string name="today_title">Heute</string>
     <string name="today_first_subtitle">Etwa zwei Minuten. Sieh dir jedes Wort an und ruf es dann ab.</string>
     <string name="today_start">Starten</string>
-    <string name="today_step_review_done">Wiederholungen erledigt</string>
-    <string name="today_step_meet_done">Neue Wörter für heute erledigt</string>
     <string name="today_step_meet_paused">Neue Wörter warten, bis du aufgeholt hast</string>
-    <string name="today_step_use">Nutze sie in einem kurzen Spiel</string>
-    <string name="today_step_use_done">Wörter heute benutzt</string>
     <string name="today_minutes">ca. %1$d Min.</string>
-    <string name="today_skip">Heute auslassen</string>
-    <string name="today_play">Eine Runde spielen</string>
     <string name="today_done_title">Heute ist geschafft</string>
     <string name="today_tomorrow">Morgen: %1$d zum Wiederholen · %2$d neu</string>
-    <string name="today_catch_up_title">Aufholen in ein paar leichten Tagen</string>
-    <string name="today_day_today">Heute</string>
-    <string name="today_day_n">Tag %1$d</string>
     <plurals name="today_first_title">
         <item quantity="one">Lerne dein erstes %1$d Wort</item>
         <item quantity="other">Lerne deine ersten %1$d Wörter</item>
-    </plurals>
-    <plurals name="today_step_review">
-        <item quantity="one">%1$d Wort wiederholen</item>
-        <item quantity="other">%1$d Wörter wiederholen</item>
-    </plurals>
-    <plurals name="today_step_meet">
-        <item quantity="one">%1$d neues Wort kennenlernen</item>
-        <item quantity="other">%1$d neue Wörter kennenlernen</item>
     </plurals>
     <string name="review_meet_next">Verstanden, nächstes Wort</string>
     <plurals name="settings_pace_subtitle">
@@ -824,30 +787,11 @@
     <string name="review_reminders_enabled">Erinnerung für deine beste Lernzeit gesetzt</string>
     <string name="languages">Sprachen</string>
     <string name="member_since">Mitglied seit %1$s</string>
-    <string name="words_label">Wörter</string>
     <string name="due_count">%1$s bereit</string>
     <string name="skip_tag_selector_label">Nicht mehr fragen, immer alle Wörter wiederholen</string>
     <string name="cards_waiting">%1$d Karten warten auf dich</string>
-    <string name="all_caught_up">Alles erledigt! Gut gemacht.</string>
     <string name="greeting_subtitle">Bereit für neue Wörter?</string>
-    <string name="making_great_progress">Du bist in Fahrt!</string>
-    <string name="progress_subtitle">Dein Wortschatz wächst mit jeder Sitzung.</string>
     <string name="view_stats">Statistik ansehen</string>
-    <string name="ready_to_learn">Bereit zum Lernen?</string>
-    <string name="ready_to_learn_subtitle">Importiere 5+ Wörter, um deine erste Wiederholung freizuschalten!</string>
-    <string name="lets_go">Los geht’s!</string>
-    <string name="almost_a_master">Fast geschafft!</string>
-    <string name="almost_a_master_subtitle">Nur noch ein paar Wörter bis zur vollen Meisterschaft!</string>
-    <string name="getting_started">Toller Start!</string>
-    <string name="getting_started_subtitle">Das Schwerste ist der Anfang – und den hast du geschafft!</string>
-    <string name="building_foundation">Es läuft!</string>
-    <string name="building_foundation_subtitle">Dein Üben zahlt sich aus. Die Wörter bleiben hängen!</string>
-    <string name="over_halfway">Halbzeit!</string>
-    <string name="over_halfway_subtitle">Mehr als die Hälfte gemeistert. Das Beste kommt noch!</string>
-    <string name="strong_knowledge">Stark!</string>
-    <string name="strong_knowledge_subtitle">Du bist auf der Zielgeraden – die Meisterschaft ist zum Greifen nah!</string>
-    <string name="fully_mastered">Wortmeister!</string>
-    <string name="fully_mastered_subtitle">Jedes einzelne Wort gemeistert. Das hast du dir verdient!</string>
     <string name="queue_is_empty">Nichts mehr offen</string>
     <string name="everything_reviewed">Alles wiederholt!</string>
     <string name="refresh">Aktualisieren</string>
@@ -873,8 +817,6 @@
     <string name="word_added_count_singular">1 Wort hinzugefügt</string>
     <string name="error_with_message">Fehler: %1$d</string>
     <string name="tag_manager">Tags verwalten</string>
-    <string name="tag_manager_subtitle">Ordne Wörter mit Tags</string>
-    <string name="tags">Tags</string>
     <string name="new_tag">Neuer Tag</string>
     <string name="tag_name_hint">Tag-Name</string>
     <string name="create_tag">Tag erstellen</string>
@@ -926,8 +868,6 @@
     <string name="sort_level_desc">Phase ↓</string>
     <string name="filter_language">Sprache</string>
     <string name="filter_all_languages">Alle Sprachen</string>
-    <string name="filter_level">Phase</string>
-    <string name="filter_all_levels">Alle Phasen</string>
     <string name="word_count_format">%1$d Wörter</string>
     <string name="word_count_filtered_format">%1$d von %2$d Wörtern</string>
     <string name="selected_format">%1$d ausgewählt</string>
@@ -1086,9 +1026,7 @@
     <string name="paywall_feature_ai_credits_desc">Scanne Seiten mit deiner Kamera und erhalte Wortlisten zu jedem Thema. Wird jeden Monat aufgefüllt.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Hörmodus</string>
-    <string name="listening_card_subtitle">Freihändig hören, nach Phase oder Tag</string>
     <string name="listening_card_action">Anhören</string>
-    <string name="listening_card_add_words">Füge ein paar Wörter hinzu, um loszuhören</string>
     <string name="listening_loading">Deine Wörter werden vorbereitet…</string>
     <string name="listening_empty_title">Noch nichts zum Anhören</string>
     <string name="listening_empty_subtitle">Füge ein paar Wörter hinzu und komm wieder.</string>
@@ -1267,7 +1205,6 @@
     <string name="ai_wizard_or_topics">Oder wähle Themen</string>
     <string name="ai_action_with_cost">%1$s · %2$s</string>
     <string name="conversation_title">Mit einem Partner sprechen</string>
-    <string name="conversation_card_subtitle">Freihändig Gespräche üben</string>
     <string name="conversation_setup_intro">Sprich laut in der Sprache, die du lernst. Dein Partner hört zu, antwortet und hält das Gespräch am Laufen.</string>
     <string name="conversation_setup_language">Sprache</string>
     <string name="conversation_setup_level">Dein Niveau</string>
@@ -1381,5 +1318,57 @@
     <plurals name="today_words_known">
         <item quantity="one">%1$d Wort gekonnt</item>
         <item quantity="other">%1$d Wörter gekonnt</item>
+    </plurals>
+    <string name="today_day_done">Tag geschafft</string>
+    <string name="today_start_streak">Starte heute eine Serie</string>
+    <string name="today_nothing_due">Heute nichts zu wiederholen</string>
+    <string name="today_play_title">Noch Lust?</string>
+    <string name="today_play_body">Word Rush, 2 Min. Nur zum Spaß.</string>
+    <string name="today_empty_title">Füge deine ersten Wörter hinzu</string>
+    <string name="today_empty_body">Fünf reichen für den Anfang. Wir machen daraus kurze Runden, die du schaffst.</string>
+    <string name="moved_note">Umgezogen: Spiele und Hören findest du unter Üben. Fortschritt, Rangliste und Einstellungen unter Du.</string>
+    <string name="you_tab">Du</string>
+    <string name="practice_listening">Hören</string>
+    <string name="practice_partner">Partner</string>
+    <string name="practice_word_rush_line">Ein schnelles Spiel</string>
+    <string name="practice_word_rush_reason">Zwei Minuten, deine Wörter, gegen die Uhr.</string>
+    <string name="practice_listening_line">Freihändig, unterwegs</string>
+    <string name="practice_partner_line">Laut sprechen, 5 Min.</string>
+    <string name="practice_partner_reason">Deine Wörter sitzen. Sprich sie fünf Minuten laut.</string>
+    <string name="practice_by_tag">Nach Tag üben</string>
+    <string name="practice_by_stage">Nach Stufe üben</string>
+    <string name="you_next_milestone">Noch %1$d bis %2$d</string>
+    <string name="you_leaderboard_line">Sieh, wo du stehst</string>
+    <plurals name="today_words_today">
+        <item quantity="one">%1$d Wort heute</item>
+        <item quantity="other">%1$d Wörter heute</item>
+    </plurals>
+    <plurals name="today_words_left">
+        <item quantity="one">Noch %1$d Wort</item>
+        <item quantity="other">Noch %1$d Wörter</item>
+    </plurals>
+    <plurals name="today_words_done">
+        <item quantity="one">%1$d Wort heute geschafft</item>
+        <item quantity="other">%1$d Wörter heute geschafft</item>
+    </plurals>
+    <plurals name="practice_shaky">
+        <item quantity="one">%1$d Wort wackelt noch. Eine Zwei-Minuten-Runde festigt es.</item>
+        <item quantity="other">%1$d deiner Wörter wackeln noch. Eine Zwei-Minuten-Runde festigt sie.</item>
+    </plurals>
+    <plurals name="practice_hardest">
+        <item quantity="one">Dein schwerstes Wort</item>
+        <item quantity="other">Deine %1$d schwersten</item>
+    </plurals>
+    <plurals name="you_words_known">
+        <item quantity="one">Wort gekonnt</item>
+        <item quantity="other">Wörter gekonnt</item>
+    </plurals>
+    <plurals name="you_all_words">
+        <item quantity="one">Dein einziges Wort</item>
+        <item quantity="other">Alle %1$d Wörter</item>
+    </plurals>
+    <plurals name="you_streak">
+        <item quantity="one">%1$d Tag in Folge</item>
+        <item quantity="other">%1$d Tage in Folge</item>
     </plurals>
 </resources>

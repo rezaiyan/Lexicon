@@ -1,0 +1,15 @@
+# Utility flow: restart the app and open the Tag Manager (the tag icon on the Words tab).
+#
+# Close it with the "Close" icon, which lands back on Words: system back does nothing there.
+# Called via:
+#   - runFlow: ../utils/open_tag_manager.yaml
+
+appId: com.alirezaiyan.vokab
+---
+- runFlow: navigate_to_word_manager.yaml
+
+- tapOn: "Tag Manager"
+
+- extendedWaitUntil:
+    visible: "New Tag"
+    timeout: 8000

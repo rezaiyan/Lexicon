@@ -4,7 +4,7 @@ tags:
   - validation
 ---
 # Test: nothing is added while the word or translation is missing.
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/open_add_words.yaml
 - tapOn: "Type a word"
 - runFlow: ../utils/pick_add_words_languages.yaml

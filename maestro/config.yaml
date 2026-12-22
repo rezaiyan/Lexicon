@@ -57,7 +57,7 @@ flows:
   - "flows/profile/03_logout_sheet.yaml"
   - "flows/profile/04_leaderboard_screen.yaml"
   # 05_edit_profile verifies the edit screen loads, accepts a username change,
-  # and dismisses back to the Profile screen after saving.
+  # and dismisses back to the Account screen after saving.
   - "flows/profile/05_edit_profile.yaml"
   - "flows/settings/01_settings_screen_loads.yaml"
   - "flows/settings/02_theme_dialog.yaml"

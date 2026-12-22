@@ -7,7 +7,7 @@ tags:
 ---
 # Showcase: Study Dashboard — stats, progress ring, learning stages.
 #
-# Demonstrates the main Study screen with vocabulary statistics,
+# Demonstrates the main Today screen with vocabulary statistics,
 # progress visualization, and learning stage distribution.
 #
 # Run with:
@@ -19,7 +19,7 @@ tags:
 # Assumes: User is logged in and has words in their collection.
 
 # ─────────────────────────────────────────────
-# 1. LAUNCH — Clean start on Study screen
+# 1. LAUNCH — Clean start on Today screen
 # ─────────────────────────────────────────────
 - stopApp
 - launchApp:
@@ -28,14 +28,14 @@ tags:
 - waitForAnimationToEnd
 - waitForAnimationToEnd
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 # ─────────────────────────────────────────────
 # 2. STUDY OVERVIEW — Let the viewer absorb the dashboard
 # ─────────────────────────────────────────────
 - waitForAnimationToEnd
 
-# Cinematic pause — show the full Study screen with stats.
+# Cinematic pause — show the full Today screen with stats.
 - swipe:
     start: "50%,50%"
     end: "50%,50%"

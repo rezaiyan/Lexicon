@@ -24,7 +24,6 @@ fun ProfileScreen(
     onEditProfile: () -> Unit,
     onLogout: () -> Unit,
     onOpenSubscription: () -> Unit,
-    onOpenSettings: () -> Unit,
 ) {
     val profileViewModel = koinViewModel<ProfileViewModel>()
 
@@ -58,7 +57,6 @@ fun ProfileScreen(
                         onEditProfile = onEditProfile,
                         onLogout = onLogout,
                         onOpenSubscription = onOpenSubscription,
-                        onOpenSettings = onOpenSettings,
                     )
                 }
             }

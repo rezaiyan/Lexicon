@@ -35,9 +35,9 @@ tags:
 - assertNotVisible: "Cancel"
 
 - tapOn:
-    text: "(?-i)Study"
+    text: "(?-i)Today"
 - extendedWaitUntil:
-    visible: "Import Words"
+    notVisible: "Search words\\.\\.\\."
     timeout: 5000
 
 # ── System back closes the keyboard and keeps the results ────────────────────
@@ -56,7 +56,7 @@ tags:
 - assertVisible: "No matching words"
 
 - tapOn:
-    text: "(?-i)Profile"
+    text: "(?-i)You"
 - extendedWaitUntil:
-    visible: "Logout"
+    visible: "Settings"
     timeout: 5000

@@ -15,11 +15,17 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
  */
 @Composable
 internal fun ScopedViewModelStore(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalViewModelStoreOwner provides rememberScopedViewModelStoreOwner(), content = content)
+}
+
+/** A ViewModel store that is cleared when the caller leaves the composition, to share between screens. */
+@Composable
+internal fun rememberScopedViewModelStoreOwner(): ViewModelStoreOwner {
     val owner = remember {
         object : ViewModelStoreOwner {
             override val viewModelStore = ViewModelStore()
         }
     }
     DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
-    CompositionLocalProvider(LocalViewModelStoreOwner provides owner, content = content)
+    return owner
 }

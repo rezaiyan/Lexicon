@@ -5,6 +5,8 @@ import core.common.UseCase
 import core.common.getOrThrow
 import domain.focus.filterBy
 import domain.focus.usecase.ObserveLearningFocusUseCase
+import domain.word.model.Word
+import domain.word.model.isShaky
 import domain.word.repository.IWordRepository
 import domain.word.usecase.GetWordRushWordsUseCase
 import domain.word.usecase.selectMixedWords
@@ -27,8 +29,14 @@ class GetWordRushRoundUseCase(
         require(pool.size >= GetWordRushWordsUseCase.MINIMUM_WORDS) {
             "Need at least ${GetWordRushWordsUseCase.MINIMUM_WORDS} words to play Word Rush"
         }
-        val questions = WordRushRoundBuilder.build(selectMixedWords(pool, params), pool)
+        val questions = WordRushRoundBuilder.build(selectWords(pool, params), pool)
         require(questions.isNotEmpty()) { "Not enough distinct words to build Word Rush questions" }
         questions
+    }
+
+    /** Shaky words get up to half the round, so playing helps where it is needed; the rest is a mix. */
+    private fun selectWords(pool: List<Word>, count: Int): List<Word> {
+        val shaky = pool.filter { it.isShaky }.shuffled().take(count / 2)
+        return (shaky + selectMixedWords(pool - shaky.toSet(), count - shaky.size)).shuffled()
     }
 }

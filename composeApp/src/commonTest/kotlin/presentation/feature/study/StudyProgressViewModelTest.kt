@@ -17,12 +17,12 @@ import domain.settings.usecase.SetDailyGoalWordsUseCase
 import domain.streak.model.StreakData
 import domain.streak.usecase.GetStreakUseCase
 import kotlinx.datetime.TimeZone
-import feature.study.model.ProgressScreenState
 import feature.study.util.NotificationText
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
-import domain.focus.usecase.MarkTodayUseCase
+import domain.focus.usecase.MarkCelebratedUseCase
+import domain.focus.usecase.MarkMovedNoteSeenUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
 import fakes.FakeLearningFocusRepository
@@ -32,7 +32,6 @@ import domain.settings.model.ThemeMode
 import domain.settings.repository.ISettingsRepository
 import domain.word.model.LearningStage
 import domain.word.model.ProgressStats
-import domain.word.model.TodayPath
 import domain.word.model.Word
 import domain.word.repository.DeleteWordsProgress
 import domain.word.repository.IWordRepository
@@ -41,8 +40,8 @@ import domain.settings.usecase.GetSkipTagSelectorUseCase
 import domain.settings.usecase.SetSkipTagSelectorUseCase
 import domain.tag.model.Tag
 import domain.tag.repository.ITagRepository
-import domain.word.usecase.EvaluateProgressUseCase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -180,7 +179,6 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
         val notifRepo = fakeNotifRepo()
         focusRepo = FakeLearningFocusRepository(preference)
         return StudyProgressViewModel(
-            evaluateProgressUseCase = EvaluateProgressUseCase(),
             scheduleNotificationsUseCase = ScheduleNotificationsUseCase(notifRepo, settingsRepo, FakePushTokenRepository()),
             analyticsTracker = fakeAnalytics(),
             performanceTracer = FakePerformanceTracer(),
@@ -195,7 +193,8 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
                 setLearningFocus = SetLearningFocusUseCase(focusRepo),
                 dismissFocusNudge = DismissFocusNudgeUseCase(focusRepo) { now },
                 acknowledgeFocusIntro = AcknowledgeFocusIntroUseCase(focusRepo),
-                markToday = MarkTodayUseCase(focusRepo, timeZone = { TimeZone.UTC }) { now },
+                markCelebrated = MarkCelebratedUseCase(focusRepo, timeZone = { TimeZone.UTC }) { now },
+                markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
             ),
             todayUseCases = StudyTodayUseCases(
                 getDailyGoal = GetDailyGoalWordsUseCase(settingsRepo),
@@ -231,8 +230,8 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
         val plan = assertNotNull(vm.currentState.plan)
         assertEquals(10, plan.words.size)
         assertEquals(20, plan.waiting)
-        val loaded = assertIs<UiState.Loaded<ProgressScreenState>>(vm.currentState.progress)
-        assertEquals(10, loaded.value.progressStats.dueCards)
+        val loaded = assertIs<UiState.Loaded<ProgressStats>>(vm.currentState.progress)
+        assertEquals(10, loaded.value.dueCards)
     }
 
     @Test
@@ -263,15 +262,15 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
         assertTrue(state.showFocusSwitcher)
         assertTrue(state.showIntro)
         assertEquals(Language.SPANISH, state.nudge?.language)
-        assertEquals(1, assertIs<UiState.Loaded<ProgressScreenState>>(state.progress).value.progressStats.totalWords)
+        assertEquals(1, assertIs<UiState.Loaded<ProgressStats>>(state.progress).value.totalWords)
     }
 
     @Test
     fun `selectFocus rescopes stats and acknowledges intro`() = runTest {
         val vm = createViewModel(words = flowOf(mixedWords), preference = LearningFocus.Single(Language.GERMAN))
         vm.selectFocus(LearningFocus.Single(Language.SPANISH))
-        val progress = assertIs<UiState.Loaded<ProgressScreenState>>(vm.currentState.progress)
-        assertEquals(10, progress.value.progressStats.totalWords)
+        val progress = assertIs<UiState.Loaded<ProgressStats>>(vm.currentState.progress)
+        assertEquals(10, progress.value.totalWords)
         assertEquals(LearningFocus.Single(Language.SPANISH), focusRepo.preference.value)
         assertFalse(vm.currentState.showIntro)
     }
@@ -291,32 +290,39 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `markUsed finishes the use step and markCelebrated is remembered for the day`() = runTest {
-        val vm = createViewModel(words = flowOf(listOf(word(1, Language.GERMAN))))
-        assertEquals(TodayPath.Step.Later, vm.currentState.path?.use)
-
-        vm.markUsed()
-        vm.markCelebrated()
-
-        assertEquals(TodayPath.Step.Done, vm.currentState.path?.use)
-        assertTrue(vm.currentState.celebratedToday)
-    }
-
-    @Test
-    fun `finishing the day sends the day-done moment once`() = runTest {
-        val day = 86_400_000L
-        val learned = word(1, Language.GERMAN).copy(
-            lastReviewDate = now - 3 * day, nextReviewDate = now + day, interval = 3, repetitions = 3, level = 2,
-        )
-        val vm = createViewModel(words = flowOf(listOf(learned)))
+    fun `finishing the last word sends the day-done moment once`() = runTest {
+        val due = word(1, Language.GERMAN).copy(lastReviewDate = now - 3 * DAY_MS, interval = 3, level = 2)
+        val words = MutableStateFlow(listOf(due))
+        val vm = createViewModel(words = words)
 
         vm.effects.test {
-            vm.markUsed()
+            words.value = listOf(due.copy(lastReviewDate = now, nextReviewDate = now + 3 * DAY_MS))
             assertEquals(StudyProgressEffect.DayDone, awaitItem())
             vm.refreshStats()
             expectNoEvents()
         }
         assertTrue(vm.currentState.celebratedToday)
+        assertEquals(listOf(1), vm.currentState.todaysWords.map { it.id })
+    }
+
+    @Test
+    fun `a day with nothing due is not celebrated`() = runTest {
+        val later = word(1, Language.GERMAN)
+            .copy(lastReviewDate = now - 3 * DAY_MS, nextReviewDate = now + DAY_MS, interval = 3, level = 2)
+        val vm = createViewModel(words = flowOf(listOf(later)))
+
+        assertEquals(true, vm.currentState.path?.isDayDone)
+        vm.effects.test { expectNoEvents() }
+    }
+
+    @Test
+    fun `the moved note shows until it is dismissed`() = runTest {
+        val vm = createViewModel(words = flowOf(listOf(word(1, Language.GERMAN))))
+        assertTrue(vm.currentState.showMovedNote)
+
+        vm.dismissMovedNote()
+
+        assertFalse(vm.currentState.showMovedNote)
     }
 
     @Test
@@ -327,6 +333,7 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
     }
 
     private companion object {
+        const val DAY_MS = 24 * 60 * 60 * 1000L
         const val TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000L
     }
 }

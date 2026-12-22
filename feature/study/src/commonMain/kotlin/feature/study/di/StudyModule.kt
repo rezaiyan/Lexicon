@@ -2,6 +2,7 @@ package feature.study.di
 
 import domain.study.usecase.GenerateSessionIdUseCase
 import domain.study.usecase.ResolveCardLanguageUseCase
+import domain.word.usecase.AddExampleSentenceUseCase
 import domain.word.usecase.GetNextDueDateUseCase
 import domain.word.usecase.GetWordRushWordsUseCase
 import domain.wordrush.usecase.GetWordRushInsightsUseCase
@@ -10,17 +11,16 @@ import domain.wordrush.usecase.ObserveWordRushAvailabilityUseCase
 import domain.wordrush.usecase.RecordWordRushGameUseCase
 import feature.study.ReviewCardUseCases
 import feature.study.ReviewViewModel
-import domain.word.usecase.AddExampleSentenceUseCase
-import feature.study.StudyProgressViewModel
 import feature.study.StudyFocusUseCases
+import feature.study.StudyProgressViewModel
 import feature.study.StudyTagUseCases
 import feature.study.StudyTodayUseCases
-import feature.study.listening.ListeningMiniPlayerViewModel
 import feature.study.conversation.ConversationViewModel
+import feature.study.listening.ListeningMiniPlayerViewModel
 import feature.study.listening.ListeningViewModel
-import feature.study.listening.playback.ListeningPlayerVisibility
 import feature.study.listening.playback.ListeningMediaBridge
 import feature.study.listening.playback.ListeningPlaybackController
+import feature.study.listening.playback.ListeningPlayerVisibility
 import feature.study.listening.playback.loadListeningMediaText
 import feature.study.wordrush.WordRushViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -28,11 +28,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import media.IListeningMediaSession
 import media.createListeningMediaSession
+import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
-import org.koin.core.module.Module
 import org.koin.dsl.module
 
 fun studyModule() = module {
@@ -47,7 +47,6 @@ fun studyModule() = module {
 
     viewModel {
         StudyProgressViewModel(
-            evaluateProgressUseCase = get(),
             scheduleNotificationsUseCase = get(),
             analyticsTracker = get(),
             performanceTracer = get(),
@@ -60,7 +59,8 @@ fun studyModule() = module {
                 setLearningFocus = get(),
                 dismissFocusNudge = get(),
                 acknowledgeFocusIntro = get(),
-                markToday = get(),
+                markCelebrated = get(),
+                markMovedNoteSeen = get(),
             ),
             todayUseCases = StudyTodayUseCases(getDailyGoal = get(), getStreak = get(), setDailyGoal = get()),
         )

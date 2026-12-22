@@ -2,7 +2,6 @@ package feature.insights.coach.model
 
 import androidx.compose.runtime.Immutable
 import domain.insights.model.CoachAction
-import domain.insights.model.InsightWord
 import domain.insights.model.WordChip
 
 enum class Trend { UP, DOWN, FLAT }
@@ -23,7 +22,6 @@ data class DayDotUi(val isoDay: Int, val reviews: Int, val isToday: Boolean, val
 
 @Immutable
 data class HeroUi(
-    val headline: String,
     val reviews: StatUi,
     /** Null below the sample gate: the tile shows "—" with a hint instead of a misleading %. */
     val accuracy: StatUi?,
@@ -51,7 +49,6 @@ data class InsightsUiModel(
     val hero: HeroUi,
     /** Only cards the learner can act on. */
     val coach: List<CoachCardUi>,
-    val hardest: List<InsightWord>,
     val isNewUser: Boolean,
 )
 

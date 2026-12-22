@@ -8,11 +8,11 @@ tags:
 #
 # Verifies the complete game lifecycle: tap Play → game screen loads with
 # question and options → tap an answer → feedback shown → game eventually
-# reaches the result screen → dismiss back to Study.
+# reaches the result screen → dismiss back to Practice.
 #
 # Requires: At least 4 words in the library (import tests run first).
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_practice.yaml
 
 # Scroll down if needed to find the Word Rush card.
 - scrollUntilVisible:
@@ -27,7 +27,7 @@ tags:
 - tapOn: "Word Rush"
 
 # The game screen should load — wait for the Score label which only appears in
-# the game's Playing state header (not on the Study screen).
+# the game's Playing state header (not on the Practice screen).
 - extendedWaitUntil:
     visible: "Score"
     timeout: 8000
@@ -64,16 +64,16 @@ tags:
 # Dismiss the game by tapping Close.
 - tapOn: "Close"
 
-# Wait for navigation back to the Study screen.
+# Wait for navigation back to the Practice screen.
 - waitForAnimationToEnd
 
-# Verify we're back on the Study screen.
+# Verify we're back on the Practice screen.
 - extendedWaitUntil:
-    visible: "Import Words"
+    visible: "Listening"
     timeout: 8000
 
 # Word Rush card should still be visible.
 - assertVisible: "Word Rush"
 
-# Take final screenshot showing the study screen after game completion.
+# Take final screenshot showing the Practice screen after game completion.
 - takeScreenshot: screenshots/word_rush_back_to_study

@@ -21,7 +21,7 @@ tags:
 # Assumes: User is logged in. Requires network access for AI generation.
 
 # ─────────────────────────────────────────────
-# 1. LAUNCH — Navigate to Study screen
+# 1. LAUNCH — Navigate to Today screen
 # ─────────────────────────────────────────────
 - stopApp
 - launchApp:
@@ -30,11 +30,13 @@ tags:
 - waitForAnimationToEnd
 - waitForAnimationToEnd
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 # ─────────────────────────────────────────────
 # 2. OPEN AI ASSISTANT — Import method selector
 # ─────────────────────────────────────────────
+- tapOn: "(?-i)Words"
+- waitForAnimationToEnd
 - tapOn: "Import Words"
 - waitForAnimationToEnd
 
@@ -251,13 +253,13 @@ tags:
 - waitForAnimationToEnd
 
 # ─────────────────────────────────────────────
-# 10. FINAL — Back on Study screen with new words
+# 10. FINAL — Back on Today screen with new words
 # ─────────────────────────────────────────────
 - stopApp
 - launchApp:
     clearState: false
 - waitForAnimationToEnd
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 # Final pause showing the updated Study dashboard.
 - swipe:

@@ -4,7 +4,7 @@ tags:
   - method-chooser
 ---
 # Test: the chooser lists every way to add words, and Back returns to it.
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/open_add_words.yaml
 
 - assertVisible: "Type a word"

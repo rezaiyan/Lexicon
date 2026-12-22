@@ -1,18 +1,18 @@
 package notification
 
+import app.cash.turbine.test
 import domain.notifications.usecase.FakeNotificationEngagementRepository
 import domain.notifications.usecase.ReportNotificationOpenedUseCase
+import domain.subscription.usecase.RefreshSubscriptionStateUseCase
+import domain.word.model.ReviewSource
 import fakes.FakeSubscriptionAccessRepository
 import fakes.FakeSubscriptionManager
-import app.cash.turbine.test
-import domain.subscription.usecase.RefreshSubscriptionStateUseCase
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
 import notification.payload.SubscriptionUpdatedHandler
 import presentation.navigation.NotificationDestination
 import presentation.navigation.NotificationNavigator
-import domain.word.model.ReviewSource
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 class NotificationTapHandlerTest {
 
@@ -50,7 +50,7 @@ class NotificationTapHandlerTest {
             assertEquals(listOf(5L), engagementRepository.reported)
         }
         navigator.destinations.test {
-            assertEquals(NotificationDestination.Study, awaitItem())
+            assertEquals(NotificationDestination.Today, awaitItem())
         }
     }
 
@@ -64,7 +64,7 @@ class NotificationTapHandlerTest {
             assertEquals(emptyList(), engagementRepository.reported)
         }
         navigator.destinations.test {
-            assertEquals(NotificationDestination.Study, awaitItem())
+            expectNoEvents()
         }
     }
 
@@ -100,7 +100,7 @@ class NotificationTapHandlerTest {
             awaitItem()
         }
         navigator.destinations.test {
-            assertEquals(NotificationDestination.Study, awaitItem())
+            assertEquals(NotificationDestination.Today, awaitItem())
         }
     }
 
@@ -137,25 +137,25 @@ class NotificationTapHandlerTest {
     }
 
     @Test
-    fun `insight and stats deep links open the insights tab`() = runTest {
+    fun `insight and stats deep links open You`() = runTest {
         navigator.destinations.test {
             handler().onNotificationTapped(mapOf(NotificationTapHandler.DEEP_LINK_KEY to "vokab://insights"))
-            assertEquals(NotificationDestination.Insights, awaitItem())
+            assertEquals(NotificationDestination.You, awaitItem())
 
             handler().onNotificationTapped(mapOf(NotificationTapHandler.DEEP_LINK_KEY to "vokab://stats/weekly"))
-            assertEquals(NotificationDestination.Insights, awaitItem())
+            assertEquals(NotificationDestination.You, awaitItem())
         }
     }
 
     @Test
-    fun `add words deep link opens the add words sheet on the study tab`() = runTest {
+    fun `add words deep link opens the add words sheet on the words tab`() = runTest {
         navigator.addWordsRequests.test {
             handler().onNotificationTapped(mapOf(NotificationTapHandler.DEEP_LINK_KEY to "vokab://words/add"))
 
             awaitItem()
         }
         navigator.destinations.test {
-            assertEquals(NotificationDestination.Study, awaitItem())
+            assertEquals(NotificationDestination.Words, awaitItem())
         }
     }
 
@@ -167,7 +167,7 @@ class NotificationTapHandlerTest {
             assertEquals(ReviewSource.ByWords(listOf(42L)), awaitItem())
         }
         navigator.destinations.test {
-            assertEquals(NotificationDestination.Study, awaitItem())
+            assertEquals(NotificationDestination.Today, awaitItem())
         }
     }
 
@@ -190,7 +190,7 @@ class NotificationTapHandlerTest {
             assertEquals(listOf(9L), engagementRepository.reported)
         }
         navigator.destinations.test {
-            assertEquals(NotificationDestination.Study, awaitItem())
+            assertEquals(NotificationDestination.Today, awaitItem())
         }
     }
 

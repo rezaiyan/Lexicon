@@ -3,7 +3,6 @@ package feature.insights.coach.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import domain.insights.model.CoachAction
-import domain.insights.model.InsightWord
 import domain.insights.model.WordChip
 import feature.insights.coach.InsightsCoachState
 import feature.insights.coach.model.ChangeUnit
@@ -21,7 +20,6 @@ import theme.LexiconTheme
 private val previewState = InsightsCoachState(
     content = InsightsUiModel(
         hero = HeroUi(
-            headline = "Your best week in a month",
             reviews = StatUi("212", Trend.UP, 18, ChangeUnit.COUNT),
             accuracy = StatUi("84%", Trend.UP, 5, ChangeUnit.POINTS),
             leveledUp = StatUi("31", Trend.UP, 9, ChangeUnit.COUNT),
@@ -40,7 +38,6 @@ private val previewState = InsightsCoachState(
                 hourLabel = null,
             ),
         ),
-        hardest = listOf(InsightWord(1, "ubiquitous", 33), InsightWord(2, "Eichhörnchen", 40)),
         isNewUser = false,
     ),
     forecast = ForecastUi(
@@ -56,16 +53,17 @@ private val previewState = InsightsCoachState(
 
 @Preview(showBackground = true, heightDp = 1400)
 @Composable
-private fun InsightsCoachContentPreview() {
+private fun YouContentPreview() {
     LexiconTheme {
-        InsightsCoachContent(
+        YouContent(
             state = previewState,
             onShowLeaderboard = {},
             onRetry = {},
             onAction = {},
             onDismiss = {},
             onReviewDueNow = {},
-            onReviewHardest = {},
+            connectionNotice = {},
+            account = {},
         )
     }
 }

@@ -19,7 +19,7 @@ tags:
 # Screenshots are saved to ~/.maestro/tests/ by default.
 #
 # Flow:
-#   1.  Study screen (baseline)
+#   1.  Today screen (baseline)
 #   2.  Method selector dialog (AI vs Manual)
 #   3.  Import sheet — initial empty state
 #   4.  Language selectors visible
@@ -41,12 +41,12 @@ tags:
 #   20. Close import sheet → back to Study
 
 # ──────────────────────────────────────────────────
-# 1. STUDY SCREEN — Baseline
+# 1. TODAY SCREEN — Baseline
 # ──────────────────────────────────────────────────
 - launchApp:
     clearState: false
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 - waitForAnimationToEnd
 
@@ -55,6 +55,8 @@ tags:
 # ──────────────────────────────────────────────────
 # 2. METHOD SELECTOR — AI vs Manual dialog
 # ──────────────────────────────────────────────────
+- tapOn: "(?-i)Words"
+- waitForAnimationToEnd
 - tapOn: "Import Words"
 
 - waitForAnimationToEnd
@@ -338,13 +340,13 @@ tags:
 - takeScreenshot: 26_third_word_added
 
 # ──────────────────────────────────────────────────
-# 22. CLOSE IMPORT SHEET — Return to Study screen
+# 22. CLOSE IMPORT SHEET — Return to the Words tab
 # ──────────────────────────────────────────────────
 - tapOn: "Close"
 
 - waitForAnimationToEnd
 
-# Verify we're back on the Study screen.
+# Verify we're back on the Words tab.
 - assertVisible: "Import Words"
 
 - takeScreenshot: 27_back_on_study_screen

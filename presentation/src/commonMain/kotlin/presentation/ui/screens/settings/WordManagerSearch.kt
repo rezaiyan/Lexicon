@@ -46,15 +46,14 @@ import androidx.compose.ui.text.input.ImeAction
 import components.BrandFilterChip
 import domain.tag.model.Tag
 import domain.word.model.LearningStage
+import domain.word.model.Word
 import domain.word.model.WordSortOption
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.cancel
 import lexicon.resources.generated.resources.clear
 import lexicon.resources.generated.resources.filter_all
 import lexicon.resources.generated.resources.filter_all_languages
-import lexicon.resources.generated.resources.filter_all_levels
 import lexicon.resources.generated.resources.filter_language
-import lexicon.resources.generated.resources.filter_level
 import lexicon.resources.generated.resources.filters
 import lexicon.resources.generated.resources.search_words
 import lexicon.resources.generated.resources.sort_a_to_z
@@ -232,9 +231,40 @@ private fun FilterToggleButton(
     }
 }
 
+/** The library by stage, always in view: the first thing worth narrowing a word list by. */
+@Composable
+internal fun StageChipsRow(
+    words: List<Word>,
+    selected: LearningStage?,
+    onSelected: (LearningStage?) -> Unit,
+) {
+    val counts = remember(words) { words.groupingBy { LearningStage.fromLevel(it.level) }.eachCount() }
+    LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+    ) {
+        item(key = "all") {
+            CountChip(
+                label = stringResource(Res.string.filter_all),
+                count = words.size,
+                selected = selected == null,
+                onClick = { onSelected(null) },
+            )
+        }
+        items(LearningStage.entries, key = { it.name }) { stage ->
+            CountChip(
+                label = stringResource(stage.look.label),
+                count = counts[stage] ?: 0,
+                selected = stage == selected,
+                onClick = { onSelected(if (stage == selected) null else stage) },
+            )
+        }
+    }
+}
+
+/** Tapping the selected tag clears it. */
 @Composable
 internal fun TagChipsRow(
-    totalCount: Int,
     tags: List<Tag>,
     selectedTagId: Long?,
     onTagSelected: (Long?) -> Unit,
@@ -243,14 +273,6 @@ internal fun TagChipsRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
     ) {
-        item(key = "all") {
-            CountChip(
-                label = stringResource(Res.string.filter_all),
-                count = totalCount,
-                selected = selectedTagId == null,
-                onClick = { onTagSelected(null) },
-            )
-        }
         items(tags, key = { it.id }) { tag ->
             CountChip(
                 label = tag.name,
@@ -304,11 +326,9 @@ private fun CountChip(
 internal fun FilterChipsRow(
     sortOption: WordSortOption,
     filterLanguage: Language?,
-    filterLearningStage: LearningStage?,
     availableLanguages: Set<Language>,
     onSortOptionChange: (WordSortOption) -> Unit,
     onFilterLanguageChange: (Language?) -> Unit,
-    onFilterLearningStageChange: (LearningStage?) -> Unit,
 ) {
     LazyRow(
         modifier = Modifier.fillMaxWidth(),
@@ -329,13 +349,6 @@ internal fun FilterChipsRow(
                     onLanguageSelected = onFilterLanguageChange
                 )
             }
-        }
-
-        item {
-            LevelFilterChip(
-                selectedStage = filterLearningStage,
-                onStageSelected = onFilterLearningStageChange
-            )
         }
     }
 }
@@ -438,58 +451,6 @@ private fun LanguageFilterChip(
                     },
                     onClick = {
                         onLanguageSelected(language)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LevelFilterChip(
-    selectedStage: LearningStage?,
-    onStageSelected: (LearningStage?) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    val stageLabel = selectedStage?.let { stringResource(it.look.label) } ?: stringResource(Res.string.filter_level)
-
-    Box {
-        BrandFilterChip(label = stageLabel, selected = selectedStage != null, onClick = { expanded = true })
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.filter_all_levels)) },
-                onClick = {
-                    onStageSelected(null)
-                    expanded = false
-                }
-            )
-            LearningStage.entries.forEach { stage ->
-                DropdownMenuItem(
-                    text = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(Theme.spacing.xs)
-                                    .clip(RoundedCornerShape(Theme.shapes.extraSmall))
-                                    .background(stage.look.color)
-                            )
-                            Text(
-                                stringResource(stage.look.label),
-                                fontWeight = if (stage == selectedStage) FontWeight.Bold else FontWeight.Normal
-                            )
-                        }
-                    },
-                    onClick = {
-                        onStageSelected(stage)
                         expanded = false
                     }
                 )

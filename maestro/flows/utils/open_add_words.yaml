@@ -1,9 +1,14 @@
-# Utility flow: open the "Add words" sheet from the Study screen.
+# Utility flow: open the "Add words" sheet from the Words tab.
 #
-# Assumes the app is on the Study screen and the sheet is closed.
+# Assumes the bottom tabs are on screen and the sheet is closed.
 appId: com.alirezaiyan.vokab
 ---
-# The first tap after launch can land while the Study screen is still settling (slow CI
+- tapOn: "(?-i)Words"
+- extendedWaitUntil:
+    visible: "Import Words"
+    timeout: 10000
+
+# The first tap after launch can land while the screen is still settling (slow CI
 # emulator, big library); retry until the sheet appears.
 - waitForAnimationToEnd
 - tapOn:

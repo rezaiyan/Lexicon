@@ -1,0 +1,3 @@
+-- Migration from version 26 to version 27
+-- Four tabs: whether the one-time "things moved" note was read.
+ALTER TABLE LearningFocusEntity ADD COLUMN movedNoteSeen INTEGER NOT NULL DEFAULT 0;

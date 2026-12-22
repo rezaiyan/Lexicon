@@ -1,0 +1,20 @@
+# Utility flow: restart the app and land on the Today tab.
+#
+# Called by test flows via:
+#   - runFlow: ../utils/navigate_to_today.yaml
+
+appId: com.alirezaiyan.vokab
+---
+# Restart app to ensure a clean UI state (no leftover overlays from prior tests).
+- stopApp
+- launchApp:
+    clearState: false
+
+# Wait for the bottom navigation bar to load (handles splash + auth startup).
+# 25s timeout accommodates slow CI emulators where auth + Compose init can be slow.
+- extendedWaitUntil:
+    visible: "(?-i)Practice"
+    timeout: 25000
+
+- tapOn: "(?-i)Today"
+- waitForAnimationToEnd

@@ -19,7 +19,7 @@ tags:
 #   ./maestro/record_showcase.sh image_import_loading
 
 # ─────────────────────────────────────────────
-# 1. LAUNCH — Navigate to Study screen
+# 1. LAUNCH — Navigate to Today screen
 # ─────────────────────────────────────────────
 - stopApp
 - launchApp:
@@ -28,11 +28,13 @@ tags:
 - waitForAnimationToEnd
 - waitForAnimationToEnd
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 # ─────────────────────────────────────────────
 # 2. OPEN IMPORT — Tap + icon to open import picker
 # ─────────────────────────────────────────────
+- tapOn: "(?-i)Words"
+- waitForAnimationToEnd
 - tapOn: "Import Words"
 
 # Wait for the import method selector bottom sheet to appear.

@@ -48,7 +48,7 @@ class NotificationTapHandler(
             link == "vokab://words/add" -> navigator.openAddWords()
             link.startsWith(WORD_LINK_PREFIX) -> openWord(link.removePrefix(WORD_LINK_PREFIX))
             link == "vokab://insights" || link.startsWith("vokab://stats/") ->
-                navigator.open(NotificationDestination.Insights)
+                navigator.open(NotificationDestination.You)
         }
     }
 

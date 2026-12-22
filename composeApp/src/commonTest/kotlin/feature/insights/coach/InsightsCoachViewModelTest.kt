@@ -18,6 +18,15 @@ import fakes.FakeDismissedCoachCardsRepository
 import fakes.FakeInsightsScreenRepository
 import fakes.FakeSettingsRepository
 import fakes.FakeWordRepository
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,15 +36,6 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import utils.Language
-import kotlin.time.Instant
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class InsightsCoachViewModelTest {
@@ -157,17 +157,6 @@ class InsightsCoachViewModelTest {
         assertEquals(1, state.forecast?.dueNow)
         assertEquals(1, state.forecast?.tomorrow)
         assertEquals(2, state.stages?.total)
-    }
-
-    @Test
-    fun `review hardest starts a review of the listed words`() = runTest {
-        screens.cache.value = InsightsFixtures.cached()
-        val vm = viewModel()
-
-        vm.effects.test {
-            vm.reviewHardest()
-            assertEquals(InsightsCoachEffect.StartReview(ReviewSource.ByWords(listOf(1L))), awaitItem())
-        }
     }
 
     @Test

@@ -4,7 +4,7 @@ tags:
   - file-import
 ---
 # Test: the file import page shows the picker and the format help.
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/open_add_words.yaml
 - tapOn: "Import a file"
 - runFlow: ../utils/pick_add_words_languages.yaml

@@ -2,22 +2,23 @@ package presentation.viewmodel
 
 import analytics.IAnalyticsTracker
 import androidx.lifecycle.viewModelScope
+import core.base.BaseViewModel
 import core.common.NoParamUseCase
 import core.common.fold
 import core.common.getOrDefault
 import core.common.getOrNull
+import domain.focus.usecase.MarkMovedNoteSeenUseCase
 import domain.onboarding.model.SuggestedVocabulary
 import domain.onboarding.repository.IOnboardingRepository
-import domain.word.add.model.WordOrigin
-import domain.word.model.ReviewSource
 import domain.startup.model.AppStartupDestination
-import domain.word.add.usecase.AddStarterWordsUseCase
-import domain.word.add.usecase.UploadPendingWordsUseCase
 import domain.startup.usecase.DetermineAppStartupStateUseCase
 import domain.startup.usecase.DeterminePostAuthDestinationUseCase
-import kotlinx.coroutines.launch
-import core.base.BaseViewModel
+import domain.word.add.model.WordOrigin
+import domain.word.add.usecase.AddStarterWordsUseCase
+import domain.word.add.usecase.UploadPendingWordsUseCase
+import domain.word.model.ReviewSource
 import feature.auth.AuthPhase
+import kotlinx.coroutines.launch
 import presentation.model.AppUiState
 import presentation.navigation.NotificationNavigator
 
@@ -28,6 +29,7 @@ class AppNavigationViewModel(
     private val determinePostAuthDestinationUseCase: DeterminePostAuthDestinationUseCase,
     private val addStarterWordsUseCase: AddStarterWordsUseCase,
     private val uploadPendingWordsUseCase: UploadPendingWordsUseCase,
+    private val markMovedNoteSeen: MarkMovedNoteSeenUseCase,
     private val analytics: IAnalyticsTracker,
     private val navigator: NotificationNavigator = NotificationNavigator(),
 ) : BaseViewModel<AppUiState, Nothing>() {
@@ -64,6 +66,8 @@ class AppNavigationViewModel(
             val added = addStarterWordsUseCase(words).getOrNull()?.added ?: 0
             if (added > 0) analytics.logWordsImported(added, WordOrigin.Onboarding.analyticsName)
             onboardingRepository.markOnboardingCompleted()
+            // Someone new never knew the old tabs, so nothing "moved" for them.
+            markMovedNoteSeen(Unit)
             updateState { AppUiState.Ready }
             // Straight into a two-minute first review: most people who land on the home screen first never start one.
             if (added > 0) navigator.openReview(ReviewSource.FirstSession)

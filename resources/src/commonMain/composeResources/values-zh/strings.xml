@@ -6,11 +6,9 @@
     <string name="version">版本 %1$d</string>
     
     <!-- Time-based Greetings -->
-    <string name="greeting_midnight">熬夜了？</string>
-    <string name="greeting_morning">早上好！</string>
-    <string name="greeting_afternoon">下午好！</string>
-    <string name="greeting_evening">晚上好！</string>
-    <string name="greeting_night">晚安！</string>
+    <string name="greeting_morning">早上好</string>
+    <string name="greeting_afternoon">下午好</string>
+    <string name="greeting_evening">晚上好</string>
     
     <!-- Common -->
     <string name="cancel">取消</string>
@@ -21,8 +19,6 @@
     <string name="logout">退出登录</string>
     
     <!-- Navigation -->
-    <string name="profile">个人资料</string>
-    <string name="study">学习</string>
     <string name="settings">设置</string>
     
     <!-- Settings Screen -->
@@ -93,7 +89,6 @@
     <string name="total_words">总单词数</string>
     <string name="cards_due_for_review">%1$d 张卡片待复习</string>
     <string name="start_review">开始复习</string>
-    <string name="learning_stages">学习阶段</string>
     <string name="import_words">导入单词</string>
     <string name="choose_import_method">您想如何添加单词？</string>
     <string name="generating_daily_insight">正在生成每日洞察...</string>
@@ -582,7 +577,6 @@
     <string name="tts_voice_switch_hint">选择其他声音会下载并替换当前声音。</string>
 
     <!-- Word Rush -->
-    <string name="word_rush_best_streak">最佳连胜：%1$d</string>
     <string name="word_rush_add_words">至少添加 4 个单词才能开始</string>
     <string name="word_rush_score">得分</string>
     <string name="word_rush_streak">连胜</string>
@@ -598,7 +592,6 @@
     <string name="word_rush_grade_b">做得好！</string>
     <string name="word_rush_grade_c">继续练习！</string>
     <string name="word_rush_grade_d">别放弃！</string>
-    <string name="word_rush_combo_hint">最高可得 5 倍连击奖励！</string>
     <string name="word_rush_loading">正在打乱你的单词…</string>
     <string name="word_rush_error_title">无法开始 Word Rush</string>
     <string name="word_rush_error_body">你的学习重点中至少需要 4 个不同的单词才能开始。</string>
@@ -667,7 +660,6 @@
     <string name="ask_tag_before_review_subtitle">每次开始复习前选择一个标签</string>
     <string name="search_tags">搜索标签</string>
     <string name="no_tags_match">没有与“%1$s”匹配的标签</string>
-    <string name="insights_tab">洞察</string>
     <plurals name="word_count_label">
         <item quantity="other">%1$d 个单词</item>
     </plurals>
@@ -678,9 +670,6 @@
     <string name="insights_forecast_tomorrow">明天 %1$d</string>
     <string name="insights_forecast_busiest">最多的一天 %1$d</string>
     <string name="insights_forecast_review_now">立即复习</string>
-    <string name="insights_hardest_right">正确率 %1$d%</string>
-    <string name="insights_review_hardest">复习这 %1$d 个</string>
-    <string name="insights_coach_this_week">本周</string>
     <string name="insights_coach_reviews">复习</string>
     <string name="insights_coach_accuracy">正确率</string>
     <string name="insights_coach_leveled_up">升级的单词</string>
@@ -690,14 +679,10 @@
     <string name="insights_coach_change_points_up">▲ 比上周高 %1$d 个百分点</string>
     <string name="insights_coach_change_points_down">▼ 比上周低 %1$d 个百分点</string>
     <string name="insights_coach_change_same">与上周相同</string>
-    <string name="insights_coach_streak">连续 %1$d 天</string>
-    <string name="insights_coach_next_steps">下一步</string>
     <string name="insights_coach_dismiss">今天隐藏</string>
     <string name="insights_coach_more_words">还有 %1$d 个</string>
     <string name="insights_coach_reminder_at">每天 %1$s</string>
     <string name="insights_coach_reminder_on">每日提醒已开启</string>
-    <string name="insights_coach_section_words">你的单词</string>
-    <string name="insights_coach_hardest">目前最难的单词</string>
     <string name="insights_coach_updated_just_now">刚刚更新</string>
     <string name="insights_coach_updated_minutes">%1$d 分钟前更新</string>
     <string name="insights_coach_updated_hours">%1$d 小时前更新</string>
@@ -748,16 +733,12 @@
     <plurals name="review_example_add_cost">
         <item quantity="other">显示例句 · %1$d 积分</item>
     </plurals>
-    <string name="study_today_count">今天 %1$s</string>
     <string name="study_change_pace">调整节奏</string>
     <string name="pace_title">你的节奏</string>
     <string name="pace_subtitle">每天开始学习的新词数量。复习永远优先，所以休息后也不会堆积。</string>
     <string name="daily_goal_minutes">每天约 %1$d 分钟</string>
     <plurals name="study_reserve">
         <item quantity="other">%1$d 个新词在排队 · 每天 %2$d 个</item>
-    </plurals>
-    <plurals name="study_catch_up">
-        <item quantity="other">正在追赶 · 大约还需 %1$d 天。在此之前新词先等一等。</item>
     </plurals>
     <string name="import_pace_today">今天全部开始。</string>
     <string name="import_pace_label">每天单词数</string>
@@ -767,27 +748,12 @@
     <string name="today_title">今天</string>
     <string name="today_first_subtitle">大约两分钟。先看每个词，再试着回想。</string>
     <string name="today_start">开始</string>
-    <string name="today_step_review_done">复习完成</string>
-    <string name="today_step_meet_done">今天的新词已完成</string>
     <string name="today_step_meet_paused">追上进度前，新词先暂停</string>
-    <string name="today_step_use">在小游戏里用一用</string>
-    <string name="today_step_use_done">今天已用过这些词</string>
     <string name="today_minutes">约 %1$d 分钟</string>
-    <string name="today_skip">今天跳过</string>
-    <string name="today_play">玩一局</string>
     <string name="today_done_title">今天完成了</string>
     <string name="today_tomorrow">明天：复习 %1$d · 新词 %2$d</string>
-    <string name="today_catch_up_title">几天轻松追上进度</string>
-    <string name="today_day_today">今天</string>
-    <string name="today_day_n">第 %1$d 天</string>
     <plurals name="today_first_title">
         <item quantity="other">来学你的前 %1$d 个词</item>
-    </plurals>
-    <plurals name="today_step_review">
-        <item quantity="other">复习 %1$d 个词</item>
-    </plurals>
-    <plurals name="today_step_meet">
-        <item quantity="other">认识 %1$d 个新词</item>
     </plurals>
     <string name="review_meet_next">知道了，下一个词</string>
     <plurals name="settings_pace_subtitle">
@@ -815,30 +781,11 @@
     <string name="review_reminders_enabled">已在你最佳的学习时间设置提醒</string>
     <string name="languages">语言</string>
     <string name="member_since">%1$s 加入</string>
-    <string name="words_label">单词</string>
     <string name="due_count">%1$s 个可复习</string>
     <string name="skip_tag_selector_label">不再询问，始终复习所有单词</string>
     <string name="cards_waiting">%1$d 张卡片在等你</string>
-    <string name="all_caught_up">全部完成！做得好。</string>
     <string name="greeting_subtitle">准备好掌握更多单词了吗？</string>
-    <string name="making_great_progress">势头正好！</string>
-    <string name="progress_subtitle">每次学习，你的词汇量都在变得更强。</string>
     <string name="view_stats">查看统计</string>
-    <string name="ready_to_learn">准备好学习了吗？</string>
-    <string name="ready_to_learn_subtitle">导入 5 个以上单词，解锁你的第一次复习！</string>
-    <string name="lets_go">开始吧！</string>
-    <string name="almost_a_master">就差一点！</string>
-    <string name="almost_a_master_subtitle">再掌握几个单词就能全部精通！</string>
-    <string name="getting_started">开局很棒！</string>
-    <string name="getting_started_subtitle">最难的是开始，而你已经做到了！</string>
-    <string name="building_foundation">渐入佳境！</string>
-    <string name="building_foundation_subtitle">练习有了回报，单词开始记住了！</string>
-    <string name="over_halfway">已经过半！</string>
-    <string name="over_halfway_subtitle">一半以上已掌握，好戏还在后头！</string>
-    <string name="strong_knowledge">太厉害了！</string>
-    <string name="strong_knowledge_subtitle">你已进入最后冲刺，精通就在眼前！</string>
-    <string name="fully_mastered">单词大师！</string>
-    <string name="fully_mastered_subtitle">每个单词都已掌握，这是你应得的！</string>
     <string name="queue_is_empty">队列为空</string>
     <string name="everything_reviewed">全部复习完了！</string>
     <string name="refresh">刷新</string>
@@ -864,8 +811,6 @@
     <string name="word_added_count_singular">已添加 1 个单词</string>
     <string name="error_with_message">错误：%1$d</string>
     <string name="tag_manager">标签管理</string>
-    <string name="tag_manager_subtitle">用标签整理单词</string>
-    <string name="tags">标签</string>
     <string name="new_tag">新标签</string>
     <string name="tag_name_hint">标签名称</string>
     <string name="create_tag">创建标签</string>
@@ -917,8 +862,6 @@
     <string name="sort_level_desc">阶段 ↓</string>
     <string name="filter_language">语言</string>
     <string name="filter_all_languages">所有语言</string>
-    <string name="filter_level">阶段</string>
-    <string name="filter_all_levels">所有阶段</string>
     <string name="word_count_format">%1$d 个单词</string>
     <string name="word_count_filtered_format">%1$d / %2$d 个单词</string>
     <string name="selected_format">已选择 %1$d 个</string>
@@ -1077,9 +1020,7 @@
     <string name="paywall_feature_ai_credits_desc">用相机扫描页面，获取任意话题的单词列表。每月自动补充。</string>
     <string name="sub_plan_generic">高级版</string>
     <string name="listening_title">听力模式</string>
-    <string name="listening_card_subtitle">按阶段或标签选择单词，解放双手来听</string>
     <string name="listening_card_action">收听</string>
-    <string name="listening_card_add_words">添加几个单词即可开始收听</string>
     <string name="listening_loading">正在准备你的单词…</string>
     <string name="listening_empty_title">还没有可听的内容</string>
     <string name="listening_empty_subtitle">添加几个单词后再来吧。</string>
@@ -1253,7 +1194,6 @@
     <string name="ai_wizard_or_topics">或者选择话题</string>
     <string name="ai_action_with_cost">%1$s · %2$s</string>
     <string name="conversation_title">和伙伴对话</string>
-    <string name="conversation_card_subtitle">解放双手的对话练习</string>
     <string name="conversation_setup_intro">用你正在学的语言大声说。你的伙伴会倾听、回答，让对话继续下去。</string>
     <string name="conversation_setup_language">语言</string>
     <string name="conversation_setup_level">你的水平</string>
@@ -1361,5 +1301,49 @@
     </plurals>
     <plurals name="today_words_known">
         <item quantity="other">已掌握 %1$d 个单词</item>
+    </plurals>
+    <string name="today_day_done">今日完成</string>
+    <string name="today_start_streak">今天开始连续学习</string>
+    <string name="today_nothing_due">今天没有要复习的</string>
+    <string name="today_play_title">还想再来点？</string>
+    <string name="today_play_body">Word Rush，2 分钟，纯属娱乐。</string>
+    <string name="today_empty_title">添加你的第一批单词</string>
+    <string name="today_empty_body">五个就够开始了。我们会把它们变成能轻松完成的小轮次。</string>
+    <string name="moved_note">位置有变化：游戏和听力在“练习”里，进度、排行榜和设置在“我”里。</string>
+    <string name="you_tab">我</string>
+    <string name="practice_listening">听力</string>
+    <string name="practice_partner">伙伴</string>
+    <string name="practice_word_rush_line">快速小游戏</string>
+    <string name="practice_word_rush_reason">两分钟，用你的单词和时间赛跑。</string>
+    <string name="practice_listening_line">解放双手，随时随地</string>
+    <string name="practice_partner_line">开口说 5 分钟</string>
+    <string name="practice_partner_reason">你的单词很牢固，开口用上五分钟吧。</string>
+    <string name="practice_by_tag">按标签学习</string>
+    <string name="practice_by_stage">按阶段学习</string>
+    <string name="you_next_milestone">再学 %1$d 个就到 %2$d 个</string>
+    <string name="you_leaderboard_line">看看你的位置</string>
+    <plurals name="today_words_today">
+        <item quantity="other">今天 %1$d 个单词</item>
+    </plurals>
+    <plurals name="today_words_left">
+        <item quantity="other">还剩 %1$d 个单词</item>
+    </plurals>
+    <plurals name="today_words_done">
+        <item quantity="other">今天完成了 %1$d 个单词</item>
+    </plurals>
+    <plurals name="practice_shaky">
+        <item quantity="other">有 %1$d 个单词还不牢。来一轮两分钟的练习巩固一下。</item>
+    </plurals>
+    <plurals name="practice_hardest">
+        <item quantity="other">最难的 %1$d 个单词</item>
+    </plurals>
+    <plurals name="you_words_known">
+        <item quantity="other">个单词已掌握</item>
+    </plurals>
+    <plurals name="you_all_words">
+        <item quantity="other">全部 %1$d 个单词</item>
+    </plurals>
+    <plurals name="you_streak">
+        <item quantity="other">连续 %1$d 天</item>
     </plurals>
 </resources>

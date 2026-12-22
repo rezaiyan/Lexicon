@@ -167,18 +167,25 @@ private fun CreditsRow(balance: Int, refillsAtMillis: Long?) {
 
 @Composable
 private fun SubscriptionStatusPill(status: ProfileSubscriptionStatus) {
-    val colors = MaterialTheme.colorScheme
-    val (text, color) = when (status) {
-        ProfileSubscriptionStatus.Free -> stringResource(Res.string.free_plan) to colors.onSurfaceVariant
-        ProfileSubscriptionStatus.Trial -> stringResource(Res.string.trial_active) to colors.tertiary
-        ProfileSubscriptionStatus.Premium -> stringResource(Res.string.premium_member) to colors.primary
-        is ProfileSubscriptionStatus.Canceled ->
-            stringResource(Res.string.profile_premium_until, status.accessUntil) to Theme.colors.warning
-        ProfileSubscriptionStatus.PaymentIssue -> stringResource(Res.string.profile_payment_issue) to colors.error
-        is ProfileSubscriptionStatus.Paused ->
-            stringResource(Res.string.profile_premium_paused, status.resumesOn) to colors.onSurfaceVariant
+    val color = when (status) {
+        ProfileSubscriptionStatus.Free,
+        is ProfileSubscriptionStatus.Paused -> MaterialTheme.colorScheme.onSurfaceVariant
+        ProfileSubscriptionStatus.Trial -> MaterialTheme.colorScheme.tertiary
+        ProfileSubscriptionStatus.Premium -> MaterialTheme.colorScheme.primary
+        is ProfileSubscriptionStatus.Canceled -> Theme.colors.warning
+        ProfileSubscriptionStatus.PaymentIssue -> MaterialTheme.colorScheme.error
     }
-    Pill(text = text, color = color, modifier = Modifier.padding(top = Theme.spacing.xxs))
+    Pill(text = statusText(status), color = color, modifier = Modifier.padding(top = Theme.spacing.xxs))
+}
+
+@Composable
+internal fun statusText(status: ProfileSubscriptionStatus): String = when (status) {
+    ProfileSubscriptionStatus.Free -> stringResource(Res.string.free_plan)
+    ProfileSubscriptionStatus.Trial -> stringResource(Res.string.trial_active)
+    ProfileSubscriptionStatus.Premium -> stringResource(Res.string.premium_member)
+    is ProfileSubscriptionStatus.Canceled -> stringResource(Res.string.profile_premium_until, status.accessUntil)
+    ProfileSubscriptionStatus.PaymentIssue -> stringResource(Res.string.profile_payment_issue)
+    is ProfileSubscriptionStatus.Paused -> stringResource(Res.string.profile_premium_paused, status.resumesOn)
 }
 
 @Composable

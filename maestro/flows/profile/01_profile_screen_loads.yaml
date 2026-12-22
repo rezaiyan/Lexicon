@@ -3,12 +3,12 @@ tags:
   - profile
   - smoke
 ---
-# Test: Profile sheet loads with core UI elements visible.
+# Test: Account screen loads with core UI elements visible.
 #
-# Verifies that opening the Profile sheet shows user info
+# Verifies that opening Account shows user info
 # and the Logout button when logged in.
 
-- runFlow: ../utils/navigate_to_profile.yaml
+- runFlow: ../utils/navigate_to_account.yaml
 
 # The Logout button must be visible (may require scrolling past several sections).
 - scrollUntilVisible:

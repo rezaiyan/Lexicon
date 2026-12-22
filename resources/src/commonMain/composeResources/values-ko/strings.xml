@@ -6,11 +6,9 @@
     <string name="version">버전 %1$d</string>
 
     <!-- Time-based Greetings -->
-    <string name="greeting_midnight">밤늦게까지 공부 중이세요?</string>
-    <string name="greeting_morning">좋은 아침이에요!</string>
-    <string name="greeting_afternoon">좋은 오후예요!</string>
-    <string name="greeting_evening">좋은 저녁이에요!</string>
-    <string name="greeting_night">좋은 밤 되세요!</string>
+    <string name="greeting_morning">좋은 아침이에요</string>
+    <string name="greeting_afternoon">좋은 오후예요</string>
+    <string name="greeting_evening">좋은 저녁이에요</string>
 
     <!-- Common -->
     <string name="cancel">취소</string>
@@ -23,8 +21,6 @@
     <string name="logout">로그아웃</string>
 
     <!-- Navigation -->
-    <string name="profile">프로필</string>
-    <string name="study">학습</string>
     <string name="settings">설정</string>
 
     <!-- Settings Screen -->
@@ -104,32 +100,13 @@
     <string name="total_words">전체 단어</string>
     <string name="cards_due_for_review">복습 대기 카드 %1$d장</string>
     <string name="start_review">복습 시작</string>
-    <string name="learning_stages">학습 단계</string>
     <string name="import_words">단어 가져오기</string>
     <string name="choose_import_method">단어를 어떻게 추가할까요?</string>
     <string name="original_language_question">원래 단어의 언어는 무엇인가요?</string>
     <string name="generating_daily_insight">일일 인사이트 생성 중...</string>
     <string name="cards_waiting">%1$d장의 카드가 기다리고 있어요</string>
-    <string name="all_caught_up">모두 완료! 잘하셨어요.</string>
     <string name="greeting_subtitle">더 많은 단어를 마스터할 준비 됐나요?</string>
-    <string name="making_great_progress">순조로워요!</string>
-    <string name="progress_subtitle">매 세션마다 어휘력이 강해지고 있어요.</string>
     <string name="view_stats">통계 보기</string>
-    <string name="ready_to_learn">학습할 준비 됐나요?</string>
-    <string name="ready_to_learn_subtitle">5개 이상의 단어를 가져와서 첫 복습 세션을 시작하세요!</string>
-    <string name="lets_go">시작해요!</string>
-    <string name="almost_a_master">거의 다 왔어요!</string>
-    <string name="almost_a_master_subtitle">완전 마스터까지 몇 단어만 더!</string>
-    <string name="getting_started">좋은 시작이에요!</string>
-    <string name="getting_started_subtitle">가장 어려운 건 시작하는 것 — 이미 해냈어요!</string>
-    <string name="building_foundation">탄력이 붙고 있어요!</string>
-    <string name="building_foundation_subtitle">연습의 효과가 나타나고 있어요. 단어가 기억에 남기 시작해요!</string>
-    <string name="over_halfway">절반 달성!</string>
-    <string name="over_halfway_subtitle">절반 이상 마스터했어요. 더 좋은 결과가 기다리고 있어요!</string>
-    <string name="strong_knowledge">대단해요!</string>
-    <string name="strong_knowledge_subtitle">마지막 구간이에요 — 마스터가 눈앞에!</string>
-    <string name="fully_mastered">단어 마스터!</string>
-    <string name="fully_mastered_subtitle">모든 단어를 마스터했어요. 정말 대단해요!</string>
     <string name="queue_is_empty">대기열이 비어 있어요</string>
     <string name="everything_reviewed">모든 복습을 완료했어요!</string>
     <string name="refresh">새로고침</string>
@@ -269,7 +246,7 @@
     <string name="no_results_found">결과를 찾을 수 없습니다</string>
     <string name="no_words_match">"%1$d"에 일치하는 단어가 없습니다</string>
     <string name="empty_library">단어 라이브러리가 비어 있습니다</string>
-    <string name="start_by_importing">학습 화면의 + 버튼을 탭하여 텍스트, 파일 또는 AI 어시스턴트로 단어를 추가하세요.</string>
+    <string name="start_by_importing">직접 입력하거나 파일을 가져오거나 사진을 스캔하거나 AI 추천을 받아 보세요.</string>
     <string name="total_words_count">라이브러리에 %1$d개 단어</string>
     <string name="edit_word">단어 편집</string>
     <string name="original_word">원래 단어</string>
@@ -321,8 +298,6 @@
     <string name="sort_level_desc">단계 ↓</string>
     <string name="filter_language">언어</string>
     <string name="filter_all_languages">모든 언어</string>
-    <string name="filter_level">단계</string>
-    <string name="filter_all_levels">모든 단계</string>
     <string name="word_count_format">%1$d개 단어</string>
     <string name="word_count_filtered_format">%1$d / %2$d개 단어</string>
     <string name="selected_format">%1$d개 선택됨</string>
@@ -725,7 +700,6 @@
     <string name="onboarding_start_empty">빈 목록으로 시작</string>
 
     <!-- Word Rush -->
-    <string name="word_rush_best_streak">최고 연속 정답: %1$d</string>
     <string name="word_rush_add_words">플레이하려면 단어를 4개 이상 추가하세요</string>
     <string name="word_rush_score">점수</string>
     <string name="word_rush_streak">연속</string>
@@ -741,7 +715,6 @@
     <string name="word_rush_grade_b">잘했어요!</string>
     <string name="word_rush_grade_c">계속 연습해요!</string>
     <string name="word_rush_grade_d">포기하지 마세요!</string>
-    <string name="word_rush_combo_hint">최대 5배 콤보 보너스!</string>
     <string name="word_rush_loading">단어를 섞는 중…</string>
     <string name="word_rush_error_title">Word Rush를 시작할 수 없어요</string>
     <string name="word_rush_error_body">플레이하려면 학습 포커스에 서로 다른 단어가 4개 이상 필요해요.</string>
@@ -810,7 +783,6 @@
     <string name="ask_tag_before_review_subtitle">복습을 시작할 때마다 태그를 선택합니다</string>
     <string name="search_tags">태그 검색</string>
     <string name="no_tags_match">“%1$s”와 일치하는 태그가 없습니다</string>
-    <string name="insights_tab">인사이트</string>
     <plurals name="word_count_label">
         <item quantity="other">%1$d개 단어</item>
     </plurals>
@@ -821,9 +793,6 @@
     <string name="insights_forecast_tomorrow">내일 %1$d</string>
     <string name="insights_forecast_busiest">가장 많은 날 %1$d</string>
     <string name="insights_forecast_review_now">지금 복습</string>
-    <string name="insights_hardest_right">정답률 %1$d%</string>
-    <string name="insights_review_hardest">이 %1$d개 복습</string>
-    <string name="insights_coach_this_week">이번 주</string>
     <string name="insights_coach_reviews">복습</string>
     <string name="insights_coach_accuracy">정확도</string>
     <string name="insights_coach_leveled_up">레벨 업한 단어</string>
@@ -833,14 +802,10 @@
     <string name="insights_coach_change_points_up">▲ 지난주보다 %1$d포인트 상승</string>
     <string name="insights_coach_change_points_down">▼ 지난주보다 %1$d포인트 하락</string>
     <string name="insights_coach_change_same">지난주와 같음</string>
-    <string name="insights_coach_streak">%1$d일 연속</string>
-    <string name="insights_coach_next_steps">다음 할 일</string>
     <string name="insights_coach_dismiss">오늘은 숨기기</string>
     <string name="insights_coach_more_words">+%1$d개 더</string>
     <string name="insights_coach_reminder_at">매일 %1$s</string>
     <string name="insights_coach_reminder_on">매일 알림이 켜졌어요</string>
-    <string name="insights_coach_section_words">내 단어</string>
-    <string name="insights_coach_hardest">지금 가장 어려운 단어</string>
     <string name="insights_coach_updated_just_now">방금 업데이트됨</string>
     <string name="insights_coach_updated_minutes">%1$d분 전 업데이트</string>
     <string name="insights_coach_updated_hours">%1$d시간 전 업데이트</string>
@@ -891,16 +856,12 @@
     <plurals name="review_example_add_cost">
         <item quantity="other">예문 보기 · %1$d 크레딧</item>
     </plurals>
-    <string name="study_today_count">오늘 %1$s</string>
     <string name="study_change_pace">속도 변경</string>
     <string name="pace_title">나의 속도</string>
     <string name="pace_subtitle">하루에 시작할 새 단어 수예요. 복습이 항상 먼저라 쉬어도 쌓이지 않아요.</string>
     <string name="daily_goal_minutes">하루 약 %1$d분</string>
     <plurals name="study_reserve">
         <item quantity="other">새 단어 %1$d개 대기 중 · 하루 %2$d개</item>
-    </plurals>
-    <plurals name="study_catch_up">
-        <item quantity="other">따라잡는 중 · 약 %1$d일 남음. 그때까지 새 단어는 쉬어요.</item>
     </plurals>
     <string name="import_pace_today">모두 오늘 시작돼요.</string>
     <string name="import_pace_label">하루 단어 수</string>
@@ -910,27 +871,12 @@
     <string name="today_title">오늘</string>
     <string name="today_first_subtitle">약 2분. 단어를 보고 나서 떠올려 보세요.</string>
     <string name="today_start">시작</string>
-    <string name="today_step_review_done">복습 완료</string>
-    <string name="today_step_meet_done">오늘의 새 단어 완료</string>
     <string name="today_step_meet_paused">따라잡는 동안 새 단어는 잠시 쉬어요</string>
-    <string name="today_step_use">짧은 게임으로 써 보기</string>
-    <string name="today_step_use_done">오늘 단어 사용 완료</string>
     <string name="today_minutes">약 %1$d분</string>
-    <string name="today_skip">오늘은 건너뛰기</string>
-    <string name="today_play">한 판 하기</string>
     <string name="today_done_title">오늘 완료</string>
     <string name="today_tomorrow">내일: 복습 %1$d · 새 단어 %2$d</string>
-    <string name="today_catch_up_title">며칠 가볍게 따라잡기</string>
-    <string name="today_day_today">오늘</string>
-    <string name="today_day_n">%1$d일차</string>
     <plurals name="today_first_title">
         <item quantity="other">첫 단어 %1$d개를 배워 봐요</item>
-    </plurals>
-    <plurals name="today_step_review">
-        <item quantity="other">%1$d개 복습</item>
-    </plurals>
-    <plurals name="today_step_meet">
-        <item quantity="other">새 단어 %1$d개 만나기</item>
     </plurals>
     <string name="review_meet_next">알겠어요, 다음 단어</string>
     <plurals name="settings_pace_subtitle">
@@ -945,7 +891,6 @@
     <string name="notification_study_reminders">학습 알림</string>
     <string name="notification_study_reminders_subtitle">가장 잘 맞는 학습 시간에 알려드려요</string>
     <string name="review_reminders_enabled">가장 잘 맞는 학습 시간에 알림이 설정됐어요</string>
-    <string name="words_label">단어</string>
     <string name="due_count">%1$s개 준비됨</string>
     <string name="skip_tag_selector_label">다시 묻지 않고 항상 모든 단어 복습하기</string>
     <string name="completion_streak_days">%1$d일 연속</string>
@@ -961,8 +906,6 @@
     <string name="no_words_scheduled">잘했어요 — 아직 예정된 복습이 없어요. 단어를 더 가져와서 계속 늘려 보세요.</string>
     <string name="stop_review">복습 그만하기</string>
     <string name="tag_manager">태그 관리</string>
-    <string name="tag_manager_subtitle">태그로 단어를 정리하세요</string>
-    <string name="tags">태그</string>
     <string name="new_tag">새 태그</string>
     <string name="tag_name_hint">태그 이름</string>
     <string name="create_tag">태그 만들기</string>
@@ -1092,9 +1035,7 @@
     <string name="paywall_feature_ai_credits_desc">카메라로 페이지를 스캔하고 어떤 주제든 단어 목록을 받아 보세요. 매달 충전돼요.</string>
     <string name="sub_plan_generic">프리미엄</string>
     <string name="listening_title">듣기 모드</string>
-    <string name="listening_card_subtitle">단계나 태그로 단어를 골라 손 없이 들어 보세요</string>
     <string name="listening_card_action">듣기</string>
-    <string name="listening_card_add_words">듣기를 시작하려면 단어를 몇 개 추가하세요</string>
     <string name="listening_loading">단어를 준비하는 중…</string>
     <string name="listening_empty_title">아직 들을 단어가 없어요</string>
     <string name="listening_empty_subtitle">단어를 몇 개 추가하고 다시 오세요.</string>
@@ -1268,7 +1209,6 @@
     <string name="ai_wizard_or_topics">또는 주제 고르기</string>
     <string name="ai_action_with_cost">%1$s · %2$s</string>
     <string name="conversation_title">파트너와 말하기</string>
-    <string name="conversation_card_subtitle">손 없이 하는 회화 연습</string>
     <string name="conversation_setup_intro">배우는 언어로 소리 내어 말해 보세요. 파트너가 듣고 답하며 대화를 이어 가요.</string>
     <string name="conversation_setup_language">언어</string>
     <string name="conversation_setup_level">내 레벨</string>
@@ -1376,5 +1316,49 @@
     </plurals>
     <plurals name="today_words_known">
         <item quantity="other">아는 단어 %1$d개</item>
+    </plurals>
+    <string name="today_day_done">오늘 완료</string>
+    <string name="today_start_streak">오늘 연속 학습을 시작하세요</string>
+    <string name="today_nothing_due">오늘은 복습할 단어가 없어요</string>
+    <string name="today_play_title">더 하고 싶나요?</string>
+    <string name="today_play_body">Word Rush, 2분. 그냥 재미로.</string>
+    <string name="today_empty_title">첫 단어를 추가하세요</string>
+    <string name="today_empty_body">다섯 개면 충분해요. 끝낼 수 있는 짧은 라운드로 만들어 드려요.</string>
+    <string name="moved_note">위치가 바뀌었어요: 게임과 듣기는 연습에, 진행 상황·순위표·설정은 나에 있어요.</string>
+    <string name="you_tab">나</string>
+    <string name="practice_listening">듣기</string>
+    <string name="practice_partner">파트너</string>
+    <string name="practice_word_rush_line">빠른 게임</string>
+    <string name="practice_word_rush_reason">2분 동안 내 단어로 시간과 겨뤄요.</string>
+    <string name="practice_listening_line">손 없이, 이동 중에</string>
+    <string name="practice_partner_line">소리 내어 말하기 5분</string>
+    <string name="practice_partner_reason">단어가 탄탄해요. 5분 동안 소리 내어 써 보세요.</string>
+    <string name="practice_by_tag">태그별 학습</string>
+    <string name="practice_by_stage">단계별 학습</string>
+    <string name="you_next_milestone">%2$d개까지 %1$d개 남음</string>
+    <string name="you_leaderboard_line">내 위치 확인하기</string>
+    <plurals name="today_words_today">
+        <item quantity="other">오늘 단어 %1$d개</item>
+    </plurals>
+    <plurals name="today_words_left">
+        <item quantity="other">단어 %1$d개 남음</item>
+    </plurals>
+    <plurals name="today_words_done">
+        <item quantity="other">오늘 단어 %1$d개 완료</item>
+    </plurals>
+    <plurals name="practice_shaky">
+        <item quantity="other">단어 %1$d개가 아직 불안해요. 2분 라운드로 다져 보세요.</item>
+    </plurals>
+    <plurals name="practice_hardest">
+        <item quantity="other">가장 어려운 단어 %1$d개</item>
+    </plurals>
+    <plurals name="you_words_known">
+        <item quantity="other">개의 단어를 알아요</item>
+    </plurals>
+    <plurals name="you_all_words">
+        <item quantity="other">전체 단어 %1$d개</item>
+    </plurals>
+    <plurals name="you_streak">
+        <item quantity="other">%1$d일 연속</item>
     </plurals>
 </resources>

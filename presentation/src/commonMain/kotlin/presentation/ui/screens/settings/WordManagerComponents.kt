@@ -88,12 +88,11 @@ internal fun WordListContent(
         Column(modifier = Modifier.fillMaxSize()) {
             var filtersExpanded by rememberSaveable { mutableStateOf(false) }
             val filtersActive = state.sortOption != WordSortOption.DATE_ADDED_DESC ||
-                state.filterLanguage != null ||
-                state.filterLearningStage != null
+                state.filterLanguage != null
 
             Column(
                 modifier = Modifier.padding(top = Theme.spacing.xs, bottom = Theme.spacing.md),
-                verticalArrangement = Arrangement.spacedBy(Theme.spacing.md)
+                verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)
             ) {
                 SearchRow(
                     searchQuery = state.searchQuery,
@@ -108,20 +107,25 @@ internal fun WordListContent(
                     FilterChipsRow(
                         sortOption = state.sortOption,
                         filterLanguage = state.filterLanguage,
-                        filterLearningStage = state.filterLearningStage,
                         availableLanguages = state.availableLanguages,
                         onSortOptionChange = onSortOptionChange,
                         onFilterLanguageChange = onFilterLanguageChange,
-                        onFilterLearningStageChange = onFilterLearningStageChange,
                     )
                 }
 
-                TagChipsRow(
-                    totalCount = state.words.size,
-                    tags = state.tags,
-                    selectedTagId = state.filterTagId,
-                    onTagSelected = onFilterTagChange
+                StageChipsRow(
+                    words = state.words,
+                    selected = state.filterLearningStage,
+                    onSelected = onFilterLearningStageChange,
                 )
+
+                if (state.tags.isNotEmpty()) {
+                    TagChipsRow(
+                        tags = state.tags,
+                        selectedTagId = state.filterTagId,
+                        onTagSelected = onFilterTagChange,
+                    )
+                }
             }
 
             val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()

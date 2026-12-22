@@ -4,17 +4,17 @@ tags:
   - edit-profile
 ---
 # Test: Edit Profile flow — open sheet, verify fields, make a change, save, assert
-# updated value appears on the Profile screen.
+# updated value appears on the Account screen.
 #
 # Flow:
-#   1. Navigate to Profile screen.
+#   1. Navigate to the Account screen.
 #   2. Tap "Edit Profile" in the ACCOUNT section to open the edit sheet.
 #   3. Assert the edit screen loads with Username and Email fields.
 #   4. Clear the Username field and type a new alias.
 #   5. Tap "Save".
-#   6. Assert the Profile screen is visible again (sheet dismissed after save).
+#   6. Assert the Account screen is visible again (sheet dismissed after save).
 
-- runFlow: ../utils/navigate_to_profile.yaml
+- runFlow: ../utils/navigate_to_account.yaml
 
 # The ACCOUNT section lists Edit Profile.
 - assertVisible: "Edit Profile"
@@ -48,7 +48,7 @@ tags:
 # Tap "Save" to submit the profile update.
 - tapOn: "Save"
 
-# After a successful save the sheet closes, back on the Profile screen.
+# After a successful save the sheet closes, back on the Account screen.
 # Wait generously to accommodate the network round-trip for the profile save.
 - extendedWaitUntil:
     visible: "Logout"

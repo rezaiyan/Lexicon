@@ -6,14 +6,14 @@ tags:
 ---
 # Test: Edit a word from the review flow.
 #
-# Full flow: Study → Start (Today card) → review opens →
+# Full flow: Today → Start (Today card) → review opens →
 # tap card to flip → tap "Edit" → EditWordBottomSheet opens → modify Original Word →
 # tap "Save" → sheet closes → close review → confirm exit.
 #
 # Requires: At least one word exists in the library (import tests or add_test_word
 # must have run before this test).
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 # Add a test word so we have something to review.
 - runFlow: ../utils/add_test_word.yaml
@@ -84,7 +84,7 @@ tags:
 # Wait for the exit animation and navigation to complete.
 - waitForAnimationToEnd
 
-# We should be back on the Study screen (wait for the + icon to render).
+# We should be back on the Today screen.
 - extendedWaitUntil:
-    visible: "Import Words"
+    visible: "Start|Next round"
     timeout: 8000

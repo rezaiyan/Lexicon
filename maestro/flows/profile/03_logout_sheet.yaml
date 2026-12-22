@@ -5,11 +5,11 @@ tags:
 ---
 # Test: Logout bottom sheet opens and can be dismissed.
 #
-# Verifies that tapping "Logout" on the profile screen opens a
+# Verifies that tapping "Logout" on the Account screen opens a
 # confirmation bottom sheet, and that tapping "Cancel" dismisses it
 # without logging out.
 
-- runFlow: ../utils/navigate_to_profile.yaml
+- runFlow: ../utils/navigate_to_account.yaml
 
 # Scroll to the Logout button (may require scrolling past several sections).
 - scrollUntilVisible:
@@ -26,7 +26,7 @@ tags:
 - waitForAnimationToEnd
 
 # The logout confirmation sheet must appear.
-# Wait for "Cancel" — exact node text unique to the sheet (not on the profile screen).
+# Wait for "Cancel" — exact node text unique to the sheet (not on the Account screen).
 # 10s timeout: the sheet open animation + Compose render can be slow on CI emulators.
 - extendedWaitUntil:
     visible: "Cancel"
@@ -46,7 +46,7 @@ tags:
 - assertNotVisible:
     text: "Cancel"
 
-# We should still be on the Profile sheet with the user logged in.
+# We should still be on the Account screen with the user logged in.
 - extendedWaitUntil:
     visible: "Logout"
     timeout: 5000

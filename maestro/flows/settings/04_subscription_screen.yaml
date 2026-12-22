@@ -3,12 +3,12 @@ tags:
   - settings
   - subscription
 ---
-# Test: the Subscription screen opens from the Profile tab and back returns there.
+# Test: the Subscription screen opens from Account and back returns there.
 #
 # The CI account's premium is granted by the backend (not bought in a store), so the
 # member view shows the "Granted" badge and "Granted until" date, with nothing to manage.
 
-- runFlow: ../utils/navigate_to_profile.yaml
+- runFlow: ../utils/navigate_to_account.yaml
 
 - tapOn: "Subscription"
 - waitForAnimationToEnd

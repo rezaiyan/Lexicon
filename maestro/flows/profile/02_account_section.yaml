@@ -3,12 +3,12 @@ tags:
   - profile
   - smoke
 ---
-# Test: the Profile tab lists the account actions.
+# Test: the Account screen lists the account actions.
 #
-# Subscription, Edit Profile and Logout sit on the Profile tab. Delete Account
+# Subscription, Edit Profile and Logout sit on Account. Delete Account
 # moved to the bottom of Settings so it stays out of the way.
 
-- runFlow: ../utils/navigate_to_profile.yaml
+- runFlow: ../utils/navigate_to_account.yaml
 
 - assertVisible: "Subscription"
 - assertVisible: "Edit Profile"

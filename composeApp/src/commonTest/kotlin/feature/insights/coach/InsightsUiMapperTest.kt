@@ -2,10 +2,8 @@ package feature.insights.coach
 
 import domain.insights.InsightsFixtures
 import domain.insights.model.CoachAction
-import domain.insights.model.InsightWord
 import domain.insights.model.InsightsScreen
 import domain.insights.model.Metric
-import domain.insights.model.WordsSection
 import domain.word.model.ForecastDay
 import domain.word.model.ProgressStats
 import domain.word.model.ReviewForecast
@@ -22,11 +20,13 @@ import kotlinx.datetime.LocalDate
 class InsightsUiMapperTest {
 
     private val wednesday = LocalDate(2026, 10, 7)
+    private val thursday = LocalDate(2026, 10, 8)
     private fun map(
         screen: InsightsScreen = InsightsFixtures.screen(),
         dismissed: Set<String> = emptySet(),
         use24: Boolean = false,
-    ) = InsightsUiMapper.map(screen, dismissed, today = wednesday, use24Hour = use24)
+        today: LocalDate = wednesday,
+    ) = InsightsUiMapper.map(screen, dismissed, today = today, use24Hour = use24)
 
     @Test
     fun `hero stats carry trend and change`() {
@@ -51,7 +51,7 @@ class InsightsUiMapperTest {
 
     @Test
     fun `large counts are compact`() {
-        val hero = map(InsightsFixtures.screen(hero = InsightsFixtures.hero(reviews = Metric(1249, 2000)))).hero
+        val hero = map(InsightsFixtures.screen(hero = InsightsFixtures.hero(reviews = Metric(1249, 2000))), today = thursday).hero
         assertEquals(StatUi("1.2k", Trend.DOWN, 751, ChangeUnit.COUNT), hero.reviews)
     }
 
@@ -84,10 +84,18 @@ class InsightsUiMapperTest {
     }
 
     @Test
-    fun `hardest words are capped at five`() {
-        val words = (1..8).map { InsightWord(it.toLong(), "w$it", 20) }
-        val screen = InsightsFixtures.screen().copy(words = WordsSection("", words, emptyList()))
-        assertEquals((1L..5L).toList(), map(screen).hardest.map { it.id })
+    fun `a drop is hidden until thursday and a gain never is`() {
+        val screen = InsightsFixtures.screen(
+            hero = InsightsFixtures.hero(reviews = Metric(10, 40), accuracy = Metric(84, 79)),
+        )
+        assertNull(map(screen).hero.reviews.trend)
+        assertEquals(Trend.UP, map(screen).hero.accuracy?.trend)
+        assertEquals(Trend.DOWN, map(screen, today = thursday).hero.reviews.trend)
+    }
+
+    @Test
+    fun `next milestone is the round number above the words known`() {
+        assertEquals(listOf(10, 25, 25, 50, null), listOf(0, 10, 12, 25, 10_000).map(InsightsUiMapper::nextMilestone))
     }
 
     @Test

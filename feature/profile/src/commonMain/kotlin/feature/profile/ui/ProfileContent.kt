@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,7 +22,6 @@ import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.account_section
 import lexicon.resources.generated.resources.edit_profile
 import lexicon.resources.generated.resources.logout
-import lexicon.resources.generated.resources.settings
 import lexicon.resources.generated.resources.subscription
 import lexicon.resources.generated.resources.upgrade
 import lexicon.resources.generated.resources.upgrade_to_premium
@@ -36,7 +34,6 @@ internal fun ProfileContent(
     onEditProfile: () -> Unit,
     onLogout: () -> Unit,
     onOpenSubscription: () -> Unit,
-    onOpenSettings: () -> Unit,
 ) {
     val userInfo = profileData.userInfo ?: return
 
@@ -72,15 +69,6 @@ internal fun ProfileContent(
                 title = stringResource(Res.string.edit_profile),
                 icon = Icons.Rounded.Edit,
                 onClick = onEditProfile,
-                showDivider = false,
-            )
-        }
-
-        GroupedSection(title = null) {
-            GroupedRow(
-                title = stringResource(Res.string.settings),
-                icon = Icons.Rounded.Settings,
-                onClick = onOpenSettings,
                 showDivider = false,
             )
         }

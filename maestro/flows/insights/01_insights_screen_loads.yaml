@@ -3,32 +3,31 @@ tags:
   - insights
   - smoke
 ---
-# Test: the Insights tab loads its value blocks.
+# Test: the You tab loads its value blocks.
 #
 # The test account has words and review history, so the week summary
-# (from the server) and the local blocks (forecast, words) all render.
+# (from the server) and the local blocks (words, forecast) all render.
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
-- tapOn: "(?-i)Insights"
+- tapOn: "(?-i)You"
+
+# Local: words known and the library by stage.
+- extendedWaitUntil:
+    visible: "words known|word known"
+    timeout: 8000
+- assertVisible: "Learning"
 
 # The week summary comes from the server; 15 s allows for slow network on CI.
 - extendedWaitUntil:
-    visible: "This week"
+    visible: "Accuracy"
     timeout: 15000
 
-# Local blocks: upcoming reviews and the library by stage.
 - scrollUntilVisible:
     element: "Coming up"
     direction: DOWN
     timeout: 8000
 - scrollUntilVisible:
-    element: "Known"
+    element: "Leaderboard"
     direction: DOWN
-    timeout: 8000
-
-# Back to Study via its tab.
-- tapOn: "(?-i)Study"
-- extendedWaitUntil:
-    visible: "Practice"
     timeout: 8000

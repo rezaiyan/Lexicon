@@ -1,61 +1,56 @@
 package feature.profile.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import components.scaffold.LexiconColumn
+import components.snackbar.showSuccess
 import feature.profile.EditProfileViewModel
 import feature.profile.ProfileViewModel
 import feature.profile.ui.ProfileScreen
 import feature.profile.ui.ProfileSheetPage
 import feature.profile.ui.components.EditProfileSheetContent
 import feature.profile.ui.components.LogoutDialogContent
-import components.scaffold.LexiconColumn
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import lexicon.resources.generated.resources.profile
-import overlay.LocalOverlayHost
-import theme.Theme
+import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.account_section
+import lexicon.resources.generated.resources.profile_updated
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import overlay.LocalOverlayHost
 import overlay.OverlayHost
 import overlay.OverlayNavigator
 import overlay.bottomsheet.BottomSheetPageConfig
 import overlay.bottomsheet.BottomSheetPages
 import overlay.bottomsheet.BottomSheetProperties
 import overlay.bottomsheet.rememberBottomSheetPageNavigator
-import kotlinx.coroutines.launch
-import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.profile_updated
-import org.jetbrains.compose.resources.stringResource
 import overlay.bottomsheet.showSizeToFitBottomSheet
-import components.snackbar.showSuccess
 
+/** The account: plan, credits, name, sign out. Pushed on top of the You tab. */
 @Serializable
 data object ProfileRoute
 
 fun NavGraphBuilder.profileGraph(
     snackbarHostState: SnackbarHostState,
+    onNavigateBack: () -> Unit,
     onOpenSubscription: () -> Unit,
-    onOpenSettings: () -> Unit,
-    connectionNotice: @Composable () -> Unit = {},
 ) {
     composable<ProfileRoute> {
         val overlayHost = LocalOverlayHost.current
         LexiconColumn(
-            title = stringResource(Res.string.profile),
+            title = stringResource(Res.string.account_section),
+            showNavigationIcon = true,
+            onNavigationClick = onNavigateBack,
             scrollable = false,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg)) {
-                connectionNotice()
-                ProfileScreen(
-                    onEditProfile = { overlayHost.showProfileSheet(snackbarHostState, ProfileSheetPage.EditProfile) },
-                    onLogout = { overlayHost.showProfileSheet(snackbarHostState, ProfileSheetPage.Logout) },
-                    onOpenSubscription = onOpenSubscription,
-                    onOpenSettings = onOpenSettings,
-                )
-            }
+            ProfileScreen(
+                onEditProfile = { overlayHost.showProfileSheet(snackbarHostState, ProfileSheetPage.EditProfile) },
+                onLogout = { overlayHost.showProfileSheet(snackbarHostState, ProfileSheetPage.Logout) },
+                onOpenSubscription = onOpenSubscription,
+            )
         }
     }
 }

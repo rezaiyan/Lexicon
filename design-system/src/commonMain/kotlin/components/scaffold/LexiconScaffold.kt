@@ -142,7 +142,8 @@ private fun FlexibleTopBar(
     collapsedContent: (@Composable () -> Unit)? = null,
 ) {
     TopAppBar(
-        modifier = Modifier.padding(horizontal = Theme.spacing.sm),
+        // The bar insets its title by one gutter already: without a back arrow it lines up with the content.
+        modifier = Modifier.padding(horizontal = if (showNavigationIcon) Theme.spacing.sm else 0.dp),
         title = {
             if (title != null) {
                 Text(

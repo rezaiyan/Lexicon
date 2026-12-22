@@ -33,19 +33,19 @@ class AcknowledgeFocusIntroUseCase(
     override suspend operator fun invoke(params: Unit) = invoke()
 }
 
-enum class TodayMark { Used, Celebrated }
+/** The note about where things moved: read by an existing learner, or not needed by a new one. */
+class MarkMovedNoteSeenUseCase(
+    private val focusRepository: ILearningFocusRepository,
+) : NoParamUseCase<Unit> {
+    override suspend operator fun invoke(params: Unit): Try<Unit> = focusRepository.markMovedNoteSeen()
+}
 
-/** Records that today's words were used (or the step skipped), or that the day-done screen was shown. */
-class MarkTodayUseCase(
+/** Records that the day-done screen was shown today. */
+class MarkCelebratedUseCase(
     private val focusRepository: ILearningFocusRepository,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
     private val nowMillis: () -> Long = { kotlin.time.Clock.System.now().toEpochMilliseconds() },
-) : UseCase<TodayMark, Unit> {
-    override suspend operator fun invoke(params: TodayMark): Try<Unit> {
-        val today = localMidnight(nowMillis(), timeZone())
-        return when (params) {
-            TodayMark.Used -> focusRepository.markUsed(today)
-            TodayMark.Celebrated -> focusRepository.markCelebrated(today)
-        }
-    }
+) : NoParamUseCase<Unit> {
+    override suspend operator fun invoke(params: Unit): Try<Unit> =
+        focusRepository.markCelebrated(localMidnight(nowMillis(), timeZone()))
 }

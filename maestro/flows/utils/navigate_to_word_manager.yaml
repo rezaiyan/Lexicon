@@ -17,7 +17,6 @@ appId: com.alirezaiyan.vokab
     visible: "(?-i)Words"
     timeout: 15000
 
-# Case-sensitive: the Study screen's stage cards also show an uppercase "WORDS" label.
 - tapOn:
     text: "(?-i)Words"
 

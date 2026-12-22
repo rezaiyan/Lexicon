@@ -18,8 +18,8 @@ tags:
 # but does assert the sort chip label change, which is the UI contract for the
 # sort feature being active.
 
-# Navigate to Study screen and add a test word so the library is non-empty.
-- runFlow: ../utils/navigate_to_study.yaml
+# Add a test word so the library is non-empty.
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/add_test_word.yaml
 
 # Navigate to the Word Manager.

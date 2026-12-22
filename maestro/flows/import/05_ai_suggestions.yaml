@@ -16,7 +16,7 @@ tags:
 #   3. The shared review lists the suggestions with the language pair.
 #   4. Close asks to discard; discarding returns to the AI page.
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/open_add_words.yaml
 
 - tapOn: "Generate with AI"

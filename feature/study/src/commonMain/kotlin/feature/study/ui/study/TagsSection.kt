@@ -24,7 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import components.SectionHeader
 import domain.tag.model.Tag
 import lexicon.resources.generated.resources.Res
-import lexicon.resources.generated.resources.tags
+import lexicon.resources.generated.resources.practice_by_tag
 import lexicon.resources.generated.resources.word_count_label
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -42,7 +42,7 @@ fun TagsSection(
 
     Column(modifier = modifier) {
         SectionHeader(
-            title = stringResource(Res.string.tags),
+            title = stringResource(Res.string.practice_by_tag),
             modifier = Modifier.padding(top = Theme.spacing.sectionGap, bottom = Theme.spacing.sectionHeaderGap),
         )
         FlowRow(

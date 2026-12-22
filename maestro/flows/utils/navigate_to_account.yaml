@@ -1,0 +1,22 @@
+# Utility flow: restart the app and open the Account screen (You tab, Account row).
+#
+# Called by profile test flows via:
+#   - runFlow: ../utils/navigate_to_account.yaml
+
+appId: com.alirezaiyan.vokab
+---
+- runFlow: navigate_to_today.yaml
+
+- tapOn: "(?-i)You"
+
+# The last row on You shows the learner's name, with the plan under it: match the plan.
+- scrollUntilVisible:
+    element: "(Free Plan|Premium|Trial|Payment).*"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "(Free Plan|Premium|Trial|Payment).*"
+
+# Logout can sit below the fold; Edit Profile is always on screen.
+- extendedWaitUntil:
+    visible: "Edit Profile"
+    timeout: 8000

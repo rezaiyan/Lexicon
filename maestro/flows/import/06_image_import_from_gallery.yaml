@@ -37,9 +37,9 @@ tags:
     - ../../assets/german-vocab-worksheet.jpg
 
 # ─────────────────────────────────────────────
-# 2. LAUNCH — Navigate to Study screen
+# 2. LAUNCH — Navigate to Today screen
 # ─────────────────────────────────────────────
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 - runFlow: ../utils/open_add_words.yaml
 - tapOn: "Scan a photo"
 - runFlow: ../utils/pick_add_words_languages.yaml
@@ -95,14 +95,14 @@ tags:
 - waitForAnimationToEnd
 - takeScreenshot: maestro/recordings/image_import_gallery_03_success
 
-# Verify the Study screen is fully restored (import sheet is gone).
+# Verify the Words screen is fully restored (import sheet is gone).
 - assertVisible: "Import Words"
 
 # ─────────────────────────────────────────────
 # 12. NAVIGATE TO THE WORDS TAB
 # ─────────────────────────────────────────────
-# Word Manager is the "Words" bottom tab. Match case-sensitively: the Study
-# screen's stage cards also show an uppercase "WORDS" label.
+# Word Manager is the "Words" bottom tab. Match case-sensitively: the
+# match is case-sensitive like every tab's.
 - tapOn:
     text: "(?-i)Words"
 

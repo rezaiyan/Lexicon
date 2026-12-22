@@ -5,43 +5,35 @@ tags:
 ---
 # Test: Bottom tab navigation works across all tabs.
 #
-# Tabs: Study, Words, Insights (premium only) and Profile. Tab labels are
-# matched case-sensitively: the Study screen also shows an uppercase "WORDS".
+# Tabs: Today, Practice, Words and You, matched case-sensitively. Each tab but Today is also
+# checked by something only its own screen shows.
 
-- stopApp
-- launchApp:
-    clearState: false
+- runFlow: ../utils/navigate_to_today.yaml
 
-# 25s timeout: consistent with navigate_to_* utils — accommodates slow CI emulators.
+- tapOn: "(?-i)Practice"
 - extendedWaitUntil:
-    visible: "Import Words"
-    timeout: 25000
+    visible: "Listening"
+    timeout: 5000
 
-- tapOn:
-    text: "(?-i)Words"
+- tapOn: "(?-i)Words"
 - extendedWaitUntil:
     visible: "Search words\\.\\.\\.|Your word library is empty"
     timeout: 5000
 
-- runFlow:
-    when:
-      visible: "(?-i)Insights"
-    commands:
-      - tapOn: "(?-i)Insights"
-      - extendedWaitUntil:
-          visible: "Leaderboard"
-          timeout: 5000
-
-- tapOn:
-    text: "(?-i)Profile"
-# Logout can sit below the fold; Edit Profile is always on screen.
+- tapOn: "(?-i)You"
 - extendedWaitUntil:
-    visible: "Edit Profile"
+    visible: "Settings"
     timeout: 5000
 
-# Round-trip back to Study.
-- tapOn:
-    text: "(?-i)Study"
+# A screen opened from a tab closes when that tab is tapped again.
+- tapOn: "Settings"
 - extendedWaitUntil:
-    visible: "Import Words"
+    visible: "Theme"
     timeout: 5000
+
+# Round-trip back to Today: none of the other tabs' content is left.
+- tapOn: "(?-i)Today"
+- extendedWaitUntil:
+    notVisible: "Theme"
+    timeout: 5000
+- assertNotVisible: "Settings"

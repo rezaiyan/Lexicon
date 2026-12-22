@@ -11,7 +11,7 @@ tags:
 #
 # Requires: At least 4 words in the library.
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_practice.yaml
 
 # Practice sits below the Today card; scroll to it, then start the game.
 - scrollUntilVisible:
@@ -60,7 +60,7 @@ tags:
 
 - waitForAnimationToEnd
 
-# Confirm we're back on Study screen.
+# Confirm we're back on Practice screen.
 - extendedWaitUntil:
-    visible: "Import Words"
+    visible: "Listening"
     timeout: 8000

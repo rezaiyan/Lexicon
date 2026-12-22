@@ -70,6 +70,7 @@ fun presentationModule() = module {
             determinePostAuthDestinationUseCase = get(),
             addStarterWordsUseCase = get(),
             uploadPendingWordsUseCase = get(),
+            markMovedNoteSeen = get(),
             analytics = get(),
             navigator = get(),
         )

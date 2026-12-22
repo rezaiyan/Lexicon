@@ -3,10 +3,10 @@ tags:
   - settings
   - tags
 ---
-# Test: Tag Manager screen opens from Settings, shows empty state, and supports
+# Test: Tag Manager screen opens from the Words tab, shows empty state, and supports
 # create → rename → delete tag lifecycle.
 #
-# Opens Tag Manager from the Settings screen, verifies the empty state renders,
+# Opens Tag Manager from the Words tab, verifies the empty state renders,
 # creates a tag via the bottom sheet form, renames it, then deletes it via the
 # confirmation sheet. All destructive steps confirm then cancel to leave the
 # account clean for subsequent tests.
@@ -16,20 +16,7 @@ tags:
 # '0test' + countdown prefix puts the newest test tag in the first row, above leftovers.
 - evalScript: ${output.tag = '0test' + (9999999999 - Math.floor(Date.now() / 1000)) + 'tag'}
 
-- runFlow: ../utils/navigate_to_settings.yaml
-
-# The Tag Manager card must be visible on the Settings screen.
-- scrollUntilVisible:
-    element: "Tag Manager"
-    direction: DOWN
-    timeout: 5000
-
-- tapOn: "Tag Manager"
-
-# The Tag Manager full-screen overlay must open.
-- extendedWaitUntil:
-    visible: "Tag Manager"
-    timeout: 8000
+- runFlow: ../utils/open_tag_manager.yaml
 
 # ── Create tag ────────────────────────────────────────────────────────────────
 
@@ -132,7 +119,7 @@ tags:
 # pressKey: back does NOT work here — Tag Manager uses dismissOnBackPress=false.
 - tapOn: "Close"
 
-# Settings screen must be visible again.
+# Back on the Words tab.
 - extendedWaitUntil:
-    visible: "Theme"
+    visible: "Search words\\.\\.\\.|Your word library is empty"
     timeout: 5000

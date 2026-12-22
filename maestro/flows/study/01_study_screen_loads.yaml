@@ -3,18 +3,18 @@ tags:
   - study
   - smoke
 ---
-# Test: Study screen loads with core UI elements visible.
+# Test: Today shows one card with one button.
 #
-# Verifies that navigating to the Study screen from the bottom nav renders
-# the import button — regardless of whether the word library is empty or
-# populated. State-specific elements are checked with optional assertions.
+# Import tests run before study tests, so the library has words. The day is either still open
+# (Start / Next round) or done.
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
-# The "Import Words" button must always be visible (content description).
-- assertVisible: "Import Words"
-
-# Import tests run before study tests, so the library has words and the Today card shows.
 - extendedWaitUntil:
-    visible: "Today"
+    visible: "Start|Next round|Day done"
     timeout: 8000
+
+# Adding words, games and settings live on the other tabs.
+- assertNotVisible: "Import Words"
+- assertNotVisible: "Word Rush"
+- assertNotVisible: "Settings"

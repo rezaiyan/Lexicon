@@ -17,10 +17,10 @@ tags:
 # Record with:
 #   ./maestro/record_showcase.sh import_words_showcase
 #
-# Assumes: User is logged in on the Study screen.
+# Assumes: User is logged in on the Today screen.
 
 # ─────────────────────────────────────────────
-# 1. LAUNCH — Navigate to Study screen
+# 1. LAUNCH — Navigate to Today screen
 # ─────────────────────────────────────────────
 - stopApp
 - launchApp:
@@ -29,12 +29,14 @@ tags:
 - waitForAnimationToEnd
 - waitForAnimationToEnd
 
-- runFlow: ../utils/navigate_to_study.yaml
+- runFlow: ../utils/navigate_to_today.yaml
 
 # ─────────────────────────────────────────────
 # 2. IMPORT PICKER — Show import method options
 # ─────────────────────────────────────────────
 # Open the import picker via the + button.
+- tapOn: "(?-i)Words"
+- waitForAnimationToEnd
 - tapOn: "Import Words"
 - waitForAnimationToEnd
 
@@ -181,14 +183,14 @@ tags:
     duration: 2000
 
 # ─────────────────────────────────────────────
-# 5. CLOSE — Return to Study screen
+# 5. CLOSE — Return to Today screen
 # ─────────────────────────────────────────────
 # Close the import sheet.
 - tapOn: "Close"
 
 - waitForAnimationToEnd
 
-# Final pause on Study screen.
+# Final pause on Today screen.
 - swipe:
     start: "50%,50%"
     end: "50%,50%"
