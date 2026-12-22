@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,11 +18,9 @@ import core.common.UiState
 import feature.profile.ProfileViewModel
 import feature.profile.model.ProfileUiData
 import org.koin.compose.viewmodel.koinViewModel
-import components.snackbar.showError
 
 @Composable
 fun ProfileScreen(
-    snackbarHostState: SnackbarHostState,
     onEditProfile: () -> Unit,
     onLogout: () -> Unit,
     onOpenSubscription: () -> Unit,
@@ -34,13 +31,6 @@ fun ProfileScreen(
     LaunchedEffect(Unit) { profileViewModel.refreshProfileStats() }
 
     val uiState by profileViewModel.state()
-
-    LaunchedEffect(uiState) {
-        if (uiState is UiState.Error) {
-            snackbarHostState.showError((uiState as UiState.Error).message)
-            profileViewModel.clearError()
-        }
-    }
 
     val profileData = (uiState as? UiState.Loaded<ProfileUiData>)?.value
     val isLoggedIn = profileData?.userInfo != null

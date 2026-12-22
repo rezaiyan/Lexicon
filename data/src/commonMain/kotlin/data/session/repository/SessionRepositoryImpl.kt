@@ -1,11 +1,11 @@
 package data.session.repository
 
 import analytics.IAnalyticsTracker
+import data.auth.mapper.lastKnownUser
+import data.auth.mapper.saveUser
 import data.auth.mapper.toDomain
 import data.auth.remote.IAuthDataSource
 import data.core.network.error.AuthenticationException
-import data.core.network.error.NetworkException
-import data.core.network.error.ServerException
 import data.storage.SecureStorage
 import domain.auth.repository.ISessionRepository
 import domain.auth.repository.SessionVerificationResult
@@ -32,6 +32,7 @@ class SessionRepositoryImpl(
 
         return result.fold(
             onSuccess = { userDto ->
+                secureStorage.saveUser(userDto)
                 val user = userDto.toDomain()
                 SessionVerificationResult.Valid(user)
             },
@@ -46,14 +47,7 @@ class SessionRepositoryImpl(
                         SessionVerificationResult.Expired
                     }
 
-                    is ServerException,
-                    is NetworkException -> {
-                        SessionVerificationResult.ServerError
-                    }
-
-                    else -> {
-                        SessionVerificationResult.ServerError
-                    }
+                    else -> SessionVerificationResult.ServerError(secureStorage.lastKnownUser())
                 }
             }
         )

@@ -4,10 +4,12 @@ import data.core.error.toDomainError
 import core.common.mapFailure
 import auth.IAppleAuthStateProvider
 import auth.IGoogleAuthStateProvider
+import data.auth.mapper.saveUser
 import data.auth.mapper.toDomain
 import data.auth.remote.IAuthDataSource
 import data.auth.remote.IFeatureAccessRemoteDataSource
 import data.insights.local.IInsightsScreenLocalDataSource
+import data.storage.UserProfileStorage
 import domain.auth.session.ISessionManager
 import data.auth.token.ITokenManager
 import domain.auth.model.AuthUser
@@ -30,6 +32,7 @@ class AuthRepositoryImpl(
     private val googleAuthStateProvider: IGoogleAuthStateProvider,
     private val appleAuthStateProvider: IAppleAuthStateProvider,
     private val insightsScreenLocal: IInsightsScreenLocalDataSource,
+    private val userProfileStorage: UserProfileStorage,
 ) : IAuthRepository {
 
     override suspend fun loginWithGoogle(idToken: String): Try<AuthUser> {
@@ -65,6 +68,7 @@ class AuthRepositoryImpl(
                     refreshToken = authResponse.refreshToken,
                     expiresInMs = authResponse.expiresIn
                 )
+                userProfileStorage.saveUser(authResponse.user)
                 sessionManager.setAuthenticated(true)
                 val user = authResponse.user.toDomain()
                 Try.success(user)

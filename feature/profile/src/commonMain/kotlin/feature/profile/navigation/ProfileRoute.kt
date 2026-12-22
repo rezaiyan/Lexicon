@@ -1,5 +1,7 @@
 package feature.profile.navigation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -15,6 +17,7 @@ import components.scaffold.LexiconColumn
 import kotlinx.serialization.Serializable
 import lexicon.resources.generated.resources.profile
 import overlay.LocalOverlayHost
+import theme.Theme
 import org.koin.compose.viewmodel.koinViewModel
 import overlay.OverlayHost
 import overlay.OverlayNavigator
@@ -36,6 +39,7 @@ fun NavGraphBuilder.profileGraph(
     snackbarHostState: SnackbarHostState,
     onOpenSubscription: () -> Unit,
     onOpenSettings: () -> Unit,
+    connectionNotice: @Composable () -> Unit = {},
 ) {
     composable<ProfileRoute> {
         val overlayHost = LocalOverlayHost.current
@@ -43,13 +47,15 @@ fun NavGraphBuilder.profileGraph(
             title = stringResource(Res.string.profile),
             scrollable = false,
         ) {
-            ProfileScreen(
-                snackbarHostState = snackbarHostState,
-                onEditProfile = { overlayHost.showProfileSheet(snackbarHostState, ProfileSheetPage.EditProfile) },
-                onLogout = { overlayHost.showProfileSheet(snackbarHostState, ProfileSheetPage.Logout) },
-                onOpenSubscription = onOpenSubscription,
-                onOpenSettings = onOpenSettings,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg)) {
+                connectionNotice()
+                ProfileScreen(
+                    onEditProfile = { overlayHost.showProfileSheet(snackbarHostState, ProfileSheetPage.EditProfile) },
+                    onLogout = { overlayHost.showProfileSheet(snackbarHostState, ProfileSheetPage.Logout) },
+                    onOpenSubscription = onOpenSubscription,
+                    onOpenSettings = onOpenSettings,
+                )
+            }
         }
     }
 }

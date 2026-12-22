@@ -25,7 +25,6 @@ internal object ProfileStateBuilder {
         return when {
             user == null -> createUnauthenticatedState()
             featureAccessState is UiState.Loading -> UiState.Loading
-            streak is UiState.Error -> UiState.Error(streak.message)
             else -> {
                 val featureAccess = (featureAccessState as? UiState.Loaded)?.value
                 createLoadedState(user, streak, featureAccess, profileStats, credits)
@@ -52,10 +51,8 @@ internal object ProfileStateBuilder {
         profileStats: ProfileStatsUiModel?,
         credits: CreditBalance?,
     ): UiState.Loaded<ProfileUiData> {
-        val streakData = when (streak) {
-            is UiState.Loaded -> streak.value
-            else -> null
-        }
+        // A streak that could not load (offline) must not hide the account itself.
+        val streakData = (streak as? UiState.Loaded)?.value
 
         val hasPremiumAccess = featureAccess?.userAccess?.hasPremiumAccess == true
 

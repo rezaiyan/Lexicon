@@ -251,11 +251,20 @@ class AuthViewModelTest : ViewModelTestBase() {
     @Test
     fun `verifyAndRestoreSession with ServerError sets isAuthenticated true gracefully`() = runTest {
         isAuthenticatedFlow = flowOf(true)
-        val vm = createViewModel(sessionVerificationResult = SessionVerificationResult.ServerError)
+        val vm = createViewModel(sessionVerificationResult = SessionVerificationResult.ServerError())
         assertTrue(vm.currentState.isAuthenticated)
         assertFalse(vm.currentState.isLoading)
-        // No user is available from a server error, so user remains null
         assertNull(vm.currentState.user)
+    }
+
+    @Test
+    fun `starting offline shows the last known user`() = runTest {
+        isAuthenticatedFlow = flowOf(true)
+        val user = testUser()
+        val vm = createViewModel(sessionVerificationResult = SessionVerificationResult.ServerError(user))
+        assertTrue(vm.currentState.isAuthenticated)
+        assertEquals(user, vm.currentState.user)
+        assertTrue(setUserCalls.contains(user))
     }
 
     @Test

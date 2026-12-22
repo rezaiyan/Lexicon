@@ -17,7 +17,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import feature.settings.ConnectedAppsViewModel
 import feature.settings.PasskeysViewModel
-import feature.settings.ServerStatusViewModel
 import feature.settings.SettingsViewModel
 import components.scaffold.LexiconColumn
 import overlay.LocalOverlayHost
@@ -88,16 +87,10 @@ private fun SettingsSections() {
     val connectedApps by connectedAppsViewModel.state()
     val passkeysViewModel = koinViewModel<PasskeysViewModel>()
     val passkeys by passkeysViewModel.state()
-    val serverStatusViewModel = koinViewModel<ServerStatusViewModel>()
-    val serverStatus by serverStatusViewModel.state()
 
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg)) {
         // Nothing while connected; a slim notice on top when the server can't be reached
-        ServerStatusNotice(
-            status = serverStatus.status,
-            retrying = serverStatus.retrying,
-            onRetry = serverStatusViewModel::retry,
-        )
+        ServerStatusNotice()
 
         GroupedSection(title = stringResource(Res.string.learning)) {
             DailyGoalSettingsCard(

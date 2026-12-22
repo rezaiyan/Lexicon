@@ -44,6 +44,7 @@ import platform.Security.kSecValueData
 /**
  * Keychain-backed iOS implementation.
  */
+@Suppress("TooManyFunctions") // one small getter or setter per stored key
 class IOSKeychainSecureStorage : IOSPlatformSecureStorage {
 
     private val keychainHelper = KeychainHelper(SERVICE_NAME)
@@ -80,8 +81,15 @@ class IOSKeychainSecureStorage : IOSPlatformSecureStorage {
     override suspend fun clearTokens() {
         keychainHelper.delete(KEY_ACCESS_TOKEN)
         keychainHelper.delete(KEY_REFRESH_TOKEN)
+        keychainHelper.delete(KEY_USER_PROFILE)
         preferencesHelper.remove(KEY_TOKEN_EXPIRES_AT)
     }
+
+    override suspend fun saveUserProfile(json: String) {
+        keychainHelper.save(KEY_USER_PROFILE, json)
+    }
+
+    override fun getUserProfile(): String? = keychainHelper.load(KEY_USER_PROFILE)
 
     override suspend fun saveTokenExpiresAt(expiresAtMs: Long) {
         preferencesHelper.putLong(KEY_TOKEN_EXPIRES_AT, expiresAtMs)
@@ -128,6 +136,7 @@ class IOSKeychainSecureStorage : IOSPlatformSecureStorage {
         private const val KEY_REFRESH_TOKEN = "refresh_token"
         private const val KEY_TOKEN_EXPIRES_AT = "token_expires_at"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
+        private const val KEY_USER_PROFILE = "user_profile"
         private const val KEY_PUSH_TOKEN = "push_token"
     }
 }

@@ -121,6 +121,28 @@ class SessionRepositoryImplTest {
         assertIs<SessionVerificationResult.ServerError>(result)
     }
 
+    @Test
+    fun `verifySession offline returns the user confirmed last time`() = runTest {
+        secureStorage.storedAccessToken = "valid-token"
+        authDataSource.profileResult = Try.success(testUserDto)
+        createRepo().verifySession()
+
+        authDataSource.profileResult = Try.failure(NetworkException("No internet"))
+        val result = createRepo().verifySession()
+
+        assertIs<SessionVerificationResult.ServerError>(result)
+        assertEquals("Test", result.lastKnownUser?.name)
+    }
+
+    @Test
+    fun `verifySession offline with an unreadable stored profile still returns ServerError`() = runTest {
+        secureStorage.storedAccessToken = "valid-token"
+        secureStorage.profile = "not json"
+        authDataSource.profileResult = Try.failure(NetworkException("No internet"))
+
+        assertEquals(SessionVerificationResult.ServerError(null), createRepo().verifySession())
+    }
+
     private fun assertTrue(value: Boolean) {
         kotlin.test.assertTrue(value)
     }
@@ -158,7 +180,10 @@ class SessionRepositoryImplTest {
         override suspend fun saveRefreshToken(token: String) {}
         override fun getAccessToken(): String? = storedAccessToken
         override suspend fun getRefreshToken(): String? = null
-        override suspend fun clearTokens() { tokensCleared = true; storedAccessToken = null }
+        override suspend fun clearTokens() { tokensCleared = true; storedAccessToken = null; profile = null }
+        var profile: String? = null
+        override suspend fun saveUserProfile(json: String) { profile = json }
+        override fun getUserProfile(): String? = profile
         override suspend fun saveTokenExpiresAt(expiresAtMs: Long) {}
         override fun getTokenExpiresAt(): Long = 0L
         override suspend fun hasCompletedOnboarding(): Boolean = false

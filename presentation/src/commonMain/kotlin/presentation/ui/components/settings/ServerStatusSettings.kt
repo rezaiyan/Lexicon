@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,13 +32,23 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import domain.connectivity.model.ServerStatus
+import feature.settings.ServerStatusViewModel
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.server_status_offline
 import lexicon.resources.generated.resources.server_status_retry
 import lexicon.resources.generated.resources.server_status_unavailable
 import lexicon.resources.generated.resources.server_status_works_offline
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import theme.Theme
+
+/** The notice with its own live status, for any screen that keeps working offline. */
+@Composable
+fun ServerStatusNotice() {
+    val viewModel = koinViewModel<ServerStatusViewModel>()
+    val state by viewModel.state()
+    ServerStatusNotice(status = state.status, retrying = state.retrying, onRetry = viewModel::retry)
+}
 
 /**
  * Slim notice shown only while the server can't be reached; nothing at all while connected or
@@ -97,7 +108,10 @@ fun ServerStatusNotice(
                 }
             } else {
                 TextButton(onClick = onRetry) {
-                    Text(text = stringResource(Res.string.server_status_retry))
+                    Text(
+                        text = stringResource(Res.string.server_status_retry),
+                        color = Theme.colors.onWarningContainer,
+                    )
                 }
             }
         }

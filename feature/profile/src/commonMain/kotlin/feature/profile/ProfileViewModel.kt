@@ -72,6 +72,8 @@ class ProfileViewModel(
                 .distinctUntilChanged()
                 .catch { emit(null) }
                 .collect { user ->
+                    // Stats outlive a failed refresh, but never a change of account.
+                    if (currentUser != null && user?.id != currentUser?.id) currentProfileStats = null
                     currentUser = user
                     rebuildState()
                 }
@@ -122,11 +124,10 @@ class ProfileViewModel(
     }
 
     private suspend fun loadProfileStats() {
-        val stats = getProfileStatsUseCase().getOrNull()
-        currentProfileStats = stats?.let {
-            val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-            enrichProfileStatsUseCase(it, today).toUiModel()
-        }
+        // Offline: keep what is already on screen.
+        val stats = getProfileStatsUseCase().getOrNull() ?: return
+        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        currentProfileStats = enrichProfileStatsUseCase(stats, today).toUiModel()
         rebuildState()
     }
 
@@ -163,22 +164,6 @@ class ProfileViewModel(
 
     fun refreshProfileStats() {
         throttledProfileStatsRefresh.request()
-    }
-
-    fun clearError() {
-        if (currentState is UiState.Error) {
-            updateState {
-                UiState.Loaded(
-                    ProfileUiData(
-                        userInfo = null,
-                        streak = null,
-                        featureAccess = null,
-                        isSubscriptionsEnabled = false,
-                        shouldShowSubscriptionUI = false
-                    )
-                )
-            }
-        }
     }
 
     fun logout() {

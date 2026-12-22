@@ -13,6 +13,7 @@ import data.auth.remote.model.AuthResponse
 import data.auth.remote.model.UserDto
 import data.auth.token.ITokenManager
 import data.insights.FakeInsightsScreenLocalDataSource
+import data.storage.UserProfileStorage
 import domain.auth.model.FeatureAccessResponse
 import domain.auth.model.FeatureFlags
 import domain.auth.model.UserFeatureAccess
@@ -39,6 +40,12 @@ class AuthRepositoryImplTest {
     private val appleAuthProvider = FakeAppleAuthProvider()
     private val insightsLocal = FakeInsightsScreenLocalDataSource()
 
+    private val profileStorage = object : UserProfileStorage {
+        var saved: String? = null
+        override suspend fun saveUserProfile(json: String) { saved = json }
+        override fun getUserProfile(): String? = saved
+    }
+
     private fun createRepo() = AuthRepositoryImpl(
         tokenManager = tokenManager,
         sessionManager = sessionManager,
@@ -47,6 +54,7 @@ class AuthRepositoryImplTest {
         googleAuthStateProvider = googleAuthProvider,
         appleAuthStateProvider = appleAuthProvider,
         insightsScreenLocal = insightsLocal,
+        userProfileStorage = profileStorage,
     )
 
     private val testUserDto = UserDto(
@@ -74,6 +82,7 @@ class AuthRepositoryImplTest {
         assertTrue(result.isSuccess)
         assertEquals("access-token", tokenManager.savedAccessToken)
         assertEquals("refresh-token", tokenManager.savedRefreshToken)
+        assertTrue(profileStorage.saved.orEmpty().contains(testUserDto.name))
     }
 
     @Test

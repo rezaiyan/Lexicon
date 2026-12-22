@@ -9,6 +9,7 @@ import androidx.security.crypto.MasterKey
 /**
  * Android implementation using EncryptedSharedPreferences
  */
+@Suppress("TooManyFunctions") // one small getter or setter per stored key
 class AndroidSecureStorage(context: Context) : SecureStorage {
 
     private val masterKey = MasterKey.Builder(context)
@@ -44,8 +45,15 @@ class AndroidSecureStorage(context: Context) : SecureStorage {
             remove(KEY_ACCESS_TOKEN)
                 .remove(KEY_REFRESH_TOKEN)
                 .remove(KEY_TOKEN_EXPIRES_AT)
+                .remove(KEY_USER_PROFILE)
         }
     }
+
+    override suspend fun saveUserProfile(json: String) {
+        sharedPreferences.edit { putString(KEY_USER_PROFILE, json) }
+    }
+
+    override fun getUserProfile(): String? = sharedPreferences.getString(KEY_USER_PROFILE, null)
 
     override suspend fun saveTokenExpiresAt(expiresAtMs: Long) {
         sharedPreferences.edit { putLong(KEY_TOKEN_EXPIRES_AT, expiresAtMs) }
@@ -84,6 +92,7 @@ class AndroidSecureStorage(context: Context) : SecureStorage {
         private const val KEY_REFRESH_TOKEN = "refresh_token"
         private const val KEY_TOKEN_EXPIRES_AT = "token_expires_at"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
+        private const val KEY_USER_PROFILE = "user_profile"
         private const val KEY_PUSH_TOKEN = "push_token"
     }
 }

@@ -16,6 +16,7 @@ import data.auth.state.IAuthenticationStateManager
 import data.auth.token.ITokenManager
 import data.auth.token.TokenManager
 import data.session.repository.SessionRepositoryImpl
+import data.storage.SecureStorage
 import data.storage.SecureStorageAdapter
 import domain.auth.repository.IAuthRepository
 import domain.auth.repository.ISessionRepository
@@ -81,6 +82,7 @@ fun authModule(backendUrl: String) = module {
             googleAuthStateProvider = get(),
             appleAuthStateProvider = get(),
             insightsScreenLocal = get(),
+            userProfileStorage = get<SecureStorage>(),
         )
     }
 

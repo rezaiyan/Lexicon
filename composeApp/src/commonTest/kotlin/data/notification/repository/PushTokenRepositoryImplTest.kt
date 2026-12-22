@@ -283,6 +283,8 @@ class PushTokenRepositoryImplTest {
         override fun getAccessToken(): String? = null
         override suspend fun getRefreshToken(): String? = null
         override suspend fun clearTokens() {}
+        override suspend fun saveUserProfile(json: String) {}
+        override fun getUserProfile(): String? = null
         override suspend fun saveTokenExpiresAt(expiresAtMs: Long) {}
         override fun getTokenExpiresAt(): Long = 0L
         override suspend fun hasCompletedOnboarding(): Boolean = false

@@ -30,6 +30,7 @@ import feature.subscription.navigation.SubscriptionRoute
 import feature.subscription.navigation.subscriptionGraph
 import org.koin.compose.koinInject
 import overlay.LocalOverlayHost
+import presentation.ui.components.settings.ServerStatusNotice
 import presentation.model.SettingsRoute
 import presentation.model.TabDestination
 import presentation.navigation.NotificationDestination
@@ -90,6 +91,7 @@ internal fun NavigationGraph(
             snackbarHostState = snackbarHostState,
             onOpenSubscription = { navController.navigate(SubscriptionRoute) },
             onOpenSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
+            connectionNotice = { ServerStatusNotice() },
         )
 
         subscriptionGraph(

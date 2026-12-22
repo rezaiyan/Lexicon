@@ -7,6 +7,7 @@ package data.storage
  * Note: localStorage is NOT truly secure for sensitive data like tokens.
  * This is acceptable for a web demo/MVP but should be reviewed for production.
  */
+@Suppress("TooManyFunctions") // one small getter or setter per stored key
 class WasmJsSecureStorage : SecureStorage {
 
     private companion object {
@@ -15,6 +16,7 @@ class WasmJsSecureStorage : SecureStorage {
         const val KEY_REFRESH_TOKEN = "lexicon_refresh_token"
         const val KEY_TOKEN_EXPIRES_AT = "lexicon_token_expires_at"
         const val KEY_ONBOARDING_COMPLETED = "lexicon_onboarding_completed"
+        const val KEY_USER_PROFILE = "lexicon_user_profile"
         const val KEY_PUSH_TOKEN = "lexicon_push_token"
     }
 
@@ -38,7 +40,14 @@ class WasmJsSecureStorage : SecureStorage {
         removeItem(KEY_ACCESS_TOKEN)
         removeItem(KEY_REFRESH_TOKEN)
         removeItem(KEY_TOKEN_EXPIRES_AT)
+        removeItem(KEY_USER_PROFILE)
     }
+
+    override suspend fun saveUserProfile(json: String) {
+        setItem(KEY_USER_PROFILE, json)
+    }
+
+    override fun getUserProfile(): String? = getItem(KEY_USER_PROFILE)
 
     override suspend fun saveTokenExpiresAt(expiresAtMs: Long) {
         setItem(KEY_TOKEN_EXPIRES_AT, expiresAtMs.toString())

@@ -186,15 +186,16 @@ class ProfileViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `streak error propagates to Error state when user is logged in`() = runTest {
+    fun `streak that cannot load offline keeps the account on screen`() = runTest {
         val vm = createViewModel(
             streakManager = fakeStreakManager(
                 state = IStreakManager.StreakState.Error("Streak unavailable")
             )
         )
 
-        val state = assertIs<UiState.Error>(vm.currentState)
-        assertEquals("Streak unavailable", state.message)
+        val state = assertIs<UiState.Loaded<ProfileUiData>>(vm.currentState)
+        assertEquals("Test User", state.value.userInfo?.name)
+        assertNull(state.value.streak)
     }
 
     @Test
@@ -294,36 +295,6 @@ class ProfileViewModelTest : ViewModelTestBase() {
         )
         val vm = createViewModel(authRepository = fakeAuthRepository(featureAccessFlow = flowOf(response)))
         return assertIs<UiState.Loaded<ProfileUiData>>(vm.currentState).value.subscriptionStatus
-    }
-
-    @Test
-    fun `clearError when state is Error resets to Loaded with empty profile data`() = runTest {
-        val vm = createViewModel(
-            streakManager = fakeStreakManager(
-                state = IStreakManager.StreakState.Error("Some error")
-            )
-        )
-        assertIs<UiState.Error>(vm.currentState)
-
-        vm.clearError()
-
-        val state = assertIs<UiState.Loaded<ProfileUiData>>(vm.currentState)
-        assertNull(state.value.userInfo)
-        assertNull(state.value.streak)
-        assertNull(state.value.featureAccess)
-        assertEquals(false, state.value.isSubscriptionsEnabled)
-        assertEquals(false, state.value.shouldShowSubscriptionUI)
-    }
-
-    @Test
-    fun `clearError when state is not Error does nothing`() = runTest {
-        val vm = createViewModel()
-        val stateBefore = vm.currentState
-        assertIs<UiState.Loaded<ProfileUiData>>(stateBefore)
-
-        vm.clearError()
-
-        assertEquals(stateBefore, vm.currentState)
     }
 
     @Test

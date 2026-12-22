@@ -116,7 +116,9 @@ class AuthViewModel(
                 onComplete()
             }
             is SessionVerificationResult.ServerError -> {
-                updateState { copy(isAuthenticated = true, isLoading = false) }
+                // Never over a user this run already confirmed: the stored one may be older.
+                if (currentState.user == null) result.lastKnownUser?.let(userManager::setUser)
+                updateState { copy(isAuthenticated = true, isLoading = false, user = user ?: result.lastKnownUser) }
                 onComplete()
             }
         }

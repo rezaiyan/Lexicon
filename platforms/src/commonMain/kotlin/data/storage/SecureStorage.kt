@@ -14,6 +14,15 @@ interface AuthTokenStorage {
 }
 
 /**
+ * Last known profile of the signed-in user (JSON), so the account still shows without a connection.
+ * It belongs to the session: [AuthTokenStorage.clearTokens] removes it too.
+ */
+interface UserProfileStorage {
+    suspend fun saveUserProfile(json: String)
+    fun getUserProfile(): String?
+}
+
+/**
  * Onboarding completion tracking.
  */
 interface OnboardingStorage {
@@ -41,4 +50,4 @@ interface PushTokenStorage {
  * - iOS: Keychain
  * - Desktop: Encrypted file
  */
-interface SecureStorage : AuthTokenStorage, OnboardingStorage, PushTokenStorage
+interface SecureStorage : AuthTokenStorage, UserProfileStorage, OnboardingStorage, PushTokenStorage

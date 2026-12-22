@@ -49,7 +49,7 @@ class VerifySessionUseCaseTest {
 
     @Test
     fun `returns ServerError when server fails`() = runTest {
-        repository.result = SessionVerificationResult.ServerError
+        repository.result = SessionVerificationResult.ServerError()
 
         val result = useCase()
 
