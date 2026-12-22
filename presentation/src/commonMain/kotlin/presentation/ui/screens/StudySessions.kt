@@ -60,6 +60,8 @@ class StudySessions(
     val listen: () -> Unit,
     val talk: () -> Unit,
     val addWords: () -> Unit,
+    /** Pauses listening mode, before a tab speaks a word itself. */
+    val quiet: () -> Unit,
 )
 
 /**
@@ -236,6 +238,7 @@ fun rememberStudySessions(owner: ViewModelStoreOwner, onOpenSubscription: () -> 
 
 /** Celebrates a finished day once. The last card finishes it, so this waits for the review to close. */
 @Composable
+            quiet = listeningViewModel::pauseForOtherAudio,
 private fun DayDoneMoment(progressViewModel: StudyProgressViewModel, canShow: Boolean) {
     val overlayHost = LocalOverlayHost.current
     var isDue by remember { mutableStateOf(false) }

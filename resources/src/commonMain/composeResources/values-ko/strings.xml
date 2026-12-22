@@ -303,10 +303,6 @@
     <string name="selected_format">%1$d개 선택됨</string>
 
     <!-- Word Detail Sheet -->
-    <string name="learning_progress">학습 진행</string>
-    <string name="detail_languages">언어</string>
-    <string name="detail_added">추가일</string>
-    <string name="detail_next_review">다음 복습</string>
     <string name="delete_word">단어 삭제</string>
     <string name="delete_word_title">단어를 삭제할까요?</string>
     <string name="delete_word_message">"%1$s"이(가) 영구적으로 삭제됩니다. 되돌릴 수 없습니다.</string>
@@ -447,7 +443,9 @@
     <string name="ai_wizard_topics_title">어떤 주제에</string>
     <string name="ai_wizard_topics_highlight">관심이 있으세요?</string>
     <string name="ai_wizard_topics_subtitle">마음에 드는 것을 선택하세요. 다양한 어휘 팩을 만들어 드려요.</string>
+    <string name="ai_wizard_how_many">단어 수</string>
     <string name="ai_wizard_generate_words">단어 생성</string>
+    <string name="ai_wizard_generate_count">단어 %1$d개 만들기</string>
     <string name="ai_wizard_add_to_library">라이브러리에 추가</string>
     <string name="ai_wizard_adding_to_library">라이브러리에 추가 중…</string>
     <string name="ai_wizard_preview_title">맞춤형</string>
@@ -550,12 +548,12 @@
     <string name="leaderboard_entry_a11y">%1$d위, %2$s, %3$d일 연속, 최장 %4$d일, 단어 %5$d개 마스터</string>
     <string name="leaderboard_rankings">순위</string>
     <string name="leaderboard_next_up">다음 목표: %2$d위 %1$s</string>
+    <string name="leaderboard_around_you">내 주변</string>
+    <string name="leaderboard_score_rule">순위 계산 방법: 마스터한 단어 하나에 10점, 현재 연속 학습 하루에 3점, 최고 연속 학습 하루에 2점.</string>
     <string name="leaderboard_you_lead">1위예요. 자리를 지켜내세요!</string>
-    <string name="leaderboard_show_me">내 위치 보기</string>
 
     <!-- TTS Models -->
     <string name="tts_models">음성</string>
-    <string name="tts_models_subtitle">단어를 읽어 주는 음성 (오프라인에서도)</string>
     <string name="tts_models_total_size">합계: %1$s</string>
     <string name="tts_models_downloaded_count">%1$d개 다운로드됨</string>
     <string name="tts_model_downloaded">다운로드됨</string>
@@ -607,6 +605,11 @@
     <string name="paywall_timeline_cancel_desc">%1$s에서 취소하면 결제되지 않습니다.</string>
     <string name="paywall_timeline_charge_desc">%1$s이(가) 결제됩니다. 취소할 때까지 기간마다 자동 갱신됩니다.</string>
     <string name="paywall_premium_unlocks">Premium으로 열리는 기능</string>
+    <string name="paywall_use_photo">페이지를 단어로 바꾸기</string>
+    <string name="paywall_use_example">내 단어를 실제 문장으로 보기</string>
+    <string name="paywall_use_partner">파트너와 대화하기</string>
+    <string name="paywall_use_count">한 달에 최대 %1$d회</string>
+    <string name="paywall_after_win">프리미엄 혜택 보기</string>
     <string name="paywall_free_forever">항상 무료</string>
     <string name="paywall_free_forever_desc">단어 무제한 · 간격 반복 복습 · 학습 분석과 매일 AI 팁 · Word Rush · 내보내기와 공유 · 매달 약간의 AI 크레딧</string>
     <string name="paywall_feature_ai_assistant">AI 단어 도우미</string>
@@ -686,12 +689,10 @@
     <!-- Word Rush -->
     <string name="word_rush_add_words">플레이하려면 단어를 4개 이상 추가하세요</string>
     <string name="word_rush_score">점수</string>
-    <string name="word_rush_streak">연속</string>
     <string name="word_rush_game_over">라운드 완료</string>
     <string name="word_rush_best_streak_result">최고 연속 정답: %1$d</string>
     <string name="word_rush_new_best">연속 정답 신기록!</string>
     <string name="word_rush_play_again">다시 플레이</string>
-    <string name="word_rush_combo">%1$dx 콤보!</string>
     <string name="word_rush_accuracy">정확도</string>
     <string name="word_rush_avg_speed">평균 속도</string>
     <string name="word_rush_grade_s">번개처럼 빨라요!</string>
@@ -712,6 +713,9 @@
     <string name="word_rush_points">포인트</string>
     <string name="word_rush_correct_label">정답</string>
     <string name="word_rush_review_title">복습할 단어</string>
+    <plurals name="word_rush_review_missed">
+        <item quantity="other">이 단어 %1$d개 복습</item>
+    </plurals>
     <string name="word_rush_review_timed_out">시간 초과</string>
     <string name="word_rush_review_you_picked">선택한 답: %1$s</string>
     <string name="word_rush_perfect_round">이번 라운드는 실수 없음!</string>
@@ -726,7 +730,6 @@
 
     <!-- Support chat -->
     <string name="support_title">도움말 및 지원</string>
-    <string name="support_settings_subtitle">질문, 버그, 아이디어가 있나요? 채팅으로 알려주세요</string>
     <string name="support_empty_title">무엇을 도와드릴까요?</string>
     <string name="support_empty_subtitle">메시지를 보내주시면 여기에서 답변드립니다. 답변이 오면 알림을 받게 됩니다.</string>
     <string name="support_input_placeholder">메시지 입력…</string>
@@ -749,7 +752,6 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">연결된 앱</string>
-    <string name="connected_apps_subtitle">내 단어를 사용할 수 있는 AI 어시스턴트</string>
     <string name="connected_apps_sheet_subtitle">이 AI 앱들은 내 Lexicon 단어를 사용할 수 있어요. 더 이상 쓰지 않는 앱은 연결을 해제하세요.</string>
     <string name="connected_apps_empty">연결된 앱이 없어요.</string>
     <string name="connected_app_access_read_words">단어 보기</string>
@@ -806,7 +808,6 @@
 
     <!-- Passkeys -->
     <string name="passkeys">패스키</string>
-    <string name="passkeys_subtitle">얼굴, 지문 또는 화면 잠금으로 로그인</string>
     <string name="passkeys_sheet_subtitle">Google이나 Apple 없이 Lexicon에 로그인하세요. 패스키는 비밀번호 관리자에 저장됩니다.</string>
     <string name="passkeys_empty">아직 패스키가 없습니다.</string>
     <string name="passkey_create">패스키 만들기</string>
@@ -1070,11 +1071,11 @@
     <string name="add_words_problem_nothing_suggested">이번에는 제안이 없어 크레딧은 사용되지 않았어요. 다른 주제로 시도해 보세요.</string>
     <string name="listening_setup_intro">단어를 듣고, 쉬는 동안 뜻을 떠올린 뒤 정답을 들어 보세요. 채점은 없어요.</string>
     <string name="listening_setup_words">재생할 단어</string>
-    <string name="listening_source_due">준비됨</string>
+    <string name="listening_source_today">오늘</string>
     <string name="listening_source_all">전체</string>
     <string name="listening_source_level">단계</string>
     <string name="listening_source_tag">태그</string>
-    <string name="listening_due_summary">준비된 단어 %1$d개, 가장 필요한 단어부터</string>
+    <string name="listening_today_summary">오늘의 단어 %1$d개, 가장 필요한 단어부터</string>
     <string name="listening_all_summary">전체 %1$d개 단어, 최신순</string>
     <string name="listening_pause_summary">%1$d초 간격</string>
     <string name="listening_setup_how_many">개수</string>
@@ -1196,6 +1197,7 @@
     <string name="conversation_setup_intro">배우는 언어로 소리 내어 말해 보세요. 파트너가 듣고 답하며 대화를 이어 가요.</string>
     <string name="conversation_setup_language">언어</string>
     <string name="conversation_setup_level">내 레벨</string>
+    <string name="conversation_setup_options">옵션</string>
     <string name="conversation_setup_topic">주제</string>
     <string name="conversation_setup_helpers">파트너 도우미</string>
     <string name="conversation_option_corrections">부드러운 교정</string>
@@ -1365,4 +1367,23 @@
         <item quantity="other">개의 단어가 내 것이 됐어요</item>
     </plurals>
     <string name="onboarding_reminders_example">단어 5개가 준비됐어요. 2분만 해 볼까요?</string>
+    <string name="word_practise">이 단어 연습하기</string>
+    <string name="word_next_review">다음 복습: %1$s</string>
+    <string name="word_ready_now">지금 복습할 수 있어요</string>
+    <string name="word_not_started">아직 시작하지 않았어요. 곧 오늘의 단어에 추가돼요.</string>
+    <string name="word_languages_added">%1$s → %2$s, %3$s 추가</string>
+    <string name="word_hear">단어 듣기</string>
+    <string name="learning_progress">학습 진행</string>
+    <string name="detail_languages">언어</string>
+    <string name="detail_added">추가일</string>
+    <string name="detail_next_review">다음 복습</string>
+    <string name="leaderboard_show_me">내 위치 보기</string>
+    <string name="tts_models_subtitle">단어를 읽어 주는 음성 (오프라인에서도)</string>
+    <string name="word_rush_streak">연속</string>
+    <string name="word_rush_combo">%1$dx 콤보!</string>
+    <string name="support_settings_subtitle">질문, 버그, 아이디어가 있나요? 채팅으로 알려주세요</string>
+    <string name="connected_apps_subtitle">내 단어를 사용할 수 있는 AI 어시스턴트</string>
+    <string name="passkeys_subtitle">얼굴, 지문 또는 화면 잠금으로 로그인</string>
+    <string name="listening_source_due">준비됨</string>
+    <string name="listening_due_summary">준비된 단어 %1$d개, 가장 필요한 단어부터</string>
 </resources>

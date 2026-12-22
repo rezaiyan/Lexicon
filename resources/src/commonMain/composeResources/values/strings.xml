@@ -362,10 +362,6 @@
     <string name="selected_format">%1$d selected</string>
 
     <!-- Word Detail Sheet -->
-    <string name="learning_progress">Learning Progress</string>
-    <string name="detail_languages">Languages</string>
-    <string name="detail_added">Added</string>
-    <string name="detail_next_review">Next review</string>
     <string name="delete_word">Delete Word</string>
     <string name="delete_word_title">Delete word?</string>
     <string name="delete_word_message">"%1$s" will be permanently removed. This cannot be undone.</string>
@@ -510,7 +506,9 @@
     <string name="ai_wizard_topics_title">What topics</string>
     <string name="ai_wizard_topics_highlight">interest you?</string>
     <string name="ai_wizard_topics_subtitle">Pick any that appeal to you. We'll mix them to create a varied vocabulary pack.</string>
+    <string name="ai_wizard_how_many">How many words</string>
     <string name="ai_wizard_generate_words">Generate Words</string>
+    <string name="ai_wizard_generate_count">Generate %1$d words</string>
     <string name="ai_wizard_add_to_library">Add to Library</string>
     <string name="ai_wizard_adding_to_library">Adding to your library…</string>
     <string name="ai_wizard_preview_title">Your personalized</string>
@@ -597,7 +595,6 @@
 
     <!-- TTS Model Cache -->
     <string name="tts_models">Voices</string>
-    <string name="tts_models_subtitle">Voices that read words aloud, even offline</string>
     <string name="tts_models_total_size">Total: %1$s</string>
     <string name="tts_models_downloaded_count">%1$d downloaded</string>
     <string name="tts_model_downloaded">Downloaded</string>
@@ -655,8 +652,9 @@
     <string name="leaderboard_entry_a11y">Rank %1$d, %2$s, %3$d day streak, best streak %4$d days, %5$d words mastered</string>
     <string name="leaderboard_rankings">Rankings</string>
     <string name="leaderboard_next_up">Next up: %1$s at #%2$d</string>
+    <string name="leaderboard_around_you">Around you</string>
+    <string name="leaderboard_score_rule">How ranking works: 10 points for each mastered word, 3 for each day of your streak and 2 for each day of your best streak.</string>
     <string name="leaderboard_you_lead">You're #1. Defend your spot!</string>
-    <string name="leaderboard_show_me">Show me</string>
 
     <!-- Word Rush Game -->
     <string name="word_rush">Word Rush</string>
@@ -664,7 +662,6 @@
     <string name="word_rush_play">Play</string>
     <string name="word_rush_add_words">Add at least 4 words to play</string>
     <string name="word_rush_score">Score</string>
-    <string name="word_rush_streak">Streak</string>
     <string name="word_rush_time_up">Time's up!</string>
     <string name="word_rush_correct">Correct!</string>
     <string name="word_rush_wrong">Wrong!</string>
@@ -674,7 +671,6 @@
     <string name="word_rush_new_best">New Streak Record!</string>
     <string name="word_rush_play_again">Play Again</string>
     <string name="word_rush_question_counter">%1$d / %2$d</string>
-    <string name="word_rush_combo">%1$dx COMBO!</string>
     <string name="word_rush_accuracy">Accuracy</string>
     <string name="word_rush_avg_speed">Avg Speed</string>
     <string name="word_rush_grade_s">Lightning Fast!</string>
@@ -695,6 +691,10 @@
     <string name="word_rush_points">Points</string>
     <string name="word_rush_correct_label">Correct</string>
     <string name="word_rush_review_title">Words to review</string>
+    <plurals name="word_rush_review_missed">
+        <item quantity="one">Review this word</item>
+        <item quantity="other">Review these %1$d</item>
+    </plurals>
     <string name="word_rush_review_timed_out">Time ran out</string>
     <string name="word_rush_review_you_picked">You picked: %1$s</string>
     <string name="word_rush_perfect_round">No mistakes this round!</string>
@@ -813,6 +813,11 @@
     <string name="paywall_timeline_charge">%1$s</string>
     <string name="paywall_timeline_charge_desc">You're charged %1$s. Your plan renews each period until you cancel.</string>
     <string name="paywall_premium_unlocks">What Premium unlocks</string>
+    <string name="paywall_use_photo">Turn a page into words</string>
+    <string name="paywall_use_example">See your words in real sentences</string>
+    <string name="paywall_use_partner">Talk with a partner</string>
+    <string name="paywall_use_count">Up to %1$d a month</string>
+    <string name="paywall_after_win">See what Premium adds</string>
     <string name="paywall_free_forever">Always free</string>
     <string name="paywall_free_forever_desc">Unlimited words · Spaced-repetition reviews · Insights and a daily AI tip · Word Rush · Export &amp; share · A few AI credits every month</string>
     <string name="paywall_feature_ai_assistant">AI Word Assistant</string>
@@ -949,11 +954,11 @@
     <string name="add_words_problem_nothing_suggested">No suggestions this time, so no credits were used. Try other topics.</string>
     <string name="listening_setup_intro">Hear a word, recall its meaning in the pause, then hear the answer. Nothing is graded.</string>
     <string name="listening_setup_words">Words to play</string>
-    <string name="listening_source_due">Ready</string>
+    <string name="listening_source_today">Today</string>
     <string name="listening_source_all">All</string>
     <string name="listening_source_level">Stage</string>
     <string name="listening_source_tag">Tag</string>
-    <string name="listening_due_summary">%1$d words ready, the ones you need most first</string>
+    <string name="listening_today_summary">Your %1$d words for today, the ones you need most first</string>
     <string name="listening_all_summary">All %1$d words, newest first</string>
     <string name="listening_pause_summary">%1$ds pause</string>
     <string name="listening_setup_how_many">How many</string>
@@ -1058,7 +1063,6 @@
 
     <!-- Support chat -->
     <string name="support_title">Help &amp; Support</string>
-    <string name="support_settings_subtitle">Questions, bugs or ideas? Chat with us</string>
     <string name="support_empty_title">How can we help?</string>
     <string name="support_empty_subtitle">Send us a message and we'll reply right here. You'll get a notification when we answer.</string>
     <string name="support_input_placeholder">Write a message…</string>
@@ -1135,7 +1139,6 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">Connected apps</string>
-    <string name="connected_apps_subtitle">AI assistants that can use your words</string>
     <string name="connected_apps_sheet_subtitle">These AI apps can use your Lexicon words. Disconnect any you no longer use.</string>
     <string name="connected_apps_empty">No apps are connected.</string>
     <string name="connected_app_access_read_words">See words</string>
@@ -1169,7 +1172,6 @@
 
     <!-- Passkeys -->
     <string name="passkeys">Passkeys</string>
-    <string name="passkeys_subtitle">Sign in with your face, fingerprint or screen lock</string>
     <string name="passkeys_sheet_subtitle">Sign in to Lexicon without Google or Apple. Your password manager keeps the passkey.</string>
     <string name="passkeys_empty">No passkeys yet.</string>
     <string name="passkey_create">Create a passkey</string>
@@ -1193,6 +1195,7 @@
     <string name="conversation_setup_intro">Talk out loud in the language you're learning. Your partner listens, answers and keeps the chat going.</string>
     <string name="conversation_setup_language">Language</string>
     <string name="conversation_setup_level">Your level</string>
+    <string name="conversation_setup_options">Options</string>
     <string name="conversation_setup_topic">Topic</string>
     <string name="conversation_setup_helpers">Partner helpers</string>
     <string name="conversation_option_corrections">Gentle corrections</string>
@@ -1425,4 +1428,23 @@
         <item quantity="other">words are yours now</item>
     </plurals>
     <string name="onboarding_reminders_example">5 words are ready. Two minutes?</string>
+    <string name="word_practise">Practise this word</string>
+    <string name="word_next_review">Next review: %1$s</string>
+    <string name="word_ready_now">Ready to review now</string>
+    <string name="word_not_started">Not started yet. It joins your daily words soon.</string>
+    <string name="word_languages_added">%1$s to %2$s, added %3$s</string>
+    <string name="word_hear">Hear the word</string>
+    <string name="learning_progress">Learning Progress</string>
+    <string name="detail_languages">Languages</string>
+    <string name="detail_added">Added</string>
+    <string name="detail_next_review">Next review</string>
+    <string name="tts_models_subtitle">Voices that read words aloud, even offline</string>
+    <string name="leaderboard_show_me">Show me</string>
+    <string name="word_rush_streak">Streak</string>
+    <string name="word_rush_combo">%1$dx COMBO!</string>
+    <string name="listening_source_due">Ready</string>
+    <string name="listening_due_summary">%1$d words ready, the ones you need most first</string>
+    <string name="support_settings_subtitle">Questions, bugs or ideas? Chat with us</string>
+    <string name="connected_apps_subtitle">AI assistants that can use your words</string>
+    <string name="passkeys_subtitle">Sign in with your face, fingerprint or screen lock</string>
 </resources>

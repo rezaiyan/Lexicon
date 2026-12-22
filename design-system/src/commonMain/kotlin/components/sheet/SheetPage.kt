@@ -3,6 +3,7 @@ package components.sheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -15,6 +16,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +52,7 @@ fun SheetPage(
     onBack: (() -> Unit)? = null,
     onClose: (() -> Unit)? = null,
     headerAccessory: (@Composable () -> Unit)? = null,
+    titleAction: (@Composable () -> Unit)? = null,
     scrollable: Boolean = true,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -78,7 +81,13 @@ fun SheetPage(
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
-                SheetTitle(title = title, highlight = highlight, style = titleStyle)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    SheetTitle(title, Modifier.weight(1f, fill = titleAction == null), highlight, titleStyle)
+                    titleAction?.invoke()
+                }
                 subtitle?.let {
                     Text(
                         text = it,

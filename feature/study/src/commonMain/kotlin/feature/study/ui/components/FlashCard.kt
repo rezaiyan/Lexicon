@@ -325,7 +325,7 @@ private fun BackFace(
 
 /** The word's note; when it is a sentence with the word in it, the word is marked. */
 @Composable
-private fun ExampleNote(note: String, sentence: ExampleSentence?) {
+fun ExampleNote(note: String, sentence: ExampleSentence?, textAlign: TextAlign = TextAlign.Center) {
     val mark = SpanStyle(
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         background = MaterialTheme.colorScheme.primaryContainer,
@@ -343,15 +343,14 @@ private fun ExampleNote(note: String, sentence: ExampleSentence?) {
         },
         style = Theme.word.example.copy(textDirection = TextDirection.Content),
         color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(top = Theme.spacing.xs),
+        textAlign = textAlign,
     )
     sentence?.meaning?.let {
         Text(
             text = it,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+            textAlign = textAlign,
         )
     }
 }
@@ -373,7 +372,7 @@ private fun HeadlineWord(text: String, style: TextStyle) {
 // ── Speaker button with pulse & loading ring ─────────────────────────────────
 
 @Composable
-private fun SpeakerButton(
+fun SpeakerButton(
     ttsState: TtsState,
     size: Dp,
     onClick: () -> Unit,

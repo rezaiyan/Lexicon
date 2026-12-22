@@ -341,7 +341,9 @@
     <string name="ai_wizard_topics_title">Welche Themen</string>
     <string name="ai_wizard_topics_highlight">interessieren dich?</string>
     <string name="ai_wizard_topics_subtitle">Wähle aus, was dich anspricht. Wir mischen sie zu einem abwechslungsreichen Vokabelpaket.</string>
+    <string name="ai_wizard_how_many">Wie viele Wörter</string>
     <string name="ai_wizard_generate_words">Wörter generieren</string>
+    <string name="ai_wizard_generate_count">%1$d Wörter erstellen</string>
     <string name="ai_wizard_add_to_library">Zur Bibliothek hinzufügen</string>
     <string name="ai_wizard_adding_to_library">Wird zur Bibliothek hinzugefügt…</string>
     <string name="ai_wizard_preview_title">Dein personalisiertes</string>
@@ -444,8 +446,9 @@
     <string name="leaderboard_entry_a11y">Platz %1$d, %2$s, %3$d Tage Serie, beste Serie %4$d Tage, %5$d Wörter gemeistert</string>
     <string name="leaderboard_rankings">Rangliste</string>
     <string name="leaderboard_next_up">Als Nächstes: %1$s auf Platz %2$d</string>
+    <string name="leaderboard_around_you">In deiner Nähe</string>
+    <string name="leaderboard_score_rule">So funktioniert die Bestenliste: 10 Punkte pro gemeistertem Wort, 3 pro Tag deiner Serie und 2 pro Tag deiner besten Serie.</string>
     <string name="leaderboard_you_lead">Du bist auf Platz 1. Verteidige ihn!</string>
-    <string name="leaderboard_show_me">Zeig mich</string>
 
     <!-- Import Source Language -->
     <string name="original_language_question">In welcher Sprache sind die Originalwörter?</string>
@@ -476,6 +479,11 @@
     <string name="paywall_timeline_cancel_desc">Kündige in %1$s und es wird nichts berechnet.</string>
     <string name="paywall_timeline_charge_desc">Dir werden %1$s berechnet. Dein Tarif verlängert sich jede Periode, bis du kündigst.</string>
     <string name="paywall_premium_unlocks">Das bietet Premium</string>
+    <string name="paywall_use_photo">Aus einer Seite werden Wörter</string>
+    <string name="paywall_use_example">Deine Wörter in echten Sätzen</string>
+    <string name="paywall_use_partner">Mit einem Partner sprechen</string>
+    <string name="paywall_use_count">Bis zu %1$d pro Monat</string>
+    <string name="paywall_after_win">Was Premium bringt</string>
     <string name="paywall_free_forever">Immer kostenlos</string>
     <string name="paywall_free_forever_desc">Unbegrenzt Wörter · Wiederholung in Intervallen · Statistiken und täglicher KI-Tipp · Word Rush · Export &amp; Teilen · Jeden Monat etwas KI-Guthaben</string>
     <string name="paywall_feature_ai_assistant">KI-Wortassistent</string>
@@ -563,12 +571,10 @@
     <!-- Word Rush -->
     <string name="word_rush_add_words">Füge mindestens 4 Wörter hinzu, um zu spielen</string>
     <string name="word_rush_score">Punkte</string>
-    <string name="word_rush_streak">Serie</string>
     <string name="word_rush_game_over">Runde beendet</string>
     <string name="word_rush_best_streak_result">Beste Serie: %1$d</string>
     <string name="word_rush_new_best">Neuer Serienrekord!</string>
     <string name="word_rush_play_again">Nochmal spielen</string>
-    <string name="word_rush_combo">%1$dx KOMBO!</string>
     <string name="word_rush_accuracy">Genauigkeit</string>
     <string name="word_rush_avg_speed">Ø Tempo</string>
     <string name="word_rush_grade_s">Blitzschnell!</string>
@@ -589,6 +595,10 @@
     <string name="word_rush_points">Punkte</string>
     <string name="word_rush_correct_label">Richtig</string>
     <string name="word_rush_review_title">Wörter zum Wiederholen</string>
+    <plurals name="word_rush_review_missed">
+        <item quantity="one">Dieses Wort wiederholen</item>
+        <item quantity="other">Diese %1$d wiederholen</item>
+    </plurals>
     <string name="word_rush_review_timed_out">Zeit abgelaufen</string>
     <string name="word_rush_review_you_picked">Deine Wahl: %1$s</string>
     <string name="word_rush_perfect_round">Keine Fehler in dieser Runde!</string>
@@ -603,7 +613,6 @@
 
     <!-- Support chat -->
     <string name="support_title">Hilfe &amp; Support</string>
-    <string name="support_settings_subtitle">Fragen, Fehler oder Ideen? Schreib uns</string>
     <string name="support_empty_title">Wie können wir helfen?</string>
     <string name="support_empty_subtitle">Schick uns eine Nachricht – wir antworten hier. Du bekommst eine Benachrichtigung, sobald wir antworten.</string>
     <string name="support_input_placeholder">Nachricht schreiben…</string>
@@ -626,7 +635,6 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">Verbundene Apps</string>
-    <string name="connected_apps_subtitle">KI-Assistenten, die deine Wörter nutzen können</string>
     <string name="connected_apps_sheet_subtitle">Diese KI-Apps können deine Lexicon-Wörter nutzen. Trenne alle, die du nicht mehr verwendest.</string>
     <string name="connected_apps_empty">Keine Apps verbunden.</string>
     <string name="connected_app_access_read_words">Wörter sehen</string>
@@ -684,7 +692,6 @@
 
     <!-- Passkeys -->
     <string name="passkeys">Passkeys</string>
-    <string name="passkeys_subtitle">Mit Gesicht, Fingerabdruck oder Displaysperre anmelden</string>
     <string name="passkeys_sheet_subtitle">Melde dich ohne Google oder Apple bei Lexicon an. Dein Passwortmanager bewahrt den Passkey auf.</string>
     <string name="passkeys_empty">Noch keine Passkeys.</string>
     <string name="passkey_create">Passkey erstellen</string>
@@ -751,7 +758,6 @@
     </plurals>
     <string name="word_lined_up">In der Reihe</string>
     <string name="tts_models">Stimmen</string>
-    <string name="tts_models_subtitle">Stimmen, die Wörter vorlesen, auch offline</string>
     <string name="settings_section_app">App</string>
     <string name="auto_play">Automatisch abspielen</string>
     <string name="repeat_pronunciation">Aussprache wiederholen</string>
@@ -855,10 +861,6 @@
     <string name="word_count_format">%1$d Wörter</string>
     <string name="word_count_filtered_format">%1$d von %2$d Wörtern</string>
     <string name="selected_format">%1$d ausgewählt</string>
-    <string name="learning_progress">Lernfortschritt</string>
-    <string name="detail_languages">Sprachen</string>
-    <string name="detail_added">Hinzugefügt</string>
-    <string name="detail_next_review">Nächste Wiederholung</string>
     <string name="delete_word">Wort löschen</string>
     <string name="delete_word_title">Wort löschen?</string>
     <string name="delete_word_message">„%1$s“ wird dauerhaft entfernt. Das kann nicht rückgängig gemacht werden.</string>
@@ -1061,11 +1063,11 @@
     <string name="add_words_problem_nothing_suggested">Diesmal keine Vorschläge, es wurden keine Credits verbraucht. Versuch andere Themen.</string>
     <string name="listening_setup_intro">Hör ein Wort, ruf in der Pause die Bedeutung ab und hör dann die Antwort. Nichts wird bewertet.</string>
     <string name="listening_setup_words">Wörter zum Abspielen</string>
-    <string name="listening_source_due">Bereit</string>
+    <string name="listening_source_today">Heute</string>
     <string name="listening_source_all">Alle</string>
     <string name="listening_source_level">Phase</string>
     <string name="listening_source_tag">Tag</string>
-    <string name="listening_due_summary">%1$d Wörter bereit, die wichtigsten zuerst</string>
+    <string name="listening_today_summary">Deine %1$d Wörter für heute, die wichtigsten zuerst</string>
     <string name="listening_all_summary">Alle %1$d Wörter, neueste zuerst</string>
     <string name="listening_pause_summary">%1$ds Pause</string>
     <string name="listening_setup_how_many">Wie viele</string>
@@ -1192,6 +1194,7 @@
     <string name="conversation_setup_intro">Sprich laut in der Sprache, die du lernst. Dein Partner hört zu, antwortet und hält das Gespräch am Laufen.</string>
     <string name="conversation_setup_language">Sprache</string>
     <string name="conversation_setup_level">Dein Niveau</string>
+    <string name="conversation_setup_options">Optionen</string>
     <string name="conversation_setup_topic">Thema</string>
     <string name="conversation_setup_helpers">Hilfen vom Partner</string>
     <string name="conversation_option_corrections">Sanfte Korrekturen</string>
@@ -1377,4 +1380,23 @@
         <item quantity="other">Wörter gehören jetzt dir</item>
     </plurals>
     <string name="onboarding_reminders_example">5 Wörter sind bereit. Zwei Minuten?</string>
+    <string name="word_practise">Dieses Wort üben</string>
+    <string name="word_next_review">Nächste Wiederholung: %1$s</string>
+    <string name="word_ready_now">Bereit zum Wiederholen</string>
+    <string name="word_not_started">Noch nicht begonnen. Es kommt bald zu deinen täglichen Wörtern.</string>
+    <string name="word_languages_added">%1$s–%2$s, hinzugefügt am %3$s</string>
+    <string name="word_hear">Wort anhören</string>
+    <string name="leaderboard_show_me">Zeig mich</string>
+    <string name="word_rush_streak">Serie</string>
+    <string name="word_rush_combo">%1$dx KOMBO!</string>
+    <string name="support_settings_subtitle">Fragen, Fehler oder Ideen? Schreib uns</string>
+    <string name="connected_apps_subtitle">KI-Assistenten, die deine Wörter nutzen können</string>
+    <string name="passkeys_subtitle">Mit Gesicht, Fingerabdruck oder Displaysperre anmelden</string>
+    <string name="tts_models_subtitle">Stimmen, die Wörter vorlesen, auch offline</string>
+    <string name="learning_progress">Lernfortschritt</string>
+    <string name="detail_languages">Sprachen</string>
+    <string name="detail_added">Hinzugefügt</string>
+    <string name="detail_next_review">Nächste Wiederholung</string>
+    <string name="listening_source_due">Bereit</string>
+    <string name="listening_due_summary">%1$d Wörter bereit, die wichtigsten zuerst</string>
 </resources>

@@ -73,7 +73,7 @@ tags:
 - tapOn: "${output.word}"
 
 # Wait for the detail sheet to appear.
-- assertVisible: "Learning Progress"
+- assertVisible: "Practise this word"
 
 # Open tag assignment.
 - tapOn: "Assign Tag"
@@ -96,7 +96,7 @@ tags:
 
 # Wait for the Assign Tag sheet to dismiss and detail sheet to reappear.
 - extendedWaitUntil:
-    visible: "Learning Progress"
+    visible: "Practise this word"
     timeout: 5000
 
 # Dismiss the detail sheet.

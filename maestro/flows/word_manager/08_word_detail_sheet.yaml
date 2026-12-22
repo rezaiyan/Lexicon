@@ -3,10 +3,10 @@ tags:
   - word-manager
   - detail
 ---
-# Test: Word detail bottom sheet shows word info, learning progress, and details.
+# Test: Word detail bottom sheet shows the word, its meaning and what to do with it.
 #
 # Verifies that tapping a word in the Word Manager opens a detail sheet
-# with the word, translation, learning progress, language details, and action buttons.
+# with the word, translation, where it stands, and the actions.
 #
 # Creates a test word first to ensure at least one word exists in the library.
 
@@ -26,14 +26,13 @@ tags:
 # The detail sheet must show the word.
 - assertVisible: "${output.word}"
 
-# Learning Progress section must be visible.
-- assertVisible: "Learning Progress"
+# Meaning, where the word stands and the main action.
+- assertVisible: "TestTranslation"
+- assertVisible: "Not started yet.*"
+- assertVisible: "Practise this word"
 
-# Detail rows must be visible.
-- assertVisible: "Languages"
-- assertVisible: "Added"
-
-# The Edit icon (content description) must be present.
+# Editing, tags and deleting are rows below.
+- assertVisible: "Assign Tag"
 - assertVisible: "Edit"
 
 # The Delete button must be present.

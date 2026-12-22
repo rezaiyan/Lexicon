@@ -32,14 +32,18 @@ import domain.word.model.LearningStage
 import domain.word.model.Word
 import domain.word.model.WordSortOption
 import feature.words.model.WordManagerScreenState
+import feature.words.model.WordPageState
 import kotlin.time.Clock
 import kotlinx.coroutines.isActive
+import presentation.ui.screens.isVoiceSupported
 import theme.Theme
 import utils.Language
 
 @Composable
 internal fun WordListContent(
     state: WordManagerScreenState,
+    page: WordPageState,
+    onSpeak: (Word) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onClearSearch: () -> Unit,
     onToggleSelection: (Int) -> Unit,
@@ -161,6 +165,8 @@ internal fun WordListContent(
                         nowMs = nowMs,
                         isSelected = state.selectedWordIds.contains(word.id),
                         isSelectionMode = state.isSelectionMode,
+                        ttsState = page.ttsOf(word.id),
+                        onSpeak = { onSpeak(word) }.takeIf { isVoiceSupported && page.canSpeak(word) },
                         onTap = {
                             if (state.isSelectionMode) {
                                 onToggleSelection(word.id)

@@ -340,7 +340,9 @@
     <string name="ai_wizard_topics_title">چه موضوعاتی</string>
     <string name="ai_wizard_topics_highlight">برایت جالب است؟</string>
     <string name="ai_wizard_topics_subtitle">هر کدام را که دوست داری انتخاب کن. ما آنها را ترکیب می‌کنیم تا یک بسته واژگان متنوع بسازیم.</string>
+    <string name="ai_wizard_how_many">چند واژه</string>
     <string name="ai_wizard_generate_words">تولید کلمات</string>
+    <string name="ai_wizard_generate_count">ساخت %1$d واژه</string>
     <string name="ai_wizard_add_to_library">افزودن به کتابخانه</string>
     <string name="ai_wizard_adding_to_library">در حال افزودن به کتابخانه…</string>
     <string name="ai_wizard_preview_title">واژگان</string>
@@ -443,8 +445,9 @@
     <string name="leaderboard_entry_a11y">رتبه %1$d، %2$s، %3$d روز پیاپی، بهترین رکورد %4$d روز، %5$d واژه تسلط‌یافته</string>
     <string name="leaderboard_rankings">رتبه‌ها</string>
     <string name="leaderboard_next_up">نفر بعدی: %1$s در رتبه %2$d</string>
+    <string name="leaderboard_around_you">نزدیک شما</string>
+    <string name="leaderboard_score_rule">رتبه‌بندی این‌طور است: ۱۰ امتیاز برای هر واژهٔ مسلط‌شده، ۳ امتیاز برای هر روز از زنجیرهٔ فعلی و ۲ امتیاز برای هر روز از بهترین زنجیره.</string>
     <string name="leaderboard_you_lead">شما نفر اول هستید. از جایگاهتان دفاع کنید!</string>
-    <string name="leaderboard_show_me">نمایش من</string>
 
     <!-- Import Source Language -->
     <string name="original_language_question">زبان اصلی کلمات چیست؟</string>
@@ -475,6 +478,11 @@
     <string name="paywall_timeline_cancel_desc">در %1$s لغو کنید تا هزینه‌ای از شما کسر نشود.</string>
     <string name="paywall_timeline_charge_desc">مبلغ %1$s از شما کسر می‌شود. طرح شما تا زمان لغو، هر دوره تمدید می‌شود.</string>
     <string name="paywall_premium_unlocks">پریمیوم چه چیزهایی را باز می‌کند</string>
+    <string name="paywall_use_photo">یک صفحه را به واژه تبدیل کنید</string>
+    <string name="paywall_use_example">واژه‌های شما در جمله‌های واقعی</string>
+    <string name="paywall_use_partner">گفت‌وگو با هم‌صحبت</string>
+    <string name="paywall_use_count">تا %1$d بار در ماه</string>
+    <string name="paywall_after_win">ببینید پریمیوم چه دارد</string>
     <string name="paywall_free_forever">همیشه رایگان</string>
     <string name="paywall_free_forever_desc">واژه‌های نامحدود · مرور فاصله‌دار · آمار و نکته روزانه هوش مصنوعی · Word Rush · خروجی و اشتراک‌گذاری · کمی اعتبار هوش مصنوعی در هر ماه</string>
     <string name="paywall_feature_ai_assistant">دستیار واژه هوش مصنوعی</string>
@@ -562,12 +570,10 @@
     <!-- Word Rush -->
     <string name="word_rush_add_words">برای بازی حداقل ۴ واژه اضافه کنید</string>
     <string name="word_rush_score">امتیاز</string>
-    <string name="word_rush_streak">زنجیره</string>
     <string name="word_rush_game_over">دور تمام شد</string>
     <string name="word_rush_best_streak_result">بهترین زنجیره: %1$d</string>
     <string name="word_rush_new_best">رکورد جدید زنجیره!</string>
     <string name="word_rush_play_again">بازی دوباره</string>
-    <string name="word_rush_combo">کامبوی %1$dx!</string>
     <string name="word_rush_accuracy">دقت</string>
     <string name="word_rush_avg_speed">میانگین سرعت</string>
     <string name="word_rush_grade_s">برق‌آسا!</string>
@@ -588,6 +594,10 @@
     <string name="word_rush_points">امتیاز</string>
     <string name="word_rush_correct_label">درست</string>
     <string name="word_rush_review_title">واژه‌هایی برای مرور</string>
+    <plurals name="word_rush_review_missed">
+        <item quantity="one">مرور این واژه</item>
+        <item quantity="other">مرور این %1$d واژه</item>
+    </plurals>
     <string name="word_rush_review_timed_out">وقت تمام شد</string>
     <string name="word_rush_review_you_picked">انتخاب شما: %1$s</string>
     <string name="word_rush_perfect_round">در این دور هیچ اشتباهی نداشتید!</string>
@@ -602,7 +612,6 @@
 
     <!-- Support chat -->
     <string name="support_title">راهنما و پشتیبانی</string>
-    <string name="support_settings_subtitle">سؤال، مشکل یا ایده؟ با ما گفتگو کنید</string>
     <string name="support_empty_title">چطور می‌توانیم کمک کنیم؟</string>
     <string name="support_empty_subtitle">پیام بفرستید، همین‌جا پاسخ می‌دهیم. وقتی پاسخ دهیم اعلان دریافت می‌کنید.</string>
     <string name="support_input_placeholder">پیام بنویسید…</string>
@@ -625,7 +634,6 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">برنامه‌های متصل</string>
-    <string name="connected_apps_subtitle">دستیارهای هوش مصنوعی که می‌توانند از واژه‌هایت استفاده کنند</string>
     <string name="connected_apps_sheet_subtitle">این برنامه‌های هوش مصنوعی می‌توانند از واژه‌های Lexicon تو استفاده کنند. هر کدام را که دیگر استفاده نمی‌کنی قطع کن.</string>
     <string name="connected_apps_empty">هیچ برنامه‌ای متصل نیست.</string>
     <string name="connected_app_access_read_words">دیدن واژه‌ها</string>
@@ -683,7 +691,6 @@
 
     <!-- Passkeys -->
     <string name="passkeys">کلیدهای عبور</string>
-    <string name="passkeys_subtitle">ورود با چهره، اثر انگشت یا قفل صفحه</string>
     <string name="passkeys_sheet_subtitle">بدون Google یا Apple وارد Lexicon شوید. مدیر رمز عبور شما کلید عبور را نگه می‌دارد.</string>
     <string name="passkeys_empty">هنوز کلید عبوری ندارید.</string>
     <string name="passkey_create">ساخت کلید عبور</string>
@@ -750,7 +757,6 @@
     </plurals>
     <string name="word_lined_up">در صف</string>
     <string name="tts_models">صداها</string>
-    <string name="tts_models_subtitle">صداهایی که واژه‌ها را می‌خوانند، حتی آفلاین</string>
     <string name="settings_section_app">برنامه</string>
     <string name="auto_play">پخش خودکار</string>
     <string name="repeat_pronunciation">تکرار تلفظ</string>
@@ -855,10 +861,6 @@
     <string name="word_count_format">%1$d واژه</string>
     <string name="word_count_filtered_format">%1$d از %2$d واژه</string>
     <string name="selected_format">%1$d انتخاب شده</string>
-    <string name="learning_progress">پیشرفت یادگیری</string>
-    <string name="detail_languages">زبان‌ها</string>
-    <string name="detail_added">افزوده شده</string>
-    <string name="detail_next_review">مرور بعدی</string>
     <string name="delete_word">حذف واژه</string>
     <string name="delete_word_title">واژه حذف شود؟</string>
     <string name="delete_word_message">«%1$s» برای همیشه حذف می‌شود. این کار برگشت‌پذیر نیست.</string>
@@ -1061,11 +1063,11 @@
     <string name="add_words_problem_nothing_suggested">این بار پیشنهادی نبود، پس اعتباری مصرف نشد. موضوع‌های دیگری را امتحان کن.</string>
     <string name="listening_setup_intro">یک واژه را بشنو، در مکث معنی‌اش را به یاد بیاور، بعد جواب را بشنو. نمره‌ای در کار نیست.</string>
     <string name="listening_setup_words">واژه‌هایی برای پخش</string>
-    <string name="listening_source_due">آماده</string>
+    <string name="listening_source_today">امروز</string>
     <string name="listening_source_all">همه</string>
     <string name="listening_source_level">مرحله</string>
     <string name="listening_source_tag">برچسب</string>
-    <string name="listening_due_summary">%1$d واژهٔ آماده، اول آن‌هایی که بیشتر لازم داری</string>
+    <string name="listening_today_summary">%1$d واژهٔ امروز، اول آن‌هایی که بیشتر لازم دارید</string>
     <string name="listening_all_summary">همهٔ %1$d واژه، جدیدترین اول</string>
     <string name="listening_pause_summary">مکث %1$ds</string>
     <string name="listening_setup_how_many">چند تا</string>
@@ -1192,6 +1194,7 @@
     <string name="conversation_setup_intro">به زبانی که یاد می‌گیری بلند حرف بزن. هم‌صحبتت گوش می‌دهد، جواب می‌دهد و گفتگو را ادامه می‌دهد.</string>
     <string name="conversation_setup_language">زبان</string>
     <string name="conversation_setup_level">سطح تو</string>
+    <string name="conversation_setup_options">گزینه‌ها</string>
     <string name="conversation_setup_topic">موضوع</string>
     <string name="conversation_setup_helpers">کمک‌های هم‌صحبت</string>
     <string name="conversation_option_corrections">اصلاح‌های ملایم</string>
@@ -1377,4 +1380,23 @@
         <item quantity="other">واژه حالا مال توست</item>
     </plurals>
     <string name="onboarding_reminders_example">۵ واژه آماده است. دو دقیقه وقت داری؟</string>
+    <string name="word_practise">تمرین این واژه</string>
+    <string name="word_next_review">مرور بعدی: %1$s</string>
+    <string name="word_ready_now">آمادهٔ مرور</string>
+    <string name="word_not_started">هنوز شروع نشده. به‌زودی به واژه‌های روزانهٔ شما اضافه می‌شود.</string>
+    <string name="word_languages_added">%1$s به %2$s، افزوده شده در %3$s</string>
+    <string name="word_hear">شنیدن واژه</string>
+    <string name="leaderboard_show_me">نمایش من</string>
+    <string name="word_rush_streak">زنجیره</string>
+    <string name="word_rush_combo">کامبوی %1$dx!</string>
+    <string name="support_settings_subtitle">سؤال، مشکل یا ایده؟ با ما گفتگو کنید</string>
+    <string name="connected_apps_subtitle">دستیارهای هوش مصنوعی که می‌توانند از واژه‌هایت استفاده کنند</string>
+    <string name="passkeys_subtitle">ورود با چهره، اثر انگشت یا قفل صفحه</string>
+    <string name="tts_models_subtitle">صداهایی که واژه‌ها را می‌خوانند، حتی آفلاین</string>
+    <string name="learning_progress">پیشرفت یادگیری</string>
+    <string name="detail_languages">زبان‌ها</string>
+    <string name="detail_added">افزوده شده</string>
+    <string name="detail_next_review">مرور بعدی</string>
+    <string name="listening_source_due">آماده</string>
+    <string name="listening_due_summary">%1$d واژهٔ آماده، اول آن‌هایی که بیشتر لازم داری</string>
 </resources>

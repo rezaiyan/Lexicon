@@ -149,7 +149,7 @@ tags:
 
 - assertVisible: "Depression"
 - assertVisible: "Languages"
-- assertVisible: "Learning Progress"
+- assertVisible: "Practise this word"
 - assertVisible: "Added"
 # Note: "German → English" is visible in the Languages row but Compose merges
 # the accessibility nodes in a way that makes substring-matching the value text

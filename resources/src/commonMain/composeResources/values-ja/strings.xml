@@ -303,10 +303,6 @@
     <string name="selected_format">%1$d 件選択中</string>
 
     <!-- Word Detail Sheet -->
-    <string name="learning_progress">学習進捗</string>
-    <string name="detail_languages">言語</string>
-    <string name="detail_added">追加日</string>
-    <string name="detail_next_review">次の復習</string>
     <string name="delete_word">単語を削除</string>
     <string name="delete_word_title">単語を削除しますか？</string>
     <string name="delete_word_message">「%1$s」は完全に削除されます。この操作は取り消せません。</string>
@@ -447,7 +443,9 @@
     <string name="ai_wizard_topics_title">どんなトピックに</string>
     <string name="ai_wizard_topics_highlight">興味がありますか？</string>
     <string name="ai_wizard_topics_subtitle">気になるものを選んでください。ミックスしてバラエティ豊かな語彙パックを作ります。</string>
+    <string name="ai_wizard_how_many">単語の数</string>
     <string name="ai_wizard_generate_words">単語を生成</string>
+    <string name="ai_wizard_generate_count">%1$d 語を作成</string>
     <string name="ai_wizard_add_to_library">ライブラリに追加</string>
     <string name="ai_wizard_adding_to_library">ライブラリに追加中…</string>
     <string name="ai_wizard_preview_title">あなた専用の</string>
@@ -550,12 +548,12 @@
     <string name="leaderboard_entry_a11y">%1$d位、%2$s、%3$d日連続、最長%4$d日、%5$d語マスター</string>
     <string name="leaderboard_rankings">ランキング</string>
     <string name="leaderboard_next_up">次の目標: %2$d位の%1$s</string>
+    <string name="leaderboard_around_you">あなたの近く</string>
+    <string name="leaderboard_score_rule">順位の決まり方：習得した単語 1 語につき 10 点、現在の連続日数 1 日につき 3 点、最長連続日数 1 日につき 2 点。</string>
     <string name="leaderboard_you_lead">あなたが1位です。この座を守りましょう！</string>
-    <string name="leaderboard_show_me">自分を表示</string>
 
     <!-- TTS Models -->
     <string name="tts_models">音声</string>
-    <string name="tts_models_subtitle">単語を読み上げる音声（オフラインでも）</string>
     <string name="tts_models_total_size">合計: %1$s</string>
     <string name="tts_models_downloaded_count">%1$d ダウンロード済み</string>
     <string name="tts_model_downloaded">ダウンロード済み</string>
@@ -607,6 +605,11 @@
     <string name="paywall_timeline_cancel_desc">%1$sで解約すれば請求されません。</string>
     <string name="paywall_timeline_charge_desc">%1$sが請求されます。解約するまで期間ごとに自動更新されます。</string>
     <string name="paywall_premium_unlocks">Premiumでできること</string>
+    <string name="paywall_use_photo">ページを単語に変える</string>
+    <string name="paywall_use_example">自分の単語を実際の文で見る</string>
+    <string name="paywall_use_partner">パートナーと話す</string>
+    <string name="paywall_use_count">月に最大 %1$d 回</string>
+    <string name="paywall_after_win">プレミアムでできること</string>
     <string name="paywall_free_forever">ずっと無料</string>
     <string name="paywall_free_forever_desc">単語数無制限 · 間隔反復の復習 · 学習分析と毎日のAIヒント · Word Rush · エクスポートと共有 · 毎月少しのAIクレジット</string>
     <string name="paywall_feature_ai_assistant">AI単語アシスタント</string>
@@ -686,12 +689,10 @@
     <!-- Word Rush -->
     <string name="word_rush_add_words">プレイするには4語以上追加してください</string>
     <string name="word_rush_score">スコア</string>
-    <string name="word_rush_streak">連続</string>
     <string name="word_rush_game_over">ラウンド終了</string>
     <string name="word_rush_best_streak_result">最高連続正解: %1$d</string>
     <string name="word_rush_new_best">連続正解の新記録！</string>
     <string name="word_rush_play_again">もう一度プレイ</string>
-    <string name="word_rush_combo">%1$dx コンボ！</string>
     <string name="word_rush_accuracy">正答率</string>
     <string name="word_rush_avg_speed">平均速度</string>
     <string name="word_rush_grade_s">電光石火！</string>
@@ -712,6 +713,9 @@
     <string name="word_rush_points">ポイント</string>
     <string name="word_rush_correct_label">正解</string>
     <string name="word_rush_review_title">復習する単語</string>
+    <plurals name="word_rush_review_missed">
+        <item quantity="other">この %1$d 語を復習</item>
+    </plurals>
     <string name="word_rush_review_timed_out">時間切れ</string>
     <string name="word_rush_review_you_picked">あなたの回答: %1$s</string>
     <string name="word_rush_perfect_round">このラウンドはミスなし！</string>
@@ -726,7 +730,6 @@
 
     <!-- Support chat -->
     <string name="support_title">ヘルプとサポート</string>
-    <string name="support_settings_subtitle">質問・不具合・アイデアはチャットで</string>
     <string name="support_empty_title">どのようなご用件ですか？</string>
     <string name="support_empty_subtitle">メッセージを送ってください。ここで返信します。返信時に通知が届きます。</string>
     <string name="support_input_placeholder">メッセージを入力…</string>
@@ -749,7 +752,6 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">連携中のアプリ</string>
-    <string name="connected_apps_subtitle">単語を使えるAIアシスタント</string>
     <string name="connected_apps_sheet_subtitle">これらのAIアプリはLexiconの単語を使えます。使わなくなったアプリは連携を解除してください。</string>
     <string name="connected_apps_empty">連携中のアプリはありません。</string>
     <string name="connected_app_access_read_words">単語の閲覧</string>
@@ -806,7 +808,6 @@
 
     <!-- Passkeys -->
     <string name="passkeys">パスキー</string>
-    <string name="passkeys_subtitle">顔、指紋、画面ロックでサインイン</string>
     <string name="passkeys_sheet_subtitle">Google や Apple を使わずに Lexicon にサインインできます。パスキーはパスワード管理アプリに保存されます。</string>
     <string name="passkeys_empty">パスキーはまだありません。</string>
     <string name="passkey_create">パスキーを作成</string>
@@ -1070,11 +1071,11 @@
     <string name="add_words_problem_nothing_suggested">今回は提案がなかったため、クレジットは使われていません。別のトピックでお試しください。</string>
     <string name="listening_setup_intro">単語を聞き、間の時間に意味を思い出してから、答えを聞きます。採点はありません。</string>
     <string name="listening_setup_words">再生する単語</string>
-    <string name="listening_source_due">今日の分</string>
+    <string name="listening_source_today">今日の分</string>
     <string name="listening_source_all">すべて</string>
     <string name="listening_source_level">ステージ</string>
     <string name="listening_source_tag">タグ</string>
-    <string name="listening_due_summary">今日の分 %1$d 語、必要なものから順に</string>
+    <string name="listening_today_summary">今日の分 %1$d 語、必要なものから順に</string>
     <string name="listening_all_summary">全 %1$d 語、新しい順</string>
     <string name="listening_pause_summary">間隔 %1$d秒</string>
     <string name="listening_setup_how_many">単語数</string>
@@ -1196,6 +1197,7 @@
     <string name="conversation_setup_intro">学んでいる言語で声に出して話しましょう。パートナーが聞いて答え、会話を続けてくれます。</string>
     <string name="conversation_setup_language">言語</string>
     <string name="conversation_setup_level">あなたのレベル</string>
+    <string name="conversation_setup_options">オプション</string>
     <string name="conversation_setup_topic">トピック</string>
     <string name="conversation_setup_helpers">パートナーのサポート</string>
     <string name="conversation_option_corrections">やさしい添削</string>
@@ -1365,4 +1367,23 @@
         <item quantity="other">語があなたのものになりました</item>
     </plurals>
     <string name="onboarding_reminders_example">5語の復習時間です。2分だけどうですか？</string>
+    <string name="word_practise">この単語を練習</string>
+    <string name="word_next_review">次の復習：%1$s</string>
+    <string name="word_ready_now">今すぐ復習できます</string>
+    <string name="word_not_started">まだ始めていません。もうすぐ毎日の単語に加わります。</string>
+    <string name="word_languages_added">%1$s→%2$s、追加日 %3$s</string>
+    <string name="word_hear">単語を聞く</string>
+    <string name="learning_progress">学習進捗</string>
+    <string name="detail_languages">言語</string>
+    <string name="detail_added">追加日</string>
+    <string name="detail_next_review">次の復習</string>
+    <string name="leaderboard_show_me">自分を表示</string>
+    <string name="tts_models_subtitle">単語を読み上げる音声（オフラインでも）</string>
+    <string name="word_rush_streak">連続</string>
+    <string name="word_rush_combo">%1$dx コンボ！</string>
+    <string name="support_settings_subtitle">質問・不具合・アイデアはチャットで</string>
+    <string name="connected_apps_subtitle">単語を使えるAIアシスタント</string>
+    <string name="passkeys_subtitle">顔、指紋、画面ロックでサインイン</string>
+    <string name="listening_source_due">今日の分</string>
+    <string name="listening_due_summary">今日の分 %1$d 語、必要なものから順に</string>
 </resources>

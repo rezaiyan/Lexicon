@@ -32,7 +32,7 @@ tags:
 # ── Test: Create and assign a tag from the detail sheet ──────────────────────
 
 - tapOn: "${output.word}"
-- assertVisible: "Learning Progress"
+- assertVisible: "Practise this word"
 
 - tapOn: "Assign Tag"
 
@@ -79,7 +79,7 @@ tags:
 
 # Back on the detail page, which now lists the assigned tag.
 - extendedWaitUntil:
-    visible: "Learning Progress"
+    visible: "Practise this word"
     timeout: 8000
 - assertVisible: "${output.tag}"
 

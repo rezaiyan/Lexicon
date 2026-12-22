@@ -126,7 +126,7 @@ internal fun NavigationGraph(
         composable<TabDestination.Practice> { PracticeScreen(studyOwner, sessions) }
 
         composable<TabDestination.Words> {
-            WordManagerScreen(onAddWords = sessions.addWords)
+            WordManagerScreen(sessions)
         }
 
         composable<SettingsRoute> {

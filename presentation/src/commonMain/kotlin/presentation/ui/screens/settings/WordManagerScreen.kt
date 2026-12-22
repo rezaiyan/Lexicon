@@ -31,11 +31,13 @@ import components.scaffold.TopBarColor
 import components.snackbar.showError
 import components.snackbar.showSuccess
 import domain.word.model.ImportErrorClassification
+import domain.word.model.ReviewSource
 import domain.word.model.Word
 import domain.word.usecase.ClassifyImportErrorUseCase
 import events.OnEvents
 import expects.BackHandler
 import feature.words.WordManagerViewModel
+import feature.words.WordPageViewModel
 import feature.words.WordTagAssignmentViewModel
 import feature.words.model.WordManagerEffect
 import feature.words.model.WordTagAssignmentEffect
@@ -76,6 +78,8 @@ import presentation.ui.LocalSnackbarHostState
 import presentation.ui.components.LanguageSelectionContent
 import presentation.ui.components.ScopedViewModelStore
 import presentation.ui.components.TagFormContent
+import presentation.ui.screens.StudySessions
+import presentation.ui.screens.isVoiceSupported
 import presentation.util.shareContentAsFile
 import theme.Theme
 import utils.Language
@@ -91,8 +95,15 @@ private sealed interface WordDetailPage {
 }
 
 @Composable
-fun WordManagerScreen(onAddWords: () -> Unit) {
+fun WordManagerScreen(sessions: StudySessions) {
+    val onAddWords = sessions.addWords
     val viewModel = koinViewModel<WordManagerViewModel>()
+    val pageViewModel = koinViewModel<WordPageViewModel>()
+    val page by pageViewModel.state()
+    val speak: (Word) -> Unit = { word ->
+        sessions.quiet()
+        pageViewModel.speak(word)
+    }
     val state by viewModel.state()
     val snackbarHostState = LocalSnackbarHostState.current
     val overlayHost = LocalOverlayHost.current
@@ -235,7 +246,13 @@ fun WordManagerScreen(onAddWords: () -> Unit) {
                         onSearchQueryChange = viewModel::updateSearchQuery,
                         onClearSearch = viewModel::clearSearch,
                         onToggleSelection = viewModel::toggleWordSelection,
-                        onOpenDetail = { word -> overlayHost.showWordDetailSheet(word, viewModel) },
+                        page = page,
+                        onSpeak = speak,
+                        onOpenDetail = { word ->
+                            overlayHost.showWordDetailSheet(word, viewModel, pageViewModel, speak) {
+                                sessions.review(ReviewSource.ByWords(listOf(word.id.toLong())))
+                            }
+                        },
                         onDragSelectStart = viewModel::startDragSelection,
                         onDragSelectTo = viewModel::dragSelectionTo,
                         onDragSelectEnd = viewModel::endDragSelection,
@@ -354,6 +371,9 @@ fun WordManagerScreen(onAddWords: () -> Unit) {
 private fun OverlayHost.showWordDetailSheet(
     word: Word,
     wordManager: WordManagerViewModel,
+    wordPage: WordPageViewModel,
+    onSpeak: (Word) -> Unit,
+    onPractise: () -> Unit,
 ) {
     showSizeToFitBottomSheet(tag = "word-detail") { sheetNav ->
         // Sheet-scoped ViewModels: tag assignment starts fresh for every word and is shared by its pages.
@@ -361,6 +381,12 @@ private fun OverlayHost.showWordDetailSheet(
             WordDetailPages(
                 word = word,
                 wordManager = wordManager,
+                wordPage = wordPage,
+                onSpeak = onSpeak,
+                onPractise = {
+                    sheetNav.dismiss()
+                    onPractise()
+                },
                 onClose = { sheetNav.dismiss() },
             )
         }
@@ -371,9 +397,13 @@ private fun OverlayHost.showWordDetailSheet(
 private fun WordDetailPages(
     word: Word,
     wordManager: WordManagerViewModel,
+    wordPage: WordPageViewModel,
+    onSpeak: (Word) -> Unit,
+    onPractise: () -> Unit,
     onClose: () -> Unit,
 ) {
     val liveState by wordManager.state()
+    val page by wordPage.state()
     // Reads the word from the live list so the detail page reflects a save straight away.
     val liveWord = liveState.words.find { it.id == word.id } ?: word
     // Edit draft sits above the pages so it survives the language picker pages.
@@ -394,20 +424,26 @@ private fun WordDetailPages(
         }
     }
 
-    BottomSheetPages(navigator = pages, onClose = onClose, label = "wordDetailPages") { page ->
-        when (page) {
+    BottomSheetPages(navigator = pages, onClose = onClose, label = "wordDetailPages") { current ->
+        when (current) {
             WordDetailPage.Detail -> WordDetailSheetContent(
                 word = liveWord,
                 tags = liveState.tags,
-                onEdit = {
-                    draft = liveWord
-                    pages.navigateTo(WordDetailPage.Edit)
-                },
-                onDelete = { pages.navigateTo(WordDetailPage.DeleteConfirm) },
-                onAssignTags = {
-                    tagAssignment.initialize(liveWord.id, liveWord.tagIds)
-                    pages.navigateTo(WordDetailPage.TagAssignment)
-                }
+                page = page,
+                actions = WordSheetActions(
+                    onSpeak = { onSpeak(liveWord) }.takeIf { isVoiceSupported && page.canSpeak(liveWord) },
+                    onAddExample = { wordPage.addExample(liveWord) },
+                    onPractise = onPractise,
+                    onAssignTags = {
+                        tagAssignment.initialize(liveWord.id, liveWord.tagIds)
+                        pages.navigateTo(WordDetailPage.TagAssignment)
+                    },
+                    onEdit = {
+                        draft = liveWord
+                        pages.navigateTo(WordDetailPage.Edit)
+                    },
+                    onDelete = { pages.navigateTo(WordDetailPage.DeleteConfirm) },
+                ),
             )
 
             WordDetailPage.Edit -> EditWordContent(

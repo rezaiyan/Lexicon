@@ -341,7 +341,9 @@
     <string name="ai_wizard_topics_title">什么话题</string>
     <string name="ai_wizard_topics_highlight">你感兴趣？</string>
     <string name="ai_wizard_topics_subtitle">选择你喜欢的话题。我们会混合搭配，创建多样化的词汇包。</string>
+    <string name="ai_wizard_how_many">单词数量</string>
     <string name="ai_wizard_generate_words">生成单词</string>
+    <string name="ai_wizard_generate_count">生成 %1$d 个单词</string>
     <string name="ai_wizard_add_to_library">添加到词库</string>
     <string name="ai_wizard_adding_to_library">正在添加到词库…</string>
     <string name="ai_wizard_preview_title">你的个性化</string>
@@ -444,8 +446,9 @@
     <string name="leaderboard_entry_a11y">第%1$d名，%2$s，连续%3$d天，最佳连续%4$d天，已掌握%5$d个单词</string>
     <string name="leaderboard_rankings">排名</string>
     <string name="leaderboard_next_up">下一个目标：第%2$d名 %1$s</string>
+    <string name="leaderboard_around_you">你附近的学习者</string>
+    <string name="leaderboard_score_rule">排名规则：每掌握一个单词得 10 分，当前连续学习每天 3 分，最长连续学习每天 2 分。</string>
     <string name="leaderboard_you_lead">你是第一名，守住你的位置！</string>
-    <string name="leaderboard_show_me">显示我的位置</string>
 
     <!-- Import Source Language -->
     <string name="original_language_question">原始词汇是什么语言？</string>
@@ -476,6 +479,11 @@
     <string name="paywall_timeline_cancel_desc">在%1$s取消即不会扣费。</string>
     <string name="paywall_timeline_charge_desc">将扣费 %1$s。套餐会按周期自动续订，直到你取消。</string>
     <string name="paywall_premium_unlocks">Premium 解锁的功能</string>
+    <string name="paywall_use_photo">把一页文字变成单词</string>
+    <string name="paywall_use_example">在真实句子里看到你的单词</string>
+    <string name="paywall_use_partner">和伙伴对话</string>
+    <string name="paywall_use_count">每月最多 %1$d 次</string>
+    <string name="paywall_after_win">看看高级版有什么</string>
     <string name="paywall_free_forever">永久免费</string>
     <string name="paywall_free_forever_desc">无限单词 · 间隔重复复习 · 学习统计和每日 AI 提示 · Word Rush · 导出和分享 · 每月少量 AI 点数</string>
     <string name="paywall_feature_ai_assistant">AI 单词助手</string>
@@ -563,12 +571,10 @@
     <!-- Word Rush -->
     <string name="word_rush_add_words">至少添加 4 个单词才能开始</string>
     <string name="word_rush_score">得分</string>
-    <string name="word_rush_streak">连胜</string>
     <string name="word_rush_game_over">本轮完成</string>
     <string name="word_rush_best_streak_result">最佳连胜：%1$d</string>
     <string name="word_rush_new_best">连胜新纪录！</string>
     <string name="word_rush_play_again">再玩一次</string>
-    <string name="word_rush_combo">%1$dx 连击！</string>
     <string name="word_rush_accuracy">准确率</string>
     <string name="word_rush_avg_speed">平均速度</string>
     <string name="word_rush_grade_s">快如闪电！</string>
@@ -589,6 +595,9 @@
     <string name="word_rush_points">积分</string>
     <string name="word_rush_correct_label">答对</string>
     <string name="word_rush_review_title">需要复习的单词</string>
+    <plurals name="word_rush_review_missed">
+        <item quantity="other">复习这 %1$d 个</item>
+    </plurals>
     <string name="word_rush_review_timed_out">时间到</string>
     <string name="word_rush_review_you_picked">你的选择：%1$s</string>
     <string name="word_rush_perfect_round">本轮没有失误！</string>
@@ -603,7 +612,6 @@
 
     <!-- Support chat -->
     <string name="support_title">帮助与支持</string>
-    <string name="support_settings_subtitle">有问题、错误或想法？和我们聊聊</string>
     <string name="support_empty_title">我们能帮您什么？</string>
     <string name="support_empty_subtitle">给我们发消息，我们会在这里回复。回复时您会收到通知。</string>
     <string name="support_input_placeholder">输入消息…</string>
@@ -626,7 +634,6 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">已连接的应用</string>
-    <string name="connected_apps_subtitle">可以使用你单词的 AI 助手</string>
     <string name="connected_apps_sheet_subtitle">这些 AI 应用可以使用你在 Lexicon 中的单词。不再使用的应用可以断开连接。</string>
     <string name="connected_apps_empty">没有已连接的应用。</string>
     <string name="connected_app_access_read_words">查看单词</string>
@@ -683,7 +690,6 @@
 
     <!-- Passkeys -->
     <string name="passkeys">通行密钥</string>
-    <string name="passkeys_subtitle">使用面容、指纹或屏幕锁定登录</string>
     <string name="passkeys_sheet_subtitle">无需 Google 或 Apple 即可登录 Lexicon。通行密钥保存在你的密码管理器中。</string>
     <string name="passkeys_empty">还没有通行密钥。</string>
     <string name="passkey_create">创建通行密钥</string>
@@ -745,7 +751,6 @@
     </plurals>
     <string name="word_lined_up">排队中</string>
     <string name="tts_models">语音</string>
-    <string name="tts_models_subtitle">朗读单词的语音，离线也能用</string>
     <string name="settings_section_app">应用</string>
     <string name="auto_play">自动播放</string>
     <string name="repeat_pronunciation">重复发音</string>
@@ -849,10 +854,6 @@
     <string name="word_count_format">%1$d 个单词</string>
     <string name="word_count_filtered_format">%1$d / %2$d 个单词</string>
     <string name="selected_format">已选择 %1$d 个</string>
-    <string name="learning_progress">学习进度</string>
-    <string name="detail_languages">语言</string>
-    <string name="detail_added">添加时间</string>
-    <string name="detail_next_review">下次复习</string>
     <string name="delete_word">删除单词</string>
     <string name="delete_word_title">删除单词？</string>
     <string name="delete_word_message">“%1$s”将被永久删除，此操作无法撤销。</string>
@@ -1055,11 +1056,11 @@
     <string name="add_words_problem_nothing_suggested">这次没有建议，因此没有使用积分。试试其他话题。</string>
     <string name="listening_setup_intro">听一个单词，在停顿时回想意思，然后听答案。不会打分。</string>
     <string name="listening_setup_words">要播放的单词</string>
-    <string name="listening_source_due">可复习</string>
+    <string name="listening_source_today">今天</string>
     <string name="listening_source_all">全部</string>
     <string name="listening_source_level">阶段</string>
     <string name="listening_source_tag">标签</string>
-    <string name="listening_due_summary">%1$d 个单词可复习，最需要的排在前面</string>
+    <string name="listening_today_summary">今天的 %1$d 个单词，最需要的排在前面</string>
     <string name="listening_all_summary">全部 %1$d 个单词，最新的在前</string>
     <string name="listening_pause_summary">停顿 %1$d 秒</string>
     <string name="listening_setup_how_many">数量</string>
@@ -1181,6 +1182,7 @@
     <string name="conversation_setup_intro">用你正在学的语言大声说。你的伙伴会倾听、回答，让对话继续下去。</string>
     <string name="conversation_setup_language">语言</string>
     <string name="conversation_setup_level">你的水平</string>
+    <string name="conversation_setup_options">选项</string>
     <string name="conversation_setup_topic">话题</string>
     <string name="conversation_setup_helpers">伙伴助手</string>
     <string name="conversation_option_corrections">温和纠错</string>
@@ -1350,4 +1352,23 @@
         <item quantity="other">个单词已属于你</item>
     </plurals>
     <string name="onboarding_reminders_example">5 个单词该复习了。来两分钟？</string>
+    <string name="word_practise">练习这个单词</string>
+    <string name="word_next_review">下次复习：%1$s</string>
+    <string name="word_ready_now">现在可以复习</string>
+    <string name="word_not_started">尚未开始。很快会加入你的每日单词。</string>
+    <string name="word_languages_added">%1$s → %2$s，添加于 %3$s</string>
+    <string name="word_hear">听单词</string>
+    <string name="leaderboard_show_me">显示我的位置</string>
+    <string name="word_rush_streak">连胜</string>
+    <string name="word_rush_combo">%1$dx 连击！</string>
+    <string name="support_settings_subtitle">有问题、错误或想法？和我们聊聊</string>
+    <string name="connected_apps_subtitle">可以使用你单词的 AI 助手</string>
+    <string name="passkeys_subtitle">使用面容、指纹或屏幕锁定登录</string>
+    <string name="tts_models_subtitle">朗读单词的语音，离线也能用</string>
+    <string name="learning_progress">学习进度</string>
+    <string name="detail_languages">语言</string>
+    <string name="detail_added">添加时间</string>
+    <string name="detail_next_review">下次复习</string>
+    <string name="listening_source_due">可复习</string>
+    <string name="listening_due_summary">%1$d 个单词可复习，最需要的排在前面</string>
 </resources>
