@@ -719,7 +719,7 @@ jobs:
 
       - name: Setup SSH for deployment
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.VPS_DEV_KEY }}
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_WEB_DEPLOY_KEY }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT || '22' }}
         run: |
@@ -740,38 +740,26 @@ jobs:
 
           echo "✓ SSH setup complete"
 
+      # The key can only write the web app's folder (rrsync on the VPS): no shell, no other path.
+      # "./" is that folder.
       - name: Deploy to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_PATH: ${{ secrets.VPS_WEB_PATH }}
           VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT || '22' }}
         run: |
           DIST_DIR="composeApp/build/dist/wasmJs/productionExecutable"
           SSH_OPTS="-i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -p ${VPS_SSH_PORT}"
 
-          echo "▸ Deploying to ${VPS_HOST}:${VPS_PATH} (port ${VPS_SSH_PORT})..."
-
           for attempt in 1 2 3; do
-            if ssh $SSH_OPTS "dev@${VPS_HOST}" "echo 'SSH connection successful'"; then
-              echo "✓ SSH connection established (attempt ${attempt})"
-              break
+            if rsync -avz --delete --checksum -e "ssh $SSH_OPTS" "${DIST_DIR}/" "web-deploy@${VPS_HOST}:./"; then
+              echo "✓ Deployed (attempt ${attempt})"
+              exit 0
             fi
-            if [ "$attempt" -eq 3 ]; then
-              echo "✗ SSH connection failed after 3 attempts"
-              exit 1
-            fi
-            echo "⚠ Attempt ${attempt} failed — retrying in 15s..."
-            sleep 15
+            echo "⚠ Attempt ${attempt} failed"
+            [ "$attempt" -lt 3 ] && sleep 15
           done
-
-          ssh $SSH_OPTS "dev@${VPS_HOST}" "mkdir -p ${VPS_PATH}"
-
-          rsync -avz --delete --checksum \
-            -e "ssh $SSH_OPTS" \
-            "${DIST_DIR}/" \
-            "dev@${VPS_HOST}:${VPS_PATH}/"
-
-          echo "✓ Deployed to ${VPS_HOST}:${VPS_PATH}"
+          echo "::error::Web deploy failed after 3 attempts"
+          exit 1
 
       - name: Cleanup SSH key
         if: always()
