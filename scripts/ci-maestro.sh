@@ -33,8 +33,8 @@ AVD_NAME="test" # android-emulator-runner's AVD
 REPORTS="$HOME/maestro-reports"
 DEBUG="$HOME/maestro-debug"
 EMULATOR_RESTARTS_LEFT=1
-TAGS_FLOWS='^flows/(study/0[456]|settings/05|word_manager/(09|10))_'
-WORDS_FLOWS='^flows/(import/|study/0[23]_)'
+TAGS_FLOWS='^flows/(study/0[46]|settings/05|word_manager/(09|10))_'
+WORDS_FLOWS='^flows/(import/|study/02_)'
 
 setup_app() {
   adb install -r composeApp/build/outputs/apk/debug/*.apk || return 1

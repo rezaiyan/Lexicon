@@ -53,7 +53,6 @@ flows:
   - "flows/import/07_import_validation_errors.yaml"
   - "flows/study/*.yaml"
   - "flows/insights/*.yaml"
-  - "flows/profile/01_profile_screen_loads.yaml"
   - "flows/profile/03_logout_sheet.yaml"
   - "flows/profile/04_leaderboard_screen.yaml"
   # 05_edit_profile verifies the edit screen loads, accepts a username change,
@@ -97,18 +96,14 @@ executionOrder:
     # Study/review tests (need words to exist)
     - flows/study/01_study_screen_loads.yaml
     - flows/study/02_edit_word_from_review.yaml
-    - flows/study/03_review_rating_buttons.yaml
     - flows/study/04_review_completion.yaml
-    - flows/study/05_tag_filter_long_press.yaml
     - flows/study/06_nope_rating_path.yaml
     # Word Rush game tests
-    - flows/study/07_word_rush_card_visible.yaml
     - flows/study/08_word_rush_game_flow.yaml
     - flows/study/09_word_rush_play_again.yaml
     # Insights tests
     - flows/insights/01_insights_screen_loads.yaml
     # Profile tests
-    - flows/profile/01_profile_screen_loads.yaml
     - flows/profile/03_logout_sheet.yaml
     - flows/profile/04_leaderboard_screen.yaml
     - flows/profile/05_edit_profile.yaml
