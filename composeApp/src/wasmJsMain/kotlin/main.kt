@@ -1,5 +1,10 @@
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.ComposeViewport
 import app.cash.sqldelight.async.coroutines.awaitCreate
@@ -46,7 +51,17 @@ fun main() {
         ComposeViewport(root) {
             val fontRegular by preloadFont(Res.font.noto_sans_regular, FontWeight.Normal)
             val fontMedium by preloadFont(Res.font.noto_sans_medium, FontWeight.Medium)
-            val fontsReady = fontRegular != null && fontMedium != null
+            // Downloaded isn't enough: the resolver has to know the fonts before it can fall back to them
+            // for scripts the app fonts lack (Persian, Japanese, Korean, Chinese)
+            val resolver = LocalFontFamilyResolver.current
+            var fontsReady by remember { mutableStateOf(false) }
+            LaunchedEffect(fontRegular, fontMedium) {
+                val fallback = listOfNotNull(fontRegular, fontMedium)
+                if (fallback.size == 2) {
+                    resolver.preload(FontFamily(fallback))
+                    fontsReady = true
+                }
+            }
 
             if (fontsReady) {
                 presentation.ui.LexiconApp()
