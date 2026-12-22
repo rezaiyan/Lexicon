@@ -12,6 +12,18 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>de</string>
+		<string>es</string>
+		<string>fa</string>
+		<string>fr</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>pl</string>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -27,9 +39,9 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Lexicon listens while you talk with your conversation partner. Speech is turned into text on your device.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Vokab needs camera access to capture images for vocabulary extraction</string>
+	<string>Lexicon uses the camera to photograph a page and find the words on it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs access to your photo library to import vocabulary words from images.</string>
+	<string>Lexicon opens the photo you choose to find the words in it.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
