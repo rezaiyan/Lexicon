@@ -1452,4 +1452,12 @@
     <string name="invite_limit">Tu as gagné tous les crédits d’invitation. On peut toujours te rejoindre.</string>
     <string name="invite_message">Apprends des mots avec moi sur Lexicon. Après ta première révision, on reçoit chacun %1$d crédits IA.</string>
     <string name="invite_accepted">Invitation acceptée. Après ta première révision, vous recevez chacun des crédits IA.</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">Signaler ce texte ?</string>
+    <string name="report_message">Nous envoyons ce texte à notre équipe de support. Tu peux suivre la suite dans Aide et support.</string>
+    <string name="report_send">Signaler</string>
+    <string name="report_sent">Signalé. Merci.</string>
+    <string name="report_answer">Signaler cette réponse</string>
+    <string name="report_words">Signaler ces mots</string>
+    <string name="report_word">Signaler un problème</string>
 </resources>

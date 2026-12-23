@@ -443,6 +443,7 @@ private fun WordDetailPages(
                         pages.navigateTo(WordDetailPage.Edit)
                     },
                     onDelete = { pages.navigateTo(WordDetailPage.DeleteConfirm) },
+                    onReport = { wordPage.report(liveWord) },
                 ),
             )
 

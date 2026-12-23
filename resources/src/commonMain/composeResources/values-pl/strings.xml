@@ -1528,4 +1528,12 @@
     <string name="invite_limit">Masz już wszystkie kredyty za zaproszenia. Inni nadal mogą dołączać.</string>
     <string name="invite_message">Ucz się ze mną słów w Lexicon. Po Twojej pierwszej powtórce oboje dostaniemy kredyty AI: %1$d.</string>
     <string name="invite_accepted">Zaproszenie przyjęte. Po Twojej pierwszej powtórce oboje dostaniecie kredyty AI.</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">Zgłosić to?</string>
+    <string name="report_message">Wyślemy ten tekst do naszego zespołu wsparcia. Znajdziesz go w sekcji Pomoc i wsparcie.</string>
+    <string name="report_send">Zgłoś</string>
+    <string name="report_sent">Zgłoszono. Dziękujemy.</string>
+    <string name="report_answer">Zgłoś tę odpowiedź</string>
+    <string name="report_words">Zgłoś te słowa</string>
+    <string name="report_word">Zgłoś problem</string>
 </resources>

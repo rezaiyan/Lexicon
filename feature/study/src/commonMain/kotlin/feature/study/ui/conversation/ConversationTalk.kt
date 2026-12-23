@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,7 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import components.PrimaryButton
+import components.ReportIconButton
 import components.sheet.SheetTextButton
+import domain.support.usecase.AiAnswerKind
 import feature.study.conversation.ConversationLine
 import feature.study.conversation.ConversationState
 import feature.study.conversation.TalkState
@@ -83,7 +86,7 @@ internal fun ConversationTalkContent(state: ConversationState, actions: Conversa
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
         ) {
-            itemsIndexed(state.lines, key = { index, _ -> index }) { _, line -> Bubble(line) }
+            itemsIndexed(state.lines, key = { index, _ -> index }) { _, line -> Bubble(line, actions.onReport) }
         }
         TalkControls(state, actions)
     }
@@ -102,34 +105,50 @@ private fun WordPill(word: String) {
 }
 
 @Composable
-private fun Bubble(line: ConversationLine) {
+private fun Bubble(line: ConversationLine, onReport: (AiAnswerKind, String) -> Unit) {
     val partner = line.fromPartner
     Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = if (partner) Alignment.CenterStart else Alignment.CenterEnd,
     ) {
         Column(horizontalAlignment = if (partner) Alignment.Start else Alignment.End) {
-            Surface(
-                color = if (partner) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary,
-                contentColor = if (partner) MaterialTheme.colorScheme.onSurfaceVariant
-                else MaterialTheme.colorScheme.onPrimary,
-                shape = RoundedCornerShape(Theme.shapes.large),
-                modifier = Modifier.widthIn(max = BUBBLE_MAX_WIDTH),
-            ) {
-                Text(
-                    text = line.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(horizontal = Theme.spacing.sm, vertical = Theme.spacing.xs),
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    color = if (partner) MaterialTheme.colorScheme.surfaceVariant
+                    else MaterialTheme.colorScheme.primary,
+                    contentColor = if (partner) MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.onPrimary,
+                    shape = RoundedCornerShape(Theme.shapes.large),
+                    // The flag keeps its place on narrow phones; the text gives way.
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = BUBBLE_MAX_WIDTH),
+                ) {
+                    Text(
+                        text = line.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(horizontal = Theme.spacing.sm, vertical = Theme.spacing.xs),
+                    )
+                }
+                if (partner) ReportIconButton(onReport = { onReport(AiAnswerKind.PartnerReply, line.text) })
             }
             line.correction?.let { correction ->
-                Text(
-                    text = stringResource(Res.string.conversation_better, correction.corrected),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.widthIn(max = BUBBLE_MAX_WIDTH).padding(top = Theme.spacing.xxs),
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ReportIconButton(
+                        onReport = {
+                            onReport(
+                                AiAnswerKind.PartnerCorrection,
+                                listOf(line.text, correction.corrected, correction.note)
+                                    .filter { it.isNotBlank() }.joinToString("\n"),
+                            )
+                        },
+                    )
+                    Text(
+                        text = stringResource(Res.string.conversation_better, correction.corrected),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.weight(1f, fill = false).widthIn(max = BUBBLE_MAX_WIDTH),
+                    )
+                }
                 if (correction.note.isNotBlank()) {
                     Text(
                         text = correction.note,

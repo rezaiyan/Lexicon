@@ -472,5 +472,6 @@ private fun ReviewPage(
         onCancelEdit = host::cancelEditingCandidate,
         onSaveEdit = host::saveCandidateEdit,
         onCommit = host::commitReview,
+        onReport = host::reportReview.takeIf { review.madeByAi },
     )
 }

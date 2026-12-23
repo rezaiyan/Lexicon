@@ -2,6 +2,8 @@ package feature.addwords
 
 import domain.settings.usecase.SetDailyGoalWordsUseCase
 import domain.settings.usecase.GetDailyGoalWordsUseCase
+import domain.support.usecase.ReportAiAnswerUseCase
+import domain.support.usecase.SendSupportMessageUseCase
 import domain.word.usecase.GetTodayPlanUseCase
 import fakes.FakeSettingsRepository
 import app.cash.turbine.test
@@ -20,6 +22,7 @@ import core.error.DomainError
 import fakes.FakeAddWordsLanguageRepository
 import fakes.FakeAnalyticsTracker
 import fakes.FakeCreditsRepository
+import fakes.FakeSupportRepository
 import fakes.creditBalance
 import domain.credits.usecase.ObserveCreditsUseCase
 import domain.credits.usecase.RefreshCreditsUseCase
@@ -45,6 +48,7 @@ class AddWordsViewModelTest : ViewModelTestBase() {
 
     private val germanFromEnglish = LanguagePair(Language.GERMAN, Language.ENGLISH)
     private val words = FakeWordRepository()
+    private val support = FakeSupportRepository()
     private val languages = FakeAddWordsLanguageRepository(lastUsed = germanFromEnglish)
     private val tags = FakeTagRepository()
     private val analytics = FakeAnalyticsTracker()
@@ -66,6 +70,7 @@ class AddWordsViewModelTest : ViewModelTestBase() {
             getTodayPlan = GetTodayPlanUseCase(words, GetDailyGoalWordsUseCase(settings)),
             setDailyGoal = SetDailyGoalWordsUseCase(settings),
         ),
+        reportAnswer = ReportAiAnswerUseCase(SendSupportMessageUseCase(support)),
     )
 
     @Test
@@ -383,5 +388,18 @@ class AddWordsViewModelTest : ViewModelTestBase() {
 
         assertEquals(17, vm.currentState.credits?.balance)
         assertEquals(1, credits.refreshCount) // only the read on open
+    }
+
+    @Test
+    fun `an AI word list can be reported but the learners own file cannot`() = runTest {
+        val vm = createViewModel()
+        vm.openReview(WordOrigin.File, listOf(draft("Hund", "dog")))
+        vm.reportReview()
+        assertTrue(support.sent.isEmpty())
+
+        vm.openReview(WordOrigin.Photo, listOf(draft("Hund", "dog"), draft("Katze", "cat")))
+        vm.reportReview()
+
+        assertEquals(listOf("[Report] Word list\n\nHund = dog\nKatze = cat"), support.sent)
     }
 }

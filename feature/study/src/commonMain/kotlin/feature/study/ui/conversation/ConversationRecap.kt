@@ -10,13 +10,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import components.PrimaryButton
+import components.ReportTextButton
 import components.sheet.SheetGroup
 import components.sheet.SheetSectionLabel
 import components.sheet.SheetTextButton
+import domain.conversation.model.ConversationRecap
+import domain.support.usecase.AiAnswerKind
 import feature.study.conversation.ConversationPhase
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.conversation_close
@@ -27,6 +31,7 @@ import lexicon.resources.generated.resources.conversation_recap_save
 import lexicon.resources.generated.resources.conversation_recap_saved
 import lexicon.resources.generated.resources.conversation_recap_title
 import lexicon.resources.generated.resources.conversation_talk_again
+import lexicon.resources.generated.resources.report_answer
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 
@@ -69,6 +74,11 @@ internal fun ConversationRecapContent(phase: ConversationPhase.Recap, actions: C
                         recap.newWords.forEach { word -> RecapRow(title = word.term, detail = word.translation) }
                     }
                 }
+                ReportTextButton(
+                    text = stringResource(Res.string.report_answer),
+                    onReport = { actions.onReport(AiAnswerKind.ConversationRecap, recap.asText()) },
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
             }
         }
         val words = recap?.newWords.orEmpty()
@@ -122,3 +132,9 @@ private fun RecapRow(title: String, detail: String) {
         }
     }
 }
+
+private fun ConversationRecap.asText() = buildList {
+    add(summary)
+    mistakes.forEach { add("${it.original} → ${it.corrected} ${it.note}".trim()) }
+    newWords.forEach { add("${it.term} = ${it.translation}") }
+}.joinToString("\n")

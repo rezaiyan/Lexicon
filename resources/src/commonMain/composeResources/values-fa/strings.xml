@@ -1451,4 +1451,12 @@
     <string name="invite_limit">همهٔ اعتبارهای دعوت را گرفته‌اید. دوستان هنوز می‌توانند بپیوندند.</string>
     <string name="invite_message">با من در Lexicon واژه یاد بگیرید. پس از نخستین مرور شما، هر دو %1$d اعتبار هوش مصنوعی می‌گیریم.</string>
     <string name="invite_accepted">دعوت پذیرفته شد. پس از نخستین مرور شما، هر دو اعتبار هوش مصنوعی می‌گیرید.</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">این مورد گزارش شود؟</string>
+    <string name="report_message">این متن را برای تیم پشتیبانی می‌فرستیم. می‌توانی آن را در «راهنما و پشتیبانی» دنبال کنی.</string>
+    <string name="report_send">گزارش</string>
+    <string name="report_sent">گزارش شد. ممنون.</string>
+    <string name="report_answer">گزارش این پاسخ</string>
+    <string name="report_words">گزارش این واژه‌ها</string>
+    <string name="report_word">گزارش مشکل</string>
 </resources>

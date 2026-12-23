@@ -68,3 +68,24 @@ class SyncSupportRepliesUseCase(
     override suspend fun invoke(params: Unit): Try<Unit> =
         repository.hasConversation().flatMap { has -> if (has) repository.refresh() else Try.success(Unit) }
 }
+
+/** What kind of AI text the learner reports. The label is for the support team, so it isn't translated. */
+enum class AiAnswerKind(val label: String) {
+    PartnerReply("Partner reply"),
+    PartnerCorrection("Partner correction"),
+    ConversationRecap("Conversation recap"),
+    WordList("Word list"),
+    Word("Word"),
+}
+
+data class AiReport(val kind: AiAnswerKind, val text: String)
+
+/** Sends a bad AI answer to support as a message, so the learner sees it, and our reply, in the support chat. */
+class ReportAiAnswerUseCase(
+    private val sendMessage: SendSupportMessageUseCase,
+) : UseCase<AiReport, Unit> {
+    override suspend fun invoke(params: AiReport): Try<Unit> {
+        if (params.text.isBlank()) return Try.failure(DomainError.Validation.BlankField("text"))
+        return sendMessage("[Report] ${params.kind.label}\n\n${params.text.trim()}")
+    }
+}

@@ -12,6 +12,7 @@ import domain.support.usecase.MarkSupportReadUseCase
 import domain.support.usecase.MarkSupportSeenInSettingsUseCase
 import domain.support.usecase.ObserveSupportMessagesUseCase
 import domain.support.usecase.ObserveSupportUnreadUseCase
+import domain.support.usecase.ReportAiAnswerUseCase
 import domain.support.usecase.SyncSupportRepliesUseCase
 import domain.support.usecase.RefreshSupportMessagesUseCase
 import domain.support.usecase.RetrySupportMessageUseCase
@@ -29,6 +30,7 @@ fun supportModule() = module {
     factoryOf(::ObserveSupportMessagesUseCase)
     factoryOf(::RefreshSupportMessagesUseCase)
     factoryOf(::SendSupportMessageUseCase)
+    factoryOf(::ReportAiAnswerUseCase)
     factoryOf(::RetrySupportMessageUseCase)
     factoryOf(::ObserveSupportUnreadUseCase)
     factoryOf(::MarkSupportReadUseCase)

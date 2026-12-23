@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import components.PrimaryButton
+import components.ReportTextButton
 import components.StageBadge
 import components.sheet.SheetGroup
 import components.sheet.SheetOptionRow
@@ -46,6 +47,7 @@ import lexicon.resources.generated.resources.assign_tags
 import lexicon.resources.generated.resources.delete
 import lexicon.resources.generated.resources.edit
 import lexicon.resources.generated.resources.filter_tag
+import lexicon.resources.generated.resources.report_word
 import lexicon.resources.generated.resources.word_languages_added
 import lexicon.resources.generated.resources.word_next_review
 import lexicon.resources.generated.resources.word_not_started
@@ -143,6 +145,12 @@ internal fun WordDetailSheetContent(word: Word, tags: List<Tag>, page: WordPageS
                 showChevron = false,
             )
         }
+
+        ReportTextButton(
+            text = stringResource(Res.string.report_word),
+            onReport = actions.onReport,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
     }
 }
 

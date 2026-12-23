@@ -4,6 +4,8 @@ import core.common.Try
 import core.error.DomainError
 import domain.credits.model.CreditAction
 import domain.credits.usecase.ObserveCreditsUseCase
+import domain.support.usecase.ReportAiAnswerUseCase
+import domain.support.usecase.SendSupportMessageUseCase
 import domain.tts.usecase.GetSpokenLanguagesUseCase
 import domain.tts.usecase.ObserveTtsStateUseCase
 import domain.tts.usecase.SpeakWordUseCase
@@ -14,6 +16,7 @@ import domain.word.usecase.UpdateWordUseCase
 import fakes.FakeAiRepository
 import fakes.FakeAnalyticsTracker
 import fakes.FakeCreditsRepository
+import fakes.FakeSupportRepository
 import fakes.FakeTtsRepository
 import fakes.FakeWordRepository
 import fakes.creditBalance
@@ -36,6 +39,7 @@ class WordPageViewModelTest {
 
     private val tts = FakeTtsRepository()
     private val ai = FakeAiRepository()
+    private val support = FakeSupportRepository()
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -53,6 +57,7 @@ class WordPageViewModelTest {
         stopSpeaking = StopSpeakingUseCase(tts),
         addExampleSentence = AddExampleSentenceUseCase(ai, UpdateWordUseCase(FakeWordRepository())),
         analytics = FakeAnalyticsTracker(),
+        reportAnswer = ReportAiAnswerUseCase(SendSupportMessageUseCase(support)),
     )
 
     private fun word(id: Int = 1, language: Language = Language.ENGLISH, note: String = "") = Word(
@@ -105,5 +110,12 @@ class WordPageViewModelTest {
         ai.example = Try.failure(RuntimeException("offline"))
         vm.addExample(word(id = 2))
         assertEquals(ExampleRequest.Status.Failed, vm.currentState.exampleStatusOf(2))
+    }
+
+    @Test
+    fun `report sends the word with its note to support`() {
+        createViewModel().report(word(note = "A tall tree."))
+
+        assertEquals(listOf("[Report] Word\n\ntree = Baum\nA tall tree."), support.sent)
     }
 }
