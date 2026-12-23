@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.alirezaiyan.vokab"><img src="https://img.shields.io/badge/Google_Play-414141?style=for-the-badge&logo=google-play&logoColor=white" alt="Google Play"/></a>
   <a href="https://apps.apple.com/app/id6753774009"><img src="https://img.shields.io/badge/App_Store-0D96F6?style=for-the-badge&logo=app-store&logoColor=white" alt="App Store"/></a>
-  <a href="https://github.com/rezaiyan/Lexicon/actions/workflows/ci.yml"><img src="https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/rezaiyan/40293ddad3e7fe183f1f4239a7fb62a2/raw/lexicon-coverage.json" alt="Coverage"/></a>
+  <a href="https://github.com/rezaiyan/Hamava/actions/workflows/ci.yml"><img src="https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/rezaiyan/40293ddad3e7fe183f1f4239a7fb62a2/raw/lexicon-coverage.json" alt="Coverage"/></a>
 </p>
 
 ---
@@ -25,42 +25,35 @@
 <div align="center">
 <table>
   <tr>
-    <td align="center"><b>Study (Light)</b></td>
-    <td align="center"><b>Study (Dark)</b></td>
-    <td align="center"><b>Flashcard Review</b></td>
-    <td align="center"><b>Word Manager</b></td>
-    <td align="center"><b>Settings</b></td>
+    <td><img src="assets/readme/snap-a-page.png" alt="Photo to word list" width="200"/></td>
+    <td><img src="assets/readme/review.png" alt="Flashcard review" width="200"/></td>
+    <td><img src="assets/readme/languages.png" alt="Choose a language" width="200"/></td>
+    <td><img src="assets/readme/today.png" alt="Today" width="200"/></td>
   </tr>
   <tr>
-    <td><img src="assets/Screenshot_20260313_102948.png" alt="Study Dashboard Light" width="160"/></td>
-    <td><img src="assets/Screenshot_20260313_102959.png" alt="Study Dashboard Dark" width="160"/></td>
-    <td><img src="assets/Screenshot_20260313_103053.png" alt="Flashcard Review" width="160"/></td>
-    <td><img src="assets/Screenshot_20260313_103307.png" alt="Word Manager" width="160"/></td>
-    <td><img src="assets/Screenshot_20260313_103258.png" alt="Settings" width="160"/></td>
+    <td><img src="assets/readme/conversation.png" alt="Voice conversation" width="200"/></td>
+    <td><img src="assets/readme/word-rush.png" alt="Word Rush" width="200"/></td>
+    <td><img src="assets/readme/listening.png" alt="Listening mode" width="200"/></td>
+    <td><img src="assets/readme/progress.png" alt="Your progress" width="200"/></td>
   </tr>
 </table>
 </div>
 
-### Foldable / Tablet
+### Tablet
 
 <div align="center">
 <table>
   <tr>
-    <td align="center"><b>Onboarding</b></td>
-    <td align="center"><b>Study Dashboard</b></td>
-  </tr>
-  <tr>
-    <td><img src="assets/Screenshot_20260313_102634.png" alt="Onboarding" width="400"/></td>
-    <td><img src="assets/Screenshot_20260313_102932.png" alt="Study Dashboard Foldable" width="400"/></td>
+    <td><img src="assets/readme/tablet-today.png" alt="Today on a tablet" width="400"/></td>
+    <td><img src="assets/readme/tablet-progress.png" alt="Your progress on a tablet" width="400"/></td>
   </tr>
 </table>
 </div>
 
-
 ### Demo
 
 <p align="center">
-  <video src="assets/Screen_recording_20260313_103157.webm" width="250" controls></video>
+  <img src="assets/readme/demo.webp" alt="Hamava demo: review, photo import, Word Rush and languages" width="300"/>
 </p>
 
 ---

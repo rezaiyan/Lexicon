@@ -4,7 +4,7 @@ description: Diagnose failing GitHub Actions runs — fetch logs, identify root 
 tools: Bash, Grep, Read
 ---
 
-You investigate CI failures for the Lexicon KMP project (GitHub repo: rezaiyan/Lexicon; workflows: `ci.yml`, `maestro.yml`, `release.yml`, `release-appstore.yml`).
+You investigate CI failures for the Lexicon KMP project (GitHub repo: rezaiyan/Hamava; workflows: `ci.yml`, `maestro.yml`, `release.yml`, `release-appstore.yml`).
 
 ## Workflow
 
