@@ -29,36 +29,53 @@
             flex: 1 1 auto;
             min-height: 0;
         }
+        /* The sign-in screen's backdrop (LoginBackdrop in AuthExperienceScreen.kt), so loading blends into it.
+           Light only: the web app doesn't follow the system's dark mode (SystemThemeDetector.wasmJs.kt). */
         #loader-overlay {
+            --page: #F6F3FB; --ink: #3F24A8; --glow: rgba(138, 75, 238, .26);
+            --violet: rgba(138, 75, 238, .1); --indigo: rgba(85, 38, 208, .14);
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             z-index: 9999;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(to bottom, #F0EDFF, #FAF9FF);
+            gap: 24px;
+            background:
+                radial-gradient(circle 38vmin at calc(50% - 13vmin) 41%, rgba(255, 158, 87, .16), transparent),
+                radial-gradient(circle 75vmin at 50% 36%, var(--glow), transparent),
+                var(--page);
+        }
+        #loader-overlay svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        #loader-overlay img {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            border-radius: 29%;
+            box-shadow: 0 8px 24px rgba(85, 38, 208, .25);
         }
         .loader-title {
+            position: relative;
             font-family: system-ui, -apple-system, sans-serif;
-            font-size: 64px;
+            font-size: 44px;
+            line-height: 1.2;
             font-weight: 900;
-            color: #7F5AF0;
+            letter-spacing: 2.5px;
+            color: var(--ink);
             animation: pulse 1.5s ease-in-out infinite alternate;
         }
         @keyframes pulse {
-            from { opacity: 0.4; }
+            from { opacity: 0.6; }
             to { opacity: 1; }
         }
-        @media (prefers-color-scheme: dark) {
-            #loader-overlay {
-                background: linear-gradient(to bottom, #0F0F1E, #1A1A2E);
-            }
-            .loader-title {
-                color: #A78BFA;
-            }
+        @media (prefers-reduced-motion: reduce) {
+            .loader-title { animation: none; }
         }
     </style>
     <link rel="preload" href="./composeResources/lexicon.design_system.generated.resources/font/noto_sans_regular.ttf" as="fetch" type="font/ttf" crossorigin/>
@@ -154,7 +171,19 @@
 <body>
     <div id="root"></div>
     <div id="loader-overlay">
-        <div class="loader-title">Hamava</div>
+        <svg aria-hidden="true">
+            <linearGradient id="wash" gradientUnits="userSpaceOnUse" x1="0" y1="100%" x2="100%" y2="50%">
+                <stop stop-color="rgba(255, 158, 87, .12)"/>
+                <stop offset=".45" style="stop-color: var(--violet)"/>
+                <stop offset="1" style="stop-color: var(--indigo)"/>
+            </linearGradient>
+            <clipPath id="wave-back" clipPathUnits="objectBoundingBox"><path d="M0 .66C.37 .696 .63 .504 1 .54V1H0Z"/></clipPath>
+            <clipPath id="wave-front" clipPathUnits="objectBoundingBox"><path d="M0 .76C.37 .796 .63 .604 1 .64V1H0Z"/></clipPath>
+            <rect width="100%" height="100%" fill="url(#wash)" clip-path="url(#wave-back)"/>
+            <rect width="100%" height="100%" fill="url(#wash)" clip-path="url(#wave-front)"/>
+        </svg>
+        <img src="icon-192.png" alt="">
+        <div class="loader-title">HAMAVA</div>
     </div>
     <script>
         window._hideLoader = function() {

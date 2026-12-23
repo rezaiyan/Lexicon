@@ -4,6 +4,7 @@
 Needs Pillow and Google Chrome (which renders the SVG). Run: python3 scripts/make-logo.py
 The app itself draws the same paths in design-system/.../components/LexiconLogo.kt; change both together.
 """
+import json
 import pathlib
 import subprocess
 import tempfile
@@ -36,12 +37,34 @@ def letter(color):
     return f'<g clip-path="url(#h)" fill="{color}"><path d="{ABOVE}"/><path d="{BELOW}"/></g>'
 
 
-def render(source, size=1024):
+def backdrop(w, h, dark):
+    """LoginBackdrop() from AuthExperienceScreen.kt as SVG. index.html draws it a third time in CSS; change all three."""
+    base, k = ("#141020", 1.5) if dark else ("#F6F3FB", 1)
+    short = min(w, h)
+
+    def glow(name, color, alpha, x, y, r):
+        return (f'<radialGradient id="{name}" gradientUnits="userSpaceOnUse" cx="{x}" cy="{y}" r="{r}"><stop stop-color="{color}" stop-opacity="{alpha}"/>'
+                f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient>')
+
+    def wave(top):
+        mid, rise = h * top, h * 0.06
+        return (f'<path fill="url(#w)" d="M0 {mid + rise}C{w * .37} {mid + rise * 1.6} {w * .63} {mid - rise * 1.6} {w} {mid - rise}V{h}H0Z"/>')
+
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}"><defs>'
+            + glow("v", "#8A4BEE", 0.26 * k, w * 0.5, h * 0.36, short * 0.75)
+            + glow("o", "#FF9E57", 0.16, w * 0.5 - short * 0.13, h * 0.41, short * 0.38)
+            + f'<linearGradient id="w" gradientUnits="userSpaceOnUse" x1="0" y1="{h}" x2="{w}" y2="{h / 2}"><stop stop-color="#FF9E57" stop-opacity=".12"/>'
+            f'<stop offset=".45" stop-color="#8A4BEE" stop-opacity="{0.1 * k}"/><stop offset="1" stop-color="#5526D0" stop-opacity="{0.14 * k}"/></linearGradient></defs>'
+            f'<rect width="{w}" height="{h}" fill="{base}"/><rect width="{w}" height="{h}" fill="url(#v)"/><rect width="{w}" height="{h}" fill="url(#o)"/>'
+            f'{wave(0.6)}{wave(0.7)}</svg>')
+
+
+def render(source, w=1024, h=1024):
     with tempfile.TemporaryDirectory() as tmp:
         page, png = pathlib.Path(tmp, "p.html"), pathlib.Path(tmp, "p.png")
-        page.write_text(f"<style>*{{margin:0}}svg{{display:block;width:{size}px;height:{size}px}}</style>{source}")
+        page.write_text(f"<style>*{{margin:0}}svg{{display:block;width:{w}px;height:{h}px}}</style>{source}")
         subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={tmp}/c",
-                        f"--window-size={size},{size}", f"--screenshot={png}", page.as_uri()], check=True, capture_output=True)
+                        f"--window-size={w},{h}", f"--screenshot={png}", page.as_uri()], check=True, capture_output=True)
         return Image.open(png).convert("RGB")
 
 
@@ -73,6 +96,17 @@ def main():
     big.save(ROOT / "docs/app-icon.png")
     for size in (192, 512):
         big.resize((size, size), Image.LANCZOS).save(ROOT / f"composeApp/src/wasmJsMain/resources/icon-{size}.png")
+
+    launch = ROOT / "iosApp/iosApp/Assets.xcassets/LaunchBackdrop.imageset"
+    launch.mkdir(exist_ok=True)
+    images = []
+    for idiom, w, h, scale in (("iphone", 1179, 2556, "3x"), ("ipad", 1640, 2360, "2x")):
+        for dark in (False, True):
+            name = f"{idiom}-{'dark' if dark else 'light'}.jpg"
+            render(backdrop(w, h, dark), w, h).save(launch / name, quality=92)
+            look = {"appearances": [{"appearance": "luminosity", "value": "dark"}]} if dark else {}
+            images.append({**look, "filename": name, "idiom": idiom, "scale": scale})
+    (launch / "Contents.json").write_text(json.dumps({"images": images, "info": {"author": "xcode", "version": 1}}, indent=2) + "\n")
 
     res = ROOT / "composeApp/src/androidMain/res"
     for folder, size in (("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)):  # Android 7

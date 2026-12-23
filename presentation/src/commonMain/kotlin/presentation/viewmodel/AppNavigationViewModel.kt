@@ -53,9 +53,6 @@ class AppNavigationViewModel(
     /** What the learner answered before the first session, for the words prepared after it. */
     private var preferences: OnboardingPreferences? = null
 
-    /** Non-composable read for Android splash screen keep-on-screen condition. */
-    val isVerifying: Boolean get() = (currentState as? AppUiState.Auth)?.phase == AuthPhase.Verifying
-
     private var leftAt: Long? = null
     private var isOpen = false
 

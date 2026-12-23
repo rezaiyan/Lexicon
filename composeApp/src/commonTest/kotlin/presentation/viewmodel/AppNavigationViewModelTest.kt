@@ -315,14 +315,6 @@ class AppNavigationViewModelTest : ViewModelTestBase() {
     }
 
     @Test
-    fun `isVerifying returns true only in Verifying phase`() {
-        val vm = createViewModel()
-        assertEquals(true, vm.isVerifying)
-        vm.onLogout()
-        assertEquals(false, vm.isVerifying)
-    }
-
-    @Test
     fun `onSessionVerified authenticated triggers analytics retry`() = runTest {
         val retryUseCase = FakeRetryAnalyticsSyncUseCase()
         val vm = createViewModel(hasCompleted = true, retryAnalyticsSyncUseCase = retryUseCase)

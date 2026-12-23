@@ -9,20 +9,20 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import domain.notifications.usecase.ReportNotificationOpenedUseCase.Companion.NOTIFICATION_LOG_ID_KEY
 import notification.NotificationTapHandler
 import org.koin.android.ext.android.inject
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import presentation.navigation.AppLinkHandler
 import presentation.ui.LexiconApp
-import presentation.viewmodel.AppNavigationViewModel
+
+private const val SPLASH_FADE_MS = 200L
 
 class MainActivity : ComponentActivity() {
 
-    private val appNavigationViewModel: AppNavigationViewModel by viewModel()
     private val notificationTapHandler: NotificationTapHandler by inject()
     private val appLinkHandler: AppLinkHandler by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().setKeepOnScreenCondition {
-            appNavigationViewModel.isVerifying
+        // The system splash can only show a flat colour: hand over to the app's own logo screen at its first frame
+        installSplashScreen().setOnExitAnimationListener { splash ->
+            splash.view.animate().alpha(0f).setDuration(SPLASH_FADE_MS).withEndAction(splash::remove).start()
         }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
