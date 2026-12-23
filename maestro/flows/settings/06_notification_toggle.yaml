@@ -54,15 +54,10 @@ tags:
 # Wait for the subtitle animation to complete.
 - waitForAnimationToEnd
 
-# After the first toggle the subtitle must have flipped. We assert both possible
-# post-toggle states as optional because the initial state is unknown at runtime.
-# At least one of these will match; both are marked optional to avoid a hard
-# failure when the switch is disabled due to missing system permission.
+# The initial state is unknown at runtime, so either subtitle is fine. One pattern: an
+# optional assert that doesn't match costs 17 s.
 - assertVisible:
-    text: "Stay motivated with friendly reminders"
-    optional: true
-- assertVisible:
-    text: "Missing out on learning nudges"
+    text: "Stay motivated with friendly reminders|Missing out on learning nudges"
     optional: true
 
 # ── Toggle back to restore original state ────────────────────────────────────

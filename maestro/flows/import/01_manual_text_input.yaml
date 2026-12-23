@@ -24,11 +24,11 @@ tags:
 
 - tapOn: "Word"
 - waitForAnimationToEnd
-- eraseText: 50
+- eraseText: 1
 - inputText: "${output.importWord}"
 - tapOn: "Translation"
 - waitForAnimationToEnd
-- eraseText: 50
+- eraseText: 1
 - inputText: "TestImport"
 - tapOn: "Note · optional"
 - waitForAnimationToEnd
@@ -51,11 +51,11 @@ tags:
 # Same word, different case: it's a duplicate and is not added again.
 - tapOn: "Word"
 - waitForAnimationToEnd
-- eraseText: 50
+- eraseText: 1
 - inputText: "${output.importWord.toLowerCase()}"
 - tapOn: "Translation"
 - waitForAnimationToEnd
-- eraseText: 50
+- eraseText: 1
 - inputText: "testimport"
 - tapOn: "Add Word"
 - hideKeyboard

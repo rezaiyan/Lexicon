@@ -14,6 +14,11 @@
 #   - The first text input after the keyboard appears is sometimes dropped.
 # So a failed flow is retried once; it only counts as failed if the retry fails too.
 #
+# MAESTRO_SHARD runs one part of the suite, so CI can run the parts on parallel emulators. All
+# shards share one backend account: flows only touch words they added themselves, but the tag flows
+# delete every leftover test tag, so all flows that create a tag must stay in the `tags` shard.
+# A flow no pattern names lands in `rest`. Unset runs everything.
+#
 # Required env: CI_ACCESS_TOKEN, CI_REFRESH_TOKEN, CI_EXPIRES_IN_MS
 # Writes: $HOME/maestro-reports/*.xml (JUnit, one per flow), $HOME/maestro-debug/<flow>/
 
@@ -28,6 +33,8 @@ AVD_NAME="test" # android-emulator-runner's AVD
 REPORTS="$HOME/maestro-reports"
 DEBUG="$HOME/maestro-debug"
 EMULATOR_RESTARTS_LEFT=1
+TAGS_FLOWS='^flows/(study/0[46]|settings/05|word_manager/(09|10))_'
+WORDS_FLOWS='^flows/(import/|study/02_)'
 
 setup_app() {
   adb install -r composeApp/build/outputs/apk/debug/*.apk || return 1
@@ -99,6 +106,13 @@ run_flow() { # <flow> <name>
 setup_app || exit 1
 
 mapfile -t FLOWS < <(sed -n '/^ *flowsOrder:/,$ s|^ *- \(flows/.*\.yaml\) *$|\1|p' maestro/config.yaml)
+case "${MAESTRO_SHARD:-all}" in
+  all) ;;
+  tags) mapfile -t FLOWS < <(printf '%s\n' "${FLOWS[@]}" | grep -E "$TAGS_FLOWS") ;;
+  words) mapfile -t FLOWS < <(printf '%s\n' "${FLOWS[@]}" | grep -E "$WORDS_FLOWS") ;;
+  rest) mapfile -t FLOWS < <(printf '%s\n' "${FLOWS[@]}" | grep -vE "$TAGS_FLOWS|$WORDS_FLOWS") ;;
+  *) echo "::error::Unknown MAESTRO_SHARD '$MAESTRO_SHARD'"; exit 1 ;;
+esac
 [ "${#FLOWS[@]}" -gt 0 ] || { echo "::error::No flows found in maestro/config.yaml flowsOrder"; exit 1; }
 
 mkdir -p "$REPORTS" "$DEBUG"

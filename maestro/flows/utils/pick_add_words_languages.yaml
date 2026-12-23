@@ -2,9 +2,12 @@
 # guess a pair (no words yet and nothing added before). Does nothing otherwise.
 appId: com.alirezaiyan.vokab
 ---
+# Read which page opened: the language question, or a label only the typing, file, photo or AI
+# page has. `when: visible` on the question alone waits 7 s before deciding it isn't there.
+- copyTextFrom: "What language are your words in\\?|Translation|Choose a file|Choose from gallery|What do you want to learn\\?"
 - runFlow:
     when:
-      visible: "What language are your words in?"
+      true: "${maestro.copiedText == 'What language are your words in?'}"
     commands:
       - tapOn: "German"
       - extendedWaitUntil:

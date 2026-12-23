@@ -20,7 +20,7 @@ tags:
 # Word only, no translation.
 - tapOn: "Word"
 - waitForAnimationToEnd
-- eraseText: 50
+- eraseText: 1
 - inputText: "TestValidation"
 - tapOn: "Add Word"
 - assertNotVisible: "Added this session"

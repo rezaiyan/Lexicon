@@ -32,17 +32,11 @@ env:
   FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
 
 jobs:
-  maestro:
-    name: Maestro UI Tests
+  build:
+    name: Build debug APK
     runs-on: ubuntu-latest
-    # Every Maestro run signs in as the same backend CI account; two suites at once edit the
-    # same words and tags. Shared with the release gate in ci.yml so runs queue instead of overlapping.
-    concurrency:
-      group: maestro-ci-account
-      cancel-in-progress: false
-    timeout-minutes: 75
+    timeout-minutes: 30
     permissions:
-      checks: write
       contents: read
 
     steps:
@@ -73,6 +67,41 @@ jobs:
 
       - name: Build Android APK
         run: ./gradlew composeApp:assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: composeApp/build/outputs/apk/debug/*.apk
+          retention-days: 1
+
+  maestro:
+    needs: build
+    name: Maestro UI Tests (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [tags, words, rest] # what each runs: scripts/ci-maestro.sh
+    # Every Maestro run signs in as the same backend CI account, and the same shard twice at once
+    # deletes its own test tags. Shared with the release gate in ci.yml so runs queue instead of overlapping.
+    concurrency:
+      group: maestro-ci-account-${{ matrix.shard }}
+      cancel-in-progress: false
+    timeout-minutes: 40
+    permissions:
+      checks: write
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: debug-apk
+          path: composeApp/build/outputs/apk/debug/
 
       - name: Install Maestro CLI
         run: |
@@ -115,6 +144,7 @@ jobs:
       - name: Run Maestro tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
+          MAESTRO_SHARD: ${{ matrix.shard }}
           CI_ACCESS_TOKEN: ${{ steps.ci-auth.outputs.access_token }}
           CI_REFRESH_TOKEN: ${{ steps.ci-auth.outputs.refresh_token }}
           CI_EXPIRES_IN_MS: ${{ steps.ci-auth.outputs.expires_in }}
@@ -134,13 +164,13 @@ jobs:
         uses: mikepenz/action-junit-report@v5
         with:
           report_paths: ~/maestro-reports/*.xml
-          check_name: Maestro Test Results (on demand)
+          check_name: Maestro Test Results (on demand) - ${{ matrix.shard }}
 
       - name: Upload Maestro artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-artifacts
+          name: maestro-artifacts-${{ matrix.shard }}
           path: |
             ~/maestro-reports/
             ~/maestro-debug/

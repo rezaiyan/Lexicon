@@ -10,6 +10,6 @@ appId: com.alirezaiyan.vokab
     commands:
       - tapOn: "Tag name"
       - waitForAnimationToEnd
-      - eraseText: 50
+      - eraseText: 35
       - inputText: "${NAME}"
       - assertVisible: "${NAME}"

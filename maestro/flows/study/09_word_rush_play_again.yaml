@@ -25,18 +25,17 @@ tags:
     visible: "Score"
     timeout: 8000
 
-# Answer all 10 questions by tapping the first option repeatedly.
+# Answer up to 10 questions by tapping the first option; wrong answers can end the game
+# sooner, and the score is gone then.
 - repeat:
     times: 10
+    while:
+      visible: "Score"
     commands:
       - tapOn:
           point: "50%,68%"
           optional: true
       - waitForAnimationToEnd
-      - extendedWaitUntil:
-          visible: "Score"
-          timeout: 8000
-          optional: true
 
 # Wait for Game Over screen.
 - extendedWaitUntil:
