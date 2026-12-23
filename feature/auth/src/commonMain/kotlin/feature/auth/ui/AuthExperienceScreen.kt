@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,7 +50,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.heading
@@ -308,57 +310,67 @@ private fun LogoSection(visible: Boolean) {
                 fontSize = 44.sp,
                 fontWeight = FontWeight.Black,
                 letterSpacing = 2.5.sp,
-                color = if (isDarkBackground()) AppColors.accentLavender else AppColors.brandInk,
+                color = inkColor(),
             ),
         )
     }
 }
 
+/** The name and links: dark enough for the tinted backdrop in both themes. */
+@Composable
+private fun inkColor(): Color = if (isDarkBackground()) AppColors.accentLavender else AppColors.brandInk
+
 @Composable
 private fun isDarkBackground(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
-/** Soft brand gradient with two blurred light blobs; deep-purple variant in dark theme. */
+/** The app's plain background: the logo's colours glow behind it, and its wave crosses the screen below. */
 @Composable
 private fun LoginBackdrop() {
     val dark = isDarkBackground()
-    val stops = if (dark) {
-        listOf(
-            MaterialTheme.colorScheme.background,
-            AppColors.primary.copy(alpha = 0.18f).compositeOver(MaterialTheme.colorScheme.background),
-            AppColors.primary.copy(alpha = 0.35f).compositeOver(MaterialTheme.colorScheme.background),
-        )
-    } else {
-        listOf(AppColors.loginGradientTop, AppColors.loginGradientMiddle, AppColors.loginGradientBottom)
-    }
+    val strength = if (dark) 1.5f else 1f
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colorStops = arrayOf(0f to stops[0], 0.55f to stops[1], 1f to stops[2])
-                )
-            )
+            .background(MaterialTheme.colorScheme.background)
             .drawBehind {
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(AppColors.primary.copy(alpha = 0.35f), Color.Transparent),
-                        center = Offset(size.width * 0.05f, size.height * 0.1f),
-                        radius = size.width * 0.5f,
-                    ),
-                    radius = size.width * 0.5f,
-                    center = Offset(size.width * 0.05f, size.height * 0.1f),
+                val glow = size.minDimension
+                drawGlow(
+                    AppColors.logoViolet.copy(alpha = 0.26f * strength),
+                    center = Offset(size.width * 0.5f, size.height * 0.36f),
+                    radius = glow * 0.75f,
                 )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = if (dark) 0.08f else 0.7f), Color.Transparent),
-                        center = Offset(size.width * 0.95f, size.height * 0.65f),
-                        radius = size.width * 0.55f,
-                    ),
-                    radius = size.width * 0.55f,
-                    center = Offset(size.width * 0.95f, size.height * 0.65f),
+                drawGlow(
+                    AppColors.logoOrange.copy(alpha = 0.16f),
+                    center = Offset(size.width * 0.5f - glow * 0.13f, size.height * 0.41f),
+                    radius = glow * 0.38f,
                 )
+                val wash = Brush.linearGradient(
+                    0f to AppColors.logoOrange.copy(alpha = 0.12f),
+                    0.45f to AppColors.logoViolet.copy(alpha = 0.1f * strength),
+                    1f to AppColors.logoIndigo.copy(alpha = 0.14f * strength),
+                    start = Offset(0f, size.height),
+                    end = Offset(size.width, size.height * 0.5f),
+                )
+                drawPath(wave(top = 0.6f), wash)
+                drawPath(wave(top = 0.7f), wash)
             }
     )
+}
+
+private fun DrawScope.drawGlow(color: Color, center: Offset, radius: Float) {
+    drawCircle(Brush.radialGradient(listOf(color, Color.Transparent), center, radius), radius, center)
+}
+
+/** Everything under the logo's rising wave; [top] is its middle, as a fraction of the height. */
+private fun DrawScope.wave(top: Float) = Path().apply {
+    val middle = size.height * top
+    val rise = size.height * 0.06f
+    val bend = rise * 1.6f
+    moveTo(0f, middle + rise)
+    cubicTo(size.width * 0.37f, middle + bend, size.width * 0.63f, middle - bend, size.width, middle - rise)
+    lineTo(size.width, size.height)
+    lineTo(0f, size.height)
+    close()
 }
 
 private val LogoTileSize = 96.dp
@@ -447,6 +459,7 @@ private fun PasskeyButton(onClick: () -> Unit, isLoading: Boolean, enabled: Bool
         modifier = Modifier
             .fillMaxWidth()
             .height(Theme.dimensions.buttonHeight),
+        colors = ButtonDefaults.textButtonColors(contentColor = inkColor()),
     ) {
         if (isLoading) {
             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -480,7 +493,7 @@ private fun LegalLink(text: String, url: String) {
         text = text,
         style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.Medium,
-        color = if (isDarkBackground()) AppColors.accentLavender else AppColors.brandInk,
+        color = inkColor(),
         textDecoration = TextDecoration.Underline,
         modifier = Modifier
             .clickable { openUrl(url) }

@@ -28,10 +28,10 @@ object AppColors {
     val accentPink = Color(0xFFEC4899)
     val accentIndigo = Color(0xFF818CF8)
 
-    // Login screen — light-theme backdrop gradient (top → middle → bottom) and brand ink
-    val loginGradientTop = Color(0xFFF3E4F6)
-    val loginGradientMiddle = Color(0xFFEBC6EC)
-    val loginGradientBottom = Color(0xFFD3AEF5)
+    // The logo's colours, used behind it on the sign-in screen, and brand ink
+    val logoOrange = Color(0xFFFF9E57)
+    val logoViolet = Color(0xFF8A4BEE)
+    val logoIndigo = Color(0xFF5526D0)
     val brandInk = Color(0xFF3F24A8)
 
 }
