@@ -1,8 +1,7 @@
 <resources>
     <!-- App Info -->
-    <string name="app_name">LEXICON</string>
+    <string name="app_name">HAMAVA</string>
     <string name="app_tagline">استاد واژگان خود شوید</string>
-    <string name="app_description">Lexicon - برنامه یادگیری واژگان</string>
     <string name="version">نسخه %1$d</string>
     
     <!-- Time-based Greetings -->
@@ -34,9 +33,9 @@
     <string name="delete_account_message">آیا مطمئنید که می‌خواهید حساب خود را حذف کنید؟ این عمل قابل بازگشت نیست. تمام اطلاعات شما به طور دائمی حذف خواهد شد.</string>
     <string name="delete_account_confirm">حذف</string>
     <string name="profile_picture">عکس پروفایل</string>
-    <string name="sign_in_to_vokab">ورود به Lexicon</string>
+    <string name="sign_in_to_vokab">ورود به هم‌آوا</string>
     <string name="sign_in_description">وارد شوید تا ویژگی‌های مبتنی بر هوش مصنوعی را باز کنید:\n• استخراج واژگان از تصاویر\n• دریافت بینش‌های روزانه</string>
-    <string name="offline_usage_info">می‌توانید Lexicon را بدون ورود به سیستم آفلاین استفاده کنید، اما ویژگی‌های هوش مصنوعی نیاز به حساب دارند.</string>
+    <string name="offline_usage_info">می‌توانید هم‌آوا را بدون ورود به سیستم آفلاین استفاده کنید، اما ویژگی‌های هوش مصنوعی نیاز به حساب دارند.</string>
     <string name="premium_member">عضو پریمیوم</string>
     <string name="trial_active">آزمایش فعال</string>
     <string name="free_plan">پلن رایگان</string>
@@ -300,7 +299,6 @@
     <string name="feature_ad_free_desc">بدون حواس‌پرتی روی یادگیری تمرکز کنید!</string>
     <string name="feature_basic_vocabulary_lists">فهرست‌های واژگان پایه</string>
     <string name="features">ویژگی‌ها</string>
-    <string name="vokab_pro">Lexicon Pro</string>
     <string name="subscription_active">فعال</string>
     <string name="subscription_cancelling">به‌زودی منقضی می‌شود</string>
     <string name="subscription_access_until">دسترسی تا: %1$s</string>
@@ -412,7 +410,7 @@
     <string name="onboarding_daily_goal_title2">در روز؟</string>
     <string name="onboarding_daily_goal_subtitle">یک هدف روزانه تعیین کنید که با برنامه شما مناسب باشد. می‌توانید این را هر زمان در تنظیمات تغییر دهید.</string>
     <string name="onboarding_words_per_day">کلمه/روز</string>
-    <string name="login_required_title">به Lexicon خوش آمدید</string>
+    <string name="login_required_title">به هم‌آوا خوش آمدید</string>
     <string name="login_required_subtitle">برای شروع یادگیری واژگان وارد شوید</string>
     <string name="sign_in_google">ورود با گوگل</string>
     <string name="sign_in_apple">ورود با اپل</string>
@@ -625,7 +623,7 @@
     <string name="support_yesterday">دیروز</string>
     <string name="support_jump_to_latest">رفتن به آخرین پیام</string>
     <string name="support_sent">ارسال شد</string>
-    <string name="support_team_name">تیم Lexicon</string>
+    <string name="support_team_name">تیم هم‌آوا</string>
     <string name="support_chars_left">%1$d نویسه باقی مانده</string>
     <string name="support_not_sent">ارسال نشد</string>
     <string name="support_unread_reply">پاسخ جدید از پشتیبانی</string>
@@ -636,7 +634,7 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">برنامه‌های متصل</string>
-    <string name="connected_apps_sheet_subtitle">این برنامه‌های هوش مصنوعی می‌توانند از واژه‌های Lexicon تو استفاده کنند. هر کدام را که دیگر استفاده نمی‌کنی قطع کن.</string>
+    <string name="connected_apps_sheet_subtitle">این برنامه‌های هوش مصنوعی می‌توانند از واژه‌های تو در هم‌آوا استفاده کنند. هر کدام را که دیگر استفاده نمی‌کنی قطع کن.</string>
     <string name="connected_apps_empty">هیچ برنامه‌ای متصل نیست.</string>
     <string name="connected_app_access_read_words">دیدن واژه‌ها</string>
     <string name="connected_app_access_add_words">افزودن واژه</string>
@@ -693,7 +691,7 @@
 
     <!-- Passkeys -->
     <string name="passkeys">کلیدهای عبور</string>
-    <string name="passkeys_sheet_subtitle">بدون Google یا Apple وارد Lexicon شوید. مدیر رمز عبور شما کلید عبور را نگه می‌دارد.</string>
+    <string name="passkeys_sheet_subtitle">بدون Google یا Apple وارد هم‌آوا شوید. مدیر رمز عبور شما کلید عبور را نگه می‌دارد.</string>
     <string name="passkeys_empty">هنوز کلید عبوری ندارید.</string>
     <string name="passkey_create">ساخت کلید عبور</string>
     <string name="passkey_title">کلید عبور</string>
@@ -709,7 +707,7 @@
     <string name="passkey_none_on_device">هنوز کلید عبوری روی این دستگاه نیست.</string>
     <string name="passkey_removed">این کلید عبور از حساب شما حذف شده است.</string>
     <string name="server_status_offline">آفلاین هستید</string>
-    <string name="server_status_unavailable">سرور Lexicon در دسترس نیست</string>
+    <string name="server_status_unavailable">سرور هم‌آوا در دسترس نیست</string>
     <string name="server_status_works_offline">واژه‌ها و مرورها کار می‌کنند. همگام‌سازی و هوش مصنوعی خودکار برمی‌گردند.</string>
     <string name="server_status_retry">تلاش دوباره</string>
     <string name="study_today_progress">%1$d / %2$d واژه امروز</string>
@@ -847,7 +845,7 @@
     <string name="failed_to_delete_words">حذف واژه‌ها ناموفق بود</string>
     <string name="no_words_to_share">واژه‌ای برای اشتراک‌گذاری نیست</string>
     <string name="failed_to_share_words">اشتراک‌گذاری واژه‌ها ناموفق بود</string>
-    <string name="share_title_format">Lexicon - %1$d واژه</string>
+    <string name="share_title_format">هم‌آوا - %1$d واژه</string>
     <string name="sort_newest">جدیدترین</string>
     <string name="sort_oldest">قدیمی‌ترین</string>
     <string name="sort_newest_first">جدیدترین اول</string>
@@ -1056,7 +1054,7 @@
     <string name="listening_stat_minutes">دقیقه</string>
     <string name="listening_error_title">واژه‌هایت بارگیری نشدند</string>
     <string name="listening_retry">دوباره امتحان کن</string>
-    <string name="add_words_problem_premium">این قابلیت به Lexicon پریمیوم نیاز دارد. ممکن است اشتراکت تمام شده باشد.</string>
+    <string name="add_words_problem_premium">این قابلیت به هم‌آوا پریمیوم نیاز دارد. ممکن است اشتراکت تمام شده باشد.</string>
     <string name="add_words_problem_rate_limited">در مدت کوتاهی درخواست‌های زیادی فرستادی. لطفاً چند دقیقهٔ دیگر دوباره امتحان کن.</string>
     <string name="add_words_problem_file_too_large">این فایل خیلی بزرگ است. آن را به فایل‌های کوچک‌تر از 1 MB تقسیم کن.</string>
     <string name="add_words_problem_unsupported_file">این فایل متنی نیست. یک فایل .txt، .csv یا .tsv انتخاب کن.</string>
@@ -1217,7 +1215,7 @@
     <string name="conversation_download_action">دانلود</string>
     <string name="conversation_downloading">در حال دانلود… %1$d%</string>
     <string name="conversation_download_failed">دانلود ناموفق بود. اتصالت را بررسی کن و دوباره امتحان کن.</string>
-    <string name="conversation_mic_denied">Lexicon برای شنیدن صدایت به میکروفون نیاز دارد. در تنظیمات اجازه بده.</string>
+    <string name="conversation_mic_denied">هم‌آوا برای شنیدن صدایت به میکروفون نیاز دارد. در تنظیمات اجازه بده.</string>
     <string name="conversation_start">شروع گفتگو</string>
     <string name="conversation_starting">در حال آماده کردن هم‌صحبتت…</string>
     <string name="conversation_partner_thinking">در حال فکر کردن…</string>
@@ -1361,7 +1359,7 @@
         <item quantity="other">%1$d روز پشت سر هم</item>
     </plurals>
     <string name="first_run_title">در دو دقیقهٔ آینده ۵ واژه یاد بگیر</string>
-    <string name="first_run_subtitle">نیازی به حساب نیست. Lexicon هر واژه را درست پیش از فراموشی برمی‌گرداند.</string>
+    <string name="first_run_subtitle">نیازی به حساب نیست. هم‌آوا هر واژه را درست پیش از فراموشی برمی‌گرداند.</string>
     <string name="first_run_start">شروع</string>
     <string name="first_run_have_account">حساب دارم</string>
     <string name="first_run_words_title">اولین</string>
@@ -1392,7 +1390,7 @@
     <string name="streak_day_covered">یک روز را از دست دادید. هفته‌ای یک روز، زنجیره‌ی شما را قطع نمی‌کند.</string>
     <string name="reminder_time_title">زمان یادآوری</string>
     <string name="reminder_time_auto">خودکار</string>
-    <string name="reminder_time_auto_hint">لکسیکون ساعتی را انتخاب می‌کند که معمولاً مطالعه می‌کنید.</string>
+    <string name="reminder_time_auto_hint">هم‌آوا ساعتی را انتخاب می‌کند که معمولاً مطالعه می‌کنید.</string>
     <string name="reminder_time_hint">حدود ساعت %1$s، در روزهایی که واژه‌ای منتظر شماست.</string>
     <string name="reminder_time_pick">انتخاب زمان یادآوری</string>
     <string name="celebrations_title">نقاط عطف و مرور هفته</string>
@@ -1407,7 +1405,7 @@
     <string name="recap_hardest">سخت‌ترین واژه‌ای که از پس آن برآمدید</string>
     <string name="recap_page">کارت %1$d از %2$d</string>
     <string name="widget_hint">برای دیدن معنی ضربه بزنید</string>
-    <string name="widget_empty">لکسیکون را باز کنید و اولین واژه‌ها را اضافه کنید</string>
+    <string name="widget_empty">هم‌آوا را باز کنید و اولین واژه‌ها را اضافه کنید</string>
     <string name="weekday_1">دوشنبه</string>
     <string name="weekday_2">سه‌شنبه</string>
     <string name="weekday_3">چهارشنبه</string>
@@ -1433,7 +1431,7 @@
     <string name="share_list_title">اشتراک‌گذاری این فهرست</string>
     <string name="share_list_body">هر کسی که پیوند را داشته باشد این واژه‌ها و ترجمه‌هایشان را می‌بیند. یادداشت‌ها، پیشرفت و نام شما خصوصی می‌ماند.</string>
     <string name="share_list_refresh">واژه‌هایی که پس از آن افزوده‌اید، با اشتراک‌گذاری دوباره نمایش داده می‌شوند.</string>
-    <string name="share_list_message">%1$s: فهرست واژه برای یادگیری با Lexicon</string>
+    <string name="share_list_message">%1$s: فهرست واژه برای یادگیری با هم‌آوا</string>
     <string name="share_link">اشتراک‌گذاری پیوند</string>
     <string name="copy_link">کپی پیوند</string>
     <string name="link_copied">پیوند کپی شد</string>
@@ -1449,6 +1447,6 @@
     <string name="invite_body">پیوند خود را برای یک دوست بفرستید. پس از نخستین مرور او، هر دو %1$d اعتبار هوش مصنوعی می‌گیرید.</string>
     <string name="invite_status">پیوسته: %1$d. پاداش‌گرفته: %2$d.</string>
     <string name="invite_limit">همهٔ اعتبارهای دعوت را گرفته‌اید. دوستان هنوز می‌توانند بپیوندند.</string>
-    <string name="invite_message">با من در Lexicon واژه یاد بگیرید. پس از نخستین مرور شما، هر دو %1$d اعتبار هوش مصنوعی می‌گیریم.</string>
+    <string name="invite_message">با من در هم‌آوا واژه یاد بگیرید. پس از نخستین مرور شما، هر دو %1$d اعتبار هوش مصنوعی می‌گیریم.</string>
     <string name="invite_accepted">دعوت پذیرفته شد. پس از نخستین مرور شما، هر دو اعتبار هوش مصنوعی می‌گیرید.</string>
 </resources>

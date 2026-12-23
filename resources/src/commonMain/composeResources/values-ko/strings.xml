@@ -1,8 +1,7 @@
 <resources>
     <!-- App Info -->
-    <string name="app_name">LEXICON</string>
+    <string name="app_name">HAMAVA</string>
     <string name="app_tagline">어휘력을 키워보세요</string>
-    <string name="app_description">Lexicon - 어휘 학습 앱</string>
     <string name="version">버전 %1$d</string>
 
     <!-- Time-based Greetings -->
@@ -67,7 +66,7 @@
     <string name="delete_account_message">정말로 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다. 모든 데이터가 영구적으로 삭제됩니다.</string>
     <string name="delete_account_confirm">삭제</string>
     <string name="profile_picture">프로필 사진</string>
-    <string name="sign_in_to_vokab">Lexicon에 로그인</string>
+    <string name="sign_in_to_vokab">Hamava에 로그인</string>
     <string name="sign_in_description">로그인하여 AI 기능을 이용하세요:\n• 이미지에서 어휘 추출\n• 매일 인사이트 받기</string>
     <string name="offline_usage_info">로그인 없이 오프라인으로 사용할 수 있지만, AI 기능은 계정이 필요합니다.</string>
     <string name="premium_member">프리미엄 회원</string>
@@ -283,7 +282,7 @@
     <string name="no_words_selected">삭제할 단어를 선택하세요</string>
     <string name="no_words_to_share">공유할 단어가 없습니다</string>
     <string name="failed_to_share_words">단어 공유에 실패했습니다</string>
-    <string name="share_title_format">Lexicon - %1$d개 단어</string>
+    <string name="share_title_format">Hamava - %1$d개 단어</string>
 
     <!-- Word Manager Sort & Filter -->
     <string name="sort_newest">최신순</string>
@@ -426,7 +425,6 @@
     <string name="feature_ad_free_desc">방해 없이 학습에 집중하세요!</string>
     <string name="feature_basic_vocabulary_lists">기본 어휘 목록</string>
     <string name="features">기능</string>
-    <string name="vokab_pro">Lexicon Pro</string>
     <string name="terms_of_use">이용약관</string>
     <string name="privacy_policy">개인정보 처리방침</string>
 
@@ -515,7 +513,7 @@
     <string name="onboarding_daily_goal_title2">학습할까요?</string>
     <string name="onboarding_daily_goal_subtitle">일정에 맞는 일일 목표를 설정하세요. 설정에서 언제든지 변경할 수 있습니다.</string>
     <string name="onboarding_words_per_day">단어/일</string>
-    <string name="login_required_title">Lexicon에 오신 것을 환영합니다</string>
+    <string name="login_required_title">Hamava에 오신 것을 환영합니다</string>
     <string name="login_required_subtitle">로그인하여 어휘 학습을 시작하세요</string>
     <string name="sign_in_google">Google로 로그인</string>
     <string name="sign_in_apple">Apple로 로그인</string>
@@ -743,7 +741,7 @@
     <string name="support_yesterday">어제</string>
     <string name="support_jump_to_latest">최신 메시지로 이동</string>
     <string name="support_sent">전송됨</string>
-    <string name="support_team_name">Lexicon 팀</string>
+    <string name="support_team_name">Hamava 팀</string>
     <string name="support_chars_left">%1$d자 남음</string>
     <string name="support_not_sent">전송되지 않음</string>
     <string name="support_unread_reply">지원팀의 새 답장</string>
@@ -754,7 +752,7 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">연결된 앱</string>
-    <string name="connected_apps_sheet_subtitle">이 AI 앱들은 내 Lexicon 단어를 사용할 수 있어요. 더 이상 쓰지 않는 앱은 연결을 해제하세요.</string>
+    <string name="connected_apps_sheet_subtitle">이 AI 앱들은 내 Hamava 단어를 사용할 수 있어요. 더 이상 쓰지 않는 앱은 연결을 해제하세요.</string>
     <string name="connected_apps_empty">연결된 앱이 없어요.</string>
     <string name="connected_app_access_read_words">단어 보기</string>
     <string name="connected_app_access_add_words">단어 추가</string>
@@ -810,7 +808,7 @@
 
     <!-- Passkeys -->
     <string name="passkeys">패스키</string>
-    <string name="passkeys_sheet_subtitle">Google이나 Apple 없이 Lexicon에 로그인하세요. 패스키는 비밀번호 관리자에 저장됩니다.</string>
+    <string name="passkeys_sheet_subtitle">Google이나 Apple 없이 Hamava에 로그인하세요. 패스키는 비밀번호 관리자에 저장됩니다.</string>
     <string name="passkeys_empty">아직 패스키가 없습니다.</string>
     <string name="passkey_create">패스키 만들기</string>
     <string name="passkey_title">패스키</string>
@@ -826,7 +824,7 @@
     <string name="passkey_none_on_device">이 기기에는 아직 패스키가 없습니다.</string>
     <string name="passkey_removed">이 패스키는 계정에서 삭제되었습니다.</string>
     <string name="server_status_offline">오프라인 상태입니다</string>
-    <string name="server_status_unavailable">Lexicon 서버에 연결할 수 없습니다</string>
+    <string name="server_status_unavailable">Hamava 서버에 연결할 수 없습니다</string>
     <string name="server_status_works_offline">단어와 복습은 그대로 사용 가능. 동기화와 AI는 자동으로 재개됩니다.</string>
     <string name="server_status_retry">다시 시도</string>
     <string name="study_today_progress">오늘 %1$d / %2$d 단어</string>
@@ -1064,7 +1062,7 @@
     <string name="listening_stat_minutes">분</string>
     <string name="listening_error_title">단어를 불러오지 못했어요</string>
     <string name="listening_retry">다시 시도</string>
-    <string name="add_words_problem_premium">Lexicon 프리미엄이 필요해요. 구독이 끝났을 수 있어요.</string>
+    <string name="add_words_problem_premium">Hamava 프리미엄이 필요해요. 구독이 끝났을 수 있어요.</string>
     <string name="add_words_problem_rate_limited">짧은 시간에 요청이 너무 많았어요. 몇 분 후에 다시 시도해 주세요.</string>
     <string name="add_words_problem_file_too_large">파일이 너무 커요. 1 MB 이하의 파일로 나눠 주세요.</string>
     <string name="add_words_problem_unsupported_file">텍스트 파일이 아니에요. .txt, .csv 또는 .tsv 파일을 선택하세요.</string>
@@ -1220,7 +1218,7 @@
     <string name="conversation_download_action">다운로드</string>
     <string name="conversation_downloading">다운로드 중… %1$d%</string>
     <string name="conversation_download_failed">다운로드에 실패했어요. 연결을 확인하고 다시 시도해 주세요.</string>
-    <string name="conversation_mic_denied">Lexicon이 말을 들으려면 마이크가 필요해요. 설정에서 허용해 주세요.</string>
+    <string name="conversation_mic_denied">Hamava가 말을 들으려면 마이크가 필요해요. 설정에서 허용해 주세요.</string>
     <string name="conversation_start">말하기 시작</string>
     <string name="conversation_starting">파트너를 준비하는 중…</string>
     <string name="conversation_partner_thinking">생각 중…</string>
@@ -1350,7 +1348,7 @@
         <item quantity="other">%1$d일 연속</item>
     </plurals>
     <string name="first_run_title">앞으로 2분 동안 단어 5개를 배워요</string>
-    <string name="first_run_subtitle">계정이 필요 없어요. Lexicon이 잊기 직전에 단어를 다시 보여 줘요.</string>
+    <string name="first_run_subtitle">계정이 필요 없어요. Hamava가 잊기 직전에 단어를 다시 보여 줘요.</string>
     <string name="first_run_start">시작</string>
     <string name="first_run_have_account">계정이 있어요</string>
     <string name="first_run_words_title">나의 첫</string>
@@ -1379,7 +1377,7 @@
     <string name="streak_day_covered">하루를 쉬었어요. 일주일에 하루는 연속 기록이 끊기지 않아요.</string>
     <string name="reminder_time_title">알림 시간</string>
     <string name="reminder_time_auto">자동</string>
-    <string name="reminder_time_auto_hint">평소 공부하는 시간을 Lexicon이 골라요.</string>
+    <string name="reminder_time_auto_hint">평소 공부하는 시간을 Hamava가 골라요.</string>
     <string name="reminder_time_hint">단어가 기다리는 날 %1$s쯤.</string>
     <string name="reminder_time_pick">알림 시간 정하기</string>
     <string name="celebrations_title">이정표와 주간 요약</string>
@@ -1394,7 +1392,7 @@
     <string name="recap_hardest">이겨 낸 가장 어려운 단어</string>
     <string name="recap_page">카드 %1$d / %2$d</string>
     <string name="widget_hint">눌러서 뜻 보기</string>
-    <string name="widget_empty">Lexicon을 열고 첫 단어를 추가하세요</string>
+    <string name="widget_empty">Hamava를 열고 첫 단어를 추가하세요</string>
     <string name="weekday_1">월요일</string>
     <string name="weekday_2">화요일</string>
     <string name="weekday_3">수요일</string>
@@ -1417,7 +1415,7 @@
     <string name="share_list_title">이 목록 공유</string>
     <string name="share_list_body">링크가 있는 사람은 단어와 뜻을 볼 수 있어요. 메모, 진도, 이름은 공개되지 않아요.</string>
     <string name="share_list_refresh">그 뒤에 추가한 단어는 다시 공유하면 보여요.</string>
-    <string name="share_list_message">%1$s: Lexicon으로 배우는 단어 목록</string>
+    <string name="share_list_message">%1$s: Hamava로 배우는 단어 목록</string>
     <string name="share_link">링크 공유</string>
     <string name="copy_link">링크 복사</string>
     <string name="link_copied">링크를 복사했어요</string>
@@ -1433,6 +1431,6 @@
     <string name="invite_body">친구에게 링크를 보내세요. 친구가 첫 복습을 마치면 둘 다 AI 크레딧 %1$d개를 받아요.</string>
     <string name="invite_status">가입 %1$d명, 보상 %2$d명</string>
     <string name="invite_limit">초대로 받을 수 있는 크레딧을 모두 받았어요. 친구는 계속 가입할 수 있어요.</string>
-    <string name="invite_message">Lexicon에서 같이 단어를 배워요. 첫 복습을 마치면 둘 다 AI 크레딧 %1$d개를 받아요.</string>
+    <string name="invite_message">Hamava에서 같이 단어를 배워요. 첫 복습을 마치면 둘 다 AI 크레딧 %1$d개를 받아요.</string>
     <string name="invite_accepted">초대를 수락했어요. 첫 복습을 마치면 둘 다 AI 크레딧을 받아요.</string>
 </resources>

@@ -1,8 +1,7 @@
 <resources>
     <!-- App Info -->
-    <string name="app_name">LEXICON</string>
+    <string name="app_name">HAMAVA</string>
     <string name="app_tagline">Meistere dein Vokabular</string>
-    <string name="app_description">Lexicon - Vokabellern-App</string>
     <string name="version">Version %1$d</string>
     
     <!-- Time-based Greetings -->
@@ -35,9 +34,9 @@
     <string name="delete_account_message">Möchtest du dein Konto wirklich löschen? Das kann nicht rückgängig gemacht werden. Alle deine Daten werden dauerhaft gelöscht.</string>
     <string name="delete_account_confirm">Löschen</string>
     <string name="profile_picture">Profilbild</string>
-    <string name="sign_in_to_vokab">Bei Lexicon anmelden</string>
+    <string name="sign_in_to_vokab">Bei Hamava anmelden</string>
     <string name="sign_in_description">Melde dich an, um KI-Funktionen freizuschalten:\n• Vokabeln aus Bildern extrahieren\n• Tägliche Einblicke erhalten</string>
-    <string name="offline_usage_info">Du kannst Lexicon offline ohne Anmeldung nutzen, aber KI-Funktionen brauchen ein Konto.</string>
+    <string name="offline_usage_info">Du kannst Hamava offline ohne Anmeldung nutzen, aber KI-Funktionen brauchen ein Konto.</string>
     <string name="premium_member">Premium-Mitglied</string>
     <string name="trial_active">Testversion aktiv</string>
     <string name="free_plan">Kostenloser Plan</string>
@@ -301,7 +300,6 @@
     <string name="feature_ad_free_desc">Konzentriere dich aufs Lernen ohne Ablenkungen!</string>
     <string name="feature_basic_vocabulary_lists">Grundlegende Vokabellisten</string>
     <string name="features">Funktionen</string>
-    <string name="vokab_pro">Lexicon Pro</string>
     <string name="subscription_active">Aktiv</string>
     <string name="subscription_cancelling">Läuft bald ab</string>
     <string name="subscription_access_until">Zugang bis: %1$s</string>
@@ -413,7 +411,7 @@
     <string name="onboarding_daily_goal_title2">pro Tag?</string>
     <string name="onboarding_daily_goal_subtitle">Setze ein Tagesziel, das zu deinem Zeitplan passt. Du kannst dies jederzeit in den Einstellungen ändern.</string>
     <string name="onboarding_words_per_day">Wörter/Tag</string>
-    <string name="login_required_title">Willkommen bei Lexicon</string>
+    <string name="login_required_title">Willkommen bei Hamava</string>
     <string name="login_required_subtitle">Melde dich an, um Vokabeln zu lernen</string>
     <string name="sign_in_google">Mit Google anmelden</string>
     <string name="sign_in_apple">Mit Apple anmelden</string>
@@ -626,7 +624,7 @@
     <string name="support_yesterday">Gestern</string>
     <string name="support_jump_to_latest">Zur neuesten Nachricht</string>
     <string name="support_sent">Gesendet</string>
-    <string name="support_team_name">Lexicon-Team</string>
+    <string name="support_team_name">Hamava-Team</string>
     <string name="support_chars_left">Noch %1$d Zeichen</string>
     <string name="support_not_sent">Nicht gesendet</string>
     <string name="support_unread_reply">Neue Antwort vom Support</string>
@@ -637,7 +635,7 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">Verbundene Apps</string>
-    <string name="connected_apps_sheet_subtitle">Diese KI-Apps können deine Lexicon-Wörter nutzen. Trenne alle, die du nicht mehr verwendest.</string>
+    <string name="connected_apps_sheet_subtitle">Diese KI-Apps können deine Hamava-Wörter nutzen. Trenne alle, die du nicht mehr verwendest.</string>
     <string name="connected_apps_empty">Keine Apps verbunden.</string>
     <string name="connected_app_access_read_words">Wörter sehen</string>
     <string name="connected_app_access_add_words">Wörter hinzufügen</string>
@@ -694,7 +692,7 @@
 
     <!-- Passkeys -->
     <string name="passkeys">Passkeys</string>
-    <string name="passkeys_sheet_subtitle">Melde dich ohne Google oder Apple bei Lexicon an. Dein Passwortmanager bewahrt den Passkey auf.</string>
+    <string name="passkeys_sheet_subtitle">Melde dich ohne Google oder Apple bei Hamava an. Dein Passwortmanager bewahrt den Passkey auf.</string>
     <string name="passkeys_empty">Noch keine Passkeys.</string>
     <string name="passkey_create">Passkey erstellen</string>
     <string name="passkey_title">Passkey</string>
@@ -710,7 +708,7 @@
     <string name="passkey_none_on_device">Auf diesem Gerät gibt es noch keinen Passkey.</string>
     <string name="passkey_removed">Dieser Passkey wurde aus deinem Konto entfernt.</string>
     <string name="server_status_offline">Du bist offline</string>
-    <string name="server_status_unavailable">Lexicon-Server nicht erreichbar</string>
+    <string name="server_status_unavailable">Hamava-Server nicht erreichbar</string>
     <string name="server_status_works_offline">Wörter und Wiederholungen funktionieren. Sync und KI laufen automatisch weiter.</string>
     <string name="server_status_retry">Erneut versuchen</string>
     <string name="study_today_progress">%1$d / %2$d Wörter heute</string>
@@ -847,7 +845,7 @@
     <string name="failed_to_delete_words">Wörter konnten nicht gelöscht werden</string>
     <string name="no_words_to_share">Keine Wörter zum Teilen</string>
     <string name="failed_to_share_words">Wörter konnten nicht geteilt werden</string>
-    <string name="share_title_format">Lexicon – %1$d Wörter</string>
+    <string name="share_title_format">Hamava – %1$d Wörter</string>
     <string name="sort_newest">Neueste</string>
     <string name="sort_oldest">Älteste</string>
     <string name="sort_newest_first">Neueste zuerst</string>
@@ -1056,7 +1054,7 @@
     <string name="listening_stat_minutes">Minuten</string>
     <string name="listening_error_title">Deine Wörter konnten nicht geladen werden</string>
     <string name="listening_retry">Noch mal versuchen</string>
-    <string name="add_words_problem_premium">Dafür brauchst du Lexicon Premium. Dein Abo ist vielleicht abgelaufen.</string>
+    <string name="add_words_problem_premium">Dafür brauchst du Hamava Premium. Dein Abo ist vielleicht abgelaufen.</string>
     <string name="add_words_problem_rate_limited">Du hast in kurzer Zeit viele Anfragen gestellt. Versuch es in ein paar Minuten noch mal.</string>
     <string name="add_words_problem_file_too_large">Diese Datei ist zu groß. Teile sie in Dateien unter 1 MB auf.</string>
     <string name="add_words_problem_unsupported_file">Das ist keine Textdatei. Wähle eine .txt-, .csv- oder .tsv-Datei.</string>
@@ -1217,7 +1215,7 @@
     <string name="conversation_download_action">Herunterladen</string>
     <string name="conversation_downloading">Wird heruntergeladen… %1$d%</string>
     <string name="conversation_download_failed">Download fehlgeschlagen. Prüfe deine Verbindung und versuch es noch mal.</string>
-    <string name="conversation_mic_denied">Lexicon braucht das Mikrofon, um dich zu hören. Erlaube es in den Einstellungen.</string>
+    <string name="conversation_mic_denied">Hamava braucht das Mikrofon, um dich zu hören. Erlaube es in den Einstellungen.</string>
     <string name="conversation_start">Losreden</string>
     <string name="conversation_starting">Dein Partner macht sich bereit…</string>
     <string name="conversation_partner_thinking">Denkt nach…</string>
@@ -1361,7 +1359,7 @@
         <item quantity="other">%1$d Tage in Folge</item>
     </plurals>
     <string name="first_run_title">Lerne 5 Wörter in den nächsten zwei Minuten</string>
-    <string name="first_run_subtitle">Kein Konto nötig. Lexicon holt jedes Wort zurück, kurz bevor du es vergisst.</string>
+    <string name="first_run_subtitle">Kein Konto nötig. Hamava holt jedes Wort zurück, kurz bevor du es vergisst.</string>
     <string name="first_run_start">Start</string>
     <string name="first_run_have_account">Ich habe ein Konto</string>
     <string name="first_run_words_title">Deine ersten</string>
@@ -1392,7 +1390,7 @@
     <string name="streak_day_covered">Du hast einen Tag verpasst. Einer pro Woche beendet deine Serie nicht.</string>
     <string name="reminder_time_title">Erinnerungszeit</string>
     <string name="reminder_time_auto">Automatisch</string>
-    <string name="reminder_time_auto_hint">Lexicon wählt die Stunde, in der du meistens lernst.</string>
+    <string name="reminder_time_auto_hint">Hamava wählt die Stunde, in der du meistens lernst.</string>
     <string name="reminder_time_hint">Gegen %1$s, an Tagen, an denen Wörter warten.</string>
     <string name="reminder_time_pick">Erinnerungszeit wählen</string>
     <string name="celebrations_title">Meilensteine und Rückblick</string>
@@ -1407,7 +1405,7 @@
     <string name="recap_hardest">Das schwerste Wort, das du geknackt hast</string>
     <string name="recap_page">Karte %1$d von %2$d</string>
     <string name="widget_hint">Tippen für die Bedeutung</string>
-    <string name="widget_empty">Öffne Lexicon und füge deine ersten Wörter hinzu</string>
+    <string name="widget_empty">Öffne Hamava und füge deine ersten Wörter hinzu</string>
     <string name="weekday_1">Montag</string>
     <string name="weekday_2">Dienstag</string>
     <string name="weekday_3">Mittwoch</string>
@@ -1433,7 +1431,7 @@
     <string name="share_list_title">Diese Liste teilen</string>
     <string name="share_list_body">Wer den Link hat, sieht diese Wörter und ihre Übersetzungen. Deine Notizen, dein Fortschritt und dein Name bleiben privat.</string>
     <string name="share_list_refresh">Wörter, die du seitdem hinzugefügt hast, erscheinen, sobald du erneut teilst.</string>
-    <string name="share_list_message">%1$s: eine Wortliste zum Lernen mit Lexicon</string>
+    <string name="share_list_message">%1$s: eine Wortliste zum Lernen mit Hamava</string>
     <string name="share_link">Link teilen</string>
     <string name="copy_link">Link kopieren</string>
     <string name="link_copied">Link kopiert</string>
@@ -1449,6 +1447,6 @@
     <string name="invite_body">Schick deinen Link weiter. Nach der ersten Wiederholung bekommt ihr beide %1$d KI-Credits.</string>
     <string name="invite_status">Beigetreten: %1$d. Belohnt: %2$d.</string>
     <string name="invite_limit">Du hast alle Credits für Einladungen bekommen. Beitreten geht weiterhin.</string>
-    <string name="invite_message">Lerne mit mir Wörter in Lexicon. Nach deiner ersten Wiederholung bekommen wir beide %1$d KI-Credits.</string>
+    <string name="invite_message">Lerne mit mir Wörter in Hamava. Nach deiner ersten Wiederholung bekommen wir beide %1$d KI-Credits.</string>
     <string name="invite_accepted">Einladung angenommen. Nach deiner ersten Wiederholung bekommt ihr beide KI-Credits.</string>
 </resources>

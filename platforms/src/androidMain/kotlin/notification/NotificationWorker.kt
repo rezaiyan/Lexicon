@@ -44,7 +44,7 @@ class NotificationWorker(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Vokab Learning Reminders",
+                "Hamava Notifications",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = "Friendly reminders to practice your vocabulary"

@@ -24,6 +24,8 @@
 		<string>pl</string>
 		<string>zh-Hans</string>
 	</array>
+	<key>CFBundleDisplayName</key>
+	<string>Hamava</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -37,11 +39,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Lexicon listens while you talk with your conversation partner. Speech is turned into text on your device.</string>
+	<string>Hamava listens while you talk with your conversation partner. Speech is turned into text on your device.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Lexicon uses the camera to photograph a page and find the words on it.</string>
+	<string>Hamava uses the camera to photograph a page and find the words on it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Lexicon opens the photo you choose to find the words in it.</string>
+	<string>Hamava opens the photo you choose to find the words in it.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

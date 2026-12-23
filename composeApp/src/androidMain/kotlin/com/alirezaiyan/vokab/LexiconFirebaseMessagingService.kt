@@ -43,7 +43,7 @@ class LexiconFirebaseMessagingService : FirebaseMessagingService() {
         Log.d(TAG, "Message received from: ${message.from}")
 
         val notificationData = NotificationData.fromMap(
-            title = message.notification?.title ?: "Lexicon",
+            title = message.notification?.title ?: "Hamava",
             body = message.notification?.body ?: "",
             data = message.data
         )

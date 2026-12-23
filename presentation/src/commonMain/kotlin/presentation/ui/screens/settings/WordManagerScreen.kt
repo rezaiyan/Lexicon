@@ -128,7 +128,7 @@ fun WordManagerScreen(sessions: StudySessions) {
                 is WordManagerEffect.WordsShared -> {
                     val pattern = "%1" + '$' + "d"
                     val title = shareTitleFormat.replace(pattern, event.count.toString())
-                    val filename = "vokab_words_${event.count}_${event.timestamp}.txt"
+                    val filename = "hamava_words_${event.count}_${event.timestamp}.txt"
                     shareContentAsFile(title, event.text, filename)
                 }
 

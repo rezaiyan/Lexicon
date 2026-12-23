@@ -11,5 +11,5 @@ tags:
 
 - assertVisible: "Your pace"
 - assertNotVisible: "You're offline"
-- assertNotVisible: "Can't reach Lexicon's server"
+- assertNotVisible: "Can't reach Hamava's server"
 - assertNotVisible: "Retry"

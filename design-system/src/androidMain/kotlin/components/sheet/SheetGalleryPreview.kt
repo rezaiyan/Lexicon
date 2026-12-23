@@ -60,7 +60,7 @@ private fun SampleFormPage() {
 
 @Composable
 private fun SampleRowsPage() {
-    SheetPage(title = "Theme", eyebrow = "Appearance", subtitle = "Choose how Lexicon looks.", onClose = {}) {
+    SheetPage(title = "Theme", eyebrow = "Appearance", subtitle = "Choose how Hamava looks.", onClose = {}) {
         SheetGroup {
             SheetRadioRow("Light", selected = true, onClick = {}, showDivider = true, icon = Icons.Rounded.LightMode)
             SheetRadioRow("Dark", selected = false, onClick = {}, showDivider = false, icon = Icons.Rounded.DarkMode)

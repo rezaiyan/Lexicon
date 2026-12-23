@@ -1,5 +1,5 @@
 /*
- * Lexicon "get the app" banner for the mobile web.
+ * Hamava "get the app" banner for the mobile web.
  *
  * - iOS Safari: the native Smart App Banner (apple-itunes-app meta tag in index.html)
  *   handles it. Its button opens the App Store install sheet, so no custom banner is shown.
@@ -14,7 +14,7 @@
     'use strict';
 
     var CONFIG = {
-        appName: 'Lexicon',
+        appName: 'Hamava',
         iosAppId: '6753774009',
         androidPackage: 'com.alirezaiyan.vokab',
         dismissDays: 14,

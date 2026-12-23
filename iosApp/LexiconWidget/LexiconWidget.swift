@@ -126,7 +126,7 @@ struct DailyWordWidgetView: View {
         VStack(alignment: .leading, spacing: 4) {
             // Header
             HStack {
-                Text("Lexicon")
+                Text("Hamava")
                     .font(.caption2)
                     .fontWeight(.bold)
                     .foregroundColor(primaryColor)
@@ -173,7 +173,7 @@ struct DailyWordWidgetView: View {
 
     private var emptyStateView: some View {
         VStack(spacing: 8) {
-            Text("Lexicon")
+            Text("Hamava")
                 .font(.headline)
                 .fontWeight(.bold)
                 .foregroundColor(primaryColor)

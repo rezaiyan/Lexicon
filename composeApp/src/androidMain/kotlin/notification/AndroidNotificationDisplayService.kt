@@ -66,7 +66,7 @@ class AndroidNotificationDisplayService(
 
             val generalChannel = NotificationChannel(
                 CHANNEL_GENERAL,
-                "Lexicon Notifications",
+                "Hamava Notifications",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Vocabulary learning reminders and updates"

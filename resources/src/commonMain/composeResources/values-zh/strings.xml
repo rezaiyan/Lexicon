@@ -1,8 +1,7 @@
 <resources>
     <!-- App Info -->
-    <string name="app_name">LEXICON</string>
+    <string name="app_name">HAMAVA</string>
     <string name="app_tagline">掌握你的词汇</string>
-    <string name="app_description">Lexicon - 词汇学习应用</string>
     <string name="version">版本 %1$d</string>
     
     <!-- Time-based Greetings -->
@@ -35,9 +34,9 @@
     <string name="delete_account_message">您确定要删除您的账户吗？此操作无法撤销。您的所有数据将被永久删除。</string>
     <string name="delete_account_confirm">删除</string>
     <string name="profile_picture">头像</string>
-    <string name="sign_in_to_vokab">登录 Lexicon</string>
+    <string name="sign_in_to_vokab">登录 Hamava</string>
     <string name="sign_in_description">登录以解锁AI驱动的功能：\n• 从图像中提取词汇\n• 获取每日洞察</string>
-    <string name="offline_usage_info">您可以在不登录的情况下离线使用Lexicon，但AI功能需要账户。</string>
+    <string name="offline_usage_info">您可以在不登录的情况下离线使用Hamava，但AI功能需要账户。</string>
     <string name="premium_member">高级会员</string>
     <string name="trial_active">试用中</string>
     <string name="free_plan">免费计划</string>
@@ -301,7 +300,6 @@
     <string name="feature_ad_free_desc">专注学习不被打扰！</string>
     <string name="feature_basic_vocabulary_lists">基础词汇列表</string>
     <string name="features">功能</string>
-    <string name="vokab_pro">Lexicon Pro</string>
     <string name="subscription_active">活跃</string>
     <string name="subscription_cancelling">即将到期</string>
     <string name="subscription_access_until">访问截止：%1$s</string>
@@ -413,7 +411,7 @@
     <string name="onboarding_daily_goal_title2">单词？</string>
     <string name="onboarding_daily_goal_subtitle">设置一个适合您日程的每日目标。您可以随时在设置中更改。</string>
     <string name="onboarding_words_per_day">词/天</string>
-    <string name="login_required_title">欢迎来到 Lexicon</string>
+    <string name="login_required_title">欢迎来到 Hamava</string>
     <string name="login_required_subtitle">登录开始学习词汇</string>
     <string name="sign_in_google">使用 Google 登录</string>
     <string name="sign_in_apple">使用 Apple 登录</string>
@@ -625,7 +623,7 @@
     <string name="support_yesterday">昨天</string>
     <string name="support_jump_to_latest">跳到最新消息</string>
     <string name="support_sent">已发送</string>
-    <string name="support_team_name">Lexicon 团队</string>
+    <string name="support_team_name">Hamava 团队</string>
     <string name="support_chars_left">还可输入 %1$d 个字符</string>
     <string name="support_not_sent">未发送</string>
     <string name="support_unread_reply">客服有新回复</string>
@@ -636,7 +634,7 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">已连接的应用</string>
-    <string name="connected_apps_sheet_subtitle">这些 AI 应用可以使用你在 Lexicon 中的单词。不再使用的应用可以断开连接。</string>
+    <string name="connected_apps_sheet_subtitle">这些 AI 应用可以使用你在 Hamava 中的单词。不再使用的应用可以断开连接。</string>
     <string name="connected_apps_empty">没有已连接的应用。</string>
     <string name="connected_app_access_read_words">查看单词</string>
     <string name="connected_app_access_add_words">添加单词</string>
@@ -692,7 +690,7 @@
 
     <!-- Passkeys -->
     <string name="passkeys">通行密钥</string>
-    <string name="passkeys_sheet_subtitle">无需 Google 或 Apple 即可登录 Lexicon。通行密钥保存在你的密码管理器中。</string>
+    <string name="passkeys_sheet_subtitle">无需 Google 或 Apple 即可登录 Hamava。通行密钥保存在你的密码管理器中。</string>
     <string name="passkeys_empty">还没有通行密钥。</string>
     <string name="passkey_create">创建通行密钥</string>
     <string name="passkey_title">通行密钥</string>
@@ -708,7 +706,7 @@
     <string name="passkey_none_on_device">此设备上还没有通行密钥。</string>
     <string name="passkey_removed">此通行密钥已从你的账户中删除。</string>
     <string name="server_status_offline">你已离线</string>
-    <string name="server_status_unavailable">无法连接 Lexicon 服务器</string>
+    <string name="server_status_unavailable">无法连接 Hamava 服务器</string>
     <string name="server_status_works_offline">单词和复习照常可用。同步和 AI 会自动恢复。</string>
     <string name="server_status_retry">重试</string>
     <string name="study_today_progress">今天 %1$d / %2$d 个单词</string>
@@ -840,7 +838,7 @@
     <string name="failed_to_delete_words">单词删除失败</string>
     <string name="no_words_to_share">没有可分享的单词</string>
     <string name="failed_to_share_words">单词分享失败</string>
-    <string name="share_title_format">Lexicon - %1$d 个单词</string>
+    <string name="share_title_format">Hamava - %1$d 个单词</string>
     <string name="sort_newest">最新</string>
     <string name="sort_oldest">最早</string>
     <string name="sort_newest_first">最新优先</string>
@@ -1049,7 +1047,7 @@
     <string name="listening_stat_minutes">分钟</string>
     <string name="listening_error_title">无法加载你的单词</string>
     <string name="listening_retry">重试</string>
-    <string name="add_words_problem_premium">此功能需要 Lexicon 高级版。你的订阅可能已到期。</string>
+    <string name="add_words_problem_premium">此功能需要 Hamava 高级版。你的订阅可能已到期。</string>
     <string name="add_words_problem_rate_limited">你在短时间内发出了太多请求。请过几分钟再试。</string>
     <string name="add_words_problem_file_too_large">文件太大了。请拆分成小于 1 MB 的文件。</string>
     <string name="add_words_problem_unsupported_file">这不是文本文件。请选择 .txt、.csv 或 .tsv 文件。</string>
@@ -1205,7 +1203,7 @@
     <string name="conversation_download_action">下载</string>
     <string name="conversation_downloading">正在下载… %1$d%</string>
     <string name="conversation_download_failed">下载失败。请检查网络连接后重试。</string>
-    <string name="conversation_mic_denied">Lexicon 需要使用麦克风才能听到你。请在设置中允许。</string>
+    <string name="conversation_mic_denied">Hamava 需要使用麦克风才能听到你。请在设置中允许。</string>
     <string name="conversation_start">开始说话</string>
     <string name="conversation_starting">正在准备你的伙伴…</string>
     <string name="conversation_partner_thinking">思考中…</string>
@@ -1335,7 +1333,7 @@
         <item quantity="other">连续 %1$d 天</item>
     </plurals>
     <string name="first_run_title">接下来两分钟学会 5 个单词</string>
-    <string name="first_run_subtitle">无需账号。Lexicon 会在你快要忘记时再次带回每个单词。</string>
+    <string name="first_run_subtitle">无需账号。Hamava 会在你快要忘记时再次带回每个单词。</string>
     <string name="first_run_start">开始</string>
     <string name="first_run_have_account">我已有账号</string>
     <string name="first_run_words_title">你的第一批</string>
@@ -1364,7 +1362,7 @@
     <string name="streak_day_covered">你漏了一天。每周漏一天不会中断连续记录。</string>
     <string name="reminder_time_title">提醒时间</string>
     <string name="reminder_time_auto">自动</string>
-    <string name="reminder_time_auto_hint">Lexicon 会选择你通常学习的时间。</string>
+    <string name="reminder_time_auto_hint">Hamava 会选择你通常学习的时间。</string>
     <string name="reminder_time_hint">在有单词等你的日子，%1$s 左右。</string>
     <string name="reminder_time_pick">选择提醒时间</string>
     <string name="celebrations_title">里程碑和周回顾</string>
@@ -1379,7 +1377,7 @@
     <string name="recap_hardest">你攻克的最难单词</string>
     <string name="recap_page">第 %1$d 张，共 %2$d 张</string>
     <string name="widget_hint">点按查看含义</string>
-    <string name="widget_empty">打开 Lexicon 添加第一批单词</string>
+    <string name="widget_empty">打开 Hamava 添加第一批单词</string>
     <string name="weekday_1">星期一</string>
     <string name="weekday_2">星期二</string>
     <string name="weekday_3">星期三</string>
@@ -1402,7 +1400,7 @@
     <string name="share_list_title">分享此列表</string>
     <string name="share_list_body">任何拥有链接的人都能看到这些单词和释义。你的笔记、进度和名字不会公开。</string>
     <string name="share_list_refresh">之后添加的单词会在你再次分享后显示。</string>
-    <string name="share_list_message">%1$s：用 Lexicon 学习的单词表</string>
+    <string name="share_list_message">%1$s：用 Hamava 学习的单词表</string>
     <string name="share_link">分享链接</string>
     <string name="copy_link">复制链接</string>
     <string name="link_copied">链接已复制</string>
@@ -1418,6 +1416,6 @@
     <string name="invite_body">把你的链接发给好友。对方完成第一次复习后，你们各得 %1$d 个 AI 点数。</string>
     <string name="invite_status">已加入：%1$d。已奖励：%2$d。</string>
     <string name="invite_limit">你已获得全部邀请点数。好友仍可继续加入。</string>
-    <string name="invite_message">和我一起在 Lexicon 学单词。你完成第一次复习后，我们各得 %1$d 个 AI 点数。</string>
+    <string name="invite_message">和我一起在 Hamava 学单词。你完成第一次复习后，我们各得 %1$d 个 AI 点数。</string>
     <string name="invite_accepted">已接受邀请。完成第一次复习后，你们都会获得 AI 点数。</string>
 </resources>

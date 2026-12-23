@@ -226,13 +226,13 @@ private fun SubscriptionLegalLinks() {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center,
     ) {
-        LegalLink(stringResource(Res.string.terms_of_use)) { openUrl("https://alirezaiyan.com/vokab/terms") }
+        LegalLink(stringResource(Res.string.terms_of_use)) { openUrl("https://alirezaiyan.com/hamava/terms") }
         Text(
             text = " • ",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        LegalLink(stringResource(Res.string.privacy_policy)) { openUrl("https://alirezaiyan.com/vokab/privacy") }
+        LegalLink(stringResource(Res.string.privacy_policy)) { openUrl("https://alirezaiyan.com/hamava/privacy") }
     }
 }
 

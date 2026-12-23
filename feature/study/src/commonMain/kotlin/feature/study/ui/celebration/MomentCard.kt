@@ -32,7 +32,7 @@ import theme.Theme
 private val CardMinHeight = 400.dp
 private val CardMaxWidth = 420.dp
 private val LogoSize = 28.dp
-private const val APP_NAME = "Lexicon"
+private const val APP_NAME = "Hamava"
 
 /** One look in light and dark, because it also leaves the app as a picture. */
 private val CardBrush = Brush.linearGradient(listOf(AppColors.primary, AppColors.brandInk))

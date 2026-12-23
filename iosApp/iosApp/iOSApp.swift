@@ -275,7 +275,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         }
 
         // Extract notification title and body from userInfo or aps payload
-        var title = "Lexicon"
+        var title = "Hamava"
         var body = ""
         
         // Check for notification payload in aps

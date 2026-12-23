@@ -79,6 +79,7 @@
 
                 <data android:scheme="https" />
                 <data android:host="lexicon.alirezaiyan.com" />
+                <data android:host="hamava.alirezaiyan.com" />
                 <data android:pathPrefix="/l/" />
                 <data android:pathPrefix="/i/" />
                 <data android:path="/today" />
@@ -90,7 +91,7 @@
             </intent-filter>
         </activity>
 
-        <!-- "Add to Lexicon": a word selected in another app, or shared from it -->
+        <!-- "Add to Hamava": a word selected in another app, or shared from it -->
         <activity-alias
             android:name=".AddWordActivity"
             android:exported="true"

@@ -1,8 +1,7 @@
 <resources>
     <!-- App Info -->
-    <string name="app_name">LEXICON</string>
+    <string name="app_name">HAMAVA</string>
     <string name="app_tagline">Master Your Vocabulary</string>
-    <string name="app_description">Lexicon - Vocabulary Learning App</string>
     <string name="version">Version %1$d</string>
 
     <!-- Time-based Greetings -->
@@ -73,9 +72,9 @@
     <string name="delete_account_message">Are you sure you want to delete your account? This action cannot be undone. All your data will be permanently deleted.</string>
     <string name="delete_account_confirm">Delete</string>
     <string name="profile_picture">Profile Picture</string>
-    <string name="sign_in_to_vokab">Sign In to Lexicon</string>
+    <string name="sign_in_to_vokab">Sign In to Hamava</string>
     <string name="sign_in_description">Sign in to unlock AI-powered features:\n• Extract vocabulary from images\n• Get daily insights</string>
-    <string name="offline_usage_info">You can use Lexicon offline without signing in, but AI features require an account.</string>
+    <string name="offline_usage_info">You can use Hamava offline without signing in, but AI features require an account.</string>
     <string name="premium_member">Premium Member</string>
     <string name="trial_active">Trial Active</string>
     <string name="free_plan">Free Plan</string>
@@ -342,7 +341,7 @@
     <string name="no_words_selected">Please select words to delete</string>
     <string name="no_words_to_share">No words to share</string>
     <string name="failed_to_share_words">Failed to share words</string>
-    <string name="share_title_format">Lexicon - %1$d Words</string>
+    <string name="share_title_format">Hamava - %1$d Words</string>
 
     <!-- Word Manager Sort & Filter -->
     <string name="sort_newest">Newest</string>
@@ -489,7 +488,6 @@
     <string name="feature_ad_free_desc">Focus on learning without any distractions!</string>
     <string name="feature_basic_vocabulary_lists">Spaced repetition study</string>
     <string name="features">Features</string>
-    <string name="vokab_pro">Lexicon Pro</string>
     <string name="terms_of_use">Terms of Use</string>
     <string name="privacy_policy">Privacy Policy</string>
 
@@ -578,7 +576,7 @@
     <string name="onboarding_daily_goal_title2">per day?</string>
     <string name="onboarding_daily_goal_subtitle">Set a daily goal that fits your schedule. You can change this anytime in settings.</string>
     <string name="onboarding_words_per_day">words/day</string>
-    <string name="login_required_title">Welcome to Lexicon</string>
+    <string name="login_required_title">Welcome to Hamava</string>
     <string name="login_required_subtitle">Sign in to start learning vocabulary</string>
     <string name="sign_in_google">Sign in with Google</string>
     <string name="sign_in_apple">Sign in with Apple</string>
@@ -947,7 +945,7 @@
     <string name="listening_error_title">Couldn't load your words</string>
     <string name="listening_retry">Try again</string>
     <!-- Add words (unified sheet) -->
-    <string name="add_words_problem_premium">This needs Lexicon Premium. Your subscription may have ended.</string>
+    <string name="add_words_problem_premium">This needs Hamava Premium. Your subscription may have ended.</string>
     <string name="add_words_problem_rate_limited">You've made a lot of requests in a short time. Please try again in a few minutes.</string>
     <string name="add_words_problem_file_too_large">This file is too big. Split it into files under 1 MB.</string>
     <string name="add_words_problem_unsupported_file">This isn't a text file. Pick a .txt, .csv or .tsv file.</string>
@@ -1076,7 +1074,7 @@
     <string name="support_yesterday">Yesterday</string>
     <string name="support_jump_to_latest">Jump to latest</string>
     <string name="support_sent">Sent</string>
-    <string name="support_team_name">Lexicon team</string>
+    <string name="support_team_name">Hamava team</string>
     <string name="support_chars_left">%1$d characters left</string>
     <string name="support_not_sent">Not sent</string>
     <string name="support_unread_reply">New reply from support</string>
@@ -1141,7 +1139,7 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">Connected apps</string>
-    <string name="connected_apps_sheet_subtitle">These AI apps can use your Lexicon words. Disconnect any you no longer use.</string>
+    <string name="connected_apps_sheet_subtitle">These AI apps can use your Hamava words. Disconnect any you no longer use.</string>
     <string name="connected_apps_empty">No apps are connected.</string>
     <string name="connected_app_access_read_words">See words</string>
     <string name="connected_app_access_add_words">Add words</string>
@@ -1174,7 +1172,7 @@
 
     <!-- Passkeys -->
     <string name="passkeys">Passkeys</string>
-    <string name="passkeys_sheet_subtitle">Sign in to Lexicon without Google or Apple. Your password manager keeps the passkey.</string>
+    <string name="passkeys_sheet_subtitle">Sign in to Hamava without Google or Apple. Your password manager keeps the passkey.</string>
     <string name="passkeys_empty">No passkeys yet.</string>
     <string name="passkey_create">Create a passkey</string>
     <string name="passkey_title">Passkey</string>
@@ -1190,7 +1188,7 @@
     <string name="passkey_none_on_device">No passkey on this device yet.</string>
     <string name="passkey_removed">This passkey was removed from your account.</string>
     <string name="server_status_offline">You're offline</string>
-    <string name="server_status_unavailable">Can't reach Lexicon's server</string>
+    <string name="server_status_unavailable">Can't reach Hamava's server</string>
     <string name="server_status_works_offline">Words and reviews still work. Sync and AI resume automatically.</string>
     <string name="server_status_retry">Retry</string>
     <string name="conversation_title">Speak with a partner</string>
@@ -1218,7 +1216,7 @@
     <string name="conversation_download_action">Download</string>
     <string name="conversation_downloading">Downloading… %1$d%</string>
     <string name="conversation_download_failed">Download failed. Check your connection and try again.</string>
-    <string name="conversation_mic_denied">Lexicon needs the microphone to hear you. Allow it in Settings.</string>
+    <string name="conversation_mic_denied">Hamava needs the microphone to hear you. Allow it in Settings.</string>
     <string name="conversation_start">Start talking</string>
     <string name="conversation_starting">Getting your partner ready…</string>
     <string name="conversation_partner_thinking">Thinking…</string>
@@ -1409,7 +1407,7 @@
         <item quantity="other">%1$d days in a row</item>
     </plurals>
     <string name="first_run_title">Learn 5 words in the next two minutes</string>
-    <string name="first_run_subtitle">No account needed. Lexicon brings each word back just before you forget it.</string>
+    <string name="first_run_subtitle">No account needed. Hamava brings each word back just before you forget it.</string>
     <string name="first_run_start">Start</string>
     <string name="first_run_have_account">I have an account</string>
     <string name="first_run_words_title">Your first</string>
@@ -1440,7 +1438,7 @@
     <string name="streak_day_covered">You missed a day. One a week doesn't end your streak.</string>
     <string name="reminder_time_title">Reminder time</string>
     <string name="reminder_time_auto">Automatic</string>
-    <string name="reminder_time_auto_hint">Lexicon picks the hour you usually study.</string>
+    <string name="reminder_time_auto_hint">Hamava picks the hour you usually study.</string>
     <string name="reminder_time_hint">Around %1$s, on days with words waiting.</string>
     <string name="reminder_time_pick">Choose a reminder time</string>
     <string name="celebrations_title">Milestones and recap</string>
@@ -1455,7 +1453,7 @@
     <string name="recap_hardest">The hardest word you beat</string>
     <string name="recap_page">Card %1$d of %2$d</string>
     <string name="widget_hint">Tap to see the meaning</string>
-    <string name="widget_empty">Open Lexicon to add your first words</string>
+    <string name="widget_empty">Open Hamava to add your first words</string>
     <string name="weekday_1">Monday</string>
     <string name="weekday_2">Tuesday</string>
     <string name="weekday_3">Wednesday</string>
@@ -1481,7 +1479,7 @@
     <string name="share_list_title">Share this list</string>
     <string name="share_list_body">Anyone with the link sees these words and their translations. Your notes, your progress and your name stay private.</string>
     <string name="share_list_refresh">Words you added since then show up once you share again.</string>
-    <string name="share_list_message">%1$s: a word list to learn with Lexicon</string>
+    <string name="share_list_message">%1$s: a word list to learn with Hamava</string>
     <string name="share_link">Share link</string>
     <string name="copy_link">Copy link</string>
     <string name="link_copied">Link copied</string>
@@ -1497,6 +1495,6 @@
     <string name="invite_body">Send a friend your link. After their first review you both get %1$d AI credits.</string>
     <string name="invite_status">Joined: %1$d. Rewarded: %2$d.</string>
     <string name="invite_limit">You have earned all the credits there are for invites. Friends can still join.</string>
-    <string name="invite_message">Learn words with me on Lexicon. After your first review we both get %1$d AI credits.</string>
+    <string name="invite_message">Learn words with me on Hamava. After your first review we both get %1$d AI credits.</string>
     <string name="invite_accepted">Invite accepted. After your first review you both get AI credits.</string>
 </resources>

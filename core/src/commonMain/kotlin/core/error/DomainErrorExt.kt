@@ -20,7 +20,7 @@ fun Throwable.toUserMessage(): String = when (this) {
     is DomainError.Auth.Unauthorized -> "You don't have permission to do that."
     is DomainError.Passkey.Cancelled -> "Passkey cancelled."
     is DomainError.Passkey.NoPasskeys ->
-        "No Lexicon passkey on this device. Sign in with Google or Apple, then create one in Settings."
+        "No Hamava passkey on this device. Sign in with Google or Apple, then create one in Settings."
     is DomainError.Passkey.AlreadyRegistered -> "This device already has a passkey for your account."
     is DomainError.Passkey.Unavailable -> "Passkeys aren't available on this device."
     is DomainError.Passkey.SetupProblem -> "Passkeys aren't working right now. Please try again later."

@@ -139,7 +139,7 @@ class LexiconApplication : Application(), SingletonImageLoader.Factory,
 
             val generalChannel = NotificationChannel(
                 "lexicon_notifications",
-                "Lexicon Notifications",
+                "Hamava Notifications",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Vocabulary learning reminders, streak alerts, and achievements"

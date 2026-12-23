@@ -1,8 +1,7 @@
 <resources>
     <!-- App Info -->
-    <string name="app_name">LEXICON</string>
+    <string name="app_name">HAMAVA</string>
     <string name="app_tagline">語彙力を磨こう</string>
-    <string name="app_description">Lexicon - 語彙学習アプリ</string>
     <string name="version">バージョン %1$d</string>
 
     <!-- Time-based Greetings -->
@@ -67,7 +66,7 @@
     <string name="delete_account_message">アカウントを削除してもよろしいですか？この操作は取り消せません。すべてのデータが完全に削除されます。</string>
     <string name="delete_account_confirm">削除</string>
     <string name="profile_picture">プロフィール画像</string>
-    <string name="sign_in_to_vokab">Lexiconにサインイン</string>
+    <string name="sign_in_to_vokab">Hamavaにサインイン</string>
     <string name="sign_in_description">サインインしてAI機能を利用：\n• 画像から語彙を抽出\n• 毎日のインサイトを取得</string>
     <string name="offline_usage_info">サインインなしでオフラインで利用できますが、AI機能にはアカウントが必要です。</string>
     <string name="premium_member">プレミアム会員</string>
@@ -283,7 +282,7 @@
     <string name="no_words_selected">削除する単語を選択してください</string>
     <string name="no_words_to_share">共有する単語がありません</string>
     <string name="failed_to_share_words">単語の共有に失敗しました</string>
-    <string name="share_title_format">Lexicon - %1$d 語</string>
+    <string name="share_title_format">Hamava - %1$d 語</string>
 
     <!-- Word Manager Sort & Filter -->
     <string name="sort_newest">新しい順</string>
@@ -426,7 +425,6 @@
     <string name="feature_ad_free_desc">邪魔なく学習に集中！</string>
     <string name="feature_basic_vocabulary_lists">基本的な語彙リスト</string>
     <string name="features">機能</string>
-    <string name="vokab_pro">Lexicon Pro</string>
     <string name="terms_of_use">利用規約</string>
     <string name="privacy_policy">プライバシーポリシー</string>
 
@@ -515,7 +513,7 @@
     <string name="onboarding_daily_goal_title2">学びますか？</string>
     <string name="onboarding_daily_goal_subtitle">スケジュールに合った1日の目標を設定しましょう。設定でいつでも変更できます。</string>
     <string name="onboarding_words_per_day">単語/日</string>
-    <string name="login_required_title">Lexiconへようこそ</string>
+    <string name="login_required_title">Hamavaへようこそ</string>
     <string name="login_required_subtitle">サインインして語彙学習を始めましょう</string>
     <string name="sign_in_google">Googleでサインイン</string>
     <string name="sign_in_apple">Appleでサインイン</string>
@@ -743,7 +741,7 @@
     <string name="support_yesterday">昨日</string>
     <string name="support_jump_to_latest">最新のメッセージへ</string>
     <string name="support_sent">送信済み</string>
-    <string name="support_team_name">Lexicon チーム</string>
+    <string name="support_team_name">Hamava チーム</string>
     <string name="support_chars_left">残り %1$d 文字</string>
     <string name="support_not_sent">未送信</string>
     <string name="support_unread_reply">サポートから新しい返信</string>
@@ -754,7 +752,7 @@
 
     <!-- Connected AI apps (MCP) -->
     <string name="connected_apps">連携中のアプリ</string>
-    <string name="connected_apps_sheet_subtitle">これらのAIアプリはLexiconの単語を使えます。使わなくなったアプリは連携を解除してください。</string>
+    <string name="connected_apps_sheet_subtitle">これらのAIアプリはHamavaの単語を使えます。使わなくなったアプリは連携を解除してください。</string>
     <string name="connected_apps_empty">連携中のアプリはありません。</string>
     <string name="connected_app_access_read_words">単語の閲覧</string>
     <string name="connected_app_access_add_words">単語の追加</string>
@@ -810,7 +808,7 @@
 
     <!-- Passkeys -->
     <string name="passkeys">パスキー</string>
-    <string name="passkeys_sheet_subtitle">Google や Apple を使わずに Lexicon にサインインできます。パスキーはパスワード管理アプリに保存されます。</string>
+    <string name="passkeys_sheet_subtitle">Google や Apple を使わずに Hamava にサインインできます。パスキーはパスワード管理アプリに保存されます。</string>
     <string name="passkeys_empty">パスキーはまだありません。</string>
     <string name="passkey_create">パスキーを作成</string>
     <string name="passkey_title">パスキー</string>
@@ -826,7 +824,7 @@
     <string name="passkey_none_on_device">この端末にはまだパスキーがありません。</string>
     <string name="passkey_removed">このパスキーはアカウントから削除されています。</string>
     <string name="server_status_offline">オフラインです</string>
-    <string name="server_status_unavailable">Lexicon のサーバーに接続できません</string>
+    <string name="server_status_unavailable">Hamava のサーバーに接続できません</string>
     <string name="server_status_works_offline">単語と復習はそのまま使えます。同期と AI は自動で再開します。</string>
     <string name="server_status_retry">再試行</string>
     <string name="study_today_progress">今日 %1$d / %2$d 語</string>
@@ -1064,7 +1062,7 @@
     <string name="listening_stat_minutes">分</string>
     <string name="listening_error_title">単語を読み込めませんでした</string>
     <string name="listening_retry">もう一度試す</string>
-    <string name="add_words_problem_premium">この機能にはLexicon Premiumが必要です。サブスクリプションが終了している可能性があります。</string>
+    <string name="add_words_problem_premium">この機能にはHamava Premiumが必要です。サブスクリプションが終了している可能性があります。</string>
     <string name="add_words_problem_rate_limited">短時間にリクエストが集中しました。数分後にもう一度お試しください。</string>
     <string name="add_words_problem_file_too_large">ファイルが大きすぎます。1 MB未満のファイルに分割してください。</string>
     <string name="add_words_problem_unsupported_file">テキストファイルではありません。.txt、.csv、.tsvファイルを選んでください。</string>
@@ -1350,7 +1348,7 @@
         <item quantity="other">%1$d日連続</item>
     </plurals>
     <string name="first_run_title">これからの2分で5語を覚えよう</string>
-    <string name="first_run_subtitle">アカウントは不要です。Lexiconは忘れる直前に単語をもう一度出します。</string>
+    <string name="first_run_subtitle">アカウントは不要です。Hamavaは忘れる直前に単語をもう一度出します。</string>
     <string name="first_run_start">始める</string>
     <string name="first_run_have_account">アカウントを持っています</string>
     <string name="first_run_words_title">最初の</string>
@@ -1379,7 +1377,7 @@
     <string name="streak_day_covered">1日お休みしました。週に1日なら連続記録は途切れません。</string>
     <string name="reminder_time_title">リマインダーの時刻</string>
     <string name="reminder_time_auto">自動</string>
-    <string name="reminder_time_auto_hint">いつも学習している時間をLexiconが選びます。</string>
+    <string name="reminder_time_auto_hint">いつも学習している時間をHamavaが選びます。</string>
     <string name="reminder_time_hint">単語が待っている日の%1$sごろ。</string>
     <string name="reminder_time_pick">リマインダーの時刻を選ぶ</string>
     <string name="celebrations_title">節目と週のまとめ</string>
@@ -1394,7 +1392,7 @@
     <string name="recap_hardest">乗り越えた一番の難単語</string>
     <string name="recap_page">カード %1$d / %2$d</string>
     <string name="widget_hint">タップして意味を見る</string>
-    <string name="widget_empty">Lexiconを開いて最初の単語を追加しましょう</string>
+    <string name="widget_empty">Hamavaを開いて最初の単語を追加しましょう</string>
     <string name="weekday_1">月曜日</string>
     <string name="weekday_2">火曜日</string>
     <string name="weekday_3">水曜日</string>
@@ -1417,7 +1415,7 @@
     <string name="share_list_title">このリストを共有</string>
     <string name="share_list_body">リンクを知っている人は、単語と訳を見られます。メモ、進み具合、名前は公開されません。</string>
     <string name="share_list_refresh">その後に追加した単語は、もう一度共有すると表示されます。</string>
-    <string name="share_list_message">%1$s：Lexiconで学べる単語リスト</string>
+    <string name="share_list_message">%1$s：Hamavaで学べる単語リスト</string>
     <string name="share_link">リンクを共有</string>
     <string name="copy_link">リンクをコピー</string>
     <string name="link_copied">コピーしました</string>
@@ -1433,6 +1431,6 @@
     <string name="invite_body">リンクを友だちに送りましょう。友だちが最初の復習を終えると、お互いにAIクレジットを%1$dもらえます。</string>
     <string name="invite_status">参加：%1$d人、特典獲得：%2$d人</string>
     <string name="invite_limit">招待でもらえるクレジットはすべて獲得しました。友だちは引き続き参加できます。</string>
-    <string name="invite_message">Lexiconで一緒に単語を学ぼう。最初の復習が終わると、お互いにAIクレジットを%1$dもらえます。</string>
+    <string name="invite_message">Hamavaで一緒に単語を学ぼう。最初の復習が終わると、お互いにAIクレジットを%1$dもらえます。</string>
     <string name="invite_accepted">招待を受けました。最初の復習が終わると、お互いにAIクレジットがもらえます。</string>
 </resources>

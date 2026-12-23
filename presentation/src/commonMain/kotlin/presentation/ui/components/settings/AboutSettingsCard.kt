@@ -35,7 +35,7 @@ fun AboutSettingsCard(appVersion: String, showDivider: Boolean = true) {
         onClick = {
             clickCount++
             if (clickCount >= 3) {
-                openUrl("https://alirezaiyan.com/lexicon/")
+                openUrl("https://alirezaiyan.com/hamava/")
                 clickCount = 0
             }
         }

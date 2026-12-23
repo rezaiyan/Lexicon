@@ -22,7 +22,7 @@ private val MomentProperties = FullScreenProperties(
 )
 
 /** Goes along with every shared card, so whoever sees one can find the app. */
-private const val CARD_LINK = "https://alirezaiyan.com/lexicon?utm_source=share_card"
+private const val CARD_LINK = "https://alirezaiyan.com/hamava?utm_source=share_card"
 
 /**
  * Shows a milestone right after the review that reached it, and the weekly recap when asked for.
@@ -41,7 +41,7 @@ internal fun CelebrationMoments(viewModel: CelebrationViewModel, onSettled: () -
                         words = words,
                         onShare = { image ->
                             viewModel.onShared("milestone_$words")
-                            shareImage(image, "lexicon-$words-words.png", CARD_LINK)
+                            shareImage(image, "hamava-$words-words.png", CARD_LINK)
                         },
                         onClose = nav::dismiss,
                     )
@@ -54,7 +54,7 @@ internal fun CelebrationMoments(viewModel: CelebrationViewModel, onSettled: () -
                         report = effect.report,
                         onShare = { image ->
                             viewModel.onShared("weekly_recap")
-                            shareImage(image, "lexicon-week-${effect.report.weekStartDate}.png", CARD_LINK)
+                            shareImage(image, "hamava-week-${effect.report.weekStartDate}.png", CARD_LINK)
                         },
                         onClose = nav::dismiss,
                     )

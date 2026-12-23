@@ -488,5 +488,5 @@ private fun LegalLink(text: String, url: String) {
     )
 }
 
-private const val TERMS_URL = "https://alirezaiyan.com/vokab/terms"
-private const val PRIVACY_URL = "https://alirezaiyan.com/vokab/privacy"
+private const val TERMS_URL = "https://alirezaiyan.com/hamava/terms"
+private const val PRIVACY_URL = "https://alirezaiyan.com/hamava/privacy"

@@ -29,10 +29,14 @@ import org.koin.core.context.startKoin
 import org.w3c.dom.url.URLSearchParams
 import presentation.navigation.AppLinkHandler
 
+/** Our addresses pass Firebase's sign-in pages through, so sign-in stays on the address the page was opened on. */
+private fun firebaseAuthDomain(): String =
+    window.location.host.takeIf { it.endsWith(".alirezaiyan.com") } ?: FirebaseWebConfig.AUTH_DOMAIN
+
 fun main() {
     jsFirebaseInit(
         apiKey = FirebaseWebConfig.API_KEY,
-        authDomain = FirebaseWebConfig.AUTH_DOMAIN,
+        authDomain = firebaseAuthDomain(),
         projectId = FirebaseWebConfig.PROJECT_ID
     )
 
