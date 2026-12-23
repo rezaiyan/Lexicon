@@ -1,17 +1,18 @@
 <p align="center">
-  <img src="docs/app-icon.png" alt="Lexicon" width="80" />
+  <img src="docs/app-icon.png" alt="Hamava" width="80" />
 </p>
 
-<h1 align="center">Lexicon</h1>
+<h1 align="center">Hamava</h1>
 
 <p align="center">
   A Kotlin Multiplatform vocabulary learning app targeting <b>Android</b>, <b>iOS</b>, and <b>Web (Kotlin/Wasm)</b>.<br/>
-  Built with Compose Multiplatform, Clean Architecture, and Event Sink MVVM.
+  Built with Compose Multiplatform, Clean Architecture, and Event Sink MVVM.<br/>
+  Called Lexicon until version 2.0.0.
 </p>
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.alirezaiyan.vokab"><img src="https://img.shields.io/badge/Google_Play-414141?style=for-the-badge&logo=google-play&logoColor=white" alt="Google Play"/></a>
-  <a href="https://apps.apple.com/us/app/lexicon-learn-vocabulary/id6753774009"><img src="https://img.shields.io/badge/App_Store-0D96F6?style=for-the-badge&logo=app-store&logoColor=white" alt="App Store"/></a>
+  <a href="https://apps.apple.com/app/id6753774009"><img src="https://img.shields.io/badge/App_Store-0D96F6?style=for-the-badge&logo=app-store&logoColor=white" alt="App Store"/></a>
   <a href="https://github.com/rezaiyan/Lexicon/actions/workflows/ci.yml"><img src="https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/rezaiyan/40293ddad3e7fe183f1f4239a7fb62a2/raw/lexicon-coverage.json" alt="Coverage"/></a>
 </p>
 
