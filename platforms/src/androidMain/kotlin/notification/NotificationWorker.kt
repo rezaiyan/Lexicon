@@ -12,7 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import android.R as AndroidR
+import com.alirezaiyan.vokab.platforms.R
 
 class NotificationWorker(
     context: Context,
@@ -70,7 +70,7 @@ class NotificationWorker(
         }
 
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(AndroidR.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_hamava)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))

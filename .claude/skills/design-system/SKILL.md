@@ -54,7 +54,7 @@ A word has four stages for the learner: New, Learning, Strong, Known (`LearningS
 
 ## Icons and logo
 
-`Icons.Rounded.*` everywhere; only unselected tabs are `Icons.Outlined`. The logo is `LexiconLogo(size)`, the open book from the app icon.
+`Icons.Rounded.*` everywhere; only unselected tabs are `Icons.Outlined`. The logo is `LexiconLogo(size)`, the H split by a wave from the app icon (`scripts/make-logo.py` makes the icon files).
 
 ## Catalogue
 

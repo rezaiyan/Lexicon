@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/make-logo.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.328" android:scaleY="0.328" android:translateX="-4.4" android:translateY="-4.4">
+        <clip-path android:pathData="M33.75 19.5a8.25 8.25 0 0 1 8.25 8.25V35.5a5.5 5.5 0 0 0 5.5 5.5H52.5a5.5 5.5 0 0 0 5.5 -5.5V27.75a8.25 8.25 0 0 1 16.5 0V72.25a8.25 8.25 0 0 1 -16.5 0V64.5a5.5 5.5 0 0 0 -5.5 -5.5H47.5a5.5 5.5 0 0 0 -5.5 5.5V72.25a8.25 8.25 0 0 1 -16.5 0V27.75a8.25 8.25 0 0 1 8.25 -8.25Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M8 56.77H12.69C37.74 63.01 57.75 31.01 88.69 36.77H92V0H8Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M8 63.23H11.31C42.25 68.99 62.26 36.99 87.31 43.23H92V100H8Z" />
+    </group>
+</vector>

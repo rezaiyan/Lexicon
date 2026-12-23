@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.alirezaiyan.vokab.MainActivity
+import com.alirezaiyan.vokab.platforms.R as PlatformsR
 
 class AndroidNotificationDisplayService(
     private val context: Context
@@ -49,7 +50,7 @@ class AndroidNotificationDisplayService(
         }
 
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(PlatformsR.drawable.ic_stat_hamava)
             .setContentTitle(title)
             .setContentText(body)
             .setAutoCancel(true)

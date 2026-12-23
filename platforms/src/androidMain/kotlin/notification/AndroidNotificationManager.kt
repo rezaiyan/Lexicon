@@ -15,10 +15,10 @@ import androidx.core.net.toUri
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import com.alirezaiyan.vokab.platforms.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
-import android.R as AndroidR
 
 class AndroidNotificationManager(
     private val context: Context
@@ -229,7 +229,7 @@ class AndroidNotificationManager(
 
         try {
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(AndroidR.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_stat_hamava)
                 .setContentTitle(title)
                 .setContentText(message)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(message))

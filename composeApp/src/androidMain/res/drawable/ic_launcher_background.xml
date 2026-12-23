@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by scripts/make-logo.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0 0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="18" android:startY="90" android:endX="90" android:endY="18">
+                <item android:offset="0" android:color="#FF9E57" />
+                <item android:offset="0.2" android:color="#E0689A" />
+                <item android:offset="0.48" android:color="#8A4BEE" />
+                <item android:offset="0.74" android:color="#5526D0" />
+                <item android:offset="1" android:color="#2C1290" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
