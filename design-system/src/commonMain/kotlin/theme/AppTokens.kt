@@ -73,6 +73,8 @@ data class AppDimensions(
     val touchTargetSmall: Dp = 40.dp,
 
     // Content constraints
+    /** Wider than any phone page, so phones keep full-width buttons and wide windows don't stretch them. */
+    val buttonMaxWidth: Dp = 420.dp,
     val contentMaxWidth: Dp = 500.dp,
     /** Lists and dashboards on a tablet, an unfolded phone or the web: past this, rows are hard to follow. */
     val pageMaxWidth: Dp = 840.dp,

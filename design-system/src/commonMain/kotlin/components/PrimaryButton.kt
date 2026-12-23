@@ -1,7 +1,6 @@
 package components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +19,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import components.sheet.ButtonLabel
+import components.sheet.buttonWidth
 import theme.Theme
 
 /**
@@ -41,7 +41,7 @@ fun PrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled && !isLoading,
-        modifier = modifier.fillMaxWidth().heightIn(min = Theme.dimensions.buttonHeight),
+        modifier = modifier.buttonWidth().heightIn(min = Theme.dimensions.buttonHeight),
         shape = RoundedCornerShape(Theme.shapes.pill),
         colors = if (isLoading) {
             // Busy, not unavailable: it keeps its colour while the spinner turns.

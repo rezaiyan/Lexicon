@@ -42,6 +42,7 @@ import components.PrimaryButton
 import components.animation.AiScanOverlay
 import components.sheet.SheetPage
 import components.sheet.SheetTonalButton
+import components.sheet.buttonWidth
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.extract_words
 import lexicon.resources.generated.resources.failed_to_load_image
@@ -99,7 +100,7 @@ internal fun PhotoPreviewPage(
             // In the sticky footer, next to the button that caused it, so it is seen however far down
             // the page is scrolled
             ErrorMessage(problem)
-            Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+            Row(Modifier.buttonWidth(), horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                 SheetTonalButton(
                     text = stringResource(Res.string.retake),
                     onClick = onRetake,

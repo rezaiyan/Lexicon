@@ -50,6 +50,7 @@ import components.sheet.SheetPage
 import components.sheet.SheetSearchField
 import components.sheet.SheetSectionLabel
 import components.sheet.SheetTonalButton
+import components.sheet.buttonWidth
 import domain.tag.model.Tag
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.cancel
@@ -87,7 +88,7 @@ internal fun ImportLanguageConfirmationContent(
         title = stringResource(Res.string.confirm_import_title),
         subtitle = stringResource(Res.string.confirm_import_subtitle),
         footer = {
-            Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+            Row(Modifier.buttonWidth(), horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                 SheetTonalButton(
                     text = stringResource(Res.string.cancel),
                     onClick = onDismiss,

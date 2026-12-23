@@ -47,6 +47,7 @@ import components.sheet.SheetPage
 import components.sheet.SheetSectionLabel
 import components.sheet.SheetTextButton
 import components.sheet.SheetTonalButton
+import components.sheet.buttonWidth
 import domain.tag.model.Tag
 import feature.addwords.source.ManualEntryState
 import lexicon.resources.generated.resources.Res
@@ -107,7 +108,7 @@ internal fun TextImportContent(
             LanguagePairChip(source = learning, target = native, onClick = onChangeLanguage)
         },
         footer = {
-            Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+            Row(Modifier.buttonWidth(), horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                 SheetTonalButton(
                     text = stringResource(Res.string.done),
                     onClick = onDone,

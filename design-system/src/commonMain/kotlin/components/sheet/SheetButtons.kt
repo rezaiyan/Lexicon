@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
@@ -28,6 +30,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import theme.Theme
 
+/** Full width on a phone; on a wide window, centred and no wider than a button should be. */
+@Composable
+fun Modifier.buttonWidth(): Modifier =
+    fillMaxWidth().wrapContentWidth().widthIn(max = Theme.dimensions.buttonMaxWidth).fillMaxWidth()
+
 @Composable
 fun SheetTonalButton(
     text: String,
@@ -39,7 +46,7 @@ fun SheetTonalButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = Theme.dimensions.buttonHeight),
+        modifier = modifier.buttonWidth().heightIn(min = Theme.dimensions.buttonHeight),
         shape = RoundedCornerShape(Theme.shapes.pill),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -61,7 +68,7 @@ fun SheetTextButton(
     TextButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = Theme.dimensions.touchTarget),
+        modifier = modifier.buttonWidth().heightIn(min = Theme.dimensions.touchTarget),
     ) {
         Text(text = text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = color)
     }
@@ -78,7 +85,7 @@ fun SheetFooterRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.buttonWidth(),
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

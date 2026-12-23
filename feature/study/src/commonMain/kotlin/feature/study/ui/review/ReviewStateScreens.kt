@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import components.ErrorScreen
 import components.LoadingScreen
+import components.sheet.buttonWidth
 import feature.study.model.ReviewError
 import kotlin.time.Clock
 import lexicon.resources.generated.resources.Res
@@ -157,9 +158,9 @@ fun EmptyState(nextDueAt: Long? = null, onDismiss: () -> Unit = {}) {
         FilledTonalButton(
             onClick = onDismiss,
             modifier = Modifier
-                .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = Theme.spacing.md, vertical = Theme.spacing.sm)
+                .buttonWidth()
                 .heightIn(min = 56.dp),
             shape = RoundedCornerShape(Theme.shapes.pill),
             colors = ButtonDefaults.filledTonalButtonColors(
