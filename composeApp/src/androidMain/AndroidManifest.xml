@@ -33,7 +33,10 @@
             </intent-filter>
         </service>
 
-        <!-- Firebase default notification channel -->
+        <!-- Pushes Android shows by itself while the app is closed -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_hamava" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="lexicon_notifications" />
