@@ -35,7 +35,8 @@ kotlin {
         }
 
         androidMain.dependencies {
-            implementation(libs.ktor.client.android)
+            // Not the Android engine: it closes the connection on the cancelling thread, which crashes on main
+            implementation(libs.ktor.client.okhttp)
             implementation(libs.androidx.security.crypto)
             implementation(libs.sqldelight.android.driver)
         }
