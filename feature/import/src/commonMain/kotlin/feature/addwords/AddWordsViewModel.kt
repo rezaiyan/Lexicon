@@ -8,6 +8,9 @@ import core.common.getOrNull
 import domain.credits.usecase.ObserveCreditsUseCase
 import domain.credits.usecase.RefreshCreditsUseCase
 import domain.settings.usecase.SetDailyGoalWordsUseCase
+import domain.support.usecase.AiAnswerKind
+import domain.support.usecase.AiReport
+import domain.support.usecase.ReportAiAnswerUseCase
 import domain.tag.usecase.CreateTagUseCase
 import domain.tag.usecase.GetTagsUseCase
 import domain.word.add.model.AddWordsCommand
@@ -42,7 +45,10 @@ data class AddWordsPaceUseCases(
  * Host of one add-words sheet. Owns the shared context (languages, tag, AI credits), the review of
  * candidates produced by any source, and the single commit through [AddWordsUseCase].
  */
-@Suppress("TooManyFunctions") // event sink: one small public method per user action
+@Suppress(
+    "TooManyFunctions", // event sink: one small public method per user action
+    "LongParameterList", // use cases injected by Koin
+)
 class AddWordsViewModel(
     private val resolveLanguages: ResolveAddWordsLanguagesUseCase,
     private val languageRepository: IAddWordsLanguageRepository,
@@ -53,6 +59,7 @@ class AddWordsViewModel(
     private val refreshCredits: RefreshCreditsUseCase,
     private val analytics: IAnalyticsTracker,
     private val pace: AddWordsPaceUseCases,
+    private val reportAnswer: ReportAiAnswerUseCase,
 ) : BaseViewModel<AddWordsUiState, AddWordsEffect>() {
 
     override fun initialState() = AddWordsUiState()
@@ -130,6 +137,13 @@ class AddWordsViewModel(
             onSuccess = { updated -> updateState { copy(review = updated, problem = null) } },
             onFailure = { error -> updateState { copy(problem = error.toProblem(review.origin)) } },
         )
+    }
+
+    /** Flags the list the AI made; a failed send waits in the support chat. */
+    fun reportReview() {
+        val review = currentState.review?.takeIf { it.madeByAi } ?: return
+        val words = review.candidates.joinToString("\n") { "${it.draft.term} = ${it.draft.translation}" }
+        viewModelScope.launch { reportAnswer(AiReport(AiAnswerKind.WordList, words)) }
     }
 
     fun discardReview() {

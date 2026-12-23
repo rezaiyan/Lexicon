@@ -9,6 +9,9 @@ import core.common.onSuccess
 import core.error.DomainError
 import domain.credits.model.CreditAction
 import domain.credits.usecase.ObserveCreditsUseCase
+import domain.support.usecase.AiAnswerKind
+import domain.support.usecase.AiReport
+import domain.support.usecase.ReportAiAnswerUseCase
 import domain.tts.usecase.GetSpokenLanguagesUseCase
 import domain.tts.usecase.ObserveTtsStateUseCase
 import domain.tts.usecase.SpeakWordUseCase
@@ -33,6 +36,7 @@ class WordPageViewModel(
     private val stopSpeaking: StopSpeakingUseCase,
     private val addExampleSentence: AddExampleSentenceUseCase,
     private val analytics: IAnalyticsTracker,
+    private val reportAnswer: ReportAiAnswerUseCase,
 ) : BaseViewModel<WordPageState, Nothing>() {
 
     private var speechJob: Job? = null
@@ -62,6 +66,13 @@ class WordPageViewModel(
             speakWord(word.originalWord, word.targetLanguage.code)
         }
         analytics.logEvent("word_spoken_in_library")
+    }
+
+    /** Words don't remember whether AI wrote them, so any word can be reported. A failed send waits in the support chat. */
+    fun report(word: Word) {
+        val text = listOf("${word.originalWord} = ${word.translation}", word.description)
+            .filter { it.isNotBlank() }.joinToString("\n")
+        viewModelScope.launch { reportAnswer(AiReport(AiAnswerKind.Word, text)) }
     }
 
     /** Writes an example sentence (a credit) and saves it as the word's note; the list then brings it back. */

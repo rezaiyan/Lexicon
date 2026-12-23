@@ -1450,4 +1450,12 @@
     <string name="invite_limit">Ya has conseguido todos los créditos por invitaciones. Se puede seguir uniendo gente.</string>
     <string name="invite_message">Aprende palabras conmigo en Hamava. Tras tu primer repaso, los dos recibimos %1$d créditos de IA.</string>
     <string name="invite_accepted">Invitación aceptada. Tras tu primer repaso, los dos recibís créditos de IA.</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">¿Informar de esto?</string>
+    <string name="report_message">Enviamos este texto a nuestro equipo de soporte. Puedes seguirlo en Ayuda y soporte.</string>
+    <string name="report_send">Informar</string>
+    <string name="report_sent">Enviado. Gracias.</string>
+    <string name="report_answer">Informar de esta respuesta</string>
+    <string name="report_words">Informar de estas palabras</string>
+    <string name="report_word">Informar de un problema</string>
 </resources>

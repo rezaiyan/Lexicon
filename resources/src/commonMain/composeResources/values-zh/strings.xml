@@ -1418,4 +1418,12 @@
     <string name="invite_limit">你已获得全部邀请点数。好友仍可继续加入。</string>
     <string name="invite_message">和我一起在 Hamava 学单词。你完成第一次复习后，我们各得 %1$d 个 AI 点数。</string>
     <string name="invite_accepted">已接受邀请。完成第一次复习后，你们都会获得 AI 点数。</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">要举报此内容吗？</string>
+    <string name="report_message">我们会把这段文字发送给支持团队。你可以在“帮助与支持”中查看进展。</string>
+    <string name="report_send">举报</string>
+    <string name="report_sent">已举报，谢谢。</string>
+    <string name="report_answer">举报此回答</string>
+    <string name="report_words">举报这些单词</string>
+    <string name="report_word">报告问题</string>
 </resources>

@@ -26,12 +26,16 @@ import domain.conversation.usecase.StartConversationUseCase
 import domain.credits.model.CreditAction
 import domain.credits.usecase.ObserveCreditsUseCase
 import domain.credits.usecase.RefreshCreditsUseCase
+import domain.support.usecase.AiAnswerKind
+import domain.support.usecase.ReportAiAnswerUseCase
+import domain.support.usecase.SendSupportMessageUseCase
 import domain.tts.usecase.SpeakWordUseCase
 import domain.tts.usecase.StopSpeakingUseCase
 import domain.word.add.usecase.AddWordsUseCase
 import domain.word.model.Word
 import fakes.FakeConversationRepository
 import fakes.FakeCreditsRepository
+import fakes.FakeSupportRepository
 import fakes.creditBalance
 import fakes.FakeSpeechRepository
 import fakes.FakeTagRepository
@@ -59,6 +63,7 @@ class ConversationViewModelTest {
     private val speech = FakeSpeechRepository()
     private val tts = FakeTtsRepository()
     private val words = FakeWordRepository()
+    private val support = FakeSupportRepository()
     private val credits = FakeCreditsRepository(creditBalance(costs = mapOf(CreditAction.CONVERSATION_BLOCK to 5)))
 
     @BeforeTest
@@ -100,6 +105,7 @@ class ConversationViewModelTest {
         clearMemory = ClearPartnerMemoryUseCase(conversations),
         observeCredits = ObserveCreditsUseCase(credits),
         refreshCredits = RefreshCreditsUseCase(credits),
+        reportAnswer = ReportAiAnswerUseCase(SendSupportMessageUseCase(support)),
     )
 
     private fun TestScope.startedViewModel(): ConversationViewModel {
@@ -304,5 +310,17 @@ class ConversationViewModelTest {
         val vm = startedViewModel()
 
         assertEquals(ConversationPhase.Failed(ConversationError.NoCredits), vm.currentState.phase)
+    }
+
+    @Test
+    fun `report sends the partners line to support and keeps the conversation going`() = runTest {
+        val vm = startedViewModel()
+        val talk = vm.currentState.talk
+
+        vm.report(AiAnswerKind.PartnerReply, "Hallo!")
+        advanceUntilIdle()
+
+        assertEquals(listOf("[Report] Partner reply\n\nHallo!"), support.sent)
+        assertEquals(talk, vm.currentState.talk)
     }
 }

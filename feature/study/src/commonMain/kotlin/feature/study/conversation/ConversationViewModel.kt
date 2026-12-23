@@ -38,6 +38,9 @@ import domain.credits.model.CreditAction
 import domain.credits.model.CreditBalance
 import domain.credits.usecase.ObserveCreditsUseCase
 import domain.credits.usecase.RefreshCreditsUseCase
+import domain.support.usecase.AiAnswerKind
+import domain.support.usecase.AiReport
+import domain.support.usecase.ReportAiAnswerUseCase
 import domain.tts.usecase.SpeakWordUseCase
 import domain.tts.usecase.StopSpeakingUseCase
 import domain.word.add.model.LanguagePair
@@ -150,6 +153,7 @@ class ConversationViewModel(
     private val clearMemory: ClearPartnerMemoryUseCase,
     private val observeCredits: ObserveCreditsUseCase,
     private val refreshCredits: RefreshCreditsUseCase,
+    private val reportAnswer: ReportAiAnswerUseCase,
 ) : BaseViewModel<ConversationState, Nothing>() {
 
     override fun initialState() = ConversationState()
@@ -251,6 +255,11 @@ class ConversationViewModel(
         val memory = getMemory(language).getOrNull() ?: return
         if (currentState.language != language) return
         updateState { copy(memory = memory, level = memory.level ?: level) }
+    }
+
+    /** Flags something the partner said or wrote; a failed send waits in the support chat. */
+    fun report(kind: AiAnswerKind, text: String) {
+        viewModelScope.launch { reportAnswer(AiReport(kind, text)) }
     }
 
     fun onMicrophoneDenied() = updateState { copy(microphoneDenied = true) }

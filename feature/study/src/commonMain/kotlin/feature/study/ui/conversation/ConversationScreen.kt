@@ -30,6 +30,7 @@ import components.ErrorScreen
 import components.LoadingScreen
 import domain.conversation.model.ConversationLevel
 import domain.conversation.model.ConversationScenario
+import domain.support.usecase.AiAnswerKind
 import expects.BackHandler
 import feature.study.conversation.ConversationError
 import feature.study.conversation.ConversationPhase
@@ -80,6 +81,7 @@ fun ConversationScreen(
             onKeepTalking = viewModel::keepTalking,
             onFinish = viewModel::finish,
             onSaveWords = viewModel::saveRecapWords,
+            onReport = viewModel::report,
             onRestart = viewModel::open,
             onDismiss = {
                 viewModel.close()
@@ -109,6 +111,7 @@ class ConversationActions(
     val onKeepTalking: () -> Unit,
     val onFinish: () -> Unit,
     val onSaveWords: () -> Unit,
+    val onReport: (AiAnswerKind, String) -> Unit,
     /** Back to setup for another conversation, also the retry after an error. */
     val onRestart: () -> Unit,
     val onDismiss: () -> Unit,

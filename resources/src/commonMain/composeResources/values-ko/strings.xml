@@ -1433,4 +1433,12 @@
     <string name="invite_limit">초대로 받을 수 있는 크레딧을 모두 받았어요. 친구는 계속 가입할 수 있어요.</string>
     <string name="invite_message">Hamava에서 같이 단어를 배워요. 첫 복습을 마치면 둘 다 AI 크레딧 %1$d개를 받아요.</string>
     <string name="invite_accepted">초대를 수락했어요. 첫 복습을 마치면 둘 다 AI 크레딧을 받아요.</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">이 내용을 신고할까요?</string>
+    <string name="report_message">이 글을 지원팀에 보냅니다. 도움말 및 지원에서 확인할 수 있어요.</string>
+    <string name="report_send">신고</string>
+    <string name="report_sent">신고했어요. 고마워요.</string>
+    <string name="report_answer">이 답변 신고</string>
+    <string name="report_words">이 단어들 신고</string>
+    <string name="report_word">문제 신고</string>
 </resources>

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import components.PrimaryButton
+import components.ReportTextButton
 import components.sheet.SheetPage
 import components.sheet.WordFormSheetPage
 import components.sheet.WordTickRow
@@ -46,6 +47,7 @@ import lexicon.resources.generated.resources.ai_wizard_select_all
 import lexicon.resources.generated.resources.ai_wizard_selection_count
 import lexicon.resources.generated.resources.edit_word_cd
 import lexicon.resources.generated.resources.image_review_edit_word
+import lexicon.resources.generated.resources.report_words
 import lexicon.resources.generated.resources.review_found_subtitle
 import lexicon.resources.generated.resources.review_found_title
 import org.jetbrains.compose.resources.stringResource
@@ -76,6 +78,7 @@ internal fun CandidateReviewPage(
     onCancelEdit: () -> Unit,
     onSaveEdit: (term: String, translation: String, note: String) -> Unit,
     onCommit: () -> Unit,
+    onReport: (() -> Unit)?,
 ) {
     val editing = review.editing
     if (editing != null) {
@@ -119,6 +122,11 @@ internal fun CandidateReviewPage(
                         onEdit = { onStartEdit(candidate.id) },
                         modifier = Modifier.animateItem(),
                     )
+                }
+                if (onReport != null) {
+                    item(key = "report") {
+                        ReportTextButton(text = stringResource(Res.string.report_words), onReport = onReport)
+                    }
                 }
                 if (review.rejected.isNotEmpty()) {
                     item(key = "skipped") { SkippedLines(review.rejected) }

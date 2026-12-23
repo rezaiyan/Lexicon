@@ -8,4 +8,5 @@ internal class WordSheetActions(
     val onAssignTags: () -> Unit,
     val onEdit: () -> Unit,
     val onDelete: () -> Unit,
+    val onReport: () -> Unit,
 )

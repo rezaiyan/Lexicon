@@ -1449,4 +1449,12 @@
     <string name="invite_limit">Du hast alle Credits für Einladungen bekommen. Beitreten geht weiterhin.</string>
     <string name="invite_message">Lerne mit mir Wörter in Hamava. Nach deiner ersten Wiederholung bekommen wir beide %1$d KI-Credits.</string>
     <string name="invite_accepted">Einladung angenommen. Nach deiner ersten Wiederholung bekommt ihr beide KI-Credits.</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">Das melden?</string>
+    <string name="report_message">Wir schicken diesen Text an unser Support-Team. Du findest ihn unter „Hilfe &amp; Support“.</string>
+    <string name="report_send">Melden</string>
+    <string name="report_sent">Gemeldet. Danke.</string>
+    <string name="report_answer">Antwort melden</string>
+    <string name="report_words">Wörter melden</string>
+    <string name="report_word">Problem melden</string>
 </resources>

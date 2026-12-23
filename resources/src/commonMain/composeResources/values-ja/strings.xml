@@ -1433,4 +1433,12 @@
     <string name="invite_limit">招待でもらえるクレジットはすべて獲得しました。友だちは引き続き参加できます。</string>
     <string name="invite_message">Hamavaで一緒に単語を学ぼう。最初の復習が終わると、お互いにAIクレジットを%1$dもらえます。</string>
     <string name="invite_accepted">招待を受けました。最初の復習が終わると、お互いにAIクレジットがもらえます。</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">この内容を報告しますか？</string>
+    <string name="report_message">この文章をサポートチームに送ります。「ヘルプとサポート」で確認できます。</string>
+    <string name="report_send">報告する</string>
+    <string name="report_sent">報告しました。ありがとうございます。</string>
+    <string name="report_answer">この回答を報告</string>
+    <string name="report_words">これらの単語を報告</string>
+    <string name="report_word">問題を報告</string>
 </resources>

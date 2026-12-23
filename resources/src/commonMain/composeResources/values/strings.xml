@@ -1497,4 +1497,12 @@
     <string name="invite_limit">You have earned all the credits there are for invites. Friends can still join.</string>
     <string name="invite_message">Learn words with me on Hamava. After your first review we both get %1$d AI credits.</string>
     <string name="invite_accepted">Invite accepted. After your first review you both get AI credits.</string>
+    <!-- Reporting AI text -->
+    <string name="report_title">Report this?</string>
+    <string name="report_message">We send this text to our support team. You can follow it in Help &amp; Support.</string>
+    <string name="report_send">Report</string>
+    <string name="report_sent">Reported. Thank you.</string>
+    <string name="report_answer">Report this answer</string>
+    <string name="report_words">Report these words</string>
+    <string name="report_word">Report a problem</string>
 </resources>
