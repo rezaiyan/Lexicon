@@ -86,7 +86,6 @@ import lexicon.resources.generated.resources.repeat_pronunciation
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import theme.legible
-import utils.localizedName
 
 
 /**
@@ -170,7 +169,7 @@ internal fun FlashCard(
         ) {
             CardHeader(
                 level = level,
-                languageLabel = word.targetLanguage.localizedName,
+                languageLabel = word.targetLanguage.displayName,
                 onEdit = onEdit,
             )
             Box(

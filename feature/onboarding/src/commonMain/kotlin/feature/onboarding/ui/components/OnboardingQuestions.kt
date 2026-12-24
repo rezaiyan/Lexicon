@@ -64,7 +64,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
-import utils.localizedName
 
 // Font-scaled width below which two-column grids collapse to one column
 private val TwoColumnMinWidth = 300.dp
@@ -91,7 +90,7 @@ internal fun TargetLanguageQuestion(
                 LanguageCodeTile(code = language.code, selected = isSelected)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        language.localizedName,
+                        language.displayName,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -159,7 +158,7 @@ internal fun NativeLanguageQuestion(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        suggestion.localizedName,
+                        suggestion.displayName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -181,7 +180,7 @@ internal fun NativeLanguageQuestion(
             others.forEachIndexed { index, language ->
                 LanguageListRow(
                     code = language.code,
-                    name = language.localizedName,
+                    name = language.displayName,
                     nativeName = language.nativeName,
                     selected = language == selected,
                     showDivider = index < others.lastIndex,

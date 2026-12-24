@@ -12,9 +12,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
@@ -295,6 +297,8 @@ fun LexiconTheme(
     val typography = appTypography(fontFamily)
 
     CompositionLocalProvider(
+        // The app is in English on every phone, also on right-to-left ones
+        LocalLayoutDirection provides LayoutDirection.Ltr,
         LocalSpacing provides AppSpacing(),
         LocalDimensions provides AppDimensions(),
         LocalShapes provides AppShapes(),

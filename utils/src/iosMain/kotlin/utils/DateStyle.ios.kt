@@ -5,12 +5,6 @@ import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
-import platform.Foundation.NSLocaleLanguageCode
-import platform.Foundation.preferredLanguages
-
-/** The language the app shows (Compose resources follow the same preferred-languages list). */
-private fun appLocale(): NSLocale =
-    NSLocale(localeIdentifier = NSLocale.preferredLanguages.firstOrNull() as? String ?: "en")
 
 actual fun formatDate(date: LocalDate, style: DateStyle): String {
     val components = NSDateComponents().apply {
@@ -20,7 +14,7 @@ actual fun formatDate(date: LocalDate, style: DateStyle): String {
     }
     val nsDate = NSCalendar.currentCalendar.dateFromComponents(components) ?: return date.toString()
     val formatter = NSDateFormatter().apply {
-        locale = appLocale()
+        locale = NSLocale(localeIdentifier = "en_US")
         setLocalizedDateFormatFromTemplate(
             when (style) {
                 DateStyle.DayMonthYear -> "yMMMd"
@@ -30,12 +24,4 @@ actual fun formatDate(date: LocalDate, style: DateStyle): String {
         )
     }
     return formatter.stringFromDate(nsDate)
-}
-
-actual fun appLanguageTag(): String = NSLocale.preferredLanguages.firstOrNull() as? String ?: "en"
-
-internal actual fun languageNameInAppLanguage(code: String): String? {
-    val locale = appLocale()
-    return locale.displayNameForKey(NSLocaleLanguageCode, code)
-        ?.replaceFirstChar { it.uppercase() }
 }

@@ -66,7 +66,6 @@ import lexicon.resources.generated.resources.listening_voices_title
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
-import utils.localizedName
 
 private const val MS_PER_MINUTE = 60_000L
 private const val PERCENT = 100
@@ -139,7 +138,7 @@ private fun VoicesFooter(needs: ListeningScreenState.NeedsVoices, actions: Liste
             Text(
                 text = stringResource(
                     Res.string.listening_downloading,
-                    Language.fromCode(download.languageCode).localizedName,
+                    Language.fromCode(download.languageCode).displayName,
                     download.position,
                     download.total,
                     (download.overallProgress * PERCENT).toInt(),
@@ -204,7 +203,7 @@ private fun VoiceRow(voice: LanguageVoice) {
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
     ) {
         Text(
-            text = Language.fromCode(voice.languageCode).localizedName,
+            text = Language.fromCode(voice.languageCode).displayName,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f),

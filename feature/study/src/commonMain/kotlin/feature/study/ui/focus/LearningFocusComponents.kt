@@ -49,7 +49,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
-import utils.localizedName
 
 /** Stable per-language tint from theme roles (no hardcoded colors). */
 @Composable
@@ -171,7 +170,7 @@ fun FocusNudgeCard(
     ) {
         LanguageCodeBadge(summary.language, size = Theme.dimensions.iconSize)
         Text(
-            text = stringResource(Res.string.focus_nudge_message, summary.dueCount, summary.language.localizedName),
+            text = stringResource(Res.string.focus_nudge_message, summary.dueCount, summary.language.displayName),
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )

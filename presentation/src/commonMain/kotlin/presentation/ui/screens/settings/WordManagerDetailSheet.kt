@@ -55,7 +55,6 @@ import lexicon.resources.generated.resources.word_practise
 import lexicon.resources.generated.resources.word_ready_now
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
-import utils.localizedName
 
 /** A word's page: how it sounds, what it means, an example, and where it stands. */
 @Composable
@@ -113,8 +112,8 @@ internal fun WordDetailSheetContent(word: Word, tags: List<Tag>, page: WordPageS
             Text(
                 text = stringResource(
                     Res.string.word_languages_added,
-                    word.targetLanguage.localizedName,
-                    word.sourceLanguage.localizedName,
+                    word.targetLanguage.displayName,
+                    word.sourceLanguage.displayName,
                     EpochDateFormatter.toShortDate(word.dateAdded),
                 ),
                 style = MaterialTheme.typography.bodySmall,

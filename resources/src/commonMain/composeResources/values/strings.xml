@@ -1443,8 +1443,8 @@
     <string name="reminder_time_auto_hint">Hamava picks the hour you usually study.</string>
     <string name="reminder_time_hint">Around %1$s, on days with words waiting.</string>
     <string name="reminder_time_pick">Choose a reminder time</string>
-    <string name="celebrations_title">Milestones and recap</string>
-    <string name="celebrations_subtitle">When you get somewhere, and on Sundays</string>
+    <string name="celebrations_title">Celebrate progress</string>
+    <string name="celebrations_subtitle">When you reach 10, 50, 100… known words, plus a weekly summary</string>
     <string name="milestone_label">words known</string>
     <string name="milestone_body">They kept coming back until they stuck.</string>
     <string name="keep_going">Keep going</string>

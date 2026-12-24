@@ -70,7 +70,6 @@ import lexicon.resources.generated.resources.sort_z_to_a
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
-import utils.localizedName
 
 @Composable
 internal fun SearchRow(
@@ -431,7 +430,7 @@ private fun LanguageFilterChip(
 
     Box {
         BrandFilterChip(
-            label = selectedLanguage?.localizedName ?: stringResource(Res.string.filter_language),
+            label = selectedLanguage?.displayName ?: stringResource(Res.string.filter_language),
             selected = selectedLanguage != null,
             onClick = { expanded = true },
         )
@@ -451,7 +450,7 @@ private fun LanguageFilterChip(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            "${language.nativeName} (${language.localizedName})",
+                            "${language.nativeName} (${language.displayName})",
                             fontWeight = if (language == selectedLanguage) FontWeight.Bold else FontWeight.Normal
                         )
                     },

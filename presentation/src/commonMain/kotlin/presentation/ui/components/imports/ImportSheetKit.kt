@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import components.sheet.LanguagePairChip
 import utils.Language
-import utils.localizedName
 
 /*
  * Language-aware pieces of the add-words flow. Generic sheet building blocks live in
@@ -23,5 +22,5 @@ internal fun LanguagePairChip(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    LanguagePairChip(source.localizedName, target.localizedName, onClick, modifier)
+    LanguagePairChip(source.displayName, target.displayName, onClick, modifier)
 }

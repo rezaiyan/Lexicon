@@ -31,7 +31,6 @@ import lexicon.resources.generated.resources.reminder_time_auto
 import lexicon.resources.generated.resources.reminder_time_title
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
-import utils.localizedName
 
 /** The starter pack, ready to learn: untick what isn't wanted. */
 @Composable
@@ -47,7 +46,7 @@ internal fun FirstWords(
         subtitle = stringResource(Res.string.first_run_words_subtitle),
     ) {
         words.firstOrNull()?.let {
-            LanguagePairChip(it.targetLanguage.localizedName, it.sourceLanguage.localizedName, onChangeNative)
+            LanguagePairChip(it.targetLanguage.displayName, it.sourceLanguage.displayName, onChangeNative)
         }
         Column {
             words.forEachIndexed { index, word ->

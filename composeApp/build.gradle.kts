@@ -242,6 +242,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    androidResources {
+        // The app is in English only; without this, texts from libraries follow the phone's language
+        localeFilters += "en"
+    }
     testOptions {
         unitTests.isReturnDefaultValues = true
     }

@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
-import utils.appLanguageTag
+import utils.APP_LANGUAGE
 
 class SettingsRepositoryImpl(
     private val localDataSource: ISettingsLocalDataSource,
@@ -191,7 +191,7 @@ class SettingsRepositoryImpl(
 }
 
 private fun SettingsEntityData.toSyncDto() = SettingsSyncDto(
-    languageCode = appLanguageTag().substringBefore("-"),
+    languageCode = APP_LANGUAGE,
     themeMode = themeMode,
     notificationsEnabled = notificationsEnabled,
     dailyReminderTime = dailyReminderTime,

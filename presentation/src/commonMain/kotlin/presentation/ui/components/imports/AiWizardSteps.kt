@@ -64,7 +64,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
-import utils.localizedName
 
 internal val ProficiencyLevel.title: StringResource
     get() = when (this) {
@@ -202,7 +201,7 @@ internal fun AiGeneratingContent(
     val quoted = request?.let { stringResource(Res.string.ai_generating_request, it.ellipsized(MAX_REQUEST_SUMMARY)) }
     val summary = listOfNotNull(
         listOfNotNull(
-            learning?.localizedName,
+            learning?.displayName,
             level?.let { stringResource(it.title) },
             topics.takeIf { it.isNotEmpty() }?.joinToString(", "),
         ).joinToString(" · ").ifEmpty { null },

@@ -37,7 +37,6 @@ import lexicon.resources.generated.resources.onboarding_starter_title
 import lexicon.resources.generated.resources.onboarding_word_count
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
-import utils.localizedName
 
 /** More words made from the onboarding answers: a bonus to pick from, or pass. */
 @Composable
@@ -109,7 +108,7 @@ private fun StarterHeader(state: VocabularyPreviewUiState, modifier: Modifier = 
         val learning = state.learningLanguage
         val native = state.nativeLanguage
         if (learning != null && native != null) {
-            LanguagePairChip(learning.localizedName, native.localizedName, onClick = null)
+            LanguagePairChip(learning.displayName, native.displayName, onClick = null)
         }
         Text(
             stringResource(Res.string.onboarding_word_count, state.words.size),

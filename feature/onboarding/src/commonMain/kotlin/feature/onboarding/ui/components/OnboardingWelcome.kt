@@ -58,7 +58,6 @@ import lexicon.resources.generated.resources.first_run_subtitle
 import lexicon.resources.generated.resources.first_run_title
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
-import utils.localizedName
 
 private val CardMinHeight = 220.dp
 private val CardMaxWidth = 340.dp
@@ -214,7 +213,7 @@ private fun WelcomeCard(word: SuggestedVocabulary, isTurned: Boolean, onTurn: ()
             ) {
                 StageMeter(level = if (showsBack) 1 else 0, stage = WordStage.New)
                 Text(
-                    word.targetLanguage.localizedName,
+                    word.targetLanguage.displayName,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
