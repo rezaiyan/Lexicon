@@ -1,0 +1,15 @@
+# Utility flow: restart the app and read the credit balance on the You tab into output.credits.
+#
+# Called by credit test flows via:
+#   - runFlow: ../utils/read_credit_balance.yaml
+
+appId: com.alirezaiyan.vokab
+---
+- runFlow: navigate_to_today.yaml
+- tapOn: "(?-i)You"
+- scrollUntilVisible:
+    element: ".* AI credits?"
+    direction: DOWN
+    timeout: 15000
+- copyTextFrom: ".* AI credits?"
+- evalScript: ${output.credits = Number(maestro.copiedText.match(/(\d+) AI credits?/)[1])}

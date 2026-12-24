@@ -20,6 +20,7 @@ interface ILearningFocusRepository {
 
     /** The note about where things moved was read, or the learner is too new to need it. */
     suspend fun markMovedNoteSeen(): Try<Unit>
+    suspend fun markCreditsIntroSeen(): Try<Unit>
 
     /** Day (local midnight, epoch millis) the learner last saw the day-done screen, or null. */
     fun observeCelebratedDay(): Flow<Long?>

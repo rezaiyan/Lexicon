@@ -77,7 +77,8 @@ class ManualEntryViewModel(
                     updateState { copy(isTranslating = false, translation = translation.ifBlank { translated }) }
                 }
                 .onFailure { error ->
-                    updateState { copy(isTranslating = false, problem = error.toProblem(WordOrigin.Manual)) }
+                    // The AI wording: a failed translation is refunded, and the learner should read that
+                    updateState { copy(isTranslating = false, problem = error.toProblem(WordOrigin.AiSuggestion)) }
                 }
         }
     }

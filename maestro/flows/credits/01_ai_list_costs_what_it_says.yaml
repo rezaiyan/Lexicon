@@ -1,0 +1,30 @@
+appId: com.alirezaiyan.vokab
+tags:
+  - credits
+---
+# Test: an AI word list takes exactly the price shown, and the You tab shows the new balance.
+#
+# Run by hand, not in CI (left out of maestro/config.yaml on purpose): it spends the account's credits
+# and calls the AI. Needs an account with enough credits for one list, best on a local server:
+#   maestro test maestro/flows/credits/01_ai_list_costs_what_it_says.yaml
+
+- runFlow: ../utils/read_credit_balance.yaml
+- evalScript: ${output.before = output.credits}
+
+- runFlow: ../utils/navigate_to_today.yaml
+- runFlow: ../utils/open_add_words.yaml
+- tapOn: "Generate with AI"
+- runFlow: ../utils/pick_add_words_languages.yaml
+- extendedWaitUntil:
+    visible: "What do you want to learn\\?"
+    timeout: 5000
+- tapOn: "Travel"
+- copyTextFrom: "Generate .*credits?"
+- evalScript: ${output.price = Number(maestro.copiedText.match(/· (\d+) credit/)[1])}
+- tapOn: "Generate .*credits?"
+- extendedWaitUntil:
+    visible: "We found .* words"
+    timeout: 90000
+
+- runFlow: ../utils/read_credit_balance.yaml
+- assertTrue: ${output.price > 0 && output.credits === output.before - output.price}

@@ -1,0 +1,3 @@
+-- Migration from version 31 to version 32
+-- The "you have credits to try AI" note was read or used.
+ALTER TABLE LearningFocusEntity ADD COLUMN creditsIntroSeen INTEGER NOT NULL DEFAULT 0;

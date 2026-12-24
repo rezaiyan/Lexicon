@@ -1428,6 +1428,10 @@
     <string name="shared_list_gone_title">このリストを開けません</string>
     <string name="shared_list_gone_body">オフラインか、共有が終了した可能性があります。</string>
     <string name="shared_list_nothing_new">すべて登録済みの単語です</string>
+    <string name="study_reward_offer">今日1ラウンド終えると%1$s獲得</string>
+    <string name="study_reward_month">今月 %1$d / %2$d</string>
+    <string name="credits_intro">AIを試せる%1$sがあります。</string>
+    <string name="credits_intro_action">リストを作る</string>
     <string name="invite_row">友だちを招待</string>
     <string name="invite_row_line">お互いにAIクレジットを%1$dもらえます</string>
     <string name="invite_body">リンクを友だちに送りましょう。友だちが最初の復習を終えると、お互いにAIクレジットを%1$dもらえます。</string>

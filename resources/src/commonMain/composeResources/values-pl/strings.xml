@@ -1521,6 +1521,10 @@
     <string name="shared_list_gone_title">Nie można otworzyć tej listy</string>
     <string name="shared_list_gone_body">Możesz być offline albo lista nie jest już udostępniana.</string>
     <string name="shared_list_nothing_new">Masz już wszystkie te słowa</string>
+    <string name="study_reward_offer">Skończ dziś rundę i zdobądź: %1$s</string>
+    <string name="study_reward_month">%1$d z %2$d w tym miesiącu</string>
+    <string name="credits_intro">Do wypróbowania AI masz: %1$s.</string>
+    <string name="credits_intro_action">Utwórz listę</string>
     <string name="invite_row">Zaproś kogoś</string>
     <string name="invite_row_line">Oboje dostaniecie kredyty AI: %1$d</string>
     <string name="invite_body">Wyślij komuś swój link. Po pierwszej powtórce oboje dostaniecie kredyty AI: %1$d.</string>

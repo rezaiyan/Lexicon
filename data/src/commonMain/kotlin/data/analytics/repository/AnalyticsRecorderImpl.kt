@@ -8,6 +8,7 @@ import data.analytics.remote.model.SyncReviewEventRequest
 import data.analytics.remote.model.SyncSessionRequest
 import domain.analytics.model.ReviewEventParams
 import domain.analytics.repository.IAnalyticsRecorder
+import domain.credits.ICreditsRepository
 import expects.logNetwork
 import kotlin.time.Clock
 import kotlinx.coroutines.sync.Mutex
@@ -22,6 +23,7 @@ import kotlinx.serialization.json.Json
 class AnalyticsRecorderImpl(
     private val remoteDataSource: IAnalyticsStatsDataSource,
     private val localQueue: IAnalyticsLocalQueue,
+    private val credits: ICreditsRepository,
 ) : IAnalyticsRecorder {
 
     private data class SessionData(
@@ -103,6 +105,7 @@ class AnalyticsRecorderImpl(
             when (result) {
                 is Try.Success -> {
                     localQueue.clearQueue()
+                    credits.invalidate() // a finished round may have earned a credit
                     logNetwork(
                         "AnalyticsRecorder",
                         "Session ${session.sessionId} sent to backend (${allRequestJsons.size} total in batch)",
@@ -137,6 +140,7 @@ class AnalyticsRecorderImpl(
             when (result) {
                 is Try.Success -> {
                     localQueue.clearQueue()
+                    credits.invalidate() // a finished round may have earned a credit
                     logNetwork("AnalyticsRecorder", "Retry sync succeeded: ${allSessions.size} sessions sent")
                     Try.success(Unit)
                 }

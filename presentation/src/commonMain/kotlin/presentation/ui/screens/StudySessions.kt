@@ -358,6 +358,7 @@ private fun DayDoneMoment(
                 streak = sheetState.streak,
                 coveredDays = sheetState.coveredDays,
                 knownWords = stats?.countFor(LearningStage.KNOWN) ?: 0,
+                reward = sheetState.credits?.studyReward,
                 onClose = { nav.dismiss() },
                 onSeePremium = {
                     onMoveOn()

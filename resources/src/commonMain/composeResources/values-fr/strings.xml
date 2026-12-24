@@ -1445,6 +1445,10 @@
     <string name="shared_list_gone_title">Impossible d’ouvrir cette liste</string>
     <string name="shared_list_gone_body">Tu es peut-être hors ligne, ou elle n’est plus partagée.</string>
     <string name="shared_list_nothing_new">Tu as déjà tous ces mots</string>
+    <string name="study_reward_offer">Termine une série aujourd'hui et gagne %1$s</string>
+    <string name="study_reward_month">%1$d sur %2$d gagnés ce mois-ci</string>
+    <string name="credits_intro">Tu as %1$s pour essayer l'IA.</string>
+    <string name="credits_intro_action">Créer une liste</string>
     <string name="invite_row">Inviter quelqu’un</string>
     <string name="invite_row_line">Vous recevez chacun %1$d crédits IA</string>
     <string name="invite_body">Envoie ton lien. Après sa première révision, vous recevez chacun %1$d crédits IA.</string>

@@ -38,6 +38,11 @@ class FakeLearningFocusRepository(
         return Try.success(Unit)
     }
 
+    override suspend fun markCreditsIntroSeen(): Try<Unit> {
+        notes.value = notes.value.copy(creditsIntroSeen = true)
+        return Try.success(Unit)
+    }
+
     override fun observeCelebratedDay(): Flow<Long?> = celebratedDay
     override suspend fun markCelebrated(day: Long): Try<Unit> {
         celebratedDay.value = day

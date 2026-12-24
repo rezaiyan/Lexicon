@@ -1444,6 +1444,10 @@
     <string name="shared_list_gone_title">Diese Liste lässt sich nicht öffnen</string>
     <string name="shared_list_gone_body">Vielleicht bist du offline, oder sie wird nicht mehr geteilt.</string>
     <string name="shared_list_nothing_new">Du hast alle diese Wörter schon</string>
+    <string name="study_reward_offer">Beende heute eine Runde und verdiene %1$s</string>
+    <string name="study_reward_month">%1$d von %2$d diesen Monat verdient</string>
+    <string name="credits_intro">Du hast %1$s für die KI.</string>
+    <string name="credits_intro_action">Liste erstellen</string>
     <string name="invite_row">Jemanden einladen</string>
     <string name="invite_row_line">Ihr bekommt beide %1$d KI-Credits</string>
     <string name="invite_body">Schick deinen Link weiter. Nach der ersten Wiederholung bekommt ihr beide %1$d KI-Credits.</string>

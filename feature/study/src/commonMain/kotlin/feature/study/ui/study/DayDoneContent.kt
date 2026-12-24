@@ -32,6 +32,7 @@ import components.PrimaryButton
 import components.animation.ConfettiOverlay
 import components.animation.rememberAnimatedCounter
 import components.sheet.SheetTextButton
+import domain.credits.model.StudyReward
 import domain.word.model.DailyPlan
 import kotlinx.datetime.LocalDate
 import lexicon.resources.generated.resources.Res
@@ -61,6 +62,7 @@ fun DayDoneContent(
     streak: Int?,
     coveredDays: List<LocalDate>,
     knownWords: Int,
+    reward: StudyReward?,
     onClose: () -> Unit,
     onSeePremium: (() -> Unit)? = null,
     onPickReminderTime: (() -> Unit)? = null,
@@ -96,6 +98,7 @@ fun DayDoneContent(
                     color = MaterialTheme.colorScheme.tertiary.legible(),
                 )
             }
+            StudyRewardEarned(reward)
             WeekStrip(streak = streak ?: 1, coveredDays = coveredDays, doneToday = true)
             if (knownWords > 0) {
                 Text(

@@ -356,7 +356,9 @@ CREATE TABLE LearningFocusEntity (
     -- Highest milestone of known words already celebrated.
     topMilestone INTEGER NOT NULL DEFAULT 0,
     -- Monday (ISO date) of the last week whose recap was opened or dismissed.
-    recapSeenWeek TEXT
+    recapSeenWeek TEXT,
+    -- The "you have credits to try AI" note was read or used.
+    creditsIntroSeen INTEGER NOT NULL DEFAULT 0
 );
 
 getLearningFocus:
@@ -376,6 +378,9 @@ UPDATE LearningFocusEntity SET introAcknowledged = 1 WHERE id = 1;
 
 setMovedNoteSeen:
 UPDATE LearningFocusEntity SET movedNoteSeen = 1 WHERE id = 1;
+
+setCreditsIntroSeen:
+UPDATE LearningFocusEntity SET creditsIntroSeen = 1 WHERE id = 1;
 
 setTodayCelebratedDay:
 UPDATE LearningFocusEntity SET celebratedDay = ? WHERE id = 1;

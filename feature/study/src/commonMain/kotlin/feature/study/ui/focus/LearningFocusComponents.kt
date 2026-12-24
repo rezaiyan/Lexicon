@@ -34,6 +34,9 @@ import domain.focus.model.LearningFocus
 import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.focus_all_languages
 import lexicon.resources.generated.resources.focus_all_languages_subtitle
+import lexicon.resources.generated.resources.credits_count
+import lexicon.resources.generated.resources.credits_intro
+import lexicon.resources.generated.resources.credits_intro_action
 import lexicon.resources.generated.resources.focus_dismiss
 import lexicon.resources.generated.resources.focus_intro_got_it
 import lexicon.resources.generated.resources.focus_intro_message
@@ -42,6 +45,7 @@ import lexicon.resources.generated.resources.focus_nudge_message
 import lexicon.resources.generated.resources.focus_nudge_switch
 import lexicon.resources.generated.resources.focus_on
 import lexicon.resources.generated.resources.moved_note
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import theme.Theme
 import utils.Language
@@ -184,6 +188,33 @@ fun FocusIntroCard(
     onGotIt: () -> Unit,
     modifier: Modifier = Modifier,
 ) = NoteCard(stringResource(Res.string.focus_intro_message, languageCount), onGotIt, modifier)
+
+/** Tells someone who hasn't tried AI yet, once, that they have the credits for it. */
+@Composable
+fun CreditsIntroCard(credits: Int, onTry: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Theme.shapes.large))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = Theme.opacity.focus))
+            .padding(start = Theme.spacing.cardPadding, top = Theme.spacing.xxs, bottom = Theme.spacing.xxs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+    ) {
+        Text(
+            text = stringResource(
+                Res.string.credits_intro,
+                pluralStringResource(Res.plurals.credits_count, credits, credits),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onTry) { Text(stringResource(Res.string.credits_intro_action)) }
+        IconButton(onClick = onDismiss) {
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.focus_dismiss))
+        }
+    }
+}
 
 /** Tells an existing learner once where things went when the tabs changed. */
 @Composable

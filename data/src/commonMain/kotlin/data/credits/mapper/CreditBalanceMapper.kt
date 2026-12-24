@@ -4,6 +4,7 @@ import data.credits.remote.model.CreditBalanceDto
 import domain.credits.model.CreditAction
 import domain.credits.model.CreditBalance
 import domain.credits.model.CreditTier
+import domain.credits.model.StudyReward
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -16,6 +17,7 @@ fun CreditBalanceDto.toDomain(): CreditBalance = CreditBalance(
     tier = enumOrNull<CreditTier>(tier) ?: CreditTier.FREE,
     costs = costs.keyedBy<CreditAction>(),
     monthlyAllowances = monthlyAllowances.keyedBy<CreditTier>(),
+    studyReward = studyReward?.let { StudyReward(it.credits, it.earnedToday, it.earnedThisMonth, it.monthlyLimit) },
 )
 
 private inline fun <reified E : Enum<E>> enumOrNull(name: String): E? = enumValues<E>().firstOrNull { it.name == name }

@@ -187,6 +187,17 @@ class ManualEntryViewModelTest : ViewModelTestBase() {
     }
 
     @Test
+    fun `suggestTranslation says no credits were used when the AI failed`() {
+        val vm = createViewModel()
+        ai.translation = Try.failure(DomainError.Network.ServerError(502))
+        vm.setTerm("Hund")
+
+        vm.suggestTranslation(languages)
+
+        assertEquals(AddWordsProblem.AiUnavailable, vm.currentState.problem)
+    }
+
+    @Test
     fun `clearSession starts a new batch`() {
         val vm = createViewModel()
         vm.type("Hund", "dog")

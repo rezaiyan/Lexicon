@@ -108,6 +108,10 @@ internal fun TextImportContent(
             LanguagePairChip(source = learning, target = native, onClick = onChangeLanguage)
         },
         footer = {
+            // In the sticky footer: below the fields the keyboard would cover it
+            ErrorMessage(
+                if (state.alreadyAdded) stringResource(Res.string.add_words_already_added) else state.problem.text()
+            )
             Row(Modifier.buttonWidth(), horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                 SheetTonalButton(
                     text = stringResource(Res.string.done),
@@ -174,10 +178,6 @@ internal fun TextImportContent(
                 modifier = Modifier.focusRequester(descriptionFocusRequester),
             )
         }
-
-        ErrorMessage(
-            if (state.alreadyAdded) stringResource(Res.string.add_words_already_added) else state.problem.text()
-        )
 
         TagSelectorRow(
             tags = tags,

@@ -43,11 +43,13 @@ import components.PrimaryButton
 import components.StageMeter
 import components.WordStage
 import components.animation.staggeredFadeSlide
+import domain.credits.model.StudyReward
 import domain.word.model.LearningStage
 import domain.word.model.ReviewRound
 import domain.word.model.ReviewSource
 import domain.word.model.TodayPath
 import domain.word.model.Word
+import feature.study.ui.study.StudyRewardNote
 import feature.study.ui.study.WeekStrip
 import kotlinx.datetime.LocalDate
 import lexicon.resources.generated.resources.Res
@@ -87,6 +89,7 @@ fun TodayContent(
     streak: Int?,
     coveredDays: List<LocalDate>,
     todaysWords: List<Word>,
+    reward: StudyReward?,
     /** Null while there are too few words to play. */
     onPlay: (() -> Unit)?,
     /** Opens a review session: [ReviewSource.FirstSession] on day one, today's plan otherwise. */
@@ -96,9 +99,9 @@ fun TodayContent(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg)) {
         when {
-            path.isFirstDay -> FirstDay(path, onStart = { onStudy(ReviewSource.FirstSession) })
-            path.isDayDone -> DayDone(path, todaysWords, onPlay)
-            else -> NextRound(path, onStart = { onStudy(ReviewSource.DueCards) }, onChangePace)
+            path.isFirstDay -> FirstDay(path, reward, onStart = { onStudy(ReviewSource.FirstSession) })
+            path.isDayDone -> DayDone(path, todaysWords, reward, onPlay)
+            else -> NextRound(path, reward, onStart = { onStudy(ReviewSource.DueCards) }, onChangePace)
         }
         if (streak != null) {
             Surface(shape = RoundedCornerShape(Theme.shapes.large), color = MaterialTheme.colorScheme.surface) {
@@ -114,7 +117,7 @@ fun TodayContent(
 }
 
 @Composable
-private fun FirstDay(path: TodayPath, onStart: () -> Unit) {
+private fun FirstDay(path: TodayPath, reward: StudyReward?, onStart: () -> Unit) {
     val count = minOf(path.plan.newToday, ReviewSource.FirstSession.SIZE)
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.md)) {
         Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs)) {
@@ -131,11 +134,17 @@ private fun FirstDay(path: TodayPath, onStart: () -> Unit) {
         }
         path.plan.words.firstOrNull()?.let { NextWord(it, stackSize = count, onClick = onStart) }
         PrimaryButton(text = stringResource(Res.string.today_start), onClick = onStart)
+        StudyRewardNote(reward)
     }
 }
 
 @Composable
-private fun NextRound(path: TodayPath, onStart: () -> Unit, onChangePace: () -> Unit) {
+private fun NextRound(
+    path: TodayPath,
+    reward: StudyReward?,
+    onStart: () -> Unit,
+    onChangePace: () -> Unit,
+) {
     val plan = path.plan
     val left = plan.words.size
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.md)) {
@@ -169,6 +178,7 @@ private fun NextRound(path: TodayPath, onStart: () -> Unit, onChangePace: () -> 
         )
         Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
             RoundBar(path.round)
+            StudyRewardNote(reward)
             when {
                 plan.isCatchingUp -> RoundNote(stringResource(Res.string.today_step_meet_paused))
                 plan.waiting > 0 -> RoundNote(
@@ -302,7 +312,7 @@ private fun Chevron(size: Dp) {
 }
 
 @Composable
-private fun DayDone(path: TodayPath, words: List<Word>, onPlay: (() -> Unit)?) {
+private fun DayDone(path: TodayPath, words: List<Word>, reward: StudyReward?, onPlay: (() -> Unit)?) {
     val plan = path.plan
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = Theme.spacing.md),
@@ -326,6 +336,8 @@ private fun DayDone(path: TodayPath, words: List<Word>, onPlay: (() -> Unit)?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        // Not the offer: a finished round may still be waiting to upload
+        StudyRewardNote(reward?.takeIf { it.earnedToday })
     }
     if (onPlay != null) PlayRow(onPlay)
 }
