@@ -1247,6 +1247,8 @@
     <string name="conversation_ending">정리를 작성하는 중…</string>
     <string name="conversation_recap_title">멋진 대화였어요!</string>
     <string name="conversation_recap_none">대화가 끝났어요.</string>
+    <string name="conversation_recap_failed">정리를 작성하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="conversation_continue_title">지난 대화 이어서 하기</string>
     <string name="conversation_recap_mistakes">연습할 점</string>
     <string name="conversation_recap_new_words">새 단어</string>
     <string name="conversation_recap_save">%1$d개 단어 저장</string>

@@ -4,6 +4,7 @@ import core.common.Try
 import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationSetup
 import domain.conversation.model.ConversationStart
+import domain.conversation.model.OpenConversation
 import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
@@ -17,13 +18,19 @@ interface IConversationRepository {
      */
     suspend fun start(clientSessionId: String, setup: ConversationSetup): Try<ConversationStart>
 
+    /** The conversation the learner left open and can still continue, or null. */
+    suspend fun current(): Try<OpenConversation?>
+
     /**
      * Idempotent on [clientTurnId]. Fails with a 410 server error once the session has ended, and
      * with ConversationBlockUsedUp when the paid turns are used up: resend with [extendBlock] to buy the next block.
      */
     suspend fun sendTurn(sessionId: Long, clientTurnId: String, text: String, extendBlock: Boolean): Try<PartnerReply>
 
-    /** Ends the session; the recap is null when switched off or nothing was said. */
+    /**
+     * Ends the session; the recap is null when switched off or nothing was said. Safe to repeat after a
+     * failure: an ended session answers with the same recap.
+     */
     suspend fun end(sessionId: Long): Try<ConversationRecap?>
 
     suspend fun memory(language: Language): Try<PartnerMemory>

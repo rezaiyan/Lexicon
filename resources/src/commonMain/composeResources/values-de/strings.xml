@@ -1244,6 +1244,8 @@
     <string name="conversation_ending">Deine Zusammenfassung entsteht…</string>
     <string name="conversation_recap_title">Schönes Gespräch!</string>
     <string name="conversation_recap_none">Gespräch beendet.</string>
+    <string name="conversation_recap_failed">Deine Zusammenfassung hat nicht geklappt. Versuch es noch mal.</string>
+    <string name="conversation_continue_title">Mach da weiter, wo du aufgehört hast</string>
     <string name="conversation_recap_mistakes">Daran arbeiten</string>
     <string name="conversation_recap_new_words">Neue Wörter</string>
     <string name="conversation_recap_save">%1$d Wörter speichern</string>

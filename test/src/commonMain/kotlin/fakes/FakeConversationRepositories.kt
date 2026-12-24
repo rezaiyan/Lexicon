@@ -4,6 +4,7 @@ import core.common.Try
 import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationSetup
 import domain.conversation.model.ConversationStart
+import domain.conversation.model.OpenConversation
 import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
@@ -30,6 +31,12 @@ class FakeConversationRepository : IConversationRepository {
     val turnResults = ArrayDeque<Try<PartnerReply>>()
     var endResult: Try<ConversationRecap?> = Try.success(null)
 
+    /** What the server still has open from an earlier visit. */
+    var open: OpenConversation? = null
+
+    /** While set, sendTurn() hangs until it completes, like a server still thinking. */
+    var turnGate: CompletableDeferred<Unit>? = null
+
     val starts = mutableListOf<ConversationSetup>()
 
     /** The clientSessionId of each of [starts]. */
@@ -49,6 +56,8 @@ class FakeConversationRepository : IConversationRepository {
         return startResults.removeFirstOrNull() ?: startResult
     }
 
+    override suspend fun current(): Try<OpenConversation?> = Try.success(open)
+
     override suspend fun sendTurn(
         sessionId: Long,
         clientTurnId: String,
@@ -57,6 +66,7 @@ class FakeConversationRepository : IConversationRepository {
     ): Try<PartnerReply> {
         turns += clientTurnId to text
         if (extendBlock) extended += clientTurnId
+        turnGate?.await()
         return turnResults.removeFirstOrNull() ?: Try.success(PartnerReply("Okay."))
     }
 
@@ -90,6 +100,10 @@ class FakeSpeechRepository : ISpeechRepository {
     /** What each listen() reports, in order; with none left, listen waits like a quiet open mic. */
     val utterances = ArrayDeque<List<SpeechEvent>>()
     var released = 0
+    var prepared = 0
+
+    /** The next listen() fails, like a microphone taken by a phone call. */
+    var micFails = false
 
     fun say(text: String) {
         utterances += listOf(SpeechEvent.Listening, SpeechEvent.Hearing(), SpeechEvent.Transcribing, SpeechEvent.Heard(text))
@@ -99,9 +113,13 @@ class FakeSpeechRepository : ISpeechRepository {
 
     override fun downloadModel(): Flow<Float> = flowOf(0.5f, 1f).also { modelReady = true }
 
-    override suspend fun prepare(): Try<Unit> = prepareResult
+    override suspend fun prepare(): Try<Unit> = prepareResult.also { prepared++ }
 
     override fun listen(languageCode: String): Flow<SpeechEvent> = flow {
+        if (micFails) {
+            micFails = false
+            error("Microphone went silent")
+        }
         val events = utterances.removeFirstOrNull()
         if (events == null) {
             emit(SpeechEvent.Listening)

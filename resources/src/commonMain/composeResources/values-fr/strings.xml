@@ -1245,6 +1245,8 @@
     <string name="conversation_ending">Rédaction de ton bilan…</string>
     <string name="conversation_recap_title">Belle conversation !</string>
     <string name="conversation_recap_none">Conversation terminée.</string>
+    <string name="conversation_recap_failed">Ton bilan n'a pas pu être rédigé. Réessaie.</string>
+    <string name="conversation_continue_title">Reprends là où tu t'es arrêté</string>
     <string name="conversation_recap_mistakes">À travailler</string>
     <string name="conversation_recap_new_words">Nouveaux mots</string>
     <string name="conversation_recap_save">Enregistrer %1$d mots</string>

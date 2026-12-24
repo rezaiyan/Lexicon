@@ -1244,6 +1244,8 @@
     <string name="conversation_ending">در حال نوشتن جمع‌بندی‌ات…</string>
     <string name="conversation_recap_title">گفتگوی خوبی بود!</string>
     <string name="conversation_recap_none">گفتگو تمام شد.</string>
+    <string name="conversation_recap_failed">جمع‌بندی‌ات نوشته نشد. دوباره امتحان کن.</string>
+    <string name="conversation_continue_title">از همان‌جا که ماندی ادامه بده</string>
     <string name="conversation_recap_mistakes">برای تمرین بیشتر</string>
     <string name="conversation_recap_new_words">واژه‌های تازه</string>
     <string name="conversation_recap_save">ذخیرهٔ %1$d واژه</string>

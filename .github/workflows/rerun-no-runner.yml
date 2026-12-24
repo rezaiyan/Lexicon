@@ -1,0 +1,53 @@
+name: Rerun jobs that got no runner
+
+# GitHub sometimes has no free macOS machine. It then cancels the job after ~15 minutes without
+# starting it, and the whole CI run turns red. This starts such a job (and what depends on it) again.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: Rerun
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+    steps:
+      - name: Rerun the job no runner picked up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+
+          # CI cancels older runs of the same branch, so rerunning an old one would kill the newer one.
+          LATEST=$(gh api --method GET "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs" \
+            -f branch="$BRANCH" -F per_page=1 --jq '.workflow_runs[0].id')
+          if [ "$LATEST" != "$RUN_ID" ]; then
+            echo "A newer run exists for this branch; leaving this one alone."
+            exit 0
+          fi
+
+          JOBS=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100")
+          if [ "$(jq '[.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out")] | length' <<< "$JOBS")" -gt 0 ]; then
+            echo "Another job really failed; a rerun would not turn this run green."
+            exit 0
+          fi
+
+          for JOB in $(jq -r '.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0) | .id' <<< "$JOBS"); do
+            if gh api "repos/$REPO/check-runs/$JOB/annotations" --jq '.[].message' | grep -q "not acquired by Runner"; then
+              echo "Job $JOB got no runner; starting it again."
+              gh api --method POST "repos/$REPO/actions/jobs/$JOB/rerun"
+              exit 0 # one rerun per run: GitHub refuses a second while the first is going
+            fi
+          done
+          echo "Nothing to rerun."
