@@ -455,7 +455,7 @@
     <string name="account_section">账户</string>
     <!-- Paywall redesign -->
     <string name="paywall_title">用 Premium 学得更快</string>
-    <string name="paywall_subtitle">每月更多 AI 点数，用来扫描页面、按任意主题生成单词表。其余功能全部免费。</string>
+    <string name="paywall_subtitle">每月更多 ava，用来扫描页面、按任意主题生成单词表。其余功能全部免费。</string>
     <string name="paywall_choose_plan">选择套餐</string>
     <string name="paywall_best_value">最划算</string>
     <string name="paywall_save_percent">省 %1$d%</string>
@@ -472,7 +472,7 @@
     <string name="paywall_store_generic">商店设置</string>
     <string name="paywall_timeline_title">试用期如何运作</string>
     <string name="paywall_timeline_today">今天</string>
-    <string name="paywall_timeline_today_desc">Premium AI 点数已到账，无需付费。</string>
+    <string name="paywall_timeline_today_desc">Premium ava 已到账，无需付费。</string>
     <string name="paywall_timeline_cancel">%1$s 之前</string>
     <string name="paywall_timeline_cancel_desc">在%1$s取消即不会扣费。</string>
     <string name="paywall_timeline_charge_desc">将扣费 %1$s。套餐会按周期自动续订，直到你取消。</string>
@@ -483,7 +483,7 @@
     <string name="paywall_use_count">每月最多 %1$d 次</string>
     <string name="paywall_after_win">看看高级版有什么</string>
     <string name="paywall_free_forever">永久免费</string>
-    <string name="paywall_free_forever_desc">无限单词 · 间隔重复复习 · 学习统计和每日 AI 提示 · Word Rush · 导出和分享 · 每月少量 AI 点数</string>
+    <string name="paywall_free_forever_desc">无限单词 · 间隔重复复习 · 学习统计和每日 AI 提示 · Word Rush · 导出和分享 · 每月少量 AI 用 ava</string>
     <string name="paywall_feature_ai_assistant">AI 单词助手</string>
     <string name="paywall_feature_ai_assistant_desc">说出一个主题，即可获得带翻译的现成单词表。</string>
     <string name="paywall_billing_title">扣费说明，一目了然</string>
@@ -718,10 +718,10 @@
     <string name="review_typed_right">✓ 你的答案：%1$s</string>
     <string name="review_typed_wrong">✗ 你的答案：%1$s</string>
     <string name="review_example_add">显示例句</string>
-    <string name="review_example_no_credits">积分不足，无法生成例句。</string>
+    <string name="review_example_no_credits">ava 不足，无法生成例句。</string>
     <string name="review_example_failed">无法生成例句，请重试。</string>
     <plurals name="review_example_add_cost">
-        <item quantity="other">显示例句 · %1$d 积分</item>
+        <item quantity="other">显示例句 · %1$d ava</item>
     </plurals>
     <string name="study_change_pace">调整节奏</string>
     <string name="pace_title">你的节奏</string>
@@ -1000,9 +1000,9 @@
     <string name="focus_dismiss">关闭</string>
     <string name="paywall_store_google_play">Google Play</string>
     <string name="paywall_timeline_charge">%1$s</string>
-    <string name="paywall_feature_ai_credits">每月 %1$d AI 积分</string>
-    <string name="paywall_feature_ai_credits_generic">每月 AI 积分</string>
-    <string name="paywall_feature_ai_credits_desc">用相机扫描页面，获取任意话题的单词列表。每月自动补充。</string>
+    <string name="paywall_feature_ai_credits">每月 %1$d ava</string>
+    <string name="paywall_feature_ai_credits_generic">每月 ava</string>
+    <string name="paywall_feature_ai_credits_desc">ava 是 Hamava 的 AI 点数：用相机扫描页面，获取任意话题的单词列表。每月自动补充。</string>
     <string name="sub_plan_generic">高级版</string>
     <string name="listening_title">听力模式</string>
     <string name="listening_card_action">收听</string>
@@ -1052,8 +1052,8 @@
     <string name="add_words_problem_file_too_large">文件太大了。请拆分成小于 1 MB 的文件。</string>
     <string name="add_words_problem_unsupported_file">这不是文本文件。请选择 .txt、.csv 或 .tsv 文件。</string>
     <string name="add_words_problem_empty_file">这个文件是空的。</string>
-    <string name="add_words_problem_nothing_in_photo">照片中没有找到单词，因此没有使用积分。请换一张更清晰、光线更好的照片。</string>
-    <string name="add_words_problem_nothing_suggested">这次没有建议，因此没有使用积分。试试其他话题。</string>
+    <string name="add_words_problem_nothing_in_photo">照片中没有找到单词，因此没有使用 ava。请换一张更清晰、光线更好的照片。</string>
+    <string name="add_words_problem_nothing_suggested">这次没有建议，因此没有使用 ava。试试其他话题。</string>
     <string name="listening_setup_intro">听一个单词，在停顿时回想意思，然后听答案。不会打分。</string>
     <string name="listening_setup_words">要播放的单词</string>
     <string name="listening_source_today">今天</string>
@@ -1086,7 +1086,7 @@
     <string name="add_words_problem_missing_translation">请输入翻译。</string>
     <string name="add_words_problem_too_long">太长了。单词请少于 200 个字符。</string>
     <string name="add_words_problem_generic">出错了，请重试。</string>
-    <string name="add_words_problem_ai_unavailable">AI 这次没能完成，因此没有使用积分。请重试。</string>
+    <string name="add_words_problem_ai_unavailable">AI 这次没能完成，因此没有使用 ava。请重试。</string>
     <string name="add_words_problem_timed_out">响应时间太长。请检查网络连接后重试。</string>
     <string name="add_words_already_added">你已经有这个单词了。</string>
     <string name="add_words_suggest_translation">建议翻译</string>
@@ -1096,18 +1096,18 @@
     <string name="add_words_duplicates_skipped">%1$d 个已在你的列表中，已跳过</string>
     <string name="add_words_native_title">翻译是什么语言？</string>
     <plurals name="credits_count">
-        <item quantity="other">%1$d 积分</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <plurals name="credits_balance_title">
-        <item quantity="other">%1$d AI 积分</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <string name="credits_balance_refills">%1$s 补充</string>
-    <string name="add_words_problem_out_of_credits">你的 AI 积分已用完。</string>
-    <string name="out_of_credits_title">积分不足</string>
+    <string name="add_words_problem_out_of_credits">你的 ava 已用完。</string>
+    <string name="out_of_credits_title">ava 不足</string>
     <string name="out_of_credits_cost">这需要 %1$s，你有 %2$s。</string>
-    <string name="out_of_credits_refill">你的每月积分将于 %1$s 补充。</string>
-    <string name="out_of_credits_upgrade_pitch">高级版每月提供大量积分，随时都能扫描页面、获取建议。</string>
-    <string name="out_of_credits_upgrade_amount">每月获得 %1$d 积分</string>
+    <string name="out_of_credits_refill">你的每月 ava 将于 %1$s 补充。</string>
+    <string name="out_of_credits_upgrade_pitch">高级版每月提供大量 ava，随时都能扫描页面、获取建议。</string>
+    <string name="out_of_credits_upgrade_amount">每月获得 %1$d ava</string>
     <string name="out_of_credits_upgrade">升级到高级版</string>
     <string name="out_of_credits_type_instead">改为手动输入单词</string>
     <string name="study_loading">正在准备你的学习…</string>
@@ -1171,7 +1171,7 @@
     <string name="ai_instructions_personal_data">请删除链接、邮箱或电话号码后重试。</string>
     <string name="ai_instructions_paused">描述功能暂停一段时间。微调选项仍然可用。</string>
     <string name="ai_instructions_unavailable">我们现在无法检查你的描述。</string>
-    <string name="ai_instructions_not_charged">没有扣除积分。</string>
+    <string name="ai_instructions_not_charged">没有扣除 ava。</string>
     <string name="ai_instructions_continue_without">不使用描述继续</string>
     <string name="ai_wizard_describe_title">你想</string>
     <string name="ai_wizard_describe_highlight">学什么？</string>
@@ -1218,13 +1218,13 @@
     <string name="conversation_pause">暂停</string>
     <string name="conversation_done">我说完了</string>
     <string name="conversation_block_used_up">这一组对话轮次已用完。</string>
-    <string name="conversation_keep_talking">继续对话 · %1$d 积分</string>
-    <string name="conversation_out_of_credits">你的积分已用完。现在结束即可获得总结。</string>
+    <string name="conversation_keep_talking">继续对话 · %1$d ava</string>
+    <string name="conversation_out_of_credits">你的 ava 已用完。现在结束即可获得总结。</string>
     <string name="conversation_turns_left">本组还剩 %1$d 轮</string>
-    <string name="conversation_cost">使用 %1$d 积分 · 你有 %2$d</string>
-    <string name="conversation_cost_short">需要 %1$d 积分，你有 %2$d。</string>
+    <string name="conversation_cost">使用 %1$d ava · 你有 %2$d</string>
+    <string name="conversation_cost_short">需要 %1$d ava，你有 %2$d。</string>
     <string name="conversation_first_free">你的第一次对话免费</string>
-    <string name="conversation_error_no_credits">你的 AI 积分暂时用完了。</string>
+    <string name="conversation_error_no_credits">你的 ava 暂时用完了。</string>
     <string name="conversation_you">你</string>
     <string name="conversation_partner">伙伴</string>
     <string name="conversation_better">更好的说法：%1$s</string>
@@ -1418,12 +1418,12 @@
     <string name="credits_intro">你有 %1$s 可以试用 AI。</string>
     <string name="credits_intro_action">生成词表</string>
     <string name="invite_row">邀请好友</string>
-    <string name="invite_row_line">你们各得 %1$d 个 AI 点数</string>
-    <string name="invite_body">把你的链接发给好友。对方完成第一次复习后，你们各得 %1$d 个 AI 点数。</string>
+    <string name="invite_row_line">你们各得 %1$d ava，可用于 AI</string>
+    <string name="invite_body">把你的链接发给好友。对方完成第一次复习后，你们各得 %1$d ava，可用于 AI。</string>
     <string name="invite_status">已加入：%1$d。已奖励：%2$d。</string>
-    <string name="invite_limit">你已获得全部邀请点数。好友仍可继续加入。</string>
-    <string name="invite_message">和我一起在 Hamava 学单词。你完成第一次复习后，我们各得 %1$d 个 AI 点数。</string>
-    <string name="invite_accepted">已接受邀请。完成第一次复习后，你们都会获得 AI 点数。</string>
+    <string name="invite_limit">你已获得全部邀请 ava。好友仍可继续加入。</string>
+    <string name="invite_message">和我一起在 Hamava 学单词。你完成第一次复习后，我们各得 %1$d ava（AI 点数）。</string>
+    <string name="invite_accepted">已接受邀请。完成第一次复习后，你们都会获得 AI 用的 ava。</string>
     <!-- Reporting AI text -->
     <string name="report_title">要举报此内容吗？</string>
     <string name="report_message">我们会把这段文字发送给支持团队。你可以在“帮助与支持”中查看进展。</string>

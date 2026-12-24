@@ -454,7 +454,7 @@
     <string name="account_section">حساب کاربری</string>
     <!-- Paywall redesign -->
     <string name="paywall_title">با پریمیوم سریع‌تر یاد بگیرید</string>
-    <string name="paywall_subtitle">اعتبار هوش مصنوعی بیشتر در هر ماه برای اسکن صفحه‌ها و ساخت فهرست واژه درباره هر موضوعی. بقیه امکانات رایگان است.</string>
+    <string name="paywall_subtitle">آوای بیشتر در هر ماه برای اسکن صفحه‌ها و ساخت فهرست واژه درباره هر موضوعی. بقیه امکانات رایگان است.</string>
     <string name="paywall_choose_plan">طرح خود را انتخاب کنید</string>
     <string name="paywall_best_value">بهترین انتخاب</string>
     <string name="paywall_save_percent">%1$d% صرفه‌جویی</string>
@@ -471,7 +471,7 @@
     <string name="paywall_store_generic">تنظیمات فروشگاه</string>
     <string name="paywall_timeline_title">دوره آزمایشی چگونه کار می‌کند</string>
     <string name="paywall_timeline_today">امروز</string>
-    <string name="paywall_timeline_today_desc">اعتبار هوش مصنوعی پریمیوم به حسابتان اضافه می‌شود. چیزی پرداخت نمی‌کنید.</string>
+    <string name="paywall_timeline_today_desc">آواهای پریمیوم به حسابتان اضافه می‌شود. چیزی پرداخت نمی‌کنید.</string>
     <string name="paywall_timeline_cancel">تا %1$s</string>
     <string name="paywall_timeline_cancel_desc">در %1$s لغو کنید تا هزینه‌ای از شما کسر نشود.</string>
     <string name="paywall_timeline_charge_desc">مبلغ %1$s از شما کسر می‌شود. طرح شما تا زمان لغو، هر دوره تمدید می‌شود.</string>
@@ -482,7 +482,7 @@
     <string name="paywall_use_count">تا %1$d بار در ماه</string>
     <string name="paywall_after_win">ببینید پریمیوم چه دارد</string>
     <string name="paywall_free_forever">همیشه رایگان</string>
-    <string name="paywall_free_forever_desc">واژه‌های نامحدود · مرور فاصله‌دار · آمار و نکته روزانه هوش مصنوعی · Word Rush · خروجی و اشتراک‌گذاری · کمی اعتبار هوش مصنوعی در هر ماه</string>
+    <string name="paywall_free_forever_desc">واژه‌های نامحدود · مرور فاصله‌دار · آمار و نکته روزانه هوش مصنوعی · Word Rush · خروجی و اشتراک‌گذاری · چند آوا برای هوش مصنوعی در هر ماه</string>
     <string name="paywall_feature_ai_assistant">دستیار واژه هوش مصنوعی</string>
     <string name="paywall_feature_ai_assistant_desc">یک موضوع بگویید و فهرست واژه‌های آماده مطالعه را با ترجمه دریافت کنید.</string>
     <string name="paywall_billing_title">پرداخت، به زبان ساده</string>
@@ -719,11 +719,11 @@
     <string name="review_typed_right">✓ نوشتی: %1$s</string>
     <string name="review_typed_wrong">✗ نوشتی: %1$s</string>
     <string name="review_example_add">نمایش یک مثال</string>
-    <string name="review_example_no_credits">اعتبار کافی برای مثال نداری.</string>
+    <string name="review_example_no_credits">آوای کافی برای مثال نداری.</string>
     <string name="review_example_failed">ساختن مثال ممکن نشد. دوباره امتحان کن.</string>
     <plurals name="review_example_add_cost">
-        <item quantity="one">نمایش یک مثال · %1$d اعتبار</item>
-        <item quantity="other">نمایش یک مثال · %1$d اعتبار</item>
+        <item quantity="one">نمایش یک مثال · %1$d آوا</item>
+        <item quantity="other">نمایش یک مثال · %1$d آوا</item>
     </plurals>
     <string name="study_change_pace">تغییر سرعت</string>
     <string name="pace_title">سرعت شما</string>
@@ -1007,9 +1007,9 @@
     <string name="focus_dismiss">بستن</string>
     <string name="paywall_store_google_play">Google Play</string>
     <string name="paywall_timeline_charge">%1$s</string>
-    <string name="paywall_feature_ai_credits">%1$d اعتبار هوش مصنوعی در هر ماه</string>
-    <string name="paywall_feature_ai_credits_generic">اعتبار ماهانهٔ هوش مصنوعی</string>
-    <string name="paywall_feature_ai_credits_desc">با دوربین صفحه‌ها را اسکن کن و دربارهٔ هر موضوعی فهرست واژه بگیر. هر ماه دوباره شارژ می‌شود.</string>
+    <string name="paywall_feature_ai_credits">%1$d آوا در هر ماه</string>
+    <string name="paywall_feature_ai_credits_generic">آوای ماهانه</string>
+    <string name="paywall_feature_ai_credits_desc">آوا اعتبار هم‌آوا برای هوش مصنوعی است: با دوربین صفحه‌ها را اسکن کن و دربارهٔ هر موضوعی فهرست واژه بگیر. هر ماه دوباره شارژ می‌شود.</string>
     <string name="sub_plan_generic">پریمیوم</string>
     <string name="listening_title">حالت شنیداری</string>
     <string name="listening_card_action">گوش بده</string>
@@ -1059,8 +1059,8 @@
     <string name="add_words_problem_file_too_large">این فایل خیلی بزرگ است. آن را به فایل‌های کوچک‌تر از 1 MB تقسیم کن.</string>
     <string name="add_words_problem_unsupported_file">این فایل متنی نیست. یک فایل .txt، .csv یا .tsv انتخاب کن.</string>
     <string name="add_words_problem_empty_file">این فایل خالی است.</string>
-    <string name="add_words_problem_nothing_in_photo">هیچ واژه‌ای در این عکس پیدا نشد، پس اعتباری مصرف نشد. یک عکس واضح‌تر با نور خوب امتحان کن.</string>
-    <string name="add_words_problem_nothing_suggested">این بار پیشنهادی نبود، پس اعتباری مصرف نشد. موضوع‌های دیگری را امتحان کن.</string>
+    <string name="add_words_problem_nothing_in_photo">هیچ واژه‌ای در این عکس پیدا نشد، پس آوایی مصرف نشد. یک عکس واضح‌تر با نور خوب امتحان کن.</string>
+    <string name="add_words_problem_nothing_suggested">این بار پیشنهادی نبود، پس آوایی مصرف نشد. موضوع‌های دیگری را امتحان کن.</string>
     <string name="listening_setup_intro">یک واژه را بشنو، در مکث معنی‌اش را به یاد بیاور، بعد جواب را بشنو. نمره‌ای در کار نیست.</string>
     <string name="listening_setup_words">واژه‌هایی برای پخش</string>
     <string name="listening_source_today">امروز</string>
@@ -1095,7 +1095,7 @@
     <string name="add_words_problem_missing_translation">یک ترجمه وارد کن.</string>
     <string name="add_words_problem_too_long">خیلی طولانی است. واژه‌ها باید کمتر از 200 نویسه باشند.</string>
     <string name="add_words_problem_generic">مشکلی پیش آمد. لطفاً دوباره امتحان کن.</string>
-    <string name="add_words_problem_ai_unavailable">هوش مصنوعی این بار نتوانست کار را تمام کند، پس اعتباری مصرف نشد. لطفاً دوباره امتحان کن.</string>
+    <string name="add_words_problem_ai_unavailable">هوش مصنوعی این بار نتوانست کار را تمام کند، پس آوایی مصرف نشد. لطفاً دوباره امتحان کن.</string>
     <string name="add_words_problem_timed_out">پاسخ خیلی طول کشید. اتصالت را بررسی کن و دوباره امتحان کن.</string>
     <string name="add_words_already_added">این واژه را از قبل داری.</string>
     <string name="add_words_suggest_translation">پیشنهاد ترجمه</string>
@@ -1105,20 +1105,20 @@
     <string name="add_words_duplicates_skipped">%1$d مورد از قبل در فهرستت بود، رد شد</string>
     <string name="add_words_native_title">ترجمه‌ها به چه زبانی هستند؟</string>
     <plurals name="credits_count">
-        <item quantity="one">%1$d اعتبار</item>
-        <item quantity="other">%1$d اعتبار</item>
+        <item quantity="one">%1$d آوا</item>
+        <item quantity="other">%1$d آوا</item>
     </plurals>
     <plurals name="credits_balance_title">
-        <item quantity="one">%1$d اعتبار هوش مصنوعی</item>
-        <item quantity="other">%1$d اعتبار هوش مصنوعی</item>
+        <item quantity="one">%1$d آوا</item>
+        <item quantity="other">%1$d آوا</item>
     </plurals>
     <string name="credits_balance_refills">شارژ دوباره: %1$s</string>
-    <string name="add_words_problem_out_of_credits">اعتبار هوش مصنوعی‌ات تمام شده.</string>
-    <string name="out_of_credits_title">اعتبار کافی نیست</string>
+    <string name="add_words_problem_out_of_credits">آواهایت تمام شده.</string>
+    <string name="out_of_credits_title">آوای کافی نداری</string>
     <string name="out_of_credits_cost">این کار %1$s مصرف می‌کند و تو %2$s داری.</string>
-    <string name="out_of_credits_refill">اعتبار ماهانه‌ات در %1$s دوباره شارژ می‌شود.</string>
+    <string name="out_of_credits_refill">آواهای ماهانه‌ات در %1$s دوباره شارژ می‌شود.</string>
     <string name="out_of_credits_upgrade_pitch">پریمیوم سهمیهٔ ماهانهٔ بزرگی دارد، پس هر وقت لازم داشتی می‌توانی صفحه اسکن کنی و پیشنهاد بگیری.</string>
-    <string name="out_of_credits_upgrade_amount">هر ماه %1$d اعتبار بگیر</string>
+    <string name="out_of_credits_upgrade_amount">هر ماه %1$d آوا بگیر</string>
     <string name="out_of_credits_upgrade">ارتقا به پریمیوم</string>
     <string name="out_of_credits_type_instead">به جایش واژه‌ها را تایپ کن</string>
     <string name="study_loading">در حال آماده‌سازی جلسهٔ مطالعه…</string>
@@ -1183,7 +1183,7 @@
     <string name="ai_instructions_personal_data">لینک‌ها، ایمیل‌ها یا شماره‌تلفن‌ها را حذف کن و دوباره امتحان کن.</string>
     <string name="ai_instructions_paused">توضیح دادن مدتی متوقف شده. گزینه‌های «تنظیم دقیق» همچنان کار می‌کنند.</string>
     <string name="ai_instructions_unavailable">الان نمی‌توانیم متنت را بررسی کنیم.</string>
-    <string name="ai_instructions_not_charged">اعتباری از تو کم نشد.</string>
+    <string name="ai_instructions_not_charged">آوایی از تو کم نشد.</string>
     <string name="ai_instructions_continue_without">ادامه بدون آن‌ها</string>
     <string name="ai_wizard_describe_title">چه چیزی</string>
     <string name="ai_wizard_describe_highlight">می‌خواهی یاد بگیری؟</string>
@@ -1230,13 +1230,13 @@
     <string name="conversation_pause">مکث</string>
     <string name="conversation_done">تمام کردم</string>
     <string name="conversation_block_used_up">این بستهٔ نوبت‌ها را مصرف کردی.</string>
-    <string name="conversation_keep_talking">ادامهٔ گفتگو · %1$d اعتبار</string>
-    <string name="conversation_out_of_credits">اعتبارت تمام شده. الان تمامش کن تا جمع‌بندی‌ات را بگیری.</string>
+    <string name="conversation_keep_talking">ادامهٔ گفتگو · %1$d آوا</string>
+    <string name="conversation_out_of_credits">آواهایت تمام شده. الان تمامش کن تا جمع‌بندی‌ات را بگیری.</string>
     <string name="conversation_turns_left">%1$d نوبت در این بسته مانده</string>
-    <string name="conversation_cost">%1$d اعتبار مصرف می‌کند · تو %2$d داری</string>
-    <string name="conversation_cost_short">%1$d اعتبار لازم است، تو %2$d داری.</string>
+    <string name="conversation_cost">%1$d آوا مصرف می‌کند · تو %2$d داری</string>
+    <string name="conversation_cost_short">%1$d آوا لازم است، تو %2$d داری.</string>
     <string name="conversation_first_free">اولین گفتگویت رایگان است</string>
-    <string name="conversation_error_no_credits">فعلاً اعتبار هوش مصنوعی‌ات تمام شده.</string>
+    <string name="conversation_error_no_credits">فعلاً آواهایت تمام شده.</string>
     <string name="conversation_you">تو</string>
     <string name="conversation_partner">هم‌صحبت</string>
     <string name="conversation_better">بهتر: %1$s</string>
@@ -1449,12 +1449,12 @@
     <string name="credits_intro">برای امتحان هوش مصنوعی %1$s داری.</string>
     <string name="credits_intro_action">ساخت فهرست</string>
     <string name="invite_row">دعوت از یک دوست</string>
-    <string name="invite_row_line">هر دو %1$d اعتبار هوش مصنوعی می‌گیرید</string>
-    <string name="invite_body">پیوند خود را برای یک دوست بفرستید. پس از نخستین مرور او، هر دو %1$d اعتبار هوش مصنوعی می‌گیرید.</string>
+    <string name="invite_row_line">هر دو %1$d آوا برای هوش مصنوعی می‌گیرید</string>
+    <string name="invite_body">پیوند خود را برای یک دوست بفرستید. پس از نخستین مرور او، هر دو %1$d آوا برای هوش مصنوعی می‌گیرید.</string>
     <string name="invite_status">پیوسته: %1$d. پاداش‌گرفته: %2$d.</string>
-    <string name="invite_limit">همهٔ اعتبارهای دعوت را گرفته‌اید. دوستان هنوز می‌توانند بپیوندند.</string>
-    <string name="invite_message">با من در هم‌آوا واژه یاد بگیرید. پس از نخستین مرور شما، هر دو %1$d اعتبار هوش مصنوعی می‌گیریم.</string>
-    <string name="invite_accepted">دعوت پذیرفته شد. پس از نخستین مرور شما، هر دو اعتبار هوش مصنوعی می‌گیرید.</string>
+    <string name="invite_limit">همهٔ آواهای دعوت را گرفته‌اید. دوستان هنوز می‌توانند بپیوندند.</string>
+    <string name="invite_message">با من در هم‌آوا واژه یاد بگیرید. پس از نخستین مرور شما، هر دو %1$d آوا، اعتبار هوش مصنوعی آن، می‌گیریم.</string>
+    <string name="invite_accepted">دعوت پذیرفته شد. پس از نخستین مرور شما، هر دو برای هوش مصنوعی آوا می‌گیرید.</string>
     <!-- Reporting AI text -->
     <string name="report_title">این مورد گزارش شود؟</string>
     <string name="report_message">این متن را برای تیم پشتیبانی می‌فرستیم. می‌توانی آن را در «راهنما و پشتیبانی» دنبال کنی.</string>

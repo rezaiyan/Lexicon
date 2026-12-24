@@ -581,7 +581,7 @@
     <string name="account_section">Konto</string>
     <!-- Paywall redesign -->
     <string name="paywall_title">Ucz się szybciej z Premium</string>
-    <string name="paywall_subtitle">Więcej kredytów AI co miesiąc na skanowanie stron i listy słów na dowolny temat. Cała reszta jest za darmo.</string>
+    <string name="paywall_subtitle">Więcej ava co miesiąc na skanowanie stron i listy słów na dowolny temat. Cała reszta jest za darmo.</string>
     <string name="paywall_choose_plan">Wybierz plan</string>
     <string name="paywall_best_value">Najlepsza oferta</string>
     <string name="paywall_save_percent">Oszczędzasz %1$d%</string>
@@ -598,7 +598,7 @@
     <string name="paywall_store_generic">ustawieniach sklepu</string>
     <string name="paywall_timeline_title">Jak działa okres próbny</string>
     <string name="paywall_timeline_today">Dziś</string>
-    <string name="paywall_timeline_today_desc">Dostajesz kredyty AI Premium. Nic nie płacisz.</string>
+    <string name="paywall_timeline_today_desc">Dostajesz ava Premium. Nic nie płacisz.</string>
     <string name="paywall_timeline_cancel">Do %1$s</string>
     <string name="paywall_timeline_cancel_desc">Anuluj w %1$s, a nie zostaniesz obciążony.</string>
     <string name="paywall_timeline_charge_desc">Zostaniesz obciążony kwotą %1$s. Plan odnawia się co okres, dopóki go nie anulujesz.</string>
@@ -609,7 +609,7 @@
     <string name="paywall_use_count">Do %1$d miesięcznie</string>
     <string name="paywall_after_win">Zobacz, co daje Premium</string>
     <string name="paywall_free_forever">Zawsze za darmo</string>
-    <string name="paywall_free_forever_desc">Nielimitowane słowa · Powtórki w odstępach · Statystyki i codzienna wskazówka AI · Word Rush · Eksport i udostępnianie · Trochę kredytów AI co miesiąc</string>
+    <string name="paywall_free_forever_desc">Nielimitowane słowa · Powtórki w odstępach · Statystyki i codzienna wskazówka AI · Word Rush · Eksport i udostępnianie · Trochę ava na AI co miesiąc</string>
     <string name="paywall_feature_ai_assistant">Asystent słów AI</string>
     <string name="paywall_feature_ai_assistant_desc">Podaj temat i otrzymaj gotową listę słów z tłumaczeniami.</string>
     <string name="paywall_billing_title">Płatności – jasno i prosto</string>
@@ -842,13 +842,13 @@
     <string name="review_typed_right">✓ Twoja odpowiedź: %1$s</string>
     <string name="review_typed_wrong">✗ Twoja odpowiedź: %1$s</string>
     <string name="review_example_add">Pokaż przykład</string>
-    <string name="review_example_no_credits">Za mało kredytów na przykład.</string>
+    <string name="review_example_no_credits">Za mało ava na przykład.</string>
     <string name="review_example_failed">Nie udało się utworzyć przykładu. Spróbuj ponownie.</string>
     <plurals name="review_example_add_cost">
-        <item quantity="one">Pokaż przykład · %1$d kredyt</item>
-        <item quantity="few">Pokaż przykład · %1$d kredyty</item>
-        <item quantity="many">Pokaż przykład · %1$d kredytów</item>
-        <item quantity="other">Pokaż przykład · %1$d kredytu</item>
+        <item quantity="one">Pokaż przykład · %1$d ava</item>
+        <item quantity="few">Pokaż przykład · %1$d ava</item>
+        <item quantity="many">Pokaż przykład · %1$d ava</item>
+        <item quantity="other">Pokaż przykład · %1$d ava</item>
     </plurals>
     <string name="study_change_pace">Zmień tempo</string>
     <string name="pace_title">Twoje tempo</string>
@@ -1036,9 +1036,9 @@
     <string name="focus_dismiss">Zamknij</string>
     <string name="paywall_store_google_play">Google Play</string>
     <string name="paywall_timeline_charge">%1$s</string>
-    <string name="paywall_feature_ai_credits">Kredyty AI co miesiąc: %1$d</string>
-    <string name="paywall_feature_ai_credits_generic">Miesięczne kredyty AI</string>
-    <string name="paywall_feature_ai_credits_desc">Skanuj strony aparatem i otrzymuj listy słów na dowolny temat. Odnawiane co miesiąc.</string>
+    <string name="paywall_feature_ai_credits">%1$d ava co miesiąc</string>
+    <string name="paywall_feature_ai_credits_generic">ava co miesiąc</string>
+    <string name="paywall_feature_ai_credits_desc">ava to kredyty Hamava na AI: skanuj strony aparatem i otrzymuj listy słów na dowolny temat. Odnawiane co miesiąc.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Tryb słuchania</string>
     <string name="listening_card_action">Słuchaj</string>
@@ -1088,8 +1088,8 @@
     <string name="add_words_problem_file_too_large">Ten plik jest za duży. Podziel go na pliki poniżej 1 MB.</string>
     <string name="add_words_problem_unsupported_file">To nie jest plik tekstowy. Wybierz plik .txt, .csv lub .tsv.</string>
     <string name="add_words_problem_empty_file">Ten plik jest pusty.</string>
-    <string name="add_words_problem_nothing_in_photo">Na tym zdjęciu nie znaleziono słów, więc nie zużyto kredytów. Spróbuj ostrzejszego, dobrze oświetlonego zdjęcia.</string>
-    <string name="add_words_problem_nothing_suggested">Tym razem brak sugestii, więc nie zużyto kredytów. Spróbuj innych tematów.</string>
+    <string name="add_words_problem_nothing_in_photo">Na tym zdjęciu nie znaleziono słów, więc nie zużyto ava. Spróbuj ostrzejszego, dobrze oświetlonego zdjęcia.</string>
+    <string name="add_words_problem_nothing_suggested">Tym razem brak sugestii, więc nie zużyto ava. Spróbuj innych tematów.</string>
     <string name="listening_setup_intro">Usłysz słowo, przypomnij sobie znaczenie w przerwie, a potem usłysz odpowiedź. Nic nie jest oceniane.</string>
     <string name="listening_setup_words">Słowa do odtworzenia</string>
     <string name="listening_source_today">Dzisiaj</string>
@@ -1128,7 +1128,7 @@
     <string name="add_words_problem_missing_translation">Wpisz tłumaczenie.</string>
     <string name="add_words_problem_too_long">To za długie. Słowa muszą mieć mniej niż 200 znaków.</string>
     <string name="add_words_problem_generic">Coś poszło nie tak. Spróbuj ponownie.</string>
-    <string name="add_words_problem_ai_unavailable">AI tym razem nie dokończyło zadania, więc nie zużyto kredytów. Spróbuj ponownie.</string>
+    <string name="add_words_problem_ai_unavailable">AI tym razem nie dokończyło zadania, więc nie zużyto ava. Spróbuj ponownie.</string>
     <string name="add_words_problem_timed_out">Odpowiedź trwała za długo. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="add_words_already_added">To słowo już masz.</string>
     <string name="add_words_suggest_translation">Zaproponuj tłumaczenie</string>
@@ -1138,24 +1138,24 @@
     <string name="add_words_duplicates_skipped">Już na liście, pominięto: %1$d</string>
     <string name="add_words_native_title">W jakim języku są tłumaczenia?</string>
     <plurals name="credits_count">
-        <item quantity="one">%1$d kredyt</item>
-        <item quantity="few">%1$d kredyty</item>
-        <item quantity="many">%1$d kredytów</item>
-        <item quantity="other">%1$d kredytu</item>
+        <item quantity="one">%1$d ava</item>
+        <item quantity="few">%1$d ava</item>
+        <item quantity="many">%1$d ava</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <plurals name="credits_balance_title">
-        <item quantity="one">%1$d kredyt AI</item>
-        <item quantity="few">%1$d kredyty AI</item>
-        <item quantity="many">%1$d kredytów AI</item>
-        <item quantity="other">%1$d kredytu AI</item>
+        <item quantity="one">%1$d ava</item>
+        <item quantity="few">%1$d ava</item>
+        <item quantity="many">%1$d ava</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <string name="credits_balance_refills">Odnowienie: %1$s</string>
-    <string name="add_words_problem_out_of_credits">Skończyły Ci się kredyty AI.</string>
-    <string name="out_of_credits_title">Za mało kredytów</string>
+    <string name="add_words_problem_out_of_credits">Skończyły Ci się ava.</string>
+    <string name="out_of_credits_title">Za mało ava</string>
     <string name="out_of_credits_cost">To kosztuje %1$s, a masz %2$s.</string>
-    <string name="out_of_credits_refill">Twoje miesięczne kredyty odnowią się %1$s.</string>
+    <string name="out_of_credits_refill">Twoje miesięczne ava odnowią się %1$s.</string>
     <string name="out_of_credits_upgrade_pitch">Premium daje dużą miesięczną pulę, więc możesz skanować strony i dostawać sugestie, kiedy tylko potrzebujesz.</string>
-    <string name="out_of_credits_upgrade_amount">Kredyty co miesiąc: %1$d</string>
+    <string name="out_of_credits_upgrade_amount">%1$d ava co miesiąc</string>
     <string name="out_of_credits_upgrade">Przejdź na Premium</string>
     <string name="out_of_credits_type_instead">Wpisz słowa ręcznie</string>
     <string name="study_loading">Przygotowujemy Twoją sesję nauki…</string>
@@ -1222,7 +1222,7 @@
     <string name="ai_instructions_personal_data">Usuń linki, adresy e-mail lub numery telefonów i spróbuj ponownie.</string>
     <string name="ai_instructions_paused">Opisywanie jest na chwilę wstrzymane. Opcje Dopracuj nadal działają.</string>
     <string name="ai_instructions_unavailable">Nie możemy teraz sprawdzić Twojego opisu.</string>
-    <string name="ai_instructions_not_charged">Nie pobrano kredytów.</string>
+    <string name="ai_instructions_not_charged">Nie pobrano ava.</string>
     <string name="ai_instructions_continue_without">Kontynuuj bez nich</string>
     <string name="ai_wizard_describe_title">Czego chcesz</string>
     <string name="ai_wizard_describe_highlight">się nauczyć?</string>
@@ -1269,13 +1269,13 @@
     <string name="conversation_pause">Pauza</string>
     <string name="conversation_done">Kończę</string>
     <string name="conversation_block_used_up">Wykorzystano ten pakiet tur.</string>
-    <string name="conversation_keep_talking">Mów dalej · kredyty: %1$d</string>
-    <string name="conversation_out_of_credits">Skończyły Ci się kredyty. Zakończ teraz, aby dostać podsumowanie.</string>
+    <string name="conversation_keep_talking">Mów dalej · %1$d ava</string>
+    <string name="conversation_out_of_credits">Skończyły Ci się ava. Zakończ teraz, aby dostać podsumowanie.</string>
     <string name="conversation_turns_left">Pozostałe tury w tym pakiecie: %1$d</string>
-    <string name="conversation_cost">Kredyty: %1$d · masz %2$d</string>
-    <string name="conversation_cost_short">Potrzeba kredytów: %1$d, masz %2$d.</string>
+    <string name="conversation_cost">Zużywa %1$d ava · masz %2$d</string>
+    <string name="conversation_cost_short">Potrzeba %1$d ava, masz %2$d.</string>
     <string name="conversation_first_free">Twoja pierwsza rozmowa jest za darmo</string>
-    <string name="conversation_error_no_credits">Na razie skończyły Ci się kredyty AI.</string>
+    <string name="conversation_error_no_credits">Na razie skończyły Ci się ava.</string>
     <string name="conversation_you">Ty</string>
     <string name="conversation_partner">Partner</string>
     <string name="conversation_better">Lepiej: %1$s</string>
@@ -1526,12 +1526,12 @@
     <string name="credits_intro">Do wypróbowania AI masz: %1$s.</string>
     <string name="credits_intro_action">Utwórz listę</string>
     <string name="invite_row">Zaproś kogoś</string>
-    <string name="invite_row_line">Oboje dostaniecie kredyty AI: %1$d</string>
-    <string name="invite_body">Wyślij komuś swój link. Po pierwszej powtórce oboje dostaniecie kredyty AI: %1$d.</string>
+    <string name="invite_row_line">Oboje dostaniecie %1$d ava na AI</string>
+    <string name="invite_body">Wyślij komuś swój link. Po pierwszej powtórce oboje dostaniecie %1$d ava na AI.</string>
     <string name="invite_status">Dołączyło: %1$d. Nagrodzono: %2$d.</string>
-    <string name="invite_limit">Masz już wszystkie kredyty za zaproszenia. Inni nadal mogą dołączać.</string>
-    <string name="invite_message">Ucz się ze mną słów w Hamava. Po Twojej pierwszej powtórce oboje dostaniemy kredyty AI: %1$d.</string>
-    <string name="invite_accepted">Zaproszenie przyjęte. Po Twojej pierwszej powtórce oboje dostaniecie kredyty AI.</string>
+    <string name="invite_limit">Masz już wszystkie ava za zaproszenia. Inni nadal mogą dołączać.</string>
+    <string name="invite_message">Ucz się ze mną słów w Hamava. Po Twojej pierwszej powtórce oboje dostaniemy %1$d ava, czyli kredyty na AI.</string>
+    <string name="invite_accepted">Zaproszenie przyjęte. Po Twojej pierwszej powtórce oboje dostaniecie ava na AI.</string>
     <!-- Reporting AI text -->
     <string name="report_title">Zgłosić to?</string>
     <string name="report_message">Wyślemy ten tekst do naszego zespołu wsparcia. Znajdziesz go w sekcji Pomoc i wsparcie.</string>

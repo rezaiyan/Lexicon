@@ -19,9 +19,9 @@ tags:
     visible: "What do you want to learn\\?"
     timeout: 5000
 - tapOn: "Travel"
-- copyTextFrom: "Generate .*credits?"
-- evalScript: ${output.price = Number(maestro.copiedText.match(/· (\d+) credit/)[1])}
-- tapOn: "Generate .*credits?"
+- copyTextFrom: "Generate .* ava"
+- evalScript: ${output.price = Number(maestro.copiedText.match(/· (\d+) ava/)[1])}
+- tapOn: "Generate .* ava"
 - extendedWaitUntil:
     visible: "We found .* words"
     timeout: 90000

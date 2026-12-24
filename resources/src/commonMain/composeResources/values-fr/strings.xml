@@ -455,7 +455,7 @@
     <string name="account_section">Compte</string>
     <!-- Paywall redesign -->
     <string name="paywall_title">Apprends plus vite avec Premium</string>
-    <string name="paywall_subtitle">Plus de crédits IA chaque mois pour scanner des pages et obtenir des listes de mots sur n'importe quel sujet. Tout le reste est gratuit.</string>
+    <string name="paywall_subtitle">Plus d'ava chaque mois pour scanner des pages et obtenir des listes de mots sur n'importe quel sujet. Tout le reste est gratuit.</string>
     <string name="paywall_choose_plan">Choisis ta formule</string>
     <string name="paywall_best_value">Meilleure offre</string>
     <string name="paywall_save_percent">Économise %1$d%</string>
@@ -472,7 +472,7 @@
     <string name="paywall_store_generic">les réglages de ton store</string>
     <string name="paywall_timeline_title">Comment fonctionne ton essai</string>
     <string name="paywall_timeline_today">Aujourd'hui</string>
-    <string name="paywall_timeline_today_desc">Tes crédits IA Premium sont ajoutés. Tu ne paies rien.</string>
+    <string name="paywall_timeline_today_desc">Tes ava Premium sont ajoutés. Tu ne paies rien.</string>
     <string name="paywall_timeline_cancel">Jusqu'au %1$s</string>
     <string name="paywall_timeline_cancel_desc">Annule dans %1$s et tu ne seras pas facturé.</string>
     <string name="paywall_timeline_charge_desc">Tu es facturé %1$s. Ta formule se renouvelle à chaque période jusqu'à résiliation.</string>
@@ -483,7 +483,7 @@
     <string name="paywall_use_count">Jusqu'à %1$d par mois</string>
     <string name="paywall_after_win">Voir ce qu'apporte Premium</string>
     <string name="paywall_free_forever">Toujours gratuit</string>
-    <string name="paywall_free_forever_desc">Mots illimités · Révisions espacées · Statistiques et conseil IA du jour · Word Rush · Export et partage · Quelques crédits IA chaque mois</string>
+    <string name="paywall_free_forever_desc">Mots illimités · Révisions espacées · Statistiques et conseil IA du jour · Word Rush · Export et partage · Quelques ava pour l'IA chaque mois</string>
     <string name="paywall_feature_ai_assistant">Assistant de mots IA</string>
     <string name="paywall_feature_ai_assistant_desc">Indique un thème et obtiens une liste de mots prête à étudier, avec traductions.</string>
     <string name="paywall_billing_title">La facturation, en clair</string>
@@ -721,11 +721,11 @@
     <string name="review_typed_right">✓ Ta réponse : %1$s</string>
     <string name="review_typed_wrong">✗ Ta réponse : %1$s</string>
     <string name="review_example_add">Voir un exemple</string>
-    <string name="review_example_no_credits">Pas assez de crédits pour un exemple.</string>
+    <string name="review_example_no_credits">Pas assez d'ava pour un exemple.</string>
     <string name="review_example_failed">Impossible de créer un exemple. Réessaie.</string>
     <plurals name="review_example_add_cost">
-        <item quantity="one">Voir un exemple · %1$d crédit</item>
-        <item quantity="other">Voir un exemple · %1$d crédits</item>
+        <item quantity="one">Voir un exemple · %1$d ava</item>
+        <item quantity="other">Voir un exemple · %1$d ava</item>
     </plurals>
     <string name="study_change_pace">Changer le rythme</string>
     <string name="pace_title">Ton rythme</string>
@@ -1008,9 +1008,9 @@
     <string name="focus_dismiss">Fermer</string>
     <string name="paywall_store_google_play">Google Play</string>
     <string name="paywall_timeline_charge">%1$s</string>
-    <string name="paywall_feature_ai_credits">%1$d crédits IA chaque mois</string>
-    <string name="paywall_feature_ai_credits_generic">Crédits IA mensuels</string>
-    <string name="paywall_feature_ai_credits_desc">Scanne des pages avec ton appareil photo et obtiens des listes de mots sur n'importe quel sujet. Rechargés chaque mois.</string>
+    <string name="paywall_feature_ai_credits">%1$d ava chaque mois</string>
+    <string name="paywall_feature_ai_credits_generic">ava chaque mois</string>
+    <string name="paywall_feature_ai_credits_desc">Les ava sont les crédits IA de Hamava : scanne des pages avec ton appareil photo et obtiens des listes de mots sur n'importe quel sujet. Rechargés chaque mois.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Mode écoute</string>
     <string name="listening_card_action">Écouter</string>
@@ -1060,8 +1060,8 @@
     <string name="add_words_problem_file_too_large">Ce fichier est trop gros. Découpe-le en fichiers de moins de 1 Mo.</string>
     <string name="add_words_problem_unsupported_file">Ce n'est pas un fichier texte. Choisis un fichier .txt, .csv ou .tsv.</string>
     <string name="add_words_problem_empty_file">Ce fichier est vide.</string>
-    <string name="add_words_problem_nothing_in_photo">Aucun mot trouvé sur cette photo, aucun crédit utilisé. Essaie une photo plus nette et bien éclairée.</string>
-    <string name="add_words_problem_nothing_suggested">Pas de suggestions cette fois, aucun crédit utilisé. Essaie d'autres sujets.</string>
+    <string name="add_words_problem_nothing_in_photo">Aucun mot trouvé sur cette photo, aucun ava utilisé. Essaie une photo plus nette et bien éclairée.</string>
+    <string name="add_words_problem_nothing_suggested">Pas de suggestions cette fois, aucun ava utilisé. Essaie d'autres sujets.</string>
     <string name="listening_setup_intro">Écoute un mot, retrouve son sens pendant la pause, puis écoute la réponse. Rien n'est noté.</string>
     <string name="listening_setup_words">Mots à écouter</string>
     <string name="listening_source_today">Aujourd'hui</string>
@@ -1096,7 +1096,7 @@
     <string name="add_words_problem_missing_translation">Saisis une traduction.</string>
     <string name="add_words_problem_too_long">C'est trop long. Les mots doivent faire moins de 200 caractères.</string>
     <string name="add_words_problem_generic">Un problème est survenu. Réessaie.</string>
-    <string name="add_words_problem_ai_unavailable">L'IA n'a pas pu terminer cette fois, aucun crédit utilisé. Réessaie.</string>
+    <string name="add_words_problem_ai_unavailable">L'IA n'a pas pu terminer cette fois, aucun ava utilisé. Réessaie.</string>
     <string name="add_words_problem_timed_out">La réponse a pris trop de temps. Vérifie ta connexion et réessaie.</string>
     <string name="add_words_already_added">Tu as déjà ce mot.</string>
     <string name="add_words_suggest_translation">Suggérer une traduction</string>
@@ -1106,20 +1106,20 @@
     <string name="add_words_duplicates_skipped">%1$d déjà dans ta liste, ignorés</string>
     <string name="add_words_native_title">Dans quelle langue sont les traductions ?</string>
     <plurals name="credits_count">
-        <item quantity="one">%1$d crédit</item>
-        <item quantity="other">%1$d crédits</item>
+        <item quantity="one">%1$d ava</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <plurals name="credits_balance_title">
-        <item quantity="one">%1$d crédit IA</item>
-        <item quantity="other">%1$d crédits IA</item>
+        <item quantity="one">%1$d ava</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <string name="credits_balance_refills">Rechargé le %1$s</string>
-    <string name="add_words_problem_out_of_credits">Tu n'as plus de crédits IA.</string>
-    <string name="out_of_credits_title">Pas assez de crédits</string>
+    <string name="add_words_problem_out_of_credits">Tu n'as plus d'ava.</string>
+    <string name="out_of_credits_title">Pas assez d'ava</string>
     <string name="out_of_credits_cost">Il faut %1$s et tu en as %2$s.</string>
-    <string name="out_of_credits_refill">Tes crédits mensuels sont rechargés le %1$s.</string>
+    <string name="out_of_credits_refill">Tes ava mensuels sont rechargés le %1$s.</string>
     <string name="out_of_credits_upgrade_pitch">Premium inclut une grosse réserve mensuelle : scanne des pages et obtiens des suggestions quand tu veux.</string>
-    <string name="out_of_credits_upgrade_amount">%1$d crédits chaque mois</string>
+    <string name="out_of_credits_upgrade_amount">%1$d ava chaque mois</string>
     <string name="out_of_credits_upgrade">Passer à Premium</string>
     <string name="out_of_credits_type_instead">Saisir les mots à la place</string>
     <string name="study_loading">Préparation de ta session…</string>
@@ -1231,13 +1231,13 @@
     <string name="conversation_pause">Pause</string>
     <string name="conversation_done">J'ai fini</string>
     <string name="conversation_block_used_up">Tu as utilisé ce bloc de tours.</string>
-    <string name="conversation_keep_talking">Continuer · %1$d crédits</string>
-    <string name="conversation_out_of_credits">Tu n'as plus de crédits. Termine maintenant pour avoir ton bilan.</string>
+    <string name="conversation_keep_talking">Continuer · %1$d ava</string>
+    <string name="conversation_out_of_credits">Tu n'as plus d'ava. Termine maintenant pour avoir ton bilan.</string>
     <string name="conversation_turns_left">Encore %1$d tours dans ce bloc</string>
-    <string name="conversation_cost">Utilise %1$d crédits · tu en as %2$d</string>
-    <string name="conversation_cost_short">Il faut %1$d crédits, tu en as %2$d.</string>
+    <string name="conversation_cost">Utilise %1$d ava · tu en as %2$d</string>
+    <string name="conversation_cost_short">Il faut %1$d ava, tu en as %2$d.</string>
     <string name="conversation_first_free">Ta première conversation est gratuite</string>
-    <string name="conversation_error_no_credits">Tu n'as plus de crédits IA pour le moment.</string>
+    <string name="conversation_error_no_credits">Tu n'as plus d'ava pour le moment.</string>
     <string name="conversation_you">Toi</string>
     <string name="conversation_partner">Partenaire</string>
     <string name="conversation_better">Mieux : %1$s</string>
@@ -1450,12 +1450,12 @@
     <string name="credits_intro">Tu as %1$s pour essayer l'IA.</string>
     <string name="credits_intro_action">Créer une liste</string>
     <string name="invite_row">Inviter quelqu’un</string>
-    <string name="invite_row_line">Vous recevez chacun %1$d crédits IA</string>
-    <string name="invite_body">Envoie ton lien. Après sa première révision, vous recevez chacun %1$d crédits IA.</string>
+    <string name="invite_row_line">Vous recevez chacun %1$d ava pour l'IA</string>
+    <string name="invite_body">Envoie ton lien. Après sa première révision, vous recevez chacun %1$d ava pour l'IA.</string>
     <string name="invite_status">Inscriptions : %1$d. Récompensées : %2$d.</string>
-    <string name="invite_limit">Tu as gagné tous les crédits d’invitation. On peut toujours te rejoindre.</string>
-    <string name="invite_message">Apprends des mots avec moi sur Hamava. Après ta première révision, on reçoit chacun %1$d crédits IA.</string>
-    <string name="invite_accepted">Invitation acceptée. Après ta première révision, vous recevez chacun des crédits IA.</string>
+    <string name="invite_limit">Tu as gagné tous les ava d’invitation. On peut toujours te rejoindre.</string>
+    <string name="invite_message">Apprends des mots avec moi sur Hamava. Après ta première révision, on reçoit chacun %1$d ava, ses crédits IA.</string>
+    <string name="invite_accepted">Invitation acceptée. Après ta première révision, vous recevez chacun des ava pour l'IA.</string>
     <!-- Reporting AI text -->
     <string name="report_title">Signaler ce texte ?</string>
     <string name="report_message">Nous envoyons ce texte à notre équipe de support. Tu peux suivre la suite dans Aide et support.</string>

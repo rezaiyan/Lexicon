@@ -15,10 +15,10 @@ tags:
 - runFlow: ../utils/open_add_words.yaml
 - tapOn: "Generate with AI"
 - extendedWaitUntil:
-    visible: "Not enough credits"
+    visible: "Not enough ava"
     timeout: 5000
-- assertVisible: "This uses \\d+ credits and you have 0 credits\\."
-- assertVisible: "Your monthly credits refill on .*"
+- assertVisible: "This uses \\d+ ava and you have 0 ava\\."
+- assertVisible: "Your monthly ava refill on .*"
 
 # The page offers the free way on. Regression: the message below used to sit under the keyboard,
 # so the tap on "Suggest a translation" looked dead.
@@ -28,7 +28,7 @@ tags:
 - inputText: "Brot"
 - tapOn: "Suggest a translation.*"
 - extendedWaitUntil:
-    visible: "You're out of AI credits\\."
+    visible: "You're out of ava\\."
     timeout: 10000
 
 - runFlow: ../utils/read_credit_balance.yaml
