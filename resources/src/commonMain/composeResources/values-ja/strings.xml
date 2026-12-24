@@ -581,7 +581,7 @@
     <string name="account_section">アカウント</string>
     <!-- Paywall redesign -->
     <string name="paywall_title">Premiumでもっと速く学ぼう</string>
-    <string name="paywall_subtitle">毎月のAIクレジットが増え、ページのスキャンやテーマ別の単語リスト作成に使えます。その他の機能はすべて無料です。</string>
+    <string name="paywall_subtitle">毎月のavaが増え、ページのスキャンやテーマ別の単語リスト作成に使えます。その他の機能はすべて無料です。</string>
     <string name="paywall_choose_plan">プランを選択</string>
     <string name="paywall_best_value">いちばんお得</string>
     <string name="paywall_save_percent">%1$d%お得</string>
@@ -598,7 +598,7 @@
     <string name="paywall_store_generic">ストアの設定</string>
     <string name="paywall_timeline_title">無料トライアルの流れ</string>
     <string name="paywall_timeline_today">今日</string>
-    <string name="paywall_timeline_today_desc">PremiumのAIクレジットが追加されます。料金はかかりません。</string>
+    <string name="paywall_timeline_today_desc">Premiumのavaが追加されます。料金はかかりません。</string>
     <string name="paywall_timeline_cancel">%1$sまで</string>
     <string name="paywall_timeline_cancel_desc">%1$sで解約すれば請求されません。</string>
     <string name="paywall_timeline_charge_desc">%1$sが請求されます。解約するまで期間ごとに自動更新されます。</string>
@@ -609,7 +609,7 @@
     <string name="paywall_use_count">月に最大 %1$d 回</string>
     <string name="paywall_after_win">プレミアムでできること</string>
     <string name="paywall_free_forever">ずっと無料</string>
-    <string name="paywall_free_forever_desc">単語数無制限 · 間隔反復の復習 · 学習分析と毎日のAIヒント · Word Rush · エクスポートと共有 · 毎月少しのAIクレジット</string>
+    <string name="paywall_free_forever_desc">単語数無制限 · 間隔反復の復習 · 学習分析と毎日のAIヒント · Word Rush · エクスポートと共有 · 毎月少しのAI用ava</string>
     <string name="paywall_feature_ai_assistant">AI単語アシスタント</string>
     <string name="paywall_feature_ai_assistant_desc">トピックを伝えるだけで、訳付きの単語リストがすぐに届きます。</string>
     <string name="paywall_billing_title">お支払いについて、わかりやすく</string>
@@ -836,10 +836,10 @@
     <string name="review_typed_right">✓ あなたの答え: %1$s</string>
     <string name="review_typed_wrong">✗ あなたの答え: %1$s</string>
     <string name="review_example_add">例文を見る</string>
-    <string name="review_example_no_credits">例文に必要なクレジットが足りません。</string>
+    <string name="review_example_no_credits">例文に必要なavaが足りません。</string>
     <string name="review_example_failed">例文を作れませんでした。もう一度お試しください。</string>
     <plurals name="review_example_add_cost">
-        <item quantity="other">例文を見る · %1$d クレジット</item>
+        <item quantity="other">例文を見る · %1$d ava</item>
     </plurals>
     <string name="study_change_pace">ペースを変更</string>
     <string name="pace_title">あなたのペース</string>
@@ -1015,9 +1015,9 @@
     <string name="focus_dismiss">閉じる</string>
     <string name="paywall_store_google_play">Google Play</string>
     <string name="paywall_timeline_charge">%1$s</string>
-    <string name="paywall_feature_ai_credits">毎月 %1$d AIクレジット</string>
-    <string name="paywall_feature_ai_credits_generic">毎月のAIクレジット</string>
-    <string name="paywall_feature_ai_credits_desc">カメラでページをスキャンしたり、好きなトピックの単語リストを作れます。毎月補充されます。</string>
+    <string name="paywall_feature_ai_credits">毎月 %1$d ava</string>
+    <string name="paywall_feature_ai_credits_generic">毎月のava</string>
+    <string name="paywall_feature_ai_credits_desc">avaはHamavaのAI用クレジットです。カメラでページをスキャンしたり、好きなトピックの単語リストを作れます。毎月補充されます。</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">リスニングモード</string>
     <string name="listening_card_action">聞く</string>
@@ -1067,8 +1067,8 @@
     <string name="add_words_problem_file_too_large">ファイルが大きすぎます。1 MB未満のファイルに分割してください。</string>
     <string name="add_words_problem_unsupported_file">テキストファイルではありません。.txt、.csv、.tsvファイルを選んでください。</string>
     <string name="add_words_problem_empty_file">このファイルは空です。</string>
-    <string name="add_words_problem_nothing_in_photo">この写真から単語が見つからなかったため、クレジットは使われていません。明るく鮮明な写真でお試しください。</string>
-    <string name="add_words_problem_nothing_suggested">今回は提案がなかったため、クレジットは使われていません。別のトピックでお試しください。</string>
+    <string name="add_words_problem_nothing_in_photo">この写真から単語が見つからなかったため、avaは使われていません。明るく鮮明な写真でお試しください。</string>
+    <string name="add_words_problem_nothing_suggested">今回は提案がなかったため、avaは使われていません。別のトピックでお試しください。</string>
     <string name="listening_setup_intro">単語を聞き、間の時間に意味を思い出してから、答えを聞きます。採点はありません。</string>
     <string name="listening_setup_words">再生する単語</string>
     <string name="listening_source_today">今日の分</string>
@@ -1101,7 +1101,7 @@
     <string name="add_words_problem_missing_translation">訳を入力してください。</string>
     <string name="add_words_problem_too_long">長すぎます。単語は200文字以内にしてください。</string>
     <string name="add_words_problem_generic">問題が発生しました。もう一度お試しください。</string>
-    <string name="add_words_problem_ai_unavailable">今回はAIが処理を完了できなかったため、クレジットは使われていません。もう一度お試しください。</string>
+    <string name="add_words_problem_ai_unavailable">今回はAIが処理を完了できなかったため、avaは使われていません。もう一度お試しください。</string>
     <string name="add_words_problem_timed_out">応答に時間がかかりすぎました。接続を確認して、もう一度お試しください。</string>
     <string name="add_words_already_added">この単語はすでに登録されています。</string>
     <string name="add_words_suggest_translation">訳を提案</string>
@@ -1111,18 +1111,18 @@
     <string name="add_words_duplicates_skipped">%1$d 語はすでにリストにあるためスキップしました</string>
     <string name="add_words_native_title">訳は何語ですか？</string>
     <plurals name="credits_count">
-        <item quantity="other">%1$d クレジット</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <plurals name="credits_balance_title">
-        <item quantity="other">%1$d AIクレジット</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <string name="credits_balance_refills">%1$sに補充</string>
-    <string name="add_words_problem_out_of_credits">AIクレジットがなくなりました。</string>
-    <string name="out_of_credits_title">クレジットが足りません</string>
+    <string name="add_words_problem_out_of_credits">avaがなくなりました。</string>
+    <string name="out_of_credits_title">avaが足りません</string>
     <string name="out_of_credits_cost">%1$sが必要ですが、残りは%2$sです。</string>
-    <string name="out_of_credits_refill">毎月のクレジットは%1$sに補充されます。</string>
-    <string name="out_of_credits_upgrade_pitch">Premiumなら毎月たっぷりクレジットがあるので、必要なときにいつでもページをスキャンしたり提案を受けたりできます。</string>
-    <string name="out_of_credits_upgrade_amount">毎月 %1$d クレジットを受け取る</string>
+    <string name="out_of_credits_refill">毎月のavaは%1$sに補充されます。</string>
+    <string name="out_of_credits_upgrade_pitch">Premiumなら毎月たっぷりavaがあるので、必要なときにいつでもページをスキャンしたり提案を受けたりできます。</string>
+    <string name="out_of_credits_upgrade_amount">毎月 %1$d ava を受け取る</string>
     <string name="out_of_credits_upgrade">Premiumにアップグレード</string>
     <string name="out_of_credits_type_instead">代わりに単語を入力</string>
     <string name="study_loading">学習セッションを準備中…</string>
@@ -1233,13 +1233,13 @@
     <string name="conversation_pause">一時停止</string>
     <string name="conversation_done">終了する</string>
     <string name="conversation_block_used_up">このブロックのターンを使い切りました。</string>
-    <string name="conversation_keep_talking">話を続ける · %1$d クレジット</string>
-    <string name="conversation_out_of_credits">クレジットがなくなりました。今終了すると振り返りを受け取れます。</string>
+    <string name="conversation_keep_talking">話を続ける · %1$d ava</string>
+    <string name="conversation_out_of_credits">avaがなくなりました。今終了すると振り返りを受け取れます。</string>
     <string name="conversation_turns_left">このブロックの残りターン: %1$d</string>
-    <string name="conversation_cost">%1$d クレジットを使用 · 残り %2$d</string>
-    <string name="conversation_cost_short">%1$d クレジットが必要です。残りは %2$d です。</string>
+    <string name="conversation_cost">%1$d ava を使用 · 残り %2$d</string>
+    <string name="conversation_cost_short">%1$d ava が必要です。残りは %2$d です。</string>
     <string name="conversation_first_free">最初の会話は無料です</string>
-    <string name="conversation_error_no_credits">現在AIクレジットがありません。</string>
+    <string name="conversation_error_no_credits">現在avaがありません。</string>
     <string name="conversation_you">あなた</string>
     <string name="conversation_partner">パートナー</string>
     <string name="conversation_better">より良い言い方: %1$s</string>
@@ -1433,12 +1433,12 @@
     <string name="credits_intro">AIを試せる%1$sがあります。</string>
     <string name="credits_intro_action">リストを作る</string>
     <string name="invite_row">友だちを招待</string>
-    <string name="invite_row_line">お互いにAIクレジットを%1$dもらえます</string>
-    <string name="invite_body">リンクを友だちに送りましょう。友だちが最初の復習を終えると、お互いにAIクレジットを%1$dもらえます。</string>
+    <string name="invite_row_line">お互いにAI用のavaを%1$dもらえます</string>
+    <string name="invite_body">リンクを友だちに送りましょう。友だちが最初の復習を終えると、お互いにAI用のavaを%1$dもらえます。</string>
     <string name="invite_status">参加：%1$d人、特典獲得：%2$d人</string>
-    <string name="invite_limit">招待でもらえるクレジットはすべて獲得しました。友だちは引き続き参加できます。</string>
-    <string name="invite_message">Hamavaで一緒に単語を学ぼう。最初の復習が終わると、お互いにAIクレジットを%1$dもらえます。</string>
-    <string name="invite_accepted">招待を受けました。最初の復習が終わると、お互いにAIクレジットがもらえます。</string>
+    <string name="invite_limit">招待でもらえるavaはすべて獲得しました。友だちは引き続き参加できます。</string>
+    <string name="invite_message">Hamavaで一緒に単語を学ぼう。最初の復習が終わると、お互いにAI用クレジットのavaを%1$dもらえます。</string>
+    <string name="invite_accepted">招待を受けました。最初の復習が終わると、お互いにAI用のavaがもらえます。</string>
     <!-- Reporting AI text -->
     <string name="report_title">この内容を報告しますか？</string>
     <string name="report_message">この文章をサポートチームに送ります。「ヘルプとサポート」で確認できます。</string>

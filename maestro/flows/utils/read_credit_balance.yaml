@@ -8,8 +8,8 @@ appId: com.alirezaiyan.vokab
 - runFlow: navigate_to_today.yaml
 - tapOn: "(?-i)You"
 - scrollUntilVisible:
-    element: ".* AI credits?"
+    element: ".*\\d+ ava"
     direction: DOWN
     timeout: 15000
-- copyTextFrom: ".* AI credits?"
-- evalScript: ${output.credits = Number(maestro.copiedText.match(/(\d+) AI credits?/)[1])}
+- copyTextFrom: ".*\\d+ ava"
+- evalScript: ${output.credits = Number(maestro.copiedText.match(/(\d+) ava/)[1])}

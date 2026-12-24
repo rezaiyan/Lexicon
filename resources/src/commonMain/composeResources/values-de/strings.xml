@@ -455,7 +455,7 @@
     <string name="account_section">Konto</string>
     <!-- Paywall redesign -->
     <string name="paywall_title">Schneller lernen mit Premium</string>
-    <string name="paywall_subtitle">Mehr KI-Guthaben jeden Monat, um Seiten zu scannen und Wortlisten zu jedem Thema zu erhalten. Alles andere ist kostenlos.</string>
+    <string name="paywall_subtitle">Mehr ava jeden Monat, um Seiten zu scannen und Wortlisten zu jedem Thema zu erhalten. Alles andere ist kostenlos.</string>
     <string name="paywall_choose_plan">Wähle deinen Tarif</string>
     <string name="paywall_best_value">Bestes Angebot</string>
     <string name="paywall_save_percent">%1$d% sparen</string>
@@ -472,7 +472,7 @@
     <string name="paywall_store_generic">deinen Store-Einstellungen</string>
     <string name="paywall_timeline_title">So funktioniert dein Probezeitraum</string>
     <string name="paywall_timeline_today">Heute</string>
-    <string name="paywall_timeline_today_desc">Dein Premium-KI-Guthaben wird gutgeschrieben. Du zahlst nichts.</string>
+    <string name="paywall_timeline_today_desc">Deine Premium-ava werden gutgeschrieben. Du zahlst nichts.</string>
     <string name="paywall_timeline_cancel">Bis %1$s</string>
     <string name="paywall_timeline_cancel_desc">Kündige in %1$s und es wird nichts berechnet.</string>
     <string name="paywall_timeline_charge_desc">Dir werden %1$s berechnet. Dein Tarif verlängert sich jede Periode, bis du kündigst.</string>
@@ -483,7 +483,7 @@
     <string name="paywall_use_count">Bis zu %1$d pro Monat</string>
     <string name="paywall_after_win">Was Premium bringt</string>
     <string name="paywall_free_forever">Immer kostenlos</string>
-    <string name="paywall_free_forever_desc">Unbegrenzt Wörter · Wiederholung in Intervallen · Statistiken und täglicher KI-Tipp · Word Rush · Export &amp; Teilen · Jeden Monat etwas KI-Guthaben</string>
+    <string name="paywall_free_forever_desc">Unbegrenzt Wörter · Wiederholung in Intervallen · Statistiken und täglicher KI-Tipp · Word Rush · Export &amp; Teilen · Jeden Monat ein paar ava für die KI</string>
     <string name="paywall_feature_ai_assistant">KI-Wortassistent</string>
     <string name="paywall_feature_ai_assistant_desc">Nenne ein Thema und erhalte eine fertige Wortliste mit Übersetzungen.</string>
     <string name="paywall_billing_title">Abrechnung, klar erklärt</string>
@@ -720,11 +720,11 @@
     <string name="review_typed_right">✓ Deine Antwort: %1$s</string>
     <string name="review_typed_wrong">✗ Deine Antwort: %1$s</string>
     <string name="review_example_add">Beispielsatz zeigen</string>
-    <string name="review_example_no_credits">Nicht genug Credits für einen Beispielsatz.</string>
+    <string name="review_example_no_credits">Nicht genug ava für einen Beispielsatz.</string>
     <string name="review_example_failed">Kein Beispielsatz möglich. Versuch es noch mal.</string>
     <plurals name="review_example_add_cost">
-        <item quantity="one">Beispielsatz zeigen · %1$d Credit</item>
-        <item quantity="other">Beispielsatz zeigen · %1$d Credits</item>
+        <item quantity="one">Beispielsatz zeigen · %1$d ava</item>
+        <item quantity="other">Beispielsatz zeigen · %1$d ava</item>
     </plurals>
     <string name="study_change_pace">Tempo ändern</string>
     <string name="pace_title">Dein Tempo</string>
@@ -1007,9 +1007,9 @@
     <string name="focus_dismiss">Schließen</string>
     <string name="paywall_store_google_play">Google Play</string>
     <string name="paywall_timeline_charge">%1$s</string>
-    <string name="paywall_feature_ai_credits">%1$d KI-Credits jeden Monat</string>
-    <string name="paywall_feature_ai_credits_generic">Monatliches KI-Guthaben</string>
-    <string name="paywall_feature_ai_credits_desc">Scanne Seiten mit deiner Kamera und erhalte Wortlisten zu jedem Thema. Wird jeden Monat aufgefüllt.</string>
+    <string name="paywall_feature_ai_credits">%1$d ava jeden Monat</string>
+    <string name="paywall_feature_ai_credits_generic">ava jeden Monat</string>
+    <string name="paywall_feature_ai_credits_desc">ava sind Hamavas Guthaben für die KI: Scanne Seiten mit deiner Kamera und erhalte Wortlisten zu jedem Thema. Werden jeden Monat aufgefüllt.</string>
     <string name="sub_plan_generic">Premium</string>
     <string name="listening_title">Hörmodus</string>
     <string name="listening_card_action">Anhören</string>
@@ -1059,8 +1059,8 @@
     <string name="add_words_problem_file_too_large">Diese Datei ist zu groß. Teile sie in Dateien unter 1 MB auf.</string>
     <string name="add_words_problem_unsupported_file">Das ist keine Textdatei. Wähle eine .txt-, .csv- oder .tsv-Datei.</string>
     <string name="add_words_problem_empty_file">Diese Datei ist leer.</string>
-    <string name="add_words_problem_nothing_in_photo">Keine Wörter auf diesem Foto gefunden, es wurden keine Credits verbraucht. Versuch ein schärferes, gut beleuchtetes Foto.</string>
-    <string name="add_words_problem_nothing_suggested">Diesmal keine Vorschläge, es wurden keine Credits verbraucht. Versuch andere Themen.</string>
+    <string name="add_words_problem_nothing_in_photo">Keine Wörter auf diesem Foto gefunden, es wurden keine ava verbraucht. Versuch ein schärferes, gut beleuchtetes Foto.</string>
+    <string name="add_words_problem_nothing_suggested">Diesmal keine Vorschläge, es wurden keine ava verbraucht. Versuch andere Themen.</string>
     <string name="listening_setup_intro">Hör ein Wort, ruf in der Pause die Bedeutung ab und hör dann die Antwort. Nichts wird bewertet.</string>
     <string name="listening_setup_words">Wörter zum Abspielen</string>
     <string name="listening_source_today">Heute</string>
@@ -1095,7 +1095,7 @@
     <string name="add_words_problem_missing_translation">Gib eine Übersetzung ein.</string>
     <string name="add_words_problem_too_long">Das ist zu lang. Wörter dürfen höchstens 200 Zeichen haben.</string>
     <string name="add_words_problem_generic">Etwas ist schiefgelaufen. Versuch es noch mal.</string>
-    <string name="add_words_problem_ai_unavailable">Die KI ist diesmal nicht fertig geworden, es wurden keine Credits verbraucht. Versuch es noch mal.</string>
+    <string name="add_words_problem_ai_unavailable">Die KI ist diesmal nicht fertig geworden, es wurden keine ava verbraucht. Versuch es noch mal.</string>
     <string name="add_words_problem_timed_out">Die Antwort hat zu lange gedauert. Prüfe deine Verbindung und versuch es noch mal.</string>
     <string name="add_words_already_added">Dieses Wort hast du schon.</string>
     <string name="add_words_suggest_translation">Übersetzung vorschlagen</string>
@@ -1105,20 +1105,20 @@
     <string name="add_words_duplicates_skipped">%1$d schon in deiner Liste, übersprungen</string>
     <string name="add_words_native_title">In welcher Sprache sind die Übersetzungen?</string>
     <plurals name="credits_count">
-        <item quantity="one">%1$d Credit</item>
-        <item quantity="other">%1$d Credits</item>
+        <item quantity="one">%1$d ava</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <plurals name="credits_balance_title">
-        <item quantity="one">%1$d KI-Credit</item>
-        <item quantity="other">%1$d KI-Credits</item>
+        <item quantity="one">%1$d ava</item>
+        <item quantity="other">%1$d ava</item>
     </plurals>
     <string name="credits_balance_refills">Wird aufgefüllt am %1$s</string>
-    <string name="add_words_problem_out_of_credits">Du hast keine KI-Credits mehr.</string>
-    <string name="out_of_credits_title">Nicht genug Credits</string>
+    <string name="add_words_problem_out_of_credits">Du hast keine ava mehr.</string>
+    <string name="out_of_credits_title">Nicht genug ava</string>
     <string name="out_of_credits_cost">Das kostet %1$s und du hast %2$s.</string>
-    <string name="out_of_credits_refill">Deine monatlichen Credits werden am %1$s aufgefüllt.</string>
+    <string name="out_of_credits_refill">Deine monatlichen ava werden am %1$s aufgefüllt.</string>
     <string name="out_of_credits_upgrade_pitch">Premium enthält ein großes Monatskontingent, damit du Seiten scannen und Vorschläge holen kannst, wann immer du willst.</string>
-    <string name="out_of_credits_upgrade_amount">Jeden Monat %1$d Credits erhalten</string>
+    <string name="out_of_credits_upgrade_amount">Jeden Monat %1$d ava erhalten</string>
     <string name="out_of_credits_upgrade">Zu Premium wechseln</string>
     <string name="out_of_credits_type_instead">Stattdessen Wörter eintippen</string>
     <string name="study_loading">Deine Lerneinheit wird vorbereitet…</string>
@@ -1230,13 +1230,13 @@
     <string name="conversation_pause">Pausieren</string>
     <string name="conversation_done">Ich bin fertig</string>
     <string name="conversation_block_used_up">Dieser Block an Runden ist aufgebraucht.</string>
-    <string name="conversation_keep_talking">Weiterreden · %1$d Credits</string>
-    <string name="conversation_out_of_credits">Du hast keine Credits mehr. Beende jetzt, um deine Zusammenfassung zu bekommen.</string>
+    <string name="conversation_keep_talking">Weiterreden · %1$d ava</string>
+    <string name="conversation_out_of_credits">Du hast keine ava mehr. Beende jetzt, um deine Zusammenfassung zu bekommen.</string>
     <string name="conversation_turns_left">Noch %1$d Runden in diesem Block</string>
-    <string name="conversation_cost">Kostet %1$d Credits · du hast %2$d</string>
-    <string name="conversation_cost_short">Braucht %1$d Credits, du hast %2$d.</string>
+    <string name="conversation_cost">Kostet %1$d ava · du hast %2$d</string>
+    <string name="conversation_cost_short">Braucht %1$d ava, du hast %2$d.</string>
     <string name="conversation_first_free">Dein erstes Gespräch ist kostenlos</string>
-    <string name="conversation_error_no_credits">Du hast gerade keine KI-Credits mehr.</string>
+    <string name="conversation_error_no_credits">Du hast gerade keine ava mehr.</string>
     <string name="conversation_you">Du</string>
     <string name="conversation_partner">Partner</string>
     <string name="conversation_better">Besser: %1$s</string>
@@ -1449,12 +1449,12 @@
     <string name="credits_intro">Du hast %1$s für die KI.</string>
     <string name="credits_intro_action">Liste erstellen</string>
     <string name="invite_row">Jemanden einladen</string>
-    <string name="invite_row_line">Ihr bekommt beide %1$d KI-Credits</string>
-    <string name="invite_body">Schick deinen Link weiter. Nach der ersten Wiederholung bekommt ihr beide %1$d KI-Credits.</string>
+    <string name="invite_row_line">Ihr bekommt beide %1$d ava für die KI</string>
+    <string name="invite_body">Schick deinen Link weiter. Nach der ersten Wiederholung bekommt ihr beide %1$d ava für die KI.</string>
     <string name="invite_status">Beigetreten: %1$d. Belohnt: %2$d.</string>
-    <string name="invite_limit">Du hast alle Credits für Einladungen bekommen. Beitreten geht weiterhin.</string>
-    <string name="invite_message">Lerne mit mir Wörter in Hamava. Nach deiner ersten Wiederholung bekommen wir beide %1$d KI-Credits.</string>
-    <string name="invite_accepted">Einladung angenommen. Nach deiner ersten Wiederholung bekommt ihr beide KI-Credits.</string>
+    <string name="invite_limit">Du hast alle ava für Einladungen bekommen. Beitreten geht weiterhin.</string>
+    <string name="invite_message">Lerne mit mir Wörter in Hamava. Nach deiner ersten Wiederholung bekommen wir beide %1$d ava, das Guthaben für die KI.</string>
+    <string name="invite_accepted">Einladung angenommen. Nach deiner ersten Wiederholung bekommt ihr beide ava für die KI.</string>
     <!-- Reporting AI text -->
     <string name="report_title">Das melden?</string>
     <string name="report_message">Wir schicken diesen Text an unser Support-Team. Du findest ihn unter „Hilfe &amp; Support“.</string>
