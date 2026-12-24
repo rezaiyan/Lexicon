@@ -23,6 +23,7 @@ import utils.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 
 class AiRepositoryImplTest {
 
@@ -92,6 +93,52 @@ class AiRepositoryImplTest {
         assertEquals(2, credits.invalidateCount)
     }
 
+    // --- Request ids ---
+
+    @Test
+    fun `a request repeated after a lost connection keeps its id`() = runTest {
+        val repo = createRepo()
+        remoteDataSource.extractResult = Try.failure(DomainError.Network.Timeout)
+        repo.extractWords(byteArrayOf(1), germanFromEnglish)
+        remoteDataSource.extractResult = Try.success(ExtractWordsResponse())
+        repo.extractWords(byteArrayOf(1), germanFromEnglish)
+
+        assertEquals(2, remoteDataSource.extractIds.size)
+        assertEquals(1, remoteDataSource.extractIds.distinct().size)
+    }
+
+    @Test
+    fun `asking again after an answer is a new request`() = runTest {
+        val repo = createRepo()
+        repo.extractWords(byteArrayOf(1), germanFromEnglish)
+        repo.extractWords(byteArrayOf(1), germanFromEnglish)
+
+        assertEquals(2, remoteDataSource.extractIds.distinct().size)
+    }
+
+    @Test
+    fun `a different request gets its own id and the first one keeps its own`() = runTest {
+        val repo = createRepo()
+        remoteDataSource.extractResult = Try.failure(DomainError.Network.NoConnection)
+        repo.extractWords(byteArrayOf(1), germanFromEnglish)
+        repo.extractWords(byteArrayOf(2), germanFromEnglish)
+        repo.extractWords(byteArrayOf(1), germanFromEnglish)
+
+        val (first, second, third) = remoteDataSource.extractIds
+        assertNotEquals(first, second)
+        assertEquals(first, third)
+    }
+
+    @Test
+    fun `an id the server refuses is replaced on the next try`() = runTest {
+        val repo = createRepo()
+        remoteDataSource.extractResult = Try.failure(DomainError.Network.ServerError(422))
+        repo.extractWords(byteArrayOf(1), germanFromEnglish)
+        repo.extractWords(byteArrayOf(1), germanFromEnglish)
+
+        assertEquals(2, remoteDataSource.extractIds.distinct().size)
+    }
+
     // --- Fakes ---
 
     private class FakeAiRemoteDataSource : IAiRemoteDataSource {
@@ -99,21 +146,23 @@ class AiRepositoryImplTest {
         var suggestResult: Try<SuggestWordsResponse> = Try.success(SuggestWordsResponse())
         var lastExtractRequest: ExtractWordsRequest? = null
         var lastSuggestRequest: SuggestWordsRequest? = null
+        val extractIds = mutableListOf<String>()
 
-        override suspend fun extractWords(request: ExtractWordsRequest): Try<ExtractWordsResponse> {
+        override suspend fun extractWords(request: ExtractWordsRequest, requestId: String): Try<ExtractWordsResponse> {
             lastExtractRequest = request
+            extractIds += requestId
             return extractResult
         }
 
-        override suspend fun suggestWords(request: SuggestWordsRequest): Try<SuggestWordsResponse> {
+        override suspend fun suggestWords(request: SuggestWordsRequest, requestId: String): Try<SuggestWordsResponse> {
             lastSuggestRequest = request
             return suggestResult
         }
 
-        override suspend fun translate(request: TranslateTextRequest): Try<TranslateTextResponse> =
+        override suspend fun translate(request: TranslateTextRequest, requestId: String): Try<TranslateTextResponse> =
             Try.success(TranslateTextResponse(request.text, "translation"))
 
-        override suspend fun exampleSentence(request: ExampleSentenceRequest): Try<ExampleSentenceResponse> =
+        override suspend fun exampleSentence(request: ExampleSentenceRequest, requestId: String): Try<ExampleSentenceResponse> =
             Try.success(ExampleSentenceResponse("Satz.", "Sentence."))
     }
 }

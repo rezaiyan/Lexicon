@@ -20,7 +20,8 @@ sealed class DomainError(message: String? = null, cause: Throwable? = null) : Ex
     sealed class Network(message: String? = null) : DomainError(message) {
         data object NoConnection : Network("No internet connection")
         data object Timeout : Network("Connection timed out")
-        data class ServerError(val code: Int, val body: String? = null) : Network("Server error: $code")
+        /** [code] is the HTTP status; [errorCode] the server's own code, when the status alone is ambiguous. */
+        data class ServerError(val code: Int, val errorCode: String? = null) : Network("Server error: $code")
         /** HTTP 429: too many calls in the server's window; the limit resets within minutes. */
         data object RateLimited : Network("Too many requests")
     }
@@ -57,6 +58,8 @@ sealed class DomainError(message: String? = null, cause: Throwable? = null) : Ex
         data object PremiumRequired : Commerce()
         /** The server refused an AI action: the balance is below its cost. */
         data object InsufficientCredits : Commerce()
+        /** The voice conversation's paid turns are used up; the learner can buy the next block. */
+        data object ConversationBlockUsedUp : Commerce()
         data object PurchaseFailed : Commerce()
         /** User dismissed the store sheet — not an error to surface. */
         data object PurchaseCancelled : Commerce()

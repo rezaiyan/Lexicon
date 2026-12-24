@@ -21,13 +21,16 @@ import domain.word.model.Word
 import kotlin.io.encoding.Base64
 
 /**
- * Both calls spend AI credits on the server (or refund, or refuse with 402), so each one ends by
- * telling [credits] the balance changed: every screen showing it updates without asking.
+ * Every call spends AI credits on the server (or refunds, or refuses with 402), so each one ends by
+ * telling [credits] the balance changed: every screen showing it updates without asking. A call
+ * repeated because its answer never arrived isn't paid for twice (see [PaidAttempts]).
  */
 class AiRepositoryImpl(
     private val aiRemoteDataSource: IAiRemoteDataSource,
     private val credits: ICreditsRepository,
 ) : IAiRepository {
+
+    private val attempts = PaidAttempts()
 
     override suspend fun extractWords(
         image: ByteArray,
@@ -41,7 +44,7 @@ class AiRepositoryImpl(
             focus = guidance.focus.toDtoOrNull(),
             instructions = guidance.instruction?.text,
         )
-        return aiRemoteDataSource.extractWords(request)
+        return attempts.send(request) { aiRemoteDataSource.extractWords(request, it) }
             .also { credits.invalidate() }
             .map { body -> body.items.mapNotNull { WordDraft.of(it.term, it.translation, it.note).getOrNull() } }
     }
@@ -52,8 +55,8 @@ class AiRepositoryImpl(
         topics: List<String>,
         guidance: AiGuidance,
         count: Int?,
-    ): Try<List<WordDraft>> = aiRemoteDataSource.suggestWords(
-        SuggestWordsRequest(
+    ): Try<List<WordDraft>> {
+        val request = SuggestWordsRequest(
             targetLanguage = languages.learning.displayName,
             nativeLanguage = languages.native.displayName,
             currentLevel = level.toApiValue(),
@@ -62,27 +65,30 @@ class AiRepositoryImpl(
             focus = guidance.focus.toDtoOrNull(),
             instructions = guidance.instruction?.text,
             count = count,
-        ),
-    )
-        .also { credits.invalidate() }
-        .map { response ->
-            response.items.mapNotNull { WordDraft.of(it.originalWord, it.translation, it.description).getOrNull() }
-        }
+        )
+        return attempts.send(request) { aiRemoteDataSource.suggestWords(request, it) }
+            .also { credits.invalidate() }
+            .map { response ->
+                response.items.mapNotNull { WordDraft.of(it.originalWord, it.translation, it.description).getOrNull() }
+            }
+    }
 
-    override suspend fun translate(term: String, languages: LanguagePair): Try<String> =
-        aiRemoteDataSource.translate(TranslateTextRequest(text = term, targetLanguage = languages.native.aiPromptName))
+    override suspend fun translate(term: String, languages: LanguagePair): Try<String> {
+        val request = TranslateTextRequest(text = term, targetLanguage = languages.native.aiPromptName)
+        return attempts.send(request) { aiRemoteDataSource.translate(request, it) }
             .also { credits.invalidate() }
             .map { it.translation.trim() }
+    }
 
-    override suspend fun exampleSentence(word: Word): Try<ExampleSentence> =
-        aiRemoteDataSource.exampleSentence(
-            ExampleSentenceRequest(
-                word = word.originalWord,
-                translation = word.translation,
-                language = word.targetLanguage.aiPromptName,
-                nativeLanguage = word.sourceLanguage.aiPromptName,
-            ),
+    override suspend fun exampleSentence(word: Word): Try<ExampleSentence> {
+        val request = ExampleSentenceRequest(
+            word = word.originalWord,
+            translation = word.translation,
+            language = word.targetLanguage.aiPromptName,
+            nativeLanguage = word.sourceLanguage.aiPromptName,
         )
+        return attempts.send(request) { aiRemoteDataSource.exampleSentence(request, it) }
             .also { credits.invalidate() }
             .map { ExampleSentence(it.sentence.trim(), it.translation.trim()) }
+    }
 }

@@ -87,4 +87,18 @@ class ConversationRemoteDataSourceTest {
         val error = (result as Try.Failure).throwable
         assertEquals(DomainError.Network.ServerError(410), error)
     }
+
+    @Test
+    fun `used-up turns are told apart from other conflicts by their code`() = runTest {
+        suspend fun errorFor(body: String): Throwable {
+            val engine = MockEngine { respond(body, HttpStatusCode.Conflict, jsonHeaders()) }
+            return (dataSource(engine).turn(3, ConversationTurnRequest("t-1", "Hallo")) as Try.Failure).throwable
+        }
+
+        assertEquals(
+            DomainError.Commerce.ConversationBlockUsedUp,
+            errorFor("""{"success":false,"code":"CONVERSATION_BLOCK_USED_UP"}"""),
+        )
+        assertEquals(DomainError.Network.ServerError(409), errorFor("""{"success":false}"""))
+    }
 }

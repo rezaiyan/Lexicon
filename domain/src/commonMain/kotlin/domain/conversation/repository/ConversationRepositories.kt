@@ -11,12 +11,15 @@ import kotlinx.coroutines.flow.Flow
 import utils.Language
 
 interface IConversationRepository {
-    /** Idempotent on [clientSessionId]: a retry returns the same session. */
+    /**
+     * Idempotent on [clientSessionId]: a retry returns the same session, paid for once. Fails with a 410
+     * server error when that session has ended meanwhile.
+     */
     suspend fun start(clientSessionId: String, setup: ConversationSetup): Try<ConversationStart>
 
     /**
      * Idempotent on [clientTurnId]. Fails with a 410 server error once the session has ended, and
-     * with 409 when the paid turns are used up: resend with [extendBlock] to buy the next block.
+     * with ConversationBlockUsedUp when the paid turns are used up: resend with [extendBlock] to buy the next block.
      */
     suspend fun sendTurn(sessionId: Long, clientTurnId: String, text: String, extendBlock: Boolean): Try<PartnerReply>
 

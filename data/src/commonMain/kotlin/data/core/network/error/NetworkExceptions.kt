@@ -1,7 +1,10 @@
 package data.core.network.error
 
 class AuthenticationException(message: String, val statusCode: Int = 401) : Exception(message)
-class ServerException(message: String, val statusCode: Int = 500) : Exception(message)
+
+/** [errorCode] is the machine-readable code of a 409, where one status has several meanings. */
+class ServerException(message: String, val statusCode: Int = 500, val errorCode: String? = null) : Exception(message)
+
 open class NetworkException(message: String) : Exception(message)
 class TimeoutException(message: String) : NetworkException(message)
 

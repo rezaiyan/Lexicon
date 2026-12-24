@@ -1,6 +1,7 @@
 package data.core.error
 
 import core.error.DomainError
+import data.core.network.error.ApiErrorCode
 import data.core.network.error.AuthenticationException
 import data.core.network.error.NetworkException
 import data.core.network.error.InstructionsRefusedException
@@ -31,7 +32,7 @@ fun Throwable.toDomainError(): Throwable = when (this) {
     is InsufficientCreditsException -> DomainError.Commerce.InsufficientCredits
     is InstructionsRefusedException -> DomainError.AddWords.InstructionsRefused(code.toRefusalReason())
     is RateLimitedException -> DomainError.Network.RateLimited
-    is ServerException -> DomainError.Network.ServerError(statusCode)
+    is ServerException -> toServerError()
     is TimeoutException -> DomainError.Network.Timeout
     is NetworkException -> DomainError.Network.NoConnection
     // Ktor's timeouts are IOExceptions too, so they must be matched first
@@ -39,4 +40,9 @@ fun Throwable.toDomainError(): Throwable = when (this) {
     // Platform I/O failures (no route, DNS lookup failed, connection reset) never reached the server
     is IOException -> DomainError.Network.NoConnection
     else -> this
+}
+
+private fun ServerException.toServerError(): DomainError = when (errorCode) {
+    ApiErrorCode.CONVERSATION_BLOCK_USED_UP -> DomainError.Commerce.ConversationBlockUsedUp
+    else -> DomainError.Network.ServerError(statusCode, errorCode)
 }
