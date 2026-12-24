@@ -1245,6 +1245,8 @@
     <string name="conversation_ending">Writing your recap…</string>
     <string name="conversation_recap_title">Nice conversation!</string>
     <string name="conversation_recap_none">Conversation ended.</string>
+    <string name="conversation_recap_failed">Your recap couldn't be written. Try again.</string>
+    <string name="conversation_continue_title">Pick up where you left off</string>
     <string name="conversation_recap_mistakes">To work on</string>
     <string name="conversation_recap_new_words">New words</string>
     <string name="conversation_recap_save">Save %1$d words</string>

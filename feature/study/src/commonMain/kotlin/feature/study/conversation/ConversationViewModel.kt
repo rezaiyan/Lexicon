@@ -16,17 +16,19 @@ import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationScenario
 import domain.conversation.model.ConversationSetup
 import domain.conversation.model.ConversationStart
+import domain.conversation.model.OpenConversation
 import domain.conversation.model.PartnerMemory
-import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
 import domain.conversation.usecase.CheckConversationModelsUseCase
 import domain.conversation.usecase.ClearPartnerMemoryUseCase
+import domain.conversation.usecase.ConversationDefaults
 import domain.conversation.usecase.ConversationTurnParams
 import domain.conversation.usecase.DownloadConversationModelsUseCase
 import domain.conversation.usecase.EndConversationUseCase
 import domain.conversation.usecase.ForgetParams
 import domain.conversation.usecase.ForgetPartnerMemoryUseCase
 import domain.conversation.usecase.GetConversationDefaultsUseCase
+import domain.conversation.usecase.GetOpenConversationUseCase
 import domain.conversation.usecase.GetPartnerMemoryUseCase
 import domain.conversation.usecase.ListenForUtteranceUseCase
 import domain.conversation.usecase.PrepareSpeechUseCase
@@ -66,13 +68,15 @@ sealed interface ConversationPhase {
 
     /** Waiting for the recap. */
     data object Ending : ConversationPhase
+    /** The conversation is over but its recap didn't arrive; asking again can still get it. */
+    data object RecapFailed : ConversationPhase
     data class Recap(val recap: ConversationRecap?, val savedWords: Int? = null) : ConversationPhase
     data class Failed(val error: ConversationError) : ConversationPhase
 }
 
 /** Who has the floor while [ConversationPhase.Talking]. */
 enum class TalkState {
-    PartnerThinking, PartnerSpeaking, Listening, Hearing, Transcribing, Paused, TurnFailed,
+    PartnerThinking, PartnerSpeaking, Listening, Hearing, Transcribing, Paused, TurnFailed, MicrophoneFailed,
 
     /** The paid turns ran out; the learner decides whether to buy the next block. */
     BlockUsedUp,
@@ -81,7 +85,7 @@ enum class TalkState {
     OutOfCredits,
 }
 
-enum class ConversationError { Network, Microphone, Download, Expired, NoCredits, Generic }
+enum class ConversationError { Network, Download, Expired, NoCredits, Generic }
 
 data class ConversationLine(
     val fromPartner: Boolean,
@@ -113,6 +117,8 @@ data class ConversationState(
     /** Paid turns left in the current block; null until the server says. */
     val turnsLeft: Int? = null,
     val credits: CreditBalance? = null,
+    /** A conversation left open earlier, offered on setup; null when there is none. */
+    val resumable: OpenConversation? = null,
 ) {
     /** Price of a block of turns; null while the balance is unknown. */
     val blockCost: Int? get() = credits?.costOf(CreditAction.CONVERSATION_BLOCK)
@@ -145,6 +151,7 @@ class ConversationViewModel(
     private val releaseSpeech: ReleaseSpeechUseCase,
     private val listen: ListenForUtteranceUseCase,
     private val startConversation: StartConversationUseCase,
+    private val getOpenConversation: GetOpenConversationUseCase,
     private val sendTurn: SendConversationTurnUseCase,
     private val endConversation: EndConversationUseCase,
     private val saveRecapWords: SaveRecapWordsUseCase,
@@ -170,8 +177,16 @@ class ConversationViewModel(
     private var loopJob: Job? = null
     private var downloadJob: Job? = null
 
-    /** The learner's last utterance when sending it failed, so a retry reuses its id. */
-    private var failedTurn: Pair<String, String>? = null
+    /** The learner's utterance until its answer arrives, so a retry or a pause meanwhile reuses its id. */
+    private var unansweredTurn: Pair<String, String>? = null
+
+    /** The partner's line while it is being spoken: one cut off by a pause is said again. */
+    private var unfinishedLine: String? = null
+
+    private var defaults: ConversationDefaults? = null
+
+    /** Sessions being ended in the background: the server may still call them open for a moment. */
+    private val endedQuietly = mutableSetOf<Long>()
 
     /**
      * Id and setup of a start whose answer never arrived. The server may have opened and charged that
@@ -182,20 +197,22 @@ class ConversationViewModel(
     /** Resets to setup; called each time the screen opens. */
     fun open() {
         viewModelScope.launch {
-            shutDown(endSession = true)
-            updateState { ConversationState(credits = credits) }
+            shutDown()
+            updateState { ConversationState(credits = credits, download = download) }
             refreshCredits()
             getDefaults(Unit)
                 .onSuccess { defaults ->
+                    this@ConversationViewModel.defaults = defaults
                     updateState {
                         copy(
                             phase = ConversationPhase.Setup,
                             languages = defaults.languages,
                             language = defaults.selected,
-                            nativeLanguage = defaults.nativeLanguage,
+                            nativeLanguage = defaults.nativeFor(defaults.selected),
                         )
                     }
                     refreshModels()
+                    launch { loadResumable() }
                     loadMemory()
                 }
                 .onFailure { updateState { copy(phase = ConversationPhase.Failed(ConversationError.Generic)) } }
@@ -204,7 +221,14 @@ class ConversationViewModel(
 
     fun selectLanguage(language: Language) {
         if (language !in CONVERSATION_LANGUAGES) return
-        updateState { copy(language = language, downloadFailed = false, memory = PartnerMemory()) }
+        updateState {
+            copy(
+                language = language,
+                nativeLanguage = defaults?.nativeFor(language) ?: nativeLanguage,
+                downloadFailed = false,
+                memory = PartnerMemory(),
+            )
+        }
         viewModelScope.launch {
             refreshModels()
             loadMemory()
@@ -231,7 +255,12 @@ class ConversationViewModel(
                 .collect { progress -> updateState { copy(download = progress) } }
             updateState { copy(download = null) }
             refreshModels()
-            if (!currentState.modelsReady) updateState { copy(downloadFailed = true) }
+            // Another language chosen meanwhile may still miss its voice; that is no failure
+            if (currentState.language.code == language && !currentState.modelsReady) {
+                updateState { copy(downloadFailed = true) }
+            }
+            // Not offered until now, without a model to continue it with
+            loadResumable()
         }
     }
 
@@ -265,6 +294,41 @@ class ConversationViewModel(
         updateState { copy(memory = memory, level = memory.level ?: level) }
     }
 
+    /** Offers the conversation left open earlier, once its speech model and voice are on the device. */
+    private suspend fun loadResumable() {
+        val open = getOpenConversation(Unit).getOrNull() ?: return
+        if (open.sessionId in endedQuietly) return
+        if (checkModels(open.setup.language.code).getOrNull()?.ready != true) return
+        if (currentState.phase == ConversationPhase.Setup) updateState { copy(resumable = open) }
+    }
+
+    /** Picks up the [ConversationState.resumable] conversation. Call once microphone access is granted. */
+    fun continueEarlier() {
+        val open = currentState.resumable ?: return
+        if (currentState.phase != ConversationPhase.Setup) return
+        sessionId = open.sessionId
+        updateState {
+            copy(
+                phase = ConversationPhase.Talking,
+                talk = TalkState.PartnerThinking,
+                microphoneDenied = false,
+                resumable = null,
+                language = open.setup.language,
+                nativeLanguage = open.setup.nativeLanguage,
+                level = open.setup.level,
+                scenario = open.setup.scenario,
+                options = open.setup.options,
+                focusWords = open.focusWords,
+                turnsLeft = open.turnsLeft,
+                lines = open.toLines(),
+            )
+        }
+        loopJob = viewModelScope.launch {
+            say(open.lastPartnerLine)
+            converse()
+        }
+    }
+
     /** Flags something the partner said or wrote; a failed send waits in the support chat. */
     fun report(kind: AiAnswerKind, text: String) {
         viewModelScope.launch { reportAnswer(AiReport(kind, text)) }
@@ -293,15 +357,18 @@ class ConversationViewModel(
             startSession(setup)
                 .onSuccess { start ->
                     sessionId = start.sessionId
+                    // Replaced by this one; ending it lets the partner remember what was said in it
+                    state.resumable?.let { endQuietly(it.sessionId) }
                     updateState {
                         copy(
+                            resumable = null,
                             phase = ConversationPhase.Talking,
                             focusWords = start.focusWords,
                             turnsLeft = start.turnsLeft,
                             lines = listOf(ConversationLine(fromPartner = true, text = start.opening.text)),
                         )
                     }
-                    say(start.opening)
+                    say(start.opening.text)
                     converse()
                 }
                 .onFailure { updateState { copy(phase = ConversationPhase.Failed(it.toConversationError())) } }
@@ -321,12 +388,30 @@ class ConversationViewModel(
         return startConversation(StartConversationParams(id, setup)).onSuccess { unansweredStart = null }
     }
 
-    /** Stops listening or speaking; [resume] picks up with the learner's turn. */
+    /** Stops listening or speaking; [resume] picks up where it stopped. */
     fun pause() {
+        viewModelScope.launch { stopTalking() }
+    }
+
+    /**
+     * The app left the screen: pauses, and frees the speech model's memory so the system is less likely to
+     * kill the app before the learner is back.
+     */
+    fun onAppHidden() {
         if (currentState.phase != ConversationPhase.Talking) return
         viewModelScope.launch {
-            loopJob?.cancelAndJoin()
-            stopSpeaking()
+            stopTalking()
+            releaseSpeech(Unit)
+        }
+    }
+
+    /** Without a running loop the learner already has a choice on screen (retry, buy, continue): it stays. */
+    private suspend fun stopTalking() {
+        if (currentState.phase != ConversationPhase.Talking || loopJob?.isActive != true) return
+        loopJob?.cancelAndJoin()
+        stopSpeaking()
+        // The loop may have stopped by itself meanwhile, with a choice of its own
+        if (currentState.phase == ConversationPhase.Talking && !currentState.talk.waitsForLearner) {
             updateState { copy(talk = TalkState.Paused) }
         }
     }
@@ -336,15 +421,21 @@ class ConversationViewModel(
         if (state.phase != ConversationPhase.Talking || loopJob?.isActive == true) return
         // A used-up block needs the learner's yes (keepTalking), never a plain retry
         if (state.talk == TalkState.BlockUsedUp || state.talk == TalkState.OutOfCredits) return
+        updateState { copy(talk = TalkState.PartnerThinking) }
         loopJob = viewModelScope.launch {
-            failedTurn?.let { (turnId, text) -> if (!reply(turnId, text)) return@launch }
+            val turn = unansweredTurn
+            if (turn != null) {
+                if (!reply(turn.first, turn.second)) return@launch
+            } else {
+                unfinishedLine?.let { say(it) }
+            }
             converse()
         }
     }
 
     /** "Keep talking": buys the next block with the learner's last line, then carries on. */
     fun keepTalking() {
-        val (turnId, text) = failedTurn ?: return
+        val (turnId, text) = unansweredTurn ?: return
         if (currentState.talk != TalkState.BlockUsedUp || loopJob?.isActive == true) return
         loopJob = viewModelScope.launch {
             if (reply(turnId, text, extendBlock = true)) converse()
@@ -354,15 +445,26 @@ class ConversationViewModel(
     /** "I'm done": ends the session and shows the recap. */
     fun finish() {
         val id = sessionId ?: return
-        viewModelScope.launch {
-            loopJob?.cancelAndJoin()
+        if (currentState.phase == ConversationPhase.Ending) return
+        updateState { copy(phase = ConversationPhase.Ending) }
+        val talking = loopJob
+        loopJob = viewModelScope.launch {
+            talking?.cancelAndJoin()
             stopSpeaking()
-            updateState { copy(phase = ConversationPhase.Ending) }
-            val recap = endConversation(id)
-            sessionId = null
-            releaseSpeech(Unit)
-            updateState { copy(phase = ConversationPhase.Recap(recap.getOrNull())) }
+            wrapUp(id)
         }
+    }
+
+    /** Ends the session and shows its recap. The session is kept when that fails, so [finish] can retry. */
+    private suspend fun wrapUp(id: Long) {
+        updateState { copy(phase = ConversationPhase.Ending) }
+        releaseSpeech(Unit)
+        endConversation(id)
+            .onSuccess { recap ->
+                sessionId = null
+                updateState { copy(phase = ConversationPhase.Recap(recap)) }
+            }
+            .onFailure { updateState { copy(phase = ConversationPhase.RecapFailed) } }
     }
 
     fun saveRecapWords() {
@@ -376,9 +478,9 @@ class ConversationViewModel(
         }
     }
 
-    /** Leaving the screen: stop everything and close the session without a recap. */
+    /** Leaving the screen: stops everything. The conversation stays open, to be continued next time. */
     fun close() {
-        viewModelScope.launch { shutDown(endSession = true) }
+        viewModelScope.launch { shutDown() }
     }
 
     override fun onCleared() {
@@ -395,6 +497,11 @@ class ConversationViewModel(
 
     /** Learner turn, partner turn, repeat, until paused, ended, or nobody speaks. */
     private suspend fun converse() {
+        // Freed while the app was hidden; already loaded otherwise
+        if (prepareSpeech(Unit).getOrNull() == null) {
+            updateState { copy(phase = ConversationPhase.Failed(ConversationError.Download)) }
+            return
+        }
         while (true) {
             val text = hear() ?: return
             updateState { copy(lines = lines + ConversationLine(fromPartner = false, text = text)) }
@@ -418,28 +525,31 @@ class ConversationViewModel(
                     SpeechEvent.Silence -> Unit
                 }
             }
-        if (micFailed) updateState { copy(phase = ConversationPhase.Failed(ConversationError.Microphone)) }
-        if (heard == null && !micFailed) updateState { copy(talk = TalkState.Paused) }
+        if (heard == null) {
+            updateState { copy(talk = if (micFailed) TalkState.MicrophoneFailed else TalkState.Paused) }
+        }
         return heard
     }
 
     /** Sends one learner turn and speaks the answer; false when it failed and the loop must stop. */
     private suspend fun reply(turnId: String, text: String, extendBlock: Boolean = false): Boolean {
         val id = sessionId ?: return false
+        unansweredTurn = turnId to text
         updateState { copy(talk = TalkState.PartnerThinking) }
         val result = sendTurn(ConversationTurnParams(id, turnId, text, extendBlock))
         val reply = result.getOrNull()
         if (reply == null) {
             val error = result.exceptionOrNull()
-            if (error?.toConversationError() == ConversationError.Expired) {
-                updateState { copy(phase = ConversationPhase.Failed(ConversationError.Expired)) }
-            } else {
-                failedTurn = turnId to text
-                updateState { copy(talk = error.toTalkState()) }
+            when {
+                error?.toConversationError() != ConversationError.Expired ->
+                    updateState { copy(talk = error.toTalkState()) }
+                // Over on the server, but what was said still has its recap
+                currentState.partnerAnswered -> wrapUp(id)
+                else -> updateState { copy(phase = ConversationPhase.Failed(ConversationError.Expired)) }
             }
             return false
         }
-        failedTurn = null
+        unansweredTurn = null
         reply.turnsLeft?.let { left -> updateState { copy(turnsLeft = left) } }
         updateState {
             val withCorrection = if (reply.correction != null && lines.lastOrNull()?.fromPartner == false) {
@@ -449,28 +559,57 @@ class ConversationViewModel(
             }
             copy(lines = withCorrection + ConversationLine(fromPartner = true, text = reply.text))
         }
-        say(reply)
+        say(reply.text)
         return true
     }
 
-    private suspend fun say(reply: PartnerReply) {
+    private suspend fun say(line: String) {
+        unfinishedLine = line
         updateState { copy(talk = TalkState.PartnerSpeaking) }
         // No voice (or it failed): the text is on screen, so the conversation goes on.
-        speak(reply.text, currentState.language.code)
+        speak(line, currentState.language.code)
+        unfinishedLine = null
     }
 
-    private suspend fun shutDown(endSession: Boolean) = withContext(NonCancellable) {
+    /** A download goes on: it is large, and the learner may come back for it. */
+    private suspend fun shutDown() = withContext(NonCancellable) {
         loopJob?.cancelAndJoin()
-        downloadJob?.cancelAndJoin()
         loopJob = null
-        failedTurn = null
+        unansweredTurn = null
+        unfinishedLine = null
         stopSpeaking()
+        releaseSpeech(Unit)
         val id = sessionId
         sessionId = null
-        if (endSession && id != null) endConversation(id)
-        releaseSpeech(Unit)
+        // Nothing said yet: ending it gives the credits back. Otherwise it can be continued
+        if (id != null && currentState.lines.all { it.fromPartner }) endQuietly(id)
+    }
+
+    /** Ends a session nobody waits for: writing its recap takes the server seconds. */
+    private fun endQuietly(id: Long) {
+        endedQuietly += id
+        viewModelScope.launch { withContext(NonCancellable) { endConversation(id) } }
     }
 }
+
+private val ConversationState.partnerAnswered: Boolean get() = lines.count { it.fromPartner } > 1
+
+/** Stopped with a button that says how to go on. */
+private val TalkState.waitsForLearner: Boolean
+    get() = when (this) {
+        TalkState.Paused, TalkState.TurnFailed, TalkState.MicrophoneFailed,
+        TalkState.BlockUsedUp, TalkState.OutOfCredits -> true
+        TalkState.PartnerThinking, TalkState.PartnerSpeaking,
+        TalkState.Listening, TalkState.Hearing, TalkState.Transcribing -> false
+    }
+
+private fun OpenConversation.toLines(): List<ConversationLine> =
+    listOf(ConversationLine(fromPartner = true, text = opening)) + turns.flatMap { turn ->
+        listOf(
+            ConversationLine(fromPartner = false, text = turn.text, correction = turn.reply.correction),
+            ConversationLine(fromPartner = true, text = turn.reply.text),
+        )
+    }
 
 private fun Throwable.toConversationError(): ConversationError = when (this) {
     is DomainError.Network.ServerError ->

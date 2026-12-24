@@ -50,6 +50,21 @@ data class ConversationStart(
     val turnsLeft: Int? = null,
 )
 
+/** One finished exchange: what the learner said and the partner's answer to it. */
+data class PastTurn(val text: String, val reply: PartnerReply)
+
+/** A conversation left open earlier that can still be continued. */
+data class OpenConversation(
+    val sessionId: Long,
+    val setup: ConversationSetup,
+    val opening: String,
+    val turns: List<PastTurn>,
+    val focusWords: List<String> = emptyList(),
+    val turnsLeft: Int? = null,
+) {
+    val lastPartnerLine: String get() = turns.lastOrNull()?.reply?.text ?: opening
+}
+
 data class RecapWord(val term: String, val translation: String)
 
 data class ConversationRecap(

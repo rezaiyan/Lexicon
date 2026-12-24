@@ -11,6 +11,7 @@ import domain.conversation.model.CONVERSATION_LANGUAGES
 import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationSetup
 import domain.conversation.model.ConversationStart
+import domain.conversation.model.OpenConversation
 import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
 import domain.conversation.model.RecapWord
@@ -31,7 +32,7 @@ import kotlinx.coroutines.flow.map
 import utils.Language
 
 /** Same cap as the server; longer speech is cut, not rejected. */
-const val MAX_UTTERANCE_LENGTH = 500
+const val MAX_UTTERANCE_LENGTH = 2000
 
 data class StartConversationParams(val clientSessionId: String, val setup: ConversationSetup)
 
@@ -40,6 +41,12 @@ class StartConversationUseCase(
 ) : UseCase<StartConversationParams, ConversationStart> {
     override suspend fun invoke(params: StartConversationParams): Try<ConversationStart> =
         repository.start(params.clientSessionId, params.setup)
+}
+
+class GetOpenConversationUseCase(
+    private val repository: IConversationRepository,
+) : UseCase<Unit, OpenConversation?> {
+    override suspend fun invoke(params: Unit): Try<OpenConversation?> = repository.current()
 }
 
 data class ConversationTurnParams(
@@ -71,8 +78,13 @@ class EndConversationUseCase(
 data class ConversationDefaults(
     val languages: List<Language>,
     val selected: Language,
-    val nativeLanguage: Language,
-)
+    /** The learner's own languages, most used first. */
+    val nativeLanguages: List<Language>,
+) {
+    /** Never the language being practised: a learner of two languages may have words from one to the other. */
+    fun nativeFor(language: Language): Language =
+        nativeLanguages.firstOrNull { it != language } ?: Language.ENGLISH
+}
 
 /**
  * Offers the learning languages the user has words in (most words first) that speech recognition
@@ -88,11 +100,13 @@ class GetConversationDefaultsUseCase(
                 .entries.sortedByDescending { it.value }
                 .map { it.key }
             val languages = learned.ifEmpty { CONVERSATION_LANGUAGES.sortedBy { it.ordinal } }
-            val native = words.groupingBy { it.sourceLanguage }.eachCount().maxByOrNull { it.value }?.key
+            val natives = words.groupingBy { it.sourceLanguage }.eachCount()
+                .entries.sortedByDescending { it.value }
+                .map { it.key }
             ConversationDefaults(
                 languages = languages,
                 selected = languages.first(),
-                nativeLanguage = native ?: Language.ENGLISH,
+                nativeLanguages = natives,
             )
         }
 }

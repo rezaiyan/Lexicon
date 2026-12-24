@@ -26,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import components.ErrorScreen
 import components.LoadingScreen
 import domain.conversation.model.ConversationLevel
@@ -42,9 +44,9 @@ import lexicon.resources.generated.resources.conversation_ending
 import lexicon.resources.generated.resources.conversation_error_download
 import lexicon.resources.generated.resources.conversation_error_expired
 import lexicon.resources.generated.resources.conversation_error_generic
-import lexicon.resources.generated.resources.conversation_error_microphone
 import lexicon.resources.generated.resources.conversation_error_network
 import lexicon.resources.generated.resources.conversation_error_no_credits
+import lexicon.resources.generated.resources.conversation_recap_failed
 import lexicon.resources.generated.resources.conversation_retry
 import lexicon.resources.generated.resources.conversation_starting
 import lexicon.resources.generated.resources.conversation_title
@@ -62,6 +64,10 @@ fun ConversationScreen(
     val askMicrophone = rememberMicrophonePermission { granted ->
         if (granted) viewModel.start() else viewModel.onMicrophoneDenied()
     }
+    val askToContinue = rememberMicrophonePermission { granted ->
+        if (granted) viewModel.continueEarlier() else viewModel.onMicrophoneDenied()
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onAppHidden() }
     ConversationContent(
         state = state,
         actions = ConversationActions(
@@ -76,6 +82,7 @@ fun ConversationScreen(
             onForgetMistake = viewModel::forgetMistake,
             onClearMemory = viewModel::clearMemory,
             onStart = askMicrophone,
+            onContinueEarlier = askToContinue,
             onPause = viewModel::pause,
             onResume = viewModel::resume,
             onKeepTalking = viewModel::keepTalking,
@@ -105,6 +112,8 @@ class ConversationActions(
     val onForgetMistake: (String) -> Unit,
     val onClearMemory: () -> Unit,
     val onStart: () -> Unit,
+    /** Picks up the conversation left open earlier. */
+    val onContinueEarlier: () -> Unit,
     val onPause: () -> Unit,
     val onResume: () -> Unit,
     /** Buys the next block of turns. */
@@ -154,6 +163,11 @@ private fun Phase(state: ConversationState, actions: ConversationActions) {
         ConversationPhase.Starting -> LoadingScreen(message = stringResource(Res.string.conversation_starting))
         ConversationPhase.Talking -> ConversationTalkContent(state, actions)
         ConversationPhase.Ending -> LoadingScreen(message = stringResource(Res.string.conversation_ending))
+        ConversationPhase.RecapFailed -> ErrorScreen(
+            message = stringResource(Res.string.conversation_recap_failed),
+            retryLabel = stringResource(Res.string.conversation_retry),
+            onRetry = actions.onFinish,
+        )
         is ConversationPhase.Recap -> ConversationRecapContent(phase, actions)
         is ConversationPhase.Failed -> ErrorScreen(
             message = stringResource(phase.error.message()),
@@ -165,7 +179,6 @@ private fun Phase(state: ConversationState, actions: ConversationActions) {
 
 private fun ConversationError.message() = when (this) {
     ConversationError.Network -> Res.string.conversation_error_network
-    ConversationError.Microphone -> Res.string.conversation_error_microphone
     ConversationError.Download -> Res.string.conversation_error_download
     ConversationError.Expired -> Res.string.conversation_error_expired
     ConversationError.NoCredits -> Res.string.conversation_error_no_credits

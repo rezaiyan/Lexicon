@@ -38,7 +38,7 @@ class GetConversationDefaultsUseCaseTest {
 
         assertEquals(listOf(Language.GERMAN, Language.SPANISH), defaults.languages)
         assertEquals(Language.GERMAN, defaults.selected)
-        assertEquals(Language.PERSIAN, defaults.nativeLanguage)
+        assertEquals(Language.PERSIAN, defaults.nativeFor(Language.GERMAN))
     }
 
     @Test
@@ -46,6 +46,20 @@ class GetConversationDefaultsUseCaseTest {
         val defaults = (GetConversationDefaultsUseCase(words)(Unit) as Try.Success).value
 
         assertEquals(CONVERSATION_LANGUAGES, defaults.languages.toSet())
-        assertEquals(Language.ENGLISH, defaults.nativeLanguage)
+        assertEquals(Language.ENGLISH, defaults.nativeFor(Language.GERMAN))
+    }
+
+    @Test
+    fun `the native language is never the one being practised`() = runTest {
+        words.storedWords = mutableListOf(
+            word(1, Language.GERMAN, Language.ENGLISH),
+            word(2, Language.GERMAN, Language.ENGLISH),
+            word(3, Language.ENGLISH, Language.PERSIAN),
+        )
+
+        val defaults = (GetConversationDefaultsUseCase(words)(Unit) as Try.Success).value
+
+        assertEquals(Language.ENGLISH, defaults.nativeFor(Language.GERMAN))
+        assertEquals(Language.PERSIAN, defaults.nativeFor(Language.ENGLISH))
     }
 }

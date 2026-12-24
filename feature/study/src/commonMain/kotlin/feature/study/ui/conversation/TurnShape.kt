@@ -32,7 +32,8 @@ private val TalkState.turn: Turn
     get() = when (this) {
         TalkState.PartnerThinking, TalkState.PartnerSpeaking, TalkState.Transcribing -> Turn.Partner
         TalkState.Listening, TalkState.Hearing -> Turn.Learner
-        TalkState.Paused, TalkState.TurnFailed, TalkState.BlockUsedUp, TalkState.OutOfCredits -> Turn.Nobody
+        TalkState.Paused, TalkState.TurnFailed, TalkState.MicrophoneFailed,
+        TalkState.BlockUsedUp, TalkState.OutOfCredits -> Turn.Nobody
     }
 
 private val TalkState.icon: ImageVector

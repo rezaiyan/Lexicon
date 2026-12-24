@@ -1,6 +1,7 @@
 package data.conversation
 
 import core.common.Try
+import core.common.getOrThrow
 import core.error.DomainError
 import data.conversation.remote.ConversationOptionsDto
 import data.conversation.remote.ConversationRemoteDataSource
@@ -70,6 +71,22 @@ class ConversationRemoteDataSourceTest {
         assertEquals(3L, start.sessionId)
         assertEquals("Hallo!", start.opening.reply)
         assertEquals(listOf("Hund"), start.focusWords)
+    }
+
+    @Test
+    fun `current parses the open conversation and nothing open`() = runTest {
+        suspend fun currentFor(data: String) = dataSource(
+            MockEngine { respond("""{"success":true,"data":$data}""", HttpStatusCode.OK, jsonHeaders()) },
+        ).current().getOrThrow().conversation
+
+        val open = currentFor(
+            """{"conversation":{"sessionId":3,"language":"de","nativeLanguage":"en","level":"B1","scenario":"CAFE",
+                "options":{"corrections":true,"dueWords":true,"recap":true},"opening":"Hallo!","focusWords":[],
+                "turnsLeft":19,"turns":[{"text":"Hi","reply":"Na?","correction":null}]}}""",
+        )
+
+        assertEquals("Na?", open?.turns?.single()?.reply)
+        assertEquals(null, currentFor("""{"conversation":null}"""))
     }
 
     @Test

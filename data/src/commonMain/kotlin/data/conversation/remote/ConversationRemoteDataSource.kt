@@ -42,6 +42,26 @@ data class StartConversationResponse(
 )
 
 @Serializable
+data class PastTurnDto(val text: String, val reply: String, val correction: CorrectionDto? = null)
+
+@Serializable
+data class OpenConversationDto(
+    val sessionId: Long,
+    val language: String,
+    val nativeLanguage: String,
+    val level: String,
+    val scenario: String,
+    val options: ConversationOptionsDto,
+    val opening: String,
+    val focusWords: List<String> = emptyList(),
+    val turnsLeft: Int? = null,
+    val turns: List<PastTurnDto> = emptyList(),
+)
+
+@Serializable
+data class CurrentConversationResponse(val conversation: OpenConversationDto? = null)
+
+@Serializable
 data class RecapWordDto(val term: String, val translation: String)
 
 @Serializable
@@ -73,6 +93,7 @@ data class ForgetMemoryRequest(val language: String, val fact: String? = null, v
 
 interface IConversationRemoteDataSource {
     suspend fun start(request: StartConversationRequest): Try<StartConversationResponse>
+    suspend fun current(): Try<CurrentConversationResponse>
     suspend fun turn(sessionId: Long, request: ConversationTurnRequest): Try<PartnerReplyDto>
     suspend fun end(sessionId: Long): Try<EndConversationResponse>
     suspend fun memory(language: String): Try<LearnerMemoryDto>
@@ -87,6 +108,10 @@ class ConversationRemoteDataSource(
     override suspend fun start(request: StartConversationRequest): Try<StartConversationResponse> =
         apiClient.postNotNull<StartConversationResponse>("/conversations", body = request)
             .doOnFailure { logNetwork(TAG, "Start failed: ${it.message}") }
+
+    override suspend fun current(): Try<CurrentConversationResponse> =
+        apiClient.getNotNull<CurrentConversationResponse>("/conversations/current")
+            .doOnFailure { logNetwork(TAG, "Current failed: ${it.message}") }
 
     override suspend fun turn(sessionId: Long, request: ConversationTurnRequest): Try<PartnerReplyDto> =
         apiClient.postNotNull<PartnerReplyDto>("/conversations/$sessionId/turns", body = request)

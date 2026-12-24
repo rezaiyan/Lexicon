@@ -12,6 +12,7 @@ import domain.conversation.repository.ISpeechRepository
 import domain.conversation.usecase.CheckConversationModelsUseCase
 import domain.conversation.usecase.ClearPartnerMemoryUseCase
 import domain.conversation.usecase.ForgetPartnerMemoryUseCase
+import domain.conversation.usecase.GetOpenConversationUseCase
 import domain.conversation.usecase.GetPartnerMemoryUseCase
 import domain.conversation.usecase.DownloadConversationModelsUseCase
 import domain.conversation.usecase.EndConversationUseCase
@@ -34,6 +35,7 @@ fun conversationModule() = module {
     }
 
     factoryOf(::StartConversationUseCase)
+    factoryOf(::GetOpenConversationUseCase)
     factoryOf(::SendConversationTurnUseCase)
     factoryOf(::EndConversationUseCase)
     factoryOf(::GetConversationDefaultsUseCase)

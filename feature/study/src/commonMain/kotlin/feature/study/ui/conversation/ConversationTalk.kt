@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +42,7 @@ import lexicon.resources.generated.resources.Res
 import lexicon.resources.generated.resources.conversation_better
 import lexicon.resources.generated.resources.conversation_block_used_up
 import lexicon.resources.generated.resources.conversation_done
+import lexicon.resources.generated.resources.conversation_error_microphone
 import lexicon.resources.generated.resources.conversation_focus_words
 import lexicon.resources.generated.resources.conversation_hearing
 import lexicon.resources.generated.resources.conversation_keep_talking
@@ -61,7 +63,7 @@ import theme.Theme
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ConversationTalkContent(state: ConversationState, actions: ConversationActions) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = if (state.talk.isHandsFree) Modifier.fillMaxSize().keepScreenOn() else Modifier.fillMaxSize()) {
         if (state.focusWords.isNotEmpty()) {
             Text(
                 text = stringResource(Res.string.conversation_focus_words),
@@ -190,7 +192,7 @@ private fun TalkControls(state: ConversationState, actions: ConversationActions)
                 onClick = actions.onResume,
                 modifier = Modifier.fillMaxWidth(),
             )
-            TalkState.TurnFailed -> PrimaryButton(
+            TalkState.TurnFailed, TalkState.MicrophoneFailed -> PrimaryButton(
                 text = stringResource(Res.string.conversation_retry),
                 onClick = actions.onResume,
                 modifier = Modifier.fillMaxWidth(),
@@ -219,9 +221,18 @@ private fun TalkState.label() = when (this) {
     TalkState.Transcribing -> Res.string.conversation_transcribing
     TalkState.Paused -> Res.string.conversation_paused
     TalkState.TurnFailed -> Res.string.conversation_turn_failed
+    TalkState.MicrophoneFailed -> Res.string.conversation_error_microphone
     TalkState.BlockUsedUp -> Res.string.conversation_block_used_up
     TalkState.OutOfCredits -> Res.string.conversation_out_of_credits
 }
+
+/** The talk runs by itself, without a touch that would keep the screen from locking. */
+private val TalkState.isHandsFree: Boolean
+    get() = when (this) {
+        TalkState.PartnerThinking, TalkState.PartnerSpeaking,
+        TalkState.Listening, TalkState.Hearing, TalkState.Transcribing -> true
+        else -> false
+    }
 
 private val BUBBLE_MAX_WIDTH = 300.dp
 

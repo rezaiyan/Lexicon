@@ -8,15 +8,18 @@ import asr.IMicrophone
 import asr.VAD_MAX_SPEECH_SECONDS
 import asr.asrModelPaths
 import domain.conversation.model.SpeechEvent
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class SpeechRepositoryImplTest {
 
@@ -52,8 +55,21 @@ class SpeechRepositoryImplTest {
         assertEquals(SpeechEvent.Heard("Hallo."), repository(engine).listen("de").last())
     }
 
-    private suspend fun TestScope.repository(engine: IAsrEngine): SpeechRepositoryImpl =
-        SpeechRepositoryImpl(engine, HalfSecondChunks, NoFiles, StandardTestDispatcher(testScheduler))
+    @Test
+    fun `listen when the microphone goes silent fails instead of waiting forever`() = runTest {
+        val stalled = object : IMicrophone {
+            override fun audio(): Flow<FloatArray> = flow { awaitCancellation() }
+        }
+        val engine = ScriptedEngine(emptyMap(), speaking = emptySet(), texts = emptyList())
+
+        assertFailsWith<IllegalStateException> { repository(engine, stalled).listen("de").last() }
+    }
+
+    private suspend fun TestScope.repository(
+        engine: IAsrEngine,
+        microphone: IMicrophone = HalfSecondChunks,
+    ): SpeechRepositoryImpl =
+        SpeechRepositoryImpl(engine, microphone, NoFiles, StandardTestDispatcher(testScheduler))
             .also { it.prepare() }
 
     private object HalfSecondChunks : IMicrophone {

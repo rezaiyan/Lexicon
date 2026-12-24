@@ -1283,6 +1283,8 @@
     <string name="conversation_ending">Piszemy podsumowanie…</string>
     <string name="conversation_recap_title">Świetna rozmowa!</string>
     <string name="conversation_recap_none">Rozmowa zakończona.</string>
+    <string name="conversation_recap_failed">Nie udało się napisać podsumowania. Spróbuj ponownie.</string>
+    <string name="conversation_continue_title">Wróć do przerwanej rozmowy</string>
     <string name="conversation_recap_mistakes">Do poprawy</string>
     <string name="conversation_recap_new_words">Nowe słowa</string>
     <string name="conversation_recap_save">Zapisz słowa (%1$d)</string>

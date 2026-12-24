@@ -1245,6 +1245,8 @@
     <string name="conversation_ending">Escribiendo tu resumen…</string>
     <string name="conversation_recap_title">¡Buena conversación!</string>
     <string name="conversation_recap_none">Conversación terminada.</string>
+    <string name="conversation_recap_failed">No se pudo escribir tu resumen. Inténtalo de nuevo.</string>
+    <string name="conversation_continue_title">Sigue donde lo dejaste</string>
     <string name="conversation_recap_mistakes">Para mejorar</string>
     <string name="conversation_recap_new_words">Palabras nuevas</string>
     <string name="conversation_recap_save">Guardar %1$d palabras</string>

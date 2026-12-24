@@ -1232,6 +1232,8 @@
     <string name="conversation_ending">正在写总结…</string>
     <string name="conversation_recap_title">聊得不错！</string>
     <string name="conversation_recap_none">对话已结束。</string>
+    <string name="conversation_recap_failed">无法生成总结，请重试。</string>
+    <string name="conversation_continue_title">接着上次继续聊</string>
     <string name="conversation_recap_mistakes">需要改进</string>
     <string name="conversation_recap_new_words">新单词</string>
     <string name="conversation_recap_save">保存 %1$d 个单词</string>

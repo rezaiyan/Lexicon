@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import components.BrandFilterChip
 import components.BrandSegmentedRow
 import components.PrimaryButton
@@ -26,9 +27,11 @@ import components.sheet.SheetSectionLabel
 import components.sheet.SheetSwitchRow
 import domain.conversation.model.ConversationLevel
 import domain.conversation.model.ConversationScenario
+import domain.conversation.model.OpenConversation
 import feature.study.conversation.ConversationState
 import feature.study.ui.components.FoldedGroup
 import lexicon.resources.generated.resources.Res
+import lexicon.resources.generated.resources.conversation_continue_title
 import lexicon.resources.generated.resources.conversation_cost
 import lexicon.resources.generated.resources.conversation_cost_short
 import lexicon.resources.generated.resources.conversation_download_action
@@ -44,6 +47,7 @@ import lexicon.resources.generated.resources.conversation_option_due_words
 import lexicon.resources.generated.resources.conversation_option_due_words_hint
 import lexicon.resources.generated.resources.conversation_option_recap
 import lexicon.resources.generated.resources.conversation_option_recap_hint
+import lexicon.resources.generated.resources.conversation_resume
 import lexicon.resources.generated.resources.conversation_scenario_cafe
 import lexicon.resources.generated.resources.conversation_scenario_doctor
 import lexicon.resources.generated.resources.conversation_scenario_free_talk
@@ -81,6 +85,7 @@ internal fun ConversationSetupContent(state: ConversationState, actions: Convers
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
+            state.resumable?.let { ContinueCard(it, actions.onContinueEarlier) }
             // First, not under the options: it is why Start is greyed out until the voices are on the phone.
             // Not offered to a learner who cannot afford a talk: 400 MB would buy them nothing.
             if (state.offersDownload) DownloadCard(state, actions.onDownload)
@@ -210,6 +215,43 @@ private fun Section(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
         SheetSectionLabel(title)
         content()
+    }
+}
+
+@Composable
+private fun ContinueCard(open: OpenConversation, onContinue: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(Theme.shapes.large),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(Theme.spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+        ) {
+            Text(
+                text = stringResource(Res.string.conversation_continue_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = "${open.setup.language.nativeName} · ${stringResource(open.setup.scenario.label())}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = open.lastPartnerLine,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            PrimaryButton(
+                text = stringResource(Res.string.conversation_resume),
+                onClick = onContinue,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

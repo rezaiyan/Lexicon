@@ -17,10 +17,14 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.timeout
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -86,7 +90,7 @@ class SpeechRepositoryImpl(
         val parts = mutableListOf<FloatArray>()
         var quietSamples = 0
         val boost = VoiceBoost()
-        microphone.audio().first { chunk ->
+        microphone.audio().failWhenStalled().first { chunk ->
             val segment = engine.acceptAudio(boost.apply(chunk))
             val nowSpeaking = engine.isSpeechDetected()
             if (nowSpeaking && (!speaking || levelSentAt.elapsedNow() >= LEVEL_INTERVAL)) {
@@ -106,7 +110,15 @@ class SpeechRepositoryImpl(
         return parts
     }
 
+    /** A phone call or another app can take the microphone without an error: the sound just stops coming. */
+    @OptIn(FlowPreview::class)
+    private fun Flow<FloatArray>.failWhenStalled(): Flow<FloatArray> = timeout(MIC_STALL)
+        // A timeout is a cancellation, which would end listen() silently instead of failing it
+        .catch { throw if (it is TimeoutCancellationException) IllegalStateException("Microphone went silent") else it }
+
     private companion object {
+        val MIC_STALL = 5.seconds
+
         /**
          * Silence after the speech: Whisper drops the last word without some, and sherpa 1.13.8 allows only 6
          * tokens per second of audio, which cuts fast speech short. 1.5 s did best on real recordings.
