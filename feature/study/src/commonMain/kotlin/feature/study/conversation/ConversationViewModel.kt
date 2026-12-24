@@ -2,6 +2,7 @@ package feature.study.conversation
 
 import androidx.lifecycle.viewModelScope
 import core.base.BaseViewModel
+import core.common.Try
 import core.common.exceptionOrNull
 import core.common.getOrNull
 import core.common.onFailure
@@ -14,6 +15,7 @@ import domain.conversation.model.ConversationOptions
 import domain.conversation.model.ConversationRecap
 import domain.conversation.model.ConversationScenario
 import domain.conversation.model.ConversationSetup
+import domain.conversation.model.ConversationStart
 import domain.conversation.model.PartnerMemory
 import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
@@ -171,6 +173,12 @@ class ConversationViewModel(
     /** The learner's last utterance when sending it failed, so a retry reuses its id. */
     private var failedTurn: Pair<String, String>? = null
 
+    /**
+     * Id and setup of a start whose answer never arrived. The server may have opened and charged that
+     * session, so the same setup asks for it again instead of paying for another.
+     */
+    private var unansweredStart: Pair<String, ConversationSetup>? = null
+
     /** Resets to setup; called each time the screen opens. */
     fun open() {
         viewModelScope.launch {
@@ -282,7 +290,7 @@ class ConversationViewModel(
                 scenario = state.scenario,
                 options = state.options,
             )
-            startConversation(StartConversationParams(Uuid.random().toString(), setup))
+            startSession(setup)
                 .onSuccess { start ->
                     sessionId = start.sessionId
                     updateState {
@@ -298,6 +306,19 @@ class ConversationViewModel(
                 }
                 .onFailure { updateState { copy(phase = ConversationPhase.Failed(it.toConversationError())) } }
         }
+    }
+
+    private suspend fun startSession(setup: ConversationSetup): Try<ConversationStart> {
+        val earlierId = unansweredStart?.takeIf { it.second == setup }?.first
+        val result = startWithId(earlierId ?: Uuid.random().toString(), setup)
+        val expired = result.exceptionOrNull()?.toConversationError() == ConversationError.Expired
+        // The server closed the earlier session while nobody was there, and gives its credits back
+        return if (earlierId != null && expired) startWithId(Uuid.random().toString(), setup) else result
+    }
+
+    private suspend fun startWithId(id: String, setup: ConversationSetup): Try<ConversationStart> {
+        unansweredStart = id to setup
+        return startConversation(StartConversationParams(id, setup)).onSuccess { unansweredStart = null }
     }
 
     /** Stops listening or speaking; [resume] picks up with the learner's turn. */
@@ -461,12 +482,9 @@ private fun Throwable.toConversationError(): ConversationError = when (this) {
 
 /** What a failed turn leaves the learner with; a retry button for anything but the credit stops. */
 private fun Throwable?.toTalkState(): TalkState = when {
-    this is DomainError.Network.ServerError && code == HTTP_CONFLICT -> TalkState.BlockUsedUp
+    this is DomainError.Commerce.ConversationBlockUsedUp -> TalkState.BlockUsedUp
     this is DomainError.Commerce.InsufficientCredits -> TalkState.OutOfCredits
     else -> TalkState.TurnFailed
 }
 
 private const val HTTP_GONE = 410
-
-/** The server's CONVERSATION_BLOCK_USED_UP: the paid turns are used up. */
-private const val HTTP_CONFLICT = 409
