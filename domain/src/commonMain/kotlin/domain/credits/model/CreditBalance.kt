@@ -22,6 +22,16 @@ enum class CreditAction {
 /** The plan a monthly allowance is sized for. */
 enum class CreditTier { FREE, TRIAL, PREMIUM }
 
+/** Credits for studying: [credits] for a day with a finished review round, up to [monthlyLimit] a month. */
+data class StudyReward(
+    val credits: Int,
+    val earnedToday: Boolean,
+    val earnedThisMonth: Int,
+    val monthlyLimit: Int,
+) {
+    val canEarnToday: Boolean get() = !earnedToday && earnedThisMonth + credits <= monthlyLimit
+}
+
 /**
  * The signed-in user's AI credits, as the server last reported them. The server is the only
  * authority: this is for display and for skipping a request that would be refused anyway.
@@ -38,6 +48,8 @@ data class CreditBalance(
     val tier: CreditTier,
     val costs: Map<CreditAction, Int>,
     val monthlyAllowances: Map<CreditTier, Int>,
+    /** Null when studying earns nothing (switched off, or an older server). */
+    val studyReward: StudyReward? = null,
 ) {
     val balance: Int get() = allowanceRemaining + bonusBalance
 

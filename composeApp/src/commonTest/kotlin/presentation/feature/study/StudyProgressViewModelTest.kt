@@ -5,11 +5,14 @@ import app.cash.turbine.test
 import core.common.Try
 import core.common.UiState
 import domain.credits.model.CreditTier
+import domain.credits.model.StudyReward
 import domain.credits.usecase.ObserveCreditsUseCase
+import domain.credits.usecase.RefreshCreditsUseCase
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
 import domain.focus.usecase.MarkCelebratedUseCase
+import domain.focus.usecase.MarkCreditsIntroSeenUseCase
 import domain.focus.usecase.MarkMovedNoteSeenUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
@@ -198,12 +201,14 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
                 acknowledgeFocusIntro = AcknowledgeFocusIntroUseCase(focusRepo),
                 markCelebrated = MarkCelebratedUseCase(focusRepo, timeZone = { TimeZone.UTC }) { now },
                 markMovedNoteSeen = MarkMovedNoteSeenUseCase(focusRepo),
+                markCreditsIntroSeen = MarkCreditsIntroSeenUseCase(focusRepo),
             ),
             todayUseCases = StudyTodayUseCases(
                 getDailyGoal = GetDailyGoalWordsUseCase(settingsRepo),
                 getStreak = GetStreakUseCase(streakRepo),
                 setDailyGoal = SetDailyGoalWordsUseCase(settingsRepo),
                 observeCredits = ObserveCreditsUseCase(credits),
+                refreshCredits = RefreshCreditsUseCase(credits),
             ),
             notificationTextResolver = { NotificationText(title = "title", message = "message") },
         )
@@ -318,10 +323,33 @@ class StudyProgressViewModelTest : ViewModelTestBase() {
 
         assertEquals(listOf(3, 7, 14), (0..15).filter(::offers))
 
-        credits.balance.value = creditBalance(tier = CreditTier.PREMIUM)
+        credits.serverBalance = creditBalance(tier = CreditTier.PREMIUM)
         assertFalse(offers(streak = 7))
+        credits.serverBalance = null
         credits.balance.value = null
         assertFalse(offers(streak = 7))
+    }
+
+    @Test
+    fun `the first AI credits are shown once and only while none is spent`() = runTest {
+        credits.serverBalance = creditBalance(allowanceRemaining = 4)
+        val words = flowOf(listOf(word(1, Language.GERMAN)))
+        assertNull(createViewModel(words = words).currentState.creditsIntro)
+
+        credits.serverBalance = creditBalance(allowanceRemaining = 5, bonusBalance = 15)
+        val vm = createViewModel(words = words)
+        assertEquals(20, vm.currentState.creditsIntro)
+
+        vm.dismissCreditsIntro(used = false)
+        assertNull(vm.currentState.creditsIntro)
+    }
+
+    @Test
+    fun `a day earns credits once until the month is full`() {
+        val reward = StudyReward(credits = 1, earnedToday = false, earnedThisMonth = 11, monthlyLimit = 12)
+        assertTrue(reward.canEarnToday)
+        assertFalse(reward.copy(earnedToday = true).canEarnToday)
+        assertFalse(reward.copy(earnedThisMonth = 12).canEarnToday)
     }
 
     @Test

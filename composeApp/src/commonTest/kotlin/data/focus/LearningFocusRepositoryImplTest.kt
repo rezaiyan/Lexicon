@@ -30,6 +30,10 @@ class LearningFocusRepositoryImplTest {
         override suspend fun setIntroAcknowledged() {
             record.value = current().copy(introAcknowledged = true)
         }
+        override suspend fun setCreditsIntroSeen() {
+            record.value = current().copy(creditsIntroSeen = true)
+        }
+
         override suspend fun setMovedNoteSeen() {
             record.value = current().copy(movedNoteSeen = true)
         }

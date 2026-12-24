@@ -16,4 +16,13 @@ data class CreditBalanceDto(
     val tier: String = "FREE",
     val costs: Map<String, Int> = emptyMap(),
     val monthlyAllowances: Map<String, Int> = emptyMap(),
+    val studyReward: StudyRewardDto? = null,
+)
+
+@Serializable
+data class StudyRewardDto(
+    val credits: Int = 0,
+    val earnedToday: Boolean = false,
+    val earnedThisMonth: Int = 0,
+    val monthlyLimit: Int = 0,
 )

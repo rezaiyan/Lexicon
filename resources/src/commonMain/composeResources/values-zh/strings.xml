@@ -1411,6 +1411,10 @@
     <string name="shared_list_gone_title">无法打开此列表</string>
     <string name="shared_list_gone_body">你可能处于离线状态，或对方已停止分享。</string>
     <string name="shared_list_nothing_new">这些单词你都已经有了</string>
+    <string name="study_reward_offer">今天完成一轮，可得 %1$s</string>
+    <string name="study_reward_month">本月已得 %1$d / %2$d</string>
+    <string name="credits_intro">你有 %1$s 可以试用 AI。</string>
+    <string name="credits_intro_action">生成词表</string>
     <string name="invite_row">邀请好友</string>
     <string name="invite_row_line">你们各得 %1$d 个 AI 点数</string>
     <string name="invite_body">把你的链接发给好友。对方完成第一次复习后，你们各得 %1$d 个 AI 点数。</string>

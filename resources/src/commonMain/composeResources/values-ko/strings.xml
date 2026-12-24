@@ -1426,6 +1426,10 @@
     <string name="shared_list_gone_title">이 목록을 열 수 없어요</string>
     <string name="shared_list_gone_body">오프라인이거나 공유가 중단되었을 수 있어요.</string>
     <string name="shared_list_nothing_new">이미 모두 있는 단어예요</string>
+    <string name="study_reward_offer">오늘 한 라운드를 마치면 %1$s 획득</string>
+    <string name="study_reward_month">이번 달 %1$d / %2$d</string>
+    <string name="credits_intro">AI를 써 볼 수 있는 %1$s이 있어요.</string>
+    <string name="credits_intro_action">목록 만들기</string>
     <string name="invite_row">친구 초대</string>
     <string name="invite_row_line">둘 다 AI 크레딧 %1$d개를 받아요</string>
     <string name="invite_body">친구에게 링크를 보내세요. 친구가 첫 복습을 마치면 둘 다 AI 크레딧 %1$d개를 받아요.</string>

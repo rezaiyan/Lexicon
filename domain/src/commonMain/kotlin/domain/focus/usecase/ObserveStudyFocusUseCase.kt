@@ -58,6 +58,7 @@ class ObserveStudyFocusUseCase(
                 .sortedByDescending { it.level }.take(TODAYS_WORDS),
             practice = PracticePicks.of(focusedWords),
             showMovedNote = !notes.movedNoteSeen,
+            creditsIntroSeen = notes.creditsIntroSeen,
             celebratedToday = celebratedDay == midnight,
         )
     }.distinctUntilChanged()

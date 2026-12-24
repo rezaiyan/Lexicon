@@ -13,6 +13,7 @@ data class LearningFocusRecord(
     val introAcknowledged: Boolean,
     val celebratedDay: Long? = null,
     val movedNoteSeen: Boolean = false,
+    val creditsIntroSeen: Boolean = false,
 )
 
 interface ILearningFocusLocalDataSource {
@@ -22,6 +23,7 @@ interface ILearningFocusLocalDataSource {
     suspend fun setIntroAcknowledged()
     suspend fun setCelebratedDay(day: Long)
     suspend fun setMovedNoteSeen()
+    suspend fun setCreditsIntroSeen()
 }
 
 class LearningFocusLocalDataSourceImpl(
@@ -38,6 +40,7 @@ class LearningFocusLocalDataSourceImpl(
                         introAcknowledged = it.introAcknowledged != 0L,
                         celebratedDay = it.celebratedDay,
                         movedNoteSeen = it.movedNoteSeen != 0L,
+                        creditsIntroSeen = it.creditsIntroSeen != 0L,
                     )
                 }
             }
@@ -60,6 +63,11 @@ class LearningFocusLocalDataSourceImpl(
     override suspend fun setMovedNoteSeen() {
         queries.ensureLearningFocusRow()
         queries.setMovedNoteSeen()
+    }
+
+    override suspend fun setCreditsIntroSeen() {
+        queries.ensureLearningFocusRow()
+        queries.setCreditsIntroSeen()
     }
 
     override suspend fun setCelebratedDay(day: Long) {

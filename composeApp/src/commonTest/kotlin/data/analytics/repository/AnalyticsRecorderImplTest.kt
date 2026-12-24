@@ -14,12 +14,15 @@ import data.analytics.remote.model.SyncAnalyticsResponse
 import data.analytics.remote.model.SyncSessionRequest
 import data.analytics.remote.model.WeeklyReportRemoteResponse
 import domain.analytics.model.ReviewEventParams
+import fakes.FakeCreditsRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 
 class AnalyticsRecorderImplTest {
+
+    private val credits = FakeCreditsRepository()
 
     private class FakeAnalyticsLocalQueue : IAnalyticsLocalQueue {
         val requests = mutableListOf<String>()
@@ -70,7 +73,7 @@ class AnalyticsRecorderImplTest {
     @Test
     fun `startSession buffers session in memory`() = runTest {
         val remote = FakeStatsDataSource()
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue())
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue(), credits = credits)
 
         val result = recorder.startSession("s-1", "REVIEW", 1000L)
 
@@ -82,7 +85,7 @@ class AnalyticsRecorderImplTest {
     @Test
     fun `recordReviewEvent buffers events in memory`() = runTest {
         val remote = FakeStatsDataSource()
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue())
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue(), credits = credits)
         recorder.startSession("s-1", "REVIEW", 1000L)
 
         recorder.recordReviewEvent(defaultEvent)
@@ -95,7 +98,7 @@ class AnalyticsRecorderImplTest {
     fun `endSession sends buffered session and events to backend`() = runTest {
         val remote = FakeStatsDataSource()
         remote.syncResult = Try.success(SyncAnalyticsResponse(listOf("s-1")))
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue())
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue(), credits = credits)
 
         recorder.startSession("s-1", "REVIEW", 1000L)
         recorder.recordReviewEvent(defaultEvent)
@@ -136,7 +139,7 @@ class AnalyticsRecorderImplTest {
     fun `endSession succeeds even when remote fails`() = runTest {
         val remote = FakeStatsDataSource()
         remote.syncResult = Try.failure(RuntimeException("Network error"))
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue())
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue(), credits = credits)
 
         recorder.startSession("s-1", "REVIEW", 1000L)
         val result = recorder.endSession("s-1", 5000L, 4000L, 0, 0, 0, true)
@@ -148,7 +151,7 @@ class AnalyticsRecorderImplTest {
     @Test
     fun `endSession without startSession is no-op`() = runTest {
         val remote = FakeStatsDataSource()
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue())
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue(), credits = credits)
 
         val result = recorder.endSession("s-unknown", 5000L, 4000L, 0, 0, 0, false)
 
@@ -161,7 +164,7 @@ class AnalyticsRecorderImplTest {
     @Test
     fun `retryPendingSync is no-op when queue is empty`() = runTest {
         val remote = FakeStatsDataSource()
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue())
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue(), credits = credits)
 
         val result = recorder.retryPendingSync()
 
@@ -174,7 +177,7 @@ class AnalyticsRecorderImplTest {
         val queue = FakeAnalyticsLocalQueue()
         val remote = FakeStatsDataSource()
         remote.syncResult = Try.success(SyncAnalyticsResponse(listOf("s-1")))
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue)
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue, credits = credits)
 
         // Simulate a previously-failed sync by pre-populating the queue
         val request = SyncAnalyticsRequest(
@@ -209,7 +212,7 @@ class AnalyticsRecorderImplTest {
         val queue = FakeAnalyticsLocalQueue()
         val remote = FakeStatsDataSource()
         remote.syncResult = Try.success(SyncAnalyticsResponse(listOf("s-1")))
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue)
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue, credits = credits)
 
         val request = SyncAnalyticsRequest(
             sessions = listOf(
@@ -239,7 +242,7 @@ class AnalyticsRecorderImplTest {
         val queue = FakeAnalyticsLocalQueue()
         val remote = FakeStatsDataSource()
         remote.syncResult = Try.failure(RuntimeException("Network error"))
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue)
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue, credits = credits)
 
         val request = SyncAnalyticsRequest(
             sessions = listOf(
@@ -273,7 +276,7 @@ class AnalyticsRecorderImplTest {
     fun `endSession skips queue insert for 0-card 0-event session`() = runTest {
         val queue = FakeAnalyticsLocalQueue()
         val remote = FakeStatsDataSource()
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue)
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue, credits = credits)
 
         recorder.startSession("s-empty", "REVIEW", 1000L)
         // No reviewEvents recorded — user backed out immediately
@@ -289,7 +292,7 @@ class AnalyticsRecorderImplTest {
         val queue = FakeAnalyticsLocalQueue()
         val remote = FakeStatsDataSource()
         remote.syncResult = Try.success(SyncAnalyticsResponse(listOf("s-1")))
-        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue)
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = queue, credits = credits)
 
         recorder.startSession("s-1", "REVIEW", 1000L)
         recorder.recordReviewEvent(defaultEvent.copy(sessionId = "s-1"))
@@ -298,5 +301,24 @@ class AnalyticsRecorderImplTest {
 
         assertTrue(result.isSuccess)
         assertEquals(1, remote.syncRequests.size)
+    }
+
+    @Test
+    fun `an uploaded session re-reads the credits and a failed upload does not`() = runTest {
+        val remote = FakeStatsDataSource()
+        val recorder = AnalyticsRecorderImpl(remoteDataSource = remote, localQueue = FakeAnalyticsLocalQueue(), credits = credits)
+        suspend fun play(id: String) {
+            recorder.startSession(id, "REVIEW", 1000L)
+            recorder.recordReviewEvent(defaultEvent.copy(sessionId = id))
+            recorder.endSession(id, 2000L, 1000L, 1, 1, 0, completedNormally = true)
+        }
+
+        remote.syncResult = Try.failure(RuntimeException("Network error"))
+        play("s-1")
+        assertEquals(0, credits.invalidateCount)
+
+        remote.syncResult = Try.success(SyncAnalyticsResponse(listOf("s-1", "s-2")))
+        play("s-2")
+        assertEquals(1, credits.invalidateCount)
     }
 }

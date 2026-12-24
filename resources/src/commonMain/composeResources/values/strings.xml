@@ -1490,6 +1490,11 @@
     <string name="shared_list_gone_title">This list can't be opened</string>
     <string name="shared_list_gone_body">You may be offline, or it is no longer shared.</string>
     <string name="shared_list_nothing_new">You already have all these words</string>
+    <!-- Credits for studying and for a first try of AI. %1$s: credits_count -->
+    <string name="study_reward_offer">Finish a round today, earn %1$s</string>
+    <string name="study_reward_month">%1$d of %2$d earned this month</string>
+    <string name="credits_intro">You have %1$s to try AI.</string>
+    <string name="credits_intro_action">Make a list</string>
     <string name="invite_row">Invite a friend</string>
     <string name="invite_row_line">You both get %1$d AI credits</string>
     <string name="invite_body">Send a friend your link. After their first review you both get %1$d AI credits.</string>

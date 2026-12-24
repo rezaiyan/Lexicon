@@ -5,13 +5,17 @@ import androidx.lifecycle.viewModelScope
 import core.base.BaseViewModel
 import core.common.UiState
 import core.common.getOrNull
+import domain.credits.model.CreditAction
+import domain.credits.model.CreditBalance
 import domain.credits.model.CreditTier
 import domain.credits.usecase.ObserveCreditsUseCase
+import domain.credits.usecase.RefreshCreditsUseCase
 import domain.focus.model.LanguageSummary
 import domain.focus.model.LearningFocus
 import domain.focus.usecase.AcknowledgeFocusIntroUseCase
 import domain.focus.usecase.DismissFocusNudgeUseCase
 import domain.focus.usecase.MarkCelebratedUseCase
+import domain.focus.usecase.MarkCreditsIntroSeenUseCase
 import domain.focus.usecase.MarkMovedNoteSeenUseCase
 import domain.focus.usecase.ObserveStudyFocusUseCase
 import domain.focus.usecase.SetLearningFocusUseCase
@@ -47,6 +51,7 @@ data class StudyTodayUseCases(
     val getStreak: GetStreakUseCase,
     val setDailyGoal: SetDailyGoalWordsUseCase,
     val observeCredits: ObserveCreditsUseCase,
+    val refreshCredits: RefreshCreditsUseCase,
 )
 
 data class StudyFocusUseCases(
@@ -56,6 +61,7 @@ data class StudyFocusUseCases(
     val acknowledgeFocusIntro: AcknowledgeFocusIntroUseCase,
     val markCelebrated: MarkCelebratedUseCase,
     val markMovedNoteSeen: MarkMovedNoteSeenUseCase,
+    val markCreditsIntroSeen: MarkCreditsIntroSeenUseCase,
 )
 
 data class StudyProgressState(
@@ -85,9 +91,20 @@ data class StudyProgressState(
     val showMovedNote: Boolean = false,
     /** The day-done screen was already shown today. */
     val celebratedToday: Boolean = false,
-    /** Known to be on the free plan; false while unknown. */
-    val isFreePlan: Boolean = false,
+    /** Null while unknown. */
+    val credits: CreditBalance? = null,
+    /** True until known, so the note can't flash up. */
+    val creditsIntroSeen: Boolean = true,
 ) {
+    private val isFreePlan: Boolean get() = credits?.tier == CreditTier.FREE
+
+    /** Credits to tell someone about who has not used any yet; null when there is nothing to say. */
+    val creditsIntro: Int?
+        get() = credits?.takeIf {
+            !creditsIntroSeen && it.bonusBalance > 0 && it.allowanceRemaining >= it.monthlyAllowance &&
+                it.canAfford(CreditAction.AI_SUGGESTION)
+        }?.balance
+
     /**
      * Premium is mentioned after a win only: on a finished day that reaches a streak milestone.
      * A daily mention would be an ad.
@@ -129,7 +146,7 @@ class StudyProgressViewModel(
     init {
         startObservingProgress()
         observeSkipTagSelector()
-        observeFreePlan()
+        observeCredits()
         loadToday()
     }
 
@@ -166,6 +183,12 @@ class StudyProgressViewModel(
         viewModelScope.launch { focusUseCases.markMovedNoteSeen(Unit) }
     }
 
+    /** [used]: the learner went on to try AI, rather than closing the note. */
+    fun dismissCreditsIntro(used: Boolean) {
+        viewModelScope.launch { focusUseCases.markCreditsIntroSeen(Unit) }
+        analyticsTracker.logEvent("credits_intro_closed", mapOf("used" to used.toString()))
+    }
+
     /** The day-done screen was shown; it appears once a day. */
     fun markCelebrated() {
         updateState { copy(celebratedToday = true) }
@@ -184,11 +207,11 @@ class StudyProgressViewModel(
         analyticsTracker.logEvent("today_day_done")
     }
 
-    private fun observeFreePlan() {
+    private fun observeCredits() {
         viewModelScope.launch {
             todayUseCases.observeCredits()
                 .catch { emit(null) }
-                .collect { credits -> updateState { copy(isFreePlan = credits?.tier == CreditTier.FREE) } }
+                .collect { credits -> updateState { copy(credits = credits) } }
         }
     }
 
@@ -212,6 +235,7 @@ class StudyProgressViewModel(
 
     /** The goal may have changed in settings and a finished session may have extended the streak. */
     private fun loadToday() {
+        viewModelScope.launch { todayUseCases.refreshCredits() }
         viewModelScope.launch {
             todayUseCases.getDailyGoal().getOrNull()?.let { goal -> updateState { copy(dailyGoal = goal) } }
             todayUseCases.getStreak(Unit).getOrNull()?.let {
@@ -242,6 +266,7 @@ class StudyProgressViewModel(
                             todaysWords = overview.todaysWords,
                             practice = overview.practice,
                             showMovedNote = overview.showMovedNote,
+                            creditsIntroSeen = overview.creditsIntroSeen,
                             celebratedToday = overview.celebratedToday,
                             dailyGoal = overview.plan?.pace ?: dailyGoal,
                         )

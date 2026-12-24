@@ -181,11 +181,13 @@
     <ID>TooManyFunctions:AndroidAnalyticsTracker.kt$AndroidAnalyticsTracker : IAnalyticsTracker</ID>
     <ID>TooManyFunctions:IAnalyticsTracker.kt$IAnalyticsTracker</ID>
     <ID>TooManyFunctions:IOSAnalyticsTracker.kt$IOSAnalyticsTracker : IAnalyticsTracker</ID>
+    <ID>TooManyFunctions:ILearningFocusRepository.kt$ILearningFocusRepository</ID>
     <ID>TooManyFunctions:ISettingsRepository.kt$ISettingsRepository</ID>
     <ID>TooManyFunctions:IWordRepository.kt$IWordRepository</ID>
     <ID>TooManyFunctions:ImportViewModel.kt$ImportViewModel : BaseViewModel</ID>
     <ID>TooManyFunctions:IosModelFileManager.kt$IosModelFileManager : IModelFileManager</ID>
     <ID>TooManyFunctions:SettingsRepositoryImpl.kt$SettingsRepositoryImpl : ISettingsRepository</ID>
+    <ID>TooManyFunctions:StudyProgressViewModel.kt$StudyProgressViewModel : BaseViewModel</ID>
     <ID>TooManyFunctions:StudyViewModel.kt$StudyViewModel : BaseViewModel</ID>
     <ID>TooManyFunctions:WasmJsAnalyticsTracker.kt$WasmJsAnalyticsTracker : IAnalyticsTracker</ID>
     <ID>TooManyFunctions:WordLocalDataSource.kt$IWordLocalDataSource</ID>

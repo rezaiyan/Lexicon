@@ -46,9 +46,15 @@ data class StudyFocusOverview(
     val practice: PracticePicks = PracticePicks(),
     /** An existing learner hasn't seen yet where things moved to. */
     val showMovedNote: Boolean = false,
+    /** The learner was told about their credits for trying AI, or went and used them. */
+    val creditsIntroSeen: Boolean = false,
     /** The day-done screen was already shown today. */
     val celebratedToday: Boolean = false,
 )
 
 /** @param introAcknowledged the learner knows the language switcher. */
-data class FocusNotes(val introAcknowledged: Boolean = false, val movedNoteSeen: Boolean = false)
+data class FocusNotes(
+    val introAcknowledged: Boolean = false,
+    val movedNoteSeen: Boolean = false,
+    val creditsIntroSeen: Boolean = false,
+)

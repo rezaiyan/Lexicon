@@ -5,6 +5,7 @@ import domain.credits.ICreditsRepository
 import domain.credits.model.CreditAction
 import domain.credits.model.CreditBalance
 import domain.credits.model.CreditTier
+import domain.credits.model.StudyReward
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -44,6 +45,7 @@ fun creditBalance(
     tier: CreditTier = CreditTier.FREE,
     periodEndsAtMillis: Long? = 1_800_000_000_000,
     costs: Map<CreditAction, Int> = mapOf(CreditAction.PHOTO_EXTRACTION to 3, CreditAction.AI_SUGGESTION to 1),
+    studyReward: StudyReward? = null,
 ) = CreditBalance(
     allowanceRemaining = allowanceRemaining,
     monthlyAllowance = 5,
@@ -52,4 +54,5 @@ fun creditBalance(
     tier = tier,
     costs = costs,
     monthlyAllowances = mapOf(CreditTier.FREE to 5, CreditTier.TRIAL to 30, CreditTier.PREMIUM to 300),
+    studyReward = studyReward,
 )

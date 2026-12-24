@@ -67,12 +67,14 @@ fun studyModule() = module {
                 acknowledgeFocusIntro = get(),
                 markCelebrated = get(),
                 markMovedNoteSeen = get(),
+                markCreditsIntroSeen = get(),
             ),
             todayUseCases = StudyTodayUseCases(
                 getDailyGoal = get(),
                 getStreak = get(),
                 setDailyGoal = get(),
                 observeCredits = get(),
+                refreshCredits = get(),
             ),
         )
     }

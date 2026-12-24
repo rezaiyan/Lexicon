@@ -1443,6 +1443,10 @@
     <string name="shared_list_gone_title">No se puede abrir esta lista</string>
     <string name="shared_list_gone_body">Puede que no tengas conexión o que ya no se comparta.</string>
     <string name="shared_list_nothing_new">Ya tienes todas estas palabras</string>
+    <string name="study_reward_offer">Termina una ronda hoy y gana %1$s</string>
+    <string name="study_reward_month">%1$d de %2$d ganados este mes</string>
+    <string name="credits_intro">Tienes %1$s para probar la IA.</string>
+    <string name="credits_intro_action">Crear lista</string>
     <string name="invite_row">Invitar a alguien</string>
     <string name="invite_row_line">Los dos recibís %1$d créditos de IA</string>
     <string name="invite_body">Envía tu enlace. Tras su primer repaso, los dos recibís %1$d créditos de IA.</string>

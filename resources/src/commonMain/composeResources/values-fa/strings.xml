@@ -1442,6 +1442,10 @@
     <string name="shared_list_gone_title">این فهرست باز نمی‌شود</string>
     <string name="shared_list_gone_body">شاید آفلاین هستید یا دیگر به اشتراک گذاشته نمی‌شود.</string>
     <string name="shared_list_nothing_new">همهٔ این واژه‌ها را از قبل دارید</string>
+    <string name="study_reward_offer">امروز یک دور را تمام کن و %1$s بگیر</string>
+    <string name="study_reward_month">%1$d از %2$d در این ماه</string>
+    <string name="credits_intro">برای امتحان هوش مصنوعی %1$s داری.</string>
+    <string name="credits_intro_action">ساخت فهرست</string>
     <string name="invite_row">دعوت از یک دوست</string>
     <string name="invite_row_line">هر دو %1$d اعتبار هوش مصنوعی می‌گیرید</string>
     <string name="invite_body">پیوند خود را برای یک دوست بفرستید. پس از نخستین مرور او، هر دو %1$d اعتبار هوش مصنوعی می‌گیرید.</string>

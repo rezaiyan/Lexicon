@@ -30,7 +30,13 @@ class LearningFocusRepositoryImpl(
 
     override fun observeNotes(): Flow<FocusNotes> =
         localDataSource.observe()
-            .map { FocusNotes(it?.introAcknowledged ?: false, it?.movedNoteSeen ?: false) }
+            .map {
+                FocusNotes(
+                    introAcknowledged = it?.introAcknowledged ?: false,
+                    movedNoteSeen = it?.movedNoteSeen ?: false,
+                    creditsIntroSeen = it?.creditsIntroSeen ?: false,
+                )
+            }
             .distinctUntilChanged()
 
     override suspend fun acknowledgeIntro(): Try<Unit> = Try {
@@ -38,6 +44,8 @@ class LearningFocusRepositoryImpl(
     }
 
     override suspend fun markMovedNoteSeen(): Try<Unit> = Try { localDataSource.setMovedNoteSeen() }
+
+    override suspend fun markCreditsIntroSeen(): Try<Unit> = Try { localDataSource.setCreditsIntroSeen() }
 
     override fun observeCelebratedDay(): Flow<Long?> =
         localDataSource.observe().map { it?.celebratedDay }.distinctUntilChanged()

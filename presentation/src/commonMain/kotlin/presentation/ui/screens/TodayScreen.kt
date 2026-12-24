@@ -34,6 +34,7 @@ import feature.study.StudyProgressState
 import feature.study.StudyProgressViewModel
 import feature.study.celebration.CelebrationViewModel
 import feature.study.ui.celebration.WeeklyRecapCard
+import feature.study.ui.focus.CreditsIntroCard
 import feature.study.ui.focus.FocusIntroCard
 import feature.study.ui.focus.FocusLanguageIcon
 import feature.study.ui.focus.FocusNudgeCard
@@ -126,7 +127,7 @@ fun TodayScreen(owner: ViewModelStoreOwner, sessions: StudySessions) {
                 is UiState.Error -> LoadError(progress.message, onRetry = progressViewModel::refreshStats)
 
                 is UiState.Loaded -> {
-                    TodayNotice(state, progressViewModel, celebrationViewModel)
+                    TodayNotice(state, progressViewModel, celebrationViewModel, onAddWords = sessions.addWords)
                     val path = state.path
                     if (progress.value.totalWords == 0 || path == null) {
                         EmptyLibrary(onAddWords = sessions.addWords)
@@ -136,6 +137,7 @@ fun TodayScreen(owner: ViewModelStoreOwner, sessions: StudySessions) {
                             streak = state.streak,
                             coveredDays = state.coveredDays,
                             todaysWords = state.todaysWords,
+                            reward = state.credits?.studyReward,
                             onPlay = sessions.wordRush.takeIf { canPlay },
                             onStudy = sessions.review,
                             onChangePace = openPaceSheet,
@@ -156,10 +158,12 @@ private fun TodayNotice(
     state: StudyProgressState,
     viewModel: StudyProgressViewModel,
     celebrationViewModel: CelebrationViewModel,
+    onAddWords: () -> Unit,
 ) {
     val celebration by celebrationViewModel.state()
     val modifier = Modifier.padding(bottom = Theme.spacing.md)
     val nudge = state.nudge
+    val creditsIntro = state.creditsIntro
     when {
         state.showMovedNote && (state.progress as? UiState.Loaded)?.value?.totalWords != 0 ->
             MovedNoteCard(onGotIt = viewModel::dismissMovedNote, modifier = modifier)
@@ -177,6 +181,15 @@ private fun TodayNotice(
             summary = nudge,
             onSwitch = { viewModel.selectFocus(LearningFocus.Single(nudge.language)) },
             onDismiss = viewModel::dismissNudge,
+            modifier = modifier,
+        )
+        creditsIntro != null -> CreditsIntroCard(
+            credits = creditsIntro,
+            onTry = {
+                viewModel.dismissCreditsIntro(used = true)
+                onAddWords()
+            },
+            onDismiss = { viewModel.dismissCreditsIntro(used = false) },
             modifier = modifier,
         )
     }

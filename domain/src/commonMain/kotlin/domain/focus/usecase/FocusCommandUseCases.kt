@@ -40,6 +40,13 @@ class MarkMovedNoteSeenUseCase(
     override suspend operator fun invoke(params: Unit): Try<Unit> = focusRepository.markMovedNoteSeen()
 }
 
+/** The note about the credits to try AI with was read, or used. */
+class MarkCreditsIntroSeenUseCase(
+    private val focusRepository: ILearningFocusRepository,
+) : NoParamUseCase<Unit> {
+    override suspend operator fun invoke(params: Unit): Try<Unit> = focusRepository.markCreditsIntroSeen()
+}
+
 /** Records that the day-done screen was shown today. */
 class MarkCelebratedUseCase(
     private val focusRepository: ILearningFocusRepository,
