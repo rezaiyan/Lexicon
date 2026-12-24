@@ -24,6 +24,11 @@ private fun String.toRefusalReason(): DomainError.AddWords.InstructionsRefused.R
     else -> DomainError.AddWords.InstructionsRefused.Reason.OffTopic
 }
 
+private fun ServerException.toServerError(): DomainError = when (errorCode) {
+    ApiErrorCode.CONVERSATION_BLOCK_USED_UP -> DomainError.Commerce.ConversationBlockUsedUp
+    else -> DomainError.Network.ServerError(statusCode, errorCode)
+}
+
 fun Throwable.toDomainError(): Throwable = when (this) {
     is DomainError -> this
     is AuthenticationException -> if (statusCode == 403) DomainError.Auth.Unauthorized
@@ -40,9 +45,4 @@ fun Throwable.toDomainError(): Throwable = when (this) {
     // Platform I/O failures (no route, DNS lookup failed, connection reset) never reached the server
     is IOException -> DomainError.Network.NoConnection
     else -> this
-}
-
-private fun ServerException.toServerError(): DomainError = when (errorCode) {
-    ApiErrorCode.CONVERSATION_BLOCK_USED_UP -> DomainError.Commerce.ConversationBlockUsedUp
-    else -> DomainError.Network.ServerError(statusCode, errorCode)
 }

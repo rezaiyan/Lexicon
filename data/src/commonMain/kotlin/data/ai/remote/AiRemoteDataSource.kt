@@ -63,7 +63,7 @@ class AiRemoteDataSource(
     private companion object {
         const val IDEMPOTENCY_KEY = "Idempotency-Key"
 
-        /** About two minutes, longer than any AI call takes; growing, because every ask counts as a call. */
+        /** Under two minutes, longer than an AI call normally takes; growing, because every ask counts as a call. */
         val StillRunningWaits = listOf(3, 6, 9, 12, 15, 15, 15, 15, 15).map { it.seconds }
     }
 }
