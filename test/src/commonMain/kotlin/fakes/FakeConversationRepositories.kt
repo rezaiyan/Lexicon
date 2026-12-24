@@ -9,6 +9,7 @@ import domain.conversation.model.PartnerReply
 import domain.conversation.model.SpeechEvent
 import domain.conversation.repository.IConversationRepository
 import domain.conversation.repository.ISpeechRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -19,11 +20,20 @@ class FakeConversationRepository : IConversationRepository {
     var startResult: Try<ConversationStart> =
         Try.success(ConversationStart(sessionId = 1L, opening = PartnerReply("Hallo!"), focusWords = emptyList()))
 
+    /** Answers for successive starts; once empty, every start gets [startResult]. */
+    val startResults = ArrayDeque<Try<ConversationStart>>()
+
+    /** While set, start() hangs until it completes, like a server still working on the opening. */
+    var startGate: CompletableDeferred<Unit>? = null
+
     /** Answers for successive turns; once empty, every turn gets "Okay.". */
     val turnResults = ArrayDeque<Try<PartnerReply>>()
     var endResult: Try<ConversationRecap?> = Try.success(null)
 
     val starts = mutableListOf<ConversationSetup>()
+
+    /** The clientSessionId of each of [starts]. */
+    val startIds = mutableListOf<String>()
 
     /** (clientTurnId, text) of every turn sent, retries included. */
     val turns = mutableListOf<Pair<String, String>>()
@@ -34,7 +44,9 @@ class FakeConversationRepository : IConversationRepository {
 
     override suspend fun start(clientSessionId: String, setup: ConversationSetup): Try<ConversationStart> {
         starts += setup
-        return startResult
+        startIds += clientSessionId
+        startGate?.await()
+        return startResults.removeFirstOrNull() ?: startResult
     }
 
     override suspend fun sendTurn(

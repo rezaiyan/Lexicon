@@ -12,6 +12,12 @@ import kotlinx.serialization.json.jsonPrimitive
 internal object ApiErrorCode {
     const val INSUFFICIENT_CREDITS = "INSUFFICIENT_CREDITS"
 
+    /** 409: the voice conversation's paid turns are used up. */
+    const val CONVERSATION_BLOCK_USED_UP = "CONVERSATION_BLOCK_USED_UP"
+
+    /** 409: the first request with this Idempotency-Key is still running. */
+    const val REQUEST_IN_PROGRESS = "REQUEST_IN_PROGRESS"
+
     /** Prefix of the codes the server answers when it won't use the learner's AI instructions (422/429/503). */
     const val INSTRUCTIONS_PREFIX = "INSTRUCTIONS_"
 }
@@ -47,6 +53,8 @@ object HttpErrorMapper {
             }
 
             HttpStatusCode.TooManyRequests -> RateLimitedException(message)
+
+            HttpStatusCode.Conflict -> ServerException(message, statusCode.value, response.errorCode())
 
             // The server answered, so this is never a connectivity problem: keep the status for callers.
             else -> ServerException(message, statusCode.value)

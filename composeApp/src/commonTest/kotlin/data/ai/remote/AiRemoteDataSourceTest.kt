@@ -1,6 +1,7 @@
 package data.ai.remote
 
 import core.common.Try
+import core.error.DomainError
 import data.core.network.client.ApiClient
 import data.core.network.mapper.ApiResponseMapper
 import io.ktor.client.HttpClient
@@ -56,7 +57,7 @@ class AiRemoteDataSourceTest {
             )
         }
 
-        val result = buildDataSource(mockEngine).extractWords(extractRequest)
+        val result = buildDataSource(mockEngine).extractWords(extractRequest, "id-1")
 
         assertEquals("/ai/extract-words", path)
         assertTrue(body.orEmpty().contains(""""learningLanguage":"German""""))
@@ -68,7 +69,7 @@ class AiRemoteDataSourceTest {
     fun `extractWords returns failure on HTTP error`() = runTest {
         val mockEngine = MockEngine { respond("""{"success":false}""", HttpStatusCode.InternalServerError, jsonHeaders()) }
 
-        assertTrue(buildDataSource(mockEngine).extractWords(extractRequest) is Try.Failure)
+        assertTrue(buildDataSource(mockEngine).extractWords(extractRequest, "id-1") is Try.Failure)
     }
 
     @Test
@@ -84,9 +85,68 @@ class AiRemoteDataSourceTest {
 
         val result = buildDataSource(mockEngine).suggestWords(
             SuggestWordsRequest(targetLanguage = "German", nativeLanguage = "English", currentLevel = "beginner"),
+            "id-1",
         )
 
         assertEquals("/ai/suggest-vocabulary", path)
         assertEquals(listOf("Haus"), (result as Try.Success).value.items.map { it.originalWord })
+    }
+
+    // --- Paid requests ---
+
+    private val stillRunning = """{"success":false,"message":"Still working","code":"REQUEST_IN_PROGRESS"}"""
+
+    @Test
+    fun `a paid call carries its request id`() = runTest {
+        var id: String? = null
+        val mockEngine = MockEngine { request ->
+            id = request.headers["Idempotency-Key"]
+            respond(successEnvelope("""{"items":[]}"""), HttpStatusCode.OK, jsonHeaders())
+        }
+
+        buildDataSource(mockEngine).extractWords(extractRequest, "id-1")
+
+        assertEquals("id-1", id)
+    }
+
+    @Test
+    fun `a request the server still works on is asked again with the same id until the answer is there`() = runTest {
+        val ids = mutableListOf<String?>()
+        val mockEngine = MockEngine { request ->
+            ids += request.headers["Idempotency-Key"]
+            if (ids.size < 3) {
+                respond(stillRunning, HttpStatusCode.Conflict, jsonHeaders())
+            } else {
+                respond(successEnvelope("""{"items":[{"term":"Hund","translation":"dog"}]}"""), HttpStatusCode.OK, jsonHeaders())
+            }
+        }
+
+        val result = buildDataSource(mockEngine).extractWords(extractRequest, "id-1")
+
+        assertEquals(listOf("Hund"), (result as Try.Success).value.items.map { it.term })
+        assertEquals(listOf<String?>("id-1", "id-1", "id-1"), ids)
+    }
+
+    @Test
+    fun `a request that never finishes ends as a timeout`() = runTest {
+        val mockEngine = MockEngine { respond(stillRunning, HttpStatusCode.Conflict, jsonHeaders()) }
+
+        val result = buildDataSource(mockEngine).extractWords(extractRequest, "id-1")
+
+        assertEquals(DomainError.Network.Timeout, (result as Try.Failure).throwable)
+    }
+
+    @Test
+    fun `any other conflict is reported at once`() = runTest {
+        var calls = 0
+        val mockEngine = MockEngine {
+            calls++
+            respond("""{"success":false}""", HttpStatusCode.Conflict, jsonHeaders())
+        }
+
+        val result = buildDataSource(mockEngine).extractWords(extractRequest, "id-1")
+
+        assertEquals(DomainError.Network.ServerError(409), (result as Try.Failure).throwable)
+        assertEquals(1, calls)
     }
 }

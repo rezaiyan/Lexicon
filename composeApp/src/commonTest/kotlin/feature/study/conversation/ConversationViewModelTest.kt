@@ -41,6 +41,7 @@ import fakes.FakeSpeechRepository
 import fakes.FakeTagRepository
 import fakes.FakeTtsRepository
 import fakes.FakeWordRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -108,13 +109,13 @@ class ConversationViewModelTest {
         reportAnswer = ReportAiAnswerUseCase(SendSupportMessageUseCase(support)),
     )
 
-    private fun TestScope.startedViewModel(): ConversationViewModel {
-        val vm = viewModel()
+    private fun TestScope.startedViewModel(): ConversationViewModel = viewModel().also { reopenAndStart(it) }
+
+    private fun TestScope.reopenAndStart(vm: ConversationViewModel) {
         vm.open()
         advanceUntilIdle()
         vm.start()
         advanceUntilIdle()
-        return vm
     }
 
     @Test
@@ -237,9 +238,82 @@ class ConversationViewModelTest {
     }
 
     @Test
+    fun `a conflict that is not a used-up block offers a plain retry`() = runTest {
+        speech.say("Hallo")
+        conversations.turnResults += Try.failure(DomainError.Network.ServerError(409))
+
+        val vm = startedViewModel()
+
+        assertEquals(TalkState.TurnFailed, vm.currentState.talk)
+    }
+
+    @Test
+    fun `starting again after a lost connection asks for the same session`() = runTest {
+        conversations.startResults += Try.failure(DomainError.Network.Timeout)
+        val vm = startedViewModel()
+        assertEquals(ConversationPhase.Failed(ConversationError.Network), vm.currentState.phase)
+
+        reopenAndStart(vm)
+
+        assertEquals(ConversationPhase.Talking, vm.currentState.phase)
+        assertEquals(2, conversations.startIds.size)
+        assertEquals(1, conversations.startIds.distinct().size)
+    }
+
+    @Test
+    fun `leaving while the conversation starts and coming back asks for the same session`() = runTest {
+        conversations.startGate = CompletableDeferred()
+        val vm = startedViewModel()
+        vm.close()
+        advanceUntilIdle()
+        conversations.startGate = null
+
+        reopenAndStart(vm)
+
+        assertEquals(ConversationPhase.Talking, vm.currentState.phase)
+        assertEquals(1, conversations.startIds.distinct().size)
+    }
+
+    @Test
+    fun `another setup after a lost start is a new session`() = runTest {
+        conversations.startResults += Try.failure(DomainError.Network.Timeout)
+        val vm = startedViewModel()
+
+        vm.open()
+        advanceUntilIdle()
+        vm.setCorrections(!vm.currentState.options.corrections)
+        vm.start()
+        advanceUntilIdle()
+
+        assertEquals(2, conversations.startIds.distinct().size)
+    }
+
+    @Test
+    fun `a lost session the server closed meanwhile is replaced by a new one`() = runTest {
+        conversations.startResults += Try.failure(DomainError.Network.Timeout)
+        conversations.startResults += Try.failure(DomainError.Network.ServerError(410))
+        val vm = startedViewModel()
+
+        reopenAndStart(vm)
+
+        assertEquals(ConversationPhase.Talking, vm.currentState.phase)
+        assertEquals(3, conversations.startIds.size)
+        assertEquals(2, conversations.startIds.distinct().size)
+    }
+
+    @Test
+    fun `a conversation after a finished one is a new session`() = runTest {
+        val vm = startedViewModel()
+
+        reopenAndStart(vm)
+
+        assertEquals(2, conversations.startIds.distinct().size)
+    }
+
+    @Test
     fun `a used-up block waits for the learner and keep talking resends the same turn with extend`() = runTest {
         speech.say("Noch einen Kaffee")
-        conversations.turnResults += Try.failure(DomainError.Network.ServerError(409))
+        conversations.turnResults += Try.failure(DomainError.Commerce.ConversationBlockUsedUp)
         conversations.turnResults += Try.success(PartnerReply("Gern!", turnsLeft = 19))
 
         val vm = startedViewModel()
@@ -260,7 +334,7 @@ class ConversationViewModelTest {
     @Test
     fun `without credits for the next block only ending is left`() = runTest {
         speech.say("Weiter")
-        conversations.turnResults += Try.failure(DomainError.Network.ServerError(409))
+        conversations.turnResults += Try.failure(DomainError.Commerce.ConversationBlockUsedUp)
         conversations.turnResults += Try.failure(DomainError.Commerce.InsufficientCredits)
         val vm = startedViewModel()
 
