@@ -42,7 +42,7 @@ jobs:
     name: Build & Release Android
     runs-on: ubuntu-latest
     if: |
-      github.ref == 'refs/heads/main' &&
+      (startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/hotfix/')) &&
       (github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android')
 
     permissions:
@@ -102,7 +102,7 @@ jobs:
     name: Build & Release iOS
     runs-on: macos-26
     if: |
-      github.ref == 'refs/heads/main' &&
+      (startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/hotfix/')) &&
       (github.event.inputs.platform == 'all' || github.event.inputs.platform == 'ios')
     timeout-minutes: 70
     permissions:
@@ -231,7 +231,7 @@ jobs:
     needs: [release-android, release-ios]
     if: |
       always() &&
-      github.ref == 'refs/heads/main' &&
+      (startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/hotfix/')) &&
       (needs.release-android.result == 'success' || needs.release-ios.result == 'success')
 
     permissions:

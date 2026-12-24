@@ -1,8 +1,10 @@
 name: CI
 
 on:
+  # Git flow: main is the code live on the stores and only ever gets a commit already tested on a
+  # release/* or hotfix/* branch, so it needs no run. Those two branch types deploy; develop only tests.
   push:
-    branches: [main]
+    branches: [develop, 'release/**', 'hotfix/**']
     tags: ['v*', 'web-*']
     paths-ignore:
       - '**.md'
@@ -10,7 +12,7 @@ on:
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/PULL_REQUEST_TEMPLATE.md'
   pull_request:
-    branches: [main]
+    branches: [develop, main, 'release/**', 'hotfix/**']
     paths-ignore:
       - '**.md'
       - 'doc/**'
@@ -91,7 +93,10 @@ jobs:
 
   check-version:
     name: Check unpublished version
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/web-')
+    # Skipped on every other ref, which leaves should_deploy_* empty and so skips every deploy job
+    if: |
+      startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/hotfix/') ||
+      startsWith(github.ref, 'refs/tags/web-')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -109,11 +114,12 @@ jobs:
       - name: Check for unpublished version tag
         id: check
         run: |
-          # web-* tag: deploy the web app only, and only from a commit already on main
+          # web-* tag: deploy the web app only, and only from a commit already on develop or main
           if [[ "${{ github.ref }}" == refs/tags/web-* ]]; then
-            git fetch -q origin main
-            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-              echo "::error::Tag ${{ github.ref_name }} points to a commit that is not on main — refusing to deploy"
+            git fetch -q origin develop main
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/develop &&
+              ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              echo "::error::Tag ${{ github.ref_name }} points to a commit that is not on develop or main — refusing to deploy"
               exit 1
             fi
             echo "Web-only deploy tag ${{ github.ref_name }}"
@@ -132,40 +138,41 @@ jobs:
             exit 0
           fi
 
-          # Find the latest mobile version tag
-          LATEST_TAG=$(git tag -l 'v*' --sort=-version:refname | head -1)
-          if [ -z "$LATEST_TAG" ]; then
-            echo "No version tags found — skipping deploy stages"
+          # This branch's own version, not the highest tag: a hotfix can ship while a newer
+          # release is still in testing
+          VERSION_TAG="v$(grep '^versionName=' versioning.properties | cut -d= -f2)"
+          if ! git rev-parse -q --verify "refs/tags/$VERSION_TAG" >/dev/null; then
+            echo "$VERSION_TAG is not tagged — skipping deploy stages"
             echo "should_deploy_android=false" >> $GITHUB_OUTPUT
             echo "should_deploy_ios=false" >> $GITHUB_OUTPUT
             echo "should_deploy_web=false" >> $GITHUB_OUTPUT
             exit 0
           fi
 
-          echo "Latest version tag: $LATEST_TAG"
+          echo "Version tag: $VERSION_TAG"
 
           # Check per-platform deployment status
-          if git tag -l "ci-deployed/android/$LATEST_TAG" | grep -q .; then
-            echo "Android $LATEST_TAG already deployed — skipping"
+          if git tag -l "ci-deployed/android/$VERSION_TAG" | grep -q .; then
+            echo "Android $VERSION_TAG already deployed — skipping"
             echo "should_deploy_android=false" >> $GITHUB_OUTPUT
           else
-            echo "Android $LATEST_TAG not yet deployed"
+            echo "Android $VERSION_TAG not yet deployed"
             echo "should_deploy_android=true" >> $GITHUB_OUTPUT
           fi
 
-          if git tag -l "ci-deployed/ios/$LATEST_TAG" | grep -q .; then
-            echo "iOS $LATEST_TAG already deployed — skipping"
+          if git tag -l "ci-deployed/ios/$VERSION_TAG" | grep -q .; then
+            echo "iOS $VERSION_TAG already deployed — skipping"
             echo "should_deploy_ios=false" >> $GITHUB_OUTPUT
           else
-            echo "iOS $LATEST_TAG not yet deployed"
+            echo "iOS $VERSION_TAG not yet deployed"
             echo "should_deploy_ios=true" >> $GITHUB_OUTPUT
           fi
 
-          if git tag -l "ci-deployed/web/$LATEST_TAG" | grep -q .; then
-            echo "Web $LATEST_TAG already deployed — skipping"
+          if git tag -l "ci-deployed/web/$VERSION_TAG" | grep -q .; then
+            echo "Web $VERSION_TAG already deployed — skipping"
             echo "should_deploy_web=false" >> $GITHUB_OUTPUT
           else
-            echo "Web $LATEST_TAG not yet deployed"
+            echo "Web $VERSION_TAG not yet deployed"
             echo "should_deploy_web=true" >> $GITHUB_OUTPUT
           fi
 
@@ -191,7 +198,7 @@ jobs:
   dependency-submission:
     name: Dependency Submission
     needs: [changes]
-    if: github.ref == 'refs/heads/main' && needs.changes.outputs.gradle == 'true'
+    if: github.ref == 'refs/heads/develop' && needs.changes.outputs.gradle == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -233,8 +240,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-      # The script pushes main and the tag in one atomic push. Separate pushes let the main run
-      # look for an unpublished tag before the tag arrived, so it skipped every deploy.
+      # Run it on develop (new release) or a hotfix/* branch. The script pushes the branch and the tag
+      # in one atomic push. Separate pushes let the branch run look for an unpublished tag before the tag arrived, so it skipped every deploy.
       - name: Bump version and push
         run: ./scripts/bump-version.sh --${{ github.event.inputs.version_bump }}
 
@@ -313,7 +320,7 @@ jobs:
           retention-days: 14
 
       - name: Update coverage badge
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/develop'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GIST_TOKEN }}
@@ -360,7 +367,9 @@ jobs:
     name: iOS Tests
     runs-on: macos-26
     needs: [changes]
-    if: needs.changes.outputs.ios == 'true' || github.ref == 'refs/heads/main'
+    if: |
+      needs.changes.outputs.ios == 'true' || github.ref == 'refs/heads/develop' ||
+      startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/hotfix/')
     timeout-minutes: 70
     permissions:
       checks: write
@@ -429,7 +438,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [test, check-version]
     if: |
-      github.ref == 'refs/heads/main' && needs.check-version.outputs.should_deploy_android == 'true' &&
+      needs.check-version.outputs.should_deploy_android == 'true' &&
       (github.event.inputs.version_bump == null || github.event.inputs.version_bump == 'none') &&
       (github.event.inputs.platform == null || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android')
     permissions:
@@ -514,7 +523,7 @@ jobs:
       cancel-in-progress: false
     needs: [test, build-android, check-version]
     if: |
-      github.ref == 'refs/heads/main' && needs.check-version.outputs.should_deploy_android == 'true' &&
+      needs.check-version.outputs.should_deploy_android == 'true' &&
       (github.event.inputs.version_bump == null || github.event.inputs.version_bump == 'none') &&
       (github.event.inputs.platform == null || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android')
     timeout-minutes: 40
@@ -625,7 +634,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build-android, maestro, check-version]
     if: |
-      github.ref == 'refs/heads/main' && needs.check-version.outputs.should_deploy_android == 'true' &&
+      needs.check-version.outputs.should_deploy_android == 'true' &&
       (github.event.inputs.version_bump == null || github.event.inputs.version_bump == 'none') &&
       (github.event.inputs.platform == null || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'android')
     permissions:
@@ -659,7 +668,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: [test, check-version]
     if: |
-      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/web-')) &&
       needs.check-version.outputs.should_deploy_web == 'true' &&
       (github.event.inputs.version_bump == null || github.event.inputs.version_bump == 'none') &&
       (github.event.inputs.platform == null || github.event.inputs.platform == 'all' || github.event.inputs.platform == 'web')
@@ -708,7 +716,6 @@ jobs:
     needs: [build-web, maestro, check-version]
     if: |
       always() &&
-      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/web-')) &&
       needs.check-version.outputs.should_deploy_web == 'true' &&
       needs.build-web.result == 'success' &&
       (needs.maestro.result == 'success' || needs.maestro.result == 'skipped') &&
@@ -787,7 +794,7 @@ jobs:
     needs: [test, test-ios, maestro, check-version]
     if: |
       always() &&
-      github.ref == 'refs/heads/main' && needs.check-version.outputs.should_deploy_ios == 'true' &&
+      needs.check-version.outputs.should_deploy_ios == 'true' &&
       needs.test.result == 'success' &&
       needs.test-ios.result == 'success' &&
       (needs.maestro.result == 'success' || needs.maestro.result == 'skipped') &&
@@ -925,11 +932,11 @@ jobs:
 
       - name: Tag Android as deployed
         run: |
-          LATEST_TAG=$(git tag -l 'v*' --sort=-version:refname | head -1)
-          if [ -n "$LATEST_TAG" ] && ! git tag -l "ci-deployed/android/$LATEST_TAG" | grep -q .; then
-            git tag "ci-deployed/android/$LATEST_TAG"
-            git push origin "ci-deployed/android/$LATEST_TAG"
-            echo "Marked Android $LATEST_TAG as deployed"
+          VERSION_TAG="v$(grep '^versionName=' versioning.properties | cut -d= -f2)"
+          if ! git tag -l "ci-deployed/android/$VERSION_TAG" | grep -q .; then
+            git tag "ci-deployed/android/$VERSION_TAG"
+            git push origin "ci-deployed/android/$VERSION_TAG"
+            echo "Marked Android $VERSION_TAG as deployed"
           fi
 
   mark-deployed-ios:
@@ -953,11 +960,11 @@ jobs:
 
       - name: Tag iOS as deployed
         run: |
-          LATEST_TAG=$(git tag -l 'v*' --sort=-version:refname | head -1)
-          if [ -n "$LATEST_TAG" ] && ! git tag -l "ci-deployed/ios/$LATEST_TAG" | grep -q .; then
-            git tag "ci-deployed/ios/$LATEST_TAG"
-            git push origin "ci-deployed/ios/$LATEST_TAG"
-            echo "Marked iOS $LATEST_TAG as deployed"
+          VERSION_TAG="v$(grep '^versionName=' versioning.properties | cut -d= -f2)"
+          if ! git tag -l "ci-deployed/ios/$VERSION_TAG" | grep -q .; then
+            git tag "ci-deployed/ios/$VERSION_TAG"
+            git push origin "ci-deployed/ios/$VERSION_TAG"
+            echo "Marked iOS $VERSION_TAG as deployed"
           fi
 
   mark-deployed-web:
@@ -981,9 +988,9 @@ jobs:
 
       - name: Tag Web as deployed
         run: |
-          LATEST_TAG=$(git tag -l 'v*' --sort=-version:refname | head -1)
-          if [ -n "$LATEST_TAG" ] && ! git tag -l "ci-deployed/web/$LATEST_TAG" | grep -q .; then
-            git tag "ci-deployed/web/$LATEST_TAG"
-            git push origin "ci-deployed/web/$LATEST_TAG"
-            echo "Marked Web $LATEST_TAG as deployed"
+          VERSION_TAG="v$(grep '^versionName=' versioning.properties | cut -d= -f2)"
+          if ! git tag -l "ci-deployed/web/$VERSION_TAG" | grep -q .; then
+            git tag "ci-deployed/web/$VERSION_TAG"
+            git push origin "ci-deployed/web/$VERSION_TAG"
+            echo "Marked Web $VERSION_TAG as deployed"
           fi

@@ -30,17 +30,5 @@ if [[ -z "${BUMP}" ]]; then
   exit 1
 fi
 
-# Bump version, sync iOS config, commit, and create tag
-"${SCRIPT_DIR}/bump-version.sh" ${BUMP}
-
-# Read the new version to derive the tag name
-VERSIONING_FILE="${SCRIPT_DIR}/../versioning.properties"
-version_name=$(grep -E "^versionName=" "${VERSIONING_FILE}" | tail -n 1 | cut -d= -f2 | tr -d ' \r')
-tag_name="v${version_name}"
-
-# Push commit and tag
-GIT_ROOT="$(cd "${SCRIPT_DIR}/.." && git rev-parse --show-toplevel 2>/dev/null)"
-(cd "${GIT_ROOT}" && git push)
-(cd "${GIT_ROOT}" && git push origin "${tag_name}")
-
-echo "Deployed ${tag_name}: commit and tag pushed."
+# Bumps, commits, tags and pushes; the branch rules are in that script
+exec "${SCRIPT_DIR}/bump-version.sh" ${BUMP}

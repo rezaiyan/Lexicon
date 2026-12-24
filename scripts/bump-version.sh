@@ -9,8 +9,13 @@
 #   ./bump-version.sh --hotfix --no-push   # Commit and tag locally; you push later
 #   ./bump-version.sh --hotfix --no-commit # Bump and sync only; you commit and tag manually
 #
-# The push deploys: the CI run on main finds the new v* tag without a ci-deployed/* marker and
-# ships Android, iOS and web. Branch and tag go in one atomic push so the tag is there when it looks.
+# Git flow: run it on develop to start a release (also creates release/X.Y.Z on origin), or on a
+# release/* or hotfix/* branch to ship another build from there. main is not touched: it moves to
+# the tag once that version is live on the stores.
+#
+# The push deploys: the CI run on the release/* or hotfix/* branch finds the new v* tag without a
+# ci-deployed/* marker and ships Android, iOS and web. Branches and tag go in one atomic push so
+# the tag is there when it looks.
 #
 set -euo pipefail
 
@@ -52,21 +57,27 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Releases ship from main, so bump only on an up-to-date main with nothing uncommitted
-if [[ -n "${BUMP}" && "${NO_COMMIT}" != true && "${NO_PUSH}" != true ]]; then
+if [[ -n "${BUMP}" && "${NO_COMMIT}" != true ]]; then
   branch="$(git -C "${PROJECT_ROOT}" rev-parse --abbrev-ref HEAD)"
-  if [[ "${branch}" != "main" ]]; then
-    echo "Releases ship from main; current branch is ${branch}. Use --no-push to bump here anyway." >&2
-    exit 1
-  fi
-  if [[ -n "$(git -C "${PROJECT_ROOT}" status --porcelain --untracked-files=no)" ]]; then
-    echo "Working tree has uncommitted changes; commit or stash them first." >&2
-    exit 1
-  fi
-  git -C "${PROJECT_ROOT}" fetch --quiet origin main
-  if ! git -C "${PROJECT_ROOT}" merge-base --is-ancestor origin/main HEAD; then
-    echo "Local main is behind origin/main; pull first so the tag lands on the latest code." >&2
-    exit 1
+  case "${branch}" in
+    develop|release/*|hotfix/*) ;;
+    *)
+      echo "Releases start from develop, release/* or hotfix/*; current branch is ${branch}." >&2
+      exit 1
+      ;;
+  esac
+  if [[ "${NO_PUSH}" != true ]]; then
+    if [[ -n "$(git -C "${PROJECT_ROOT}" status --porcelain --untracked-files=no)" ]]; then
+      echo "Working tree has uncommitted changes; commit or stash them first." >&2
+      exit 1
+    fi
+    git -C "${PROJECT_ROOT}" fetch --quiet --tags origin
+    # A new hotfix branch may not be on origin yet
+    if git -C "${PROJECT_ROOT}" rev-parse -q --verify "refs/remotes/origin/${branch}" >/dev/null &&
+      ! git -C "${PROJECT_ROOT}" merge-base --is-ancestor "origin/${branch}" HEAD; then
+      echo "Local ${branch} is behind origin/${branch}; pull first so the tag lands on the latest code." >&2
+      exit 1
+    fi
   fi
 fi
 
@@ -126,6 +137,15 @@ if [[ -n "${BUMP}" ]]; then
       ;;
   esac
   version_name="${major}.${minor}.${patch}"
+  if git -C "${PROJECT_ROOT}" rev-parse -q --verify "refs/tags/v${version_name}" >/dev/null; then
+    echo "Tag v${version_name} already exists. If it is a hotfix, merge it into this branch first." >&2
+    exit 1
+  fi
+  # Stores refuse a used build number, and a hotfix starts from older code than the release in testing
+  for tag in $(git -C "${PROJECT_ROOT}" tag -l 'v*'); do
+    code="$(git -C "${PROJECT_ROOT}" show "${tag}:versioning.properties" 2>/dev/null | sed -n 's/^versionCode=\([0-9]*\).*/\1/p')"
+    if [[ -n "${code}" && "${code}" -gt "${version_code}" ]]; then version_code="${code}"; fi
+  done
   version_code=$((version_code + 1))
   set_prop "versionName" "${version_name}"
   set_prop "versionCode" "${version_code}"
@@ -146,15 +166,11 @@ echo "Synced to iOS Config.xcconfig: ${version_name} (${version_code})"
 # Git commit and tag (only when we bumped and not --no-commit)
 if [[ -n "${BUMP}" && "${NO_COMMIT}" != true ]]; then
   GIT_ROOT="$(cd "${PROJECT_ROOT}" && git rev-parse --show-toplevel 2>/dev/null)" || true
-  if [[ -z "${GIT_ROOT}" || ! -d "${GIT_ROOT}/.git" ]]; then
+  if [[ -z "${GIT_ROOT}" || ! -e "${GIT_ROOT}/.git" ]]; then
     echo "Not in a git repo; skipping commit and tag." >&2
     exit 0
   fi
   tag_name="v${version_name}"
-  if (cd "${GIT_ROOT}" && git rev-parse "${tag_name}" >/dev/null 2>&1); then
-    echo "Tag ${tag_name} already exists; skipping commit and tag." >&2
-    exit 0
-  fi
   # Paths relative to git root for staging
   rel_versioning="$(cd "${GIT_ROOT}" && realpath --relative-to=. "${VERSIONING_FILE}" 2>/dev/null)" || \
     rel_versioning="${VERSIONING_FILE#${GIT_ROOT}/}"
@@ -171,13 +187,15 @@ if [[ -n "${BUMP}" && "${NO_COMMIT}" != true ]]; then
   fi
   (cd "${GIT_ROOT}" && git commit -m "Bump version to ${version_name} (${version_code})")
   (cd "${GIT_ROOT}" && git tag "${tag_name}")
+  refs=("HEAD:refs/heads/${branch}")
+  if [[ "${branch}" == develop ]]; then refs+=("HEAD:refs/heads/release/${version_name}"); fi
   if [[ "${NO_PUSH}" == true ]]; then
-    echo "Committed and created tag ${tag_name}. Push with: git push --atomic origin HEAD:main ${tag_name}"
+    echo "Committed and created tag ${tag_name}. Push with: git push --atomic origin ${refs[*]} ${tag_name}"
     exit 0
   fi
-  # One atomic push: if the branch lands before the tag, CI on main checks for an unpublished tag
+  # One atomic push: if the branch lands before the tag, CI checks for an unpublished tag
   # too early, finds the previous (already deployed) version and skips every deploy.
-  (cd "${GIT_ROOT}" && git push --atomic origin HEAD:main "${tag_name}")
+  (cd "${GIT_ROOT}" && git push --atomic origin "${refs[@]}" "${tag_name}")
   echo "Pushed ${tag_name}; CI deploys it to Google Play, TestFlight and web."
 fi
 

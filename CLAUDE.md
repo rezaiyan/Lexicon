@@ -128,10 +128,24 @@ Test pyramid: ViewModel (Turbine) -> Repository (fakes) -> DataSource (MockEngin
 - **Shared fakes**: `:test` module, `test/src/commonMain/kotlin/fakes/` (there is no `:core:testing` yet)
 - Tests required for all new code: ViewModel + UseCase minimum
 
+## Branches (git flow)
+
+| Branch | Holds | Who writes to it |
+|---|---|---|
+| `main` | Only the code live on the stores | Fast-forwarded to a `vX.Y.Z` tag once that version is live |
+| `develop` | Everything finished and merged; the default branch | Day-to-day commits, feature merges and PRs |
+| `release/X.Y.Z` | A version in testing or store review | Created by `bump-version.sh` on `develop`; fixes for that version only |
+| `hotfix/*` | An urgent fix for the live version | Cut from `main` |
+
+- Start work from `develop` and merge back into `develop`. PRs target `develop`. Never commit to `main`.
+- `release/*` and `hotfix/*` are the only branches CI deploys from.
+- Release, go-live and hotfix steps: `bump-version` skill.
+- `lexicon.server` is not on a store and still works on `main`.
+
 ## CI/CD
 
 GitHub Actions, `.github/workflows/`:
-- `ci.yml` — main pipeline: detekt → `testDebugUnitTest` + `wasmJsBrowserTest` → kover; `test-ios`; build/deploy Android, Web, iOS; Maestro
+- `ci.yml` — main pipeline, runs on `develop`, `release/*`, `hotfix/*` and PRs; deploys only from `release/*` and `hotfix/*`: detekt → `testDebugUnitTest` + `wasmJsBrowserTest` → kover; `test-ios`; build/deploy Android, Web, iOS; Maestro
 - `maestro.yml`, `release.yml`, `release-appstore.yml`
 
 Secrets via `.github/actions/init-config/action.yml` (iOS signing: `.github/actions/ios-cert-setup`).
@@ -151,7 +165,7 @@ Support topic. Anything Telegram (admin notifications, support relay, webhook, b
 ## Workflow
 
 - **Plan first**: Plan mode for tasks touching 3+ files or needing architectural decisions
-- **Commit often**: One logical unit per commit
+- **Commit often**: One logical unit per commit, on `develop` (see Branches)
 - **Use skills**: Auto-trigger on context, contain canonical patterns
 - **Use agents**: `architecture-reviewer` (boundary checks), `test-writer` (generate tests), `kmp-navigator` (trace flows), `migrator` (migrate patterns), `screen-redesigner` (redesign screens), `e2e-feature` (full-stack features), `domain-designer` (design value objects/interfaces), `analytics-auditor` (analytics session lifecycle correctness)
 - **Break large tasks**: Delegate independent work to subagents

@@ -172,11 +172,15 @@ Detailed docs live in [`doc/`](doc/INDEX.md):
 
 ## Version Management
 
+Git flow: `develop` is the working branch, `main` is only what is live on the stores. Run the bump on
+`develop` to start a release (creates `release/X.Y.Z`, which CI deploys to the test tracks), or on a
+`hotfix/*` branch cut from `main`.
+
 ```bash
 ./scripts/bump-version.sh --hotfix   # patch bump
 ./scripts/bump-version.sh --minor    # minor bump
 ./scripts/bump-version.sh --major    # major bump
 
 # Trigger CI build/deploy via GitHub CLI
-gh workflow run ci.yml -f platform=ios -f version_bump=none
+gh workflow run ci.yml --ref release/X.Y.Z -f platform=ios -f version_bump=none
 ```

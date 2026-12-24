@@ -92,4 +92,6 @@ Copy `local.defaults.properties` → `local.properties` and fill in backend URL 
 
 ## CI/CD
 
+Branches follow git flow (`/CLAUDE.md` → Branches): work on `develop`; `main` is only what is live on the stores; CI deploys from `release/*` and `hotfix/*`.
+
 GitHub Actions in `.github/workflows/`: `ci.yml` (detekt → Android + web tests → kover; iOS tests; build + deploy Android, Web, iOS; Maestro), `maestro.yml`, `release.yml`, `release-appstore.yml`. Secrets via `.github/actions/init-config/action.yml`.

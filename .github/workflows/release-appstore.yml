@@ -41,7 +41,7 @@ jobs:
   release-appstore:
     name: Build & Release iOS to App Store
     runs-on: macos-26
-    if: github.ref == 'refs/heads/main'
+    if: startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/heads/hotfix/')
     timeout-minutes: 70
     permissions:
       contents: read

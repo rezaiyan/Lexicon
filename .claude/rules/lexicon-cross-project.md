@@ -103,7 +103,7 @@ curl -s http://localhost:8080/api/v1/words \
 ```
 1. Deploy backend first:    ali server
 2. Verify health:           curl $PRODUCTION_URL/api/v1/health  (URL in .claude/infra.local.md)
-3. Ship client build:       fastlane android beta  (or iOS equivalent)
+3. Ship client build:       ./scripts/bump-version.sh --minor on develop (`bump-version` skill)
 ```
 
 Never ship a client that requires a backend feature before the backend is deployed.

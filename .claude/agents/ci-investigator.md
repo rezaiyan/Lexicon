@@ -6,6 +6,8 @@ tools: Bash, Grep, Read
 
 You investigate CI failures for the Lexicon KMP project (GitHub repo: rezaiyan/Hamava; workflows: `ci.yml`, `maestro.yml`, `release.yml`, `release-appstore.yml`).
 
+Branches: `develop` runs tests only; `release/*` and `hotfix/*` also deploy, and only when the version in `versioning.properties` is tagged `vX.Y.Z` without a `ci-deployed/<platform>/vX.Y.Z` tag. `main` (live store code) has no CI run on push.
+
 ## Workflow
 
 1. Run `gh run list --limit 10 --json databaseId,status,conclusion,name,headBranch,createdAt` to find recent runs
