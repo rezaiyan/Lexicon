@@ -1,0 +1,35 @@
+appId: com.alirezaiyan.vokab
+tags:
+  - credits
+---
+# Test: without credits, each paid action says so and nothing is spent.
+#
+# Run by hand, not in CI (left out of maestro/config.yaml on purpose): it needs a FREE account with
+# 0 credits, best on a local server:
+#   maestro test maestro/flows/credits/02_out_of_credits.yaml
+
+- runFlow: ../utils/read_credit_balance.yaml
+- assertTrue: ${output.credits === 0}
+
+- runFlow: ../utils/navigate_to_today.yaml
+- runFlow: ../utils/open_add_words.yaml
+- tapOn: "Generate with AI"
+- extendedWaitUntil:
+    visible: "Not enough credits"
+    timeout: 5000
+- assertVisible: "This uses \\d+ credits and you have 0 credits\\."
+- assertVisible: "Your monthly credits refill on .*"
+
+# The page offers the free way on. Regression: the message below used to sit under the keyboard,
+# so the tap on "Suggest a translation" looked dead.
+- tapOn: "Type words instead"
+- runFlow: ../utils/pick_add_words_languages.yaml
+- tapOn: "Word"
+- inputText: "Brot"
+- tapOn: "Suggest a translation.*"
+- extendedWaitUntil:
+    visible: "You're out of AI credits\\."
+    timeout: 10000
+
+- runFlow: ../utils/read_credit_balance.yaml
+- assertTrue: ${output.credits === 0}
