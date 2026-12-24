@@ -4,9 +4,12 @@ import asr.ASR_SAMPLE_RATE
 import asr.IAsrEngine
 import asr.IAsrModelFiles
 import asr.IMicrophone
+import asr.VAD_MAX_SPEECH_SECONDS
+import asr.VAD_MIN_SILENCE_SECONDS
 import core.common.Try
 import domain.conversation.model.SpeechEvent
 import domain.conversation.repository.ISpeechRepository
+import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -16,10 +19,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -55,14 +56,15 @@ class SpeechRepositoryImpl(
             while (outcome == null) {
                 engine.resetVad()
                 send(SpeechEvent.Listening)
-                val segment = capture { level -> send(SpeechEvent.Hearing(level)) }
-                outcome = if (segment == null) {
+                val parts = capture { level -> send(SpeechEvent.Hearing(level)) }
+                outcome = if (parts.isEmpty()) {
                     SpeechEvent.Silence
                 } else {
                     send(SpeechEvent.Transcribing)
-                    // Whisper drops the last word without a little silence after it (Phase 0).
-                    val raw = engine.transcribe(segment + FloatArray(TAIL_PAD), languageCode)
-                    TranscriptFilter.clean(raw)?.let { SpeechEvent.Heard(it) }
+                    parts.map { engine.transcribe(it + FloatArray(TAIL_PAD), languageCode) }
+                        .mapNotNull(TranscriptFilter::clean)
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { SpeechEvent.Heard(it.joinToString(" ")) }
                 }
             }
             send(outcome)
@@ -73,13 +75,19 @@ class SpeechRepositoryImpl(
         lock.withLock { engine.release() }
     }
 
-    /** One speech segment, or null after [silenceTimeout] without anyone talking. */
-    private suspend fun capture(onSpeech: suspend (level: Float) -> Unit): FloatArray? {
+    /**
+     * Everything said until the learner pauses, or nothing after [silenceTimeout] without anyone talking.
+     * The VAD cuts long speech into parts mid-sentence; the learner is only done once it goes quiet.
+     */
+    private suspend fun capture(onSpeech: suspend (level: Float) -> Unit): List<FloatArray> {
         var quietSince = TimeSource.Monotonic.markNow()
         var speaking = false
         var levelSentAt = TimeSource.Monotonic.markNow()
-        val result = microphone.audio().map { chunk ->
-            val segment = engine.acceptAudio(chunk)
+        val parts = mutableListOf<FloatArray>()
+        var quietSamples = 0
+        val boost = VoiceBoost()
+        microphone.audio().first { chunk ->
+            val segment = engine.acceptAudio(boost.apply(chunk))
             val nowSpeaking = engine.isSpeechDetected()
             if (nowSpeaking && (!speaking || levelSentAt.elapsedNow() >= LEVEL_INTERVAL)) {
                 levelSentAt = TimeSource.Monotonic.markNow()
@@ -87,25 +95,52 @@ class SpeechRepositoryImpl(
             }
             speaking = nowSpeaking
             if (speaking) quietSince = TimeSource.Monotonic.markNow()
+            quietSamples = if (speaking || segment != null) 0 else quietSamples + chunk.size
+            segment?.let { parts += it }
             when {
-                segment != null -> Capture.Segment(segment)
-                !speaking && quietSince.elapsedNow() > silenceTimeout -> Capture.TimedOut
-                else -> null
+                segment != null -> segment.size < CUT_SHORT_SAMPLES || parts.size == MAX_PARTS
+                parts.isNotEmpty() -> quietSamples >= END_OF_TURN_SAMPLES
+                else -> !speaking && quietSince.elapsedNow() > silenceTimeout
             }
-        }.filterNotNull().first()
-        return (result as? Capture.Segment)?.samples
-    }
-
-    private sealed interface Capture {
-        class Segment(val samples: FloatArray) : Capture
-        data object TimedOut : Capture
+        }
+        return parts
     }
 
     private companion object {
-        const val TAIL_PAD = ASR_SAMPLE_RATE * 3 / 10
+        /**
+         * Silence after the speech: Whisper drops the last word without some, and sherpa 1.13.8 allows only 6
+         * tokens per second of audio, which cuts fast speech short. 1.5 s did best on real recordings.
+         */
+        const val TAIL_PAD = ASR_SAMPLE_RATE * 3 / 2
+
+        /** A segment this long was cut by the VAD's length limit (it trims a moment off), not by a pause. */
+        const val CUT_SHORT_SAMPLES = ((VAD_MAX_SPEECH_SECONDS - 1) * ASR_SAMPLE_RATE).toInt()
+        const val END_OF_TURN_SAMPLES = (VAD_MIN_SILENCE_SECONDS * ASR_SAMPLE_RATE).toInt()
+
+        /** About a minute of speech, so a turn stays within what the server accepts. */
+        const val MAX_PARTS = 3
 
         /** Often enough for a shape to follow the voice; the screen smooths the steps. */
         val LEVEL_INTERVAL = 80.milliseconds
+    }
+}
+
+/**
+ * Lifts a soft or distant voice, which the VAD otherwise misses or starts late. The gain follows the loudest
+ * sample of the turn so far, so it only ever goes down and never clips.
+ */
+class VoiceBoost {
+    private var peak = TARGET_PEAK / MAX_GAIN
+
+    fun apply(samples: FloatArray): FloatArray {
+        for (sample in samples) peak = maxOf(peak, abs(sample))
+        val gain = maxOf(1f, TARGET_PEAK / peak)
+        return FloatArray(samples.size) { samples[it] * gain }
+    }
+
+    private companion object {
+        const val TARGET_PEAK = 0.5f
+        const val MAX_GAIN = 10f
     }
 }
 
@@ -127,13 +162,14 @@ object TranscriptFilter {
     private val NON_SPEECH = Regex("""\[[^\]]*]|\([^)]*\)|\*[^*]*\*|[♪♫]+""")
     private val SPACES = Regex("""\s+""")
     private const val MAX_REPEATS = 3
-    private val CREDITS = listOf("amara.org", "subtitles by", "untertitel", "sous-titres")
+    private val CREDITS = listOf("subtitles by", "untertitel", "sous-titres")
 
     fun clean(raw: String): String? {
         val text = raw.replace(NON_SPEECH, " ").replace(SPACES, " ").trim()
         if (text.none { it.isLetterOrDigit() }) return null
         val lower = text.lowercase()
-        if (CREDITS.any { it in lower }) return null
+        // Only at the start: a learner may well talk about subtitles
+        if ("amara.org" in lower || CREDITS.any { lower.startsWith(it) }) return null
         if (longestRun(lower.split(' ').map { it.trim { c -> !c.isLetterOrDigit() } }) > MAX_REPEATS) return null
         return text
     }

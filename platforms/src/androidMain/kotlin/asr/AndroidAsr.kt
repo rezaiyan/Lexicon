@@ -123,9 +123,10 @@ class AndroidMicrophone : IMicrophone {
         val minBuffer = AudioRecord.getMinBufferSize(
             ASR_SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT,
         )
-        // VOICE_COMMUNICATION turns on the platform echo canceller and noise suppression.
+        // Tuned for speech recognition: the call mode's noise suppression distorts words, and nothing plays
+        // while the mic is open, so there is no echo to cancel.
         val record = AudioRecord(
-            MediaRecorder.AudioSource.VOICE_COMMUNICATION, ASR_SAMPLE_RATE,
+            MediaRecorder.AudioSource.VOICE_RECOGNITION, ASR_SAMPLE_RATE,
             AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_FLOAT,
             maxOf(minBuffer, ASR_SAMPLE_RATE * Float.SIZE_BYTES),
         )

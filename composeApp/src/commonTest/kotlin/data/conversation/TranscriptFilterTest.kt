@@ -32,6 +32,13 @@ class TranscriptFilterTest {
     @Test
     fun `clean drops subtitle credits Whisper invents in silence`() {
         assertNull(TranscriptFilter.clean("Untertitel der Amara.org-Community"))
+        assertNull(TranscriptFilter.clean("Untertitelung des ZDF, 2020"))
+    }
+
+    @Test
+    fun `clean keeps a learner talking about subtitles`() {
+        val text = "Ich schaue Filme mit Untertiteln."
+        assertEquals(text, TranscriptFilter.clean(text))
     }
 
     @Test
